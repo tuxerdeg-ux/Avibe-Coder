@@ -1,0 +1,28 @@
+#ifndef AVIBE_WINDOWS_H
+#define AVIBE_WINDOWS_H
+
+#include <libraries/mui.h>
+
+/* Zentrale Startkonfiguration des Hauptfensters. */
+#define AVIBE_WINDOW_TITLE "Avibe Coder"
+#define AVIBE_WINDOW_WIDTH  1100
+#define AVIBE_WINDOW_HEIGHT 700
+#define AVIBE_WINDOW_LEFT   20
+#define AVIBE_WINDOW_TOP    20
+
+/* NULL verwendet den von MUI gewaehlten Standard-Screen. */
+#define AVIBE_WINDOW_PUBLIC_SCREEN NULL
+
+Object *AvibeCreateEditorLayout(Object **editorOut, Object **lineNumbersOut);
+Object *AvibeCreateSearchWindow(Object **findStringOut,
+                                Object **replaceStringOut,
+                                Object **caseSensitiveOut,
+                                Object **searchModeOut,
+                                Object **backwardsOut,
+                                Object **wrapOut,
+                                Object **findButtonOut,
+                                Object **replaceButtonOut,
+                                Object **closeButtonOut);
+Object *AvibeCreateEditorWindow(Object *layout);
+
+#endif

@@ -1,0 +1,252 @@
+#define __USE_INLINE__
+
+#include <exec/types.h>
+#include <exec/exec.h>
+#include <exec/exectags.h>
+#include <dos/dos.h>
+#include <dos/errors.h>
+#include <interfaces/dos.h>
+
+#include <proto/exec.h>
+
+#include <string.h>
+
+#include "avibe_file.h"
+
+#define AVIBE_FILE_READ_BUFFER_SIZE 4096UL
+
+struct AvibeDosContext
+{
+    struct Library *base;
+    struct DOSIFace *dos;
+};
+
+static BOOL AvibeDosOpen(struct AvibeDosContext *context, LONG *dosError)
+{
+    context->base = OpenLibrary("dos.library", 0);
+    if (context->base == NULL)
+    {
+        if (dosError != NULL)
+            *dosError = ERROR_NO_FREE_STORE;
+        return FALSE;
+    }
+
+    context->dos = (struct DOSIFace *)
+        GetInterface(context->base, "main", 1, NULL);
+    if (context->dos == NULL)
+    {
+        CloseLibrary(context->base);
+        context->base = NULL;
+        if (dosError != NULL)
+            *dosError = ERROR_NO_FREE_STORE;
+        return FALSE;
+    }
+
+    return TRUE;
+}
+
+static void AvibeDosClose(struct AvibeDosContext *context)
+{
+    if (context->dos != NULL)
+    {
+        DropInterface((struct Interface *)context->dos);
+        context->dos = NULL;
+    }
+
+    if (context->base != NULL)
+    {
+        CloseLibrary(context->base);
+        context->base = NULL;
+    }
+}
+
+BOOL AvibeFileRead(CONST_STRPTR path, STRPTR *contents, ULONG *length,
+                   LONG *dosError)
+{
+    struct AvibeDosContext context = { NULL, NULL };
+    BPTR file = 0;
+    STRPTR buffer = NULL;
+    ULONG capacity = AVIBE_FILE_READ_BUFFER_SIZE;
+    ULONG used = 0;
+    BOOL success = FALSE;
+    LONG error = 0;
+
+    if (contents != NULL)
+        *contents = NULL;
+    if (length != NULL)
+        *length = 0;
+    if (dosError != NULL)
+        *dosError = 0;
+
+    if (path == NULL || contents == NULL || length == NULL)
+        return FALSE;
+
+    if (!AvibeDosOpen(&context, &error))
+        goto cleanup;
+
+    file = context.dos->Open(path, MODE_OLDFILE);
+    if (file == 0)
+    {
+        error = context.dos->IoErr();
+        goto cleanup;
+    }
+
+    buffer = (STRPTR)AllocVecTags(capacity, AVT_Type, MEMF_PRIVATE, TAG_DONE);
+    if (buffer == NULL)
+    {
+        error = ERROR_NO_FREE_STORE;
+        goto cleanup;
+    }
+
+    for (;;)
+    {
+        LONG bytesRead;
+        ULONG available;
+
+        if (used + 1 >= capacity)
+        {
+            ULONG newCapacity;
+            STRPTR newBuffer;
+
+            if (capacity > 0x7fffffffUL / 2)
+            {
+                error = ERROR_OBJECT_TOO_LARGE;
+                goto cleanup;
+            }
+
+            newCapacity = capacity * 2;
+            newBuffer = (STRPTR)AllocVecTags(newCapacity,
+                                             AVT_Type, MEMF_PRIVATE,
+                                             TAG_DONE);
+            if (newBuffer == NULL)
+            {
+                error = ERROR_NO_FREE_STORE;
+                goto cleanup;
+            }
+
+            CopyMem(buffer, newBuffer, used);
+            FreeVec(buffer);
+            buffer = newBuffer;
+            capacity = newCapacity;
+        }
+
+        available = capacity - used - 1;
+        bytesRead = context.dos->Read(file, buffer + used,
+                                      (LONG)available);
+        if (bytesRead < 0)
+        {
+            error = context.dos->IoErr();
+            goto cleanup;
+        }
+        if (bytesRead == 0)
+            break;
+
+        used += (ULONG)bytesRead;
+    }
+
+    if (memchr(buffer, '\0', used) != NULL)
+    {
+        error = ERROR_BAD_NUMBER;
+        goto cleanup;
+    }
+
+    buffer[used] = '\0';
+    if (context.dos->Close(file) == DOSFALSE)
+    {
+        file = 0;
+        error = context.dos->IoErr();
+        goto cleanup;
+    }
+    file = 0;
+
+    *contents = buffer;
+    *length = used;
+    buffer = NULL;
+    success = TRUE;
+
+cleanup:
+    if (file != 0)
+    {
+        if (context.dos->Close(file) == DOSFALSE && error == 0)
+            error = context.dos->IoErr();
+    }
+    if (buffer != NULL)
+        FreeVec(buffer);
+    AvibeDosClose(&context);
+
+    if (dosError != NULL)
+        *dosError = error;
+    return success;
+}
+
+BOOL AvibeFileWrite(CONST_STRPTR path, CONST_STRPTR contents,
+                    LONG *dosError)
+{
+    struct AvibeDosContext context = { NULL, NULL };
+    BPTR file = 0;
+    ULONG remaining;
+    CONST_STRPTR position;
+    BOOL success = FALSE;
+    LONG error = 0;
+
+    if (dosError != NULL)
+        *dosError = 0;
+    if (path == NULL || contents == NULL)
+        return FALSE;
+
+    if (!AvibeDosOpen(&context, &error))
+        goto cleanup;
+
+    file = context.dos->Open(path, MODE_NEWFILE);
+    if (file == 0)
+    {
+        error = context.dos->IoErr();
+        goto cleanup;
+    }
+
+    remaining = (ULONG)strlen(contents);
+    position = contents;
+    while (remaining != 0)
+    {
+        LONG bytesToWrite = remaining > AVIBE_FILE_READ_BUFFER_SIZE
+            ? (LONG)AVIBE_FILE_READ_BUFFER_SIZE
+            : (LONG)remaining;
+        LONG bytesWritten = context.dos->Write(file, position, bytesToWrite);
+
+        if (bytesWritten <= 0)
+        {
+            error = context.dos->IoErr();
+            goto cleanup;
+        }
+
+        position += bytesWritten;
+        remaining -= (ULONG)bytesWritten;
+    }
+
+    if (context.dos->Close(file) == DOSFALSE)
+    {
+        file = 0;
+        error = context.dos->IoErr();
+        goto cleanup;
+    }
+    file = 0;
+    success = TRUE;
+
+cleanup:
+    if (file != 0)
+    {
+        if (context.dos->Close(file) == DOSFALSE && error == 0)
+            error = context.dos->IoErr();
+    }
+    AvibeDosClose(&context);
+
+    if (dosError != NULL)
+        *dosError = error;
+    return success;
+}
+
+void AvibeFileFree(APTR buffer)
+{
+    if (buffer != NULL)
+        FreeVec(buffer);
+}

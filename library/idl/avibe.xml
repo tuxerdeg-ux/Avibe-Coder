@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="iso-8859-1"?>
+<!DOCTYPE library SYSTEM "/home/christian/AmigaOS41/sdk54/Dokumentation/base/Include/interfaces/library.dtd">
+<library name="avibe" basename="AvibeBase" openname="avibe.library">
+  <include>avibe_version.h</include>
+  <interface name="main" version="1.0" struct="AvibeIFace" prefix="_avibe_" global="IAvibe">
+    <method name="Obtain" result="ULONG"/>
+    <method name="Release" result="ULONG"/>
+    <method name="Expunge" result="void" status="unimplemented"/>
+    <method name="Clone" result="struct Interface *" status="unimplemented"/>
+    <method name="GetVersion" result="ULONG"/>
+    <method name="GetVersionString" result="CONST_STRPTR"/>
+    <method name="GetVersionInfo" result="BOOL">
+      <arg name="info" type="struct AvibeVersionInfo *"/>
+      <arg name="structSize" type="ULONG"/>
+    </method>
+  </interface>
+</library>

@@ -1,0 +1,28 @@
+# Kompilierte Testprogramme im Projektstamm
+/Avibe_Coder_[0-9]*
+/build.log
+
+# Build-Ausgaben
+/build/
+/library/build-test/
+/library/build-test-newlib/
+/library/build-version-api/
+/library/header-test-version/
+/version-api-test/avibe.library
+/version-api-test/version_api_test
+
+# Objekt- und sonstige Build-Dateien
+*.o
+*.a
+*.so
+
+# Lokale Sicherungskopien
+/backup/
+
+# Grosse Testdatei
+/testdatei_6MB.txt
+
+# Editor- und Betriebssystemreste
+*~
+*.swp
+.DS_Store

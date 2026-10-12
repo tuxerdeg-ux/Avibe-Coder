@@ -1,0 +1,129 @@
+#define __USE_INLINE__
+
+#include <exec/types.h>
+#include <exec/exec.h>
+#include <intuition/intuition.h>
+#include <libraries/mui.h>
+
+#include <proto/exec.h>
+#include <proto/intuition.h>
+#include <proto/muimaster.h>
+
+#include "avibe_menu.h"
+
+Object *AvibeCreateMenuStrip(void)
+{
+    Object *menustrip = NULL;
+    Object *newItem = NULL;
+    Object *openItem = NULL;
+    Object *saveItem = NULL;
+    Object *quitItem = NULL;
+    Object *undoItem = NULL;
+    Object *redoItem = NULL;
+    Object *cutItem = NULL;
+    Object *copyItem = NULL;
+    Object *pasteItem = NULL;
+    Object *selectAllItem = NULL;
+    Object *lineNumbersItem = NULL;
+    Object *searchItem = NULL;
+    Object *searchNextItem = NULL;
+    Object *replaceItem = NULL;
+
+    menustrip = MenustripObject,
+        Child, MenuObjectT("Datei"),
+            Child, newItem = MenuitemObject,
+                MUIA_Menuitem_Title, "Neu",
+                MUIA_UserData, AVIBE_MENU_NEW,
+            End,
+            Child, openItem = MenuitemObject,
+                MUIA_Menuitem_Title, "Oeffnen...",
+                MUIA_UserData, AVIBE_MENU_OPEN,
+            End,
+            Child, saveItem = MenuitemObject,
+                MUIA_Menuitem_Title, "Speichern",
+                MUIA_UserData, AVIBE_MENU_SAVE,
+            End,
+            Child, quitItem = MenuitemObject,
+                MUIA_Menuitem_Title, "Beenden",
+                MUIA_UserData, AVIBE_MENU_QUIT,
+            End,
+        End,
+        Child, MenuObjectT("Bearbeiten"),
+            Child, undoItem = MenuitemObject,
+                MUIA_Menuitem_Title, "Rueckgaengig",
+                MUIA_UserData, AVIBE_MENU_UNDO,
+            End,
+            Child, redoItem = MenuitemObject,
+                MUIA_Menuitem_Title, "Wiederholen",
+                MUIA_UserData, AVIBE_MENU_REDO,
+            End,
+            Child, cutItem = MenuitemObject,
+                MUIA_Menuitem_Title, "Ausschneiden",
+                MUIA_UserData, AVIBE_MENU_CUT,
+            End,
+            Child, copyItem = MenuitemObject,
+                MUIA_Menuitem_Title, "Kopieren",
+                MUIA_UserData, AVIBE_MENU_COPY,
+            End,
+            Child, pasteItem = MenuitemObject,
+                MUIA_Menuitem_Title, "Einfuegen",
+                MUIA_UserData, AVIBE_MENU_PASTE,
+            End,
+            Child, selectAllItem = MenuitemObject,
+                MUIA_Menuitem_Title, "Alles markieren",
+                MUIA_UserData, AVIBE_MENU_SELECT_ALL,
+            End,
+        End,
+        Child, MenuObjectT("Suchen"),
+            Child, searchItem = MenuitemObject,
+                MUIA_Menuitem_Title, "Suchen...",
+                MUIA_UserData, AVIBE_MENU_SEARCH,
+            End,
+            Child, searchNextItem = MenuitemObject,
+                MUIA_Menuitem_Title, "Weitersuchen",
+                MUIA_UserData, AVIBE_MENU_SEARCH_NEXT,
+            End,
+            Child, replaceItem = MenuitemObject,
+                MUIA_Menuitem_Title, "Ersetzen...",
+                MUIA_UserData, AVIBE_MENU_REPLACE,
+            End,
+        End,
+        Child, MenuObjectT("Projekt"),
+            Child, MenuitemObject,
+                MUIA_Menuitem_Title, "Projekt oeffnen...",
+            End,
+            Child, MenuitemObject,
+                MUIA_Menuitem_Title, "Projektassistent...",
+            End,
+        End,
+        Child, MenuObjectT("Einstellungen"),
+            Child, MenuitemObject,
+                MUIA_Menuitem_Title, "Editor-Einstellungen...",
+            End,
+            Child, MenuObjectT("Editor"),
+                Child, lineNumbersItem = MenuitemObject,
+                    MUIA_Menuitem_Title, "Zeilennummern",
+                    MUIA_Menuitem_Checkit, TRUE,
+                    MUIA_Menuitem_Toggle, TRUE,
+                    MUIA_Menuitem_Checked, FALSE,
+                    MUIA_UserData, AVIBE_MENU_TOGGLE_LINE_NUMBERS,
+                End,
+            End,
+        End,
+        Child, MenuObjectT("Hilfe"),
+            Child, MenuitemObject,
+                MUIA_Menuitem_Title, "Ueber Avibe Coder...",
+            End,
+        End,
+    End;
+
+    if (menustrip == NULL || newItem == NULL || openItem == NULL ||
+        saveItem == NULL || quitItem == NULL || undoItem == NULL ||
+        redoItem == NULL || cutItem == NULL || copyItem == NULL ||
+        pasteItem == NULL || selectAllItem == NULL ||
+        lineNumbersItem == NULL || searchItem == NULL ||
+        searchNextItem == NULL || replaceItem == NULL)
+        return NULL;
+
+    return menustrip;
+}

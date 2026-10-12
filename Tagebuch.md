@@ -1,0 +1,201 @@
+# Projekttagebuch – Avibe Coder
+
+In dieser Datei werden Neuerungen und relevante Änderungen am Projekt
+chronologisch mit Datum festgehalten.
+
+## 12.10.2026
+
+### Hauptfenster auf 1100 × 700 Pixel setzen
+
+- Die Startgröße des Hauptfensters ist zentral in `inc/avibe_windows.h`
+  auf 1100 × 700 Pixel festgelegt und wird beim Erzeugen in
+  `src/avibe_windows.c` übergeben.
+- Beim Test auf dem Pegasos2 öffnete sich das Fenster zunächst mit einer
+  tatsächlichen MUI-Innenhöhe von 256 Pixeln. Der Bildschirm (1280 × 720)
+  war groß genug.
+- Ursache war das Layout: Textobjekte in den Seitenleisten und Registerseiten
+  hatten nur ihre feste Texthöhe und konnten den verfügbaren vertikalen Platz
+  nicht ausfüllen.
+- Gewichtete `RectangleObject`-Füllobjekte wurden in den Seitenleisten und
+  Registerseiten ergänzt. Das mehrzeilige Editor-Objekt erhielt ebenfalls ein
+  Gewicht, damit es sich im Layout ausdehnen kann.
+- Die Fenster-ID wurde entfernt, damit MUI keine gespeicherte Fenstergeometrie
+  anstelle der konfigurierten Startgröße verwendet.
+- DEV-Logging in `src/main.c` protokolliert Bildschirm-, äußere Fenster- und
+  MUI-Innenmaße zur Laufzeitdiagnose.
+- Ergebnis: Das Fenster öffnete sich anschließend auf dem Pegasos2 mit
+  1100 × 700 Pixeln.
+- Betroffene Dateien: `src/avibe_windows.c`, `src/avibe_editor.c`,
+  `src/main.c`, `inc/avibe_windows.h` und `README.md`.
+
+### Datei oeffnen und speichern implementiert
+
+- Die Menueeintraege `Neu`, `Oeffnen...`, `Speichern` und `Beenden` wurden mit
+  der MUI-Anwendungsschleife verbunden.
+- `Oeffnen...` und das erste `Speichern` verwenden vorerst den MUI/ASL-
+  Dateiauswahldialog; nach dem ersten Speichern merkt sich die Anwendung den
+  Dokumentpfad.
+- Die vorherige `Filepanel.mui`-Integration lieferte bei sichtbarem Dateinamen
+  leere `File`- und `Drawer`-Attribute und blockierte beim Abbrechen. Der
+  verschachtelte Filepanel-Ereignisloop und die dazugehoerigen Subwindows wurden
+  entfernt. Der ASL-Dialog nutzt den Hauptfensterkontext ohne eigenen
+  MUI-Ereignisloop.
+- DEV-Logs protokollieren das Oeffnen, Bestaetigen oder Abbrechen des Dialogs,
+  den Auswahlpfad sowie Datei-Lese-/Schreibstatus und Dateigroesse.
+- Absturz nach der Auswahl behoben: Ein nicht gesetzter initialer Drawer war
+  zuvor ein leerer Stringliteral und wurde nach Freigabe des ASL-Requesters
+  faelschlich an `FreeVec()` uebergeben. Der Drawer ist nun `NULL`, solange
+  kein eigener Speicher dafuer reserviert wurde.
+- AmigaDOS-Dateifunktionen lesen und schreiben Textdateien. Lese-/Schreibfehler
+  werden dem Nutzer mit DOS-Fehlernummer gemeldet; eingebettete Nullbytes
+  werden als nicht unterstuetzte Binardatei abgewiesen.
+- Bei ungespeicherten Aenderungen vor Neu, Oeffnen, Beenden und Fensterschluss
+  kann der Nutzer Speichern, Verwerfen oder Abbrechen waehlen.
+- `MUIA_Textinput_Changed` wird nach dem Laden, Speichern und Erzeugen eines
+  neuen Dokuments zurueckgesetzt.
+- Die Dateifunktionen sind in DEV- und PROD-Quelllisten aufgenommen.
+- Der Build wird lokal geprueft; der Laufzeittest auf dem Pegasos2 steht noch
+  aus.
+- Betroffene Dateien: `src/avibe_file.c`, `inc/avibe_file.h`,
+  `src/avibe_editor.c`, `src/avibe_menu.c`, `src/main.c`,
+  `src/avibe_windows.c`, `inc/avibe_menu.h`, `inc/avibe_windows.h`,
+  `Makefile`, `README.md` und `Tagebuch.md`.
+
+### Dateipfad-Allokation korrigiert
+
+- Beim Laden meldete der Dateidialog fälschlich, dass nicht genug Speicher
+  fuer den Pfad vorhanden sei.
+- Ursache war `AllocVecTags` mit `AVT_Type, MEMF_ANY`: Fuer `AVT_Type` sind
+  ausschliesslich `MEMF_PRIVATE`, `MEMF_SHARED` und `MEMF_EXECUTABLE` gueltig.
+- Die Pfad- und Dateipuffer verwenden jetzt `MEMF_PRIVATE`; die Datei-Lese-
+  puffer ebenfalls, da sie nur im Anwendungstask benoetigt werden.
+- Betroffene Dateien: `src/main.c`, `src/avibe_file.c`, `README.md` und
+  `Tagebuch.md`.
+
+### Grossen Dateiladevorgang getestet
+
+- Eine Textdatei mit genau 6.000.000 Byte und 100.000 Zeilen wurde als
+  Lasttest erstellt.
+- Der Nutzer hat bestaetigt, dass die Anwendung die Datei auf dem Zielsystem
+  ohne Probleme laedt und anzeigt.
+- Verbleibende Tests fuer Dateioperationen sind leere Dateien, Schreib-/
+  Lesefehler und die Rueckfrage bei ungespeicherten Aenderungen.
+- Testdatei: `testdatei_6MB.txt`.
+
+### Bearbeiten-Menue mit MUI-Editor verbunden
+
+- Das obere Menue `Bearbeiten` enthaelt jetzt Rueckgaengig, Wiederholen,
+  Ausschneiden, Kopieren, Einfuegen und Alles markieren.
+- Jeder Eintrag ruft direkt die passende Methode des MUI-Textinput-Editors
+  auf, statt eine eigene Bearbeitungslogik nachzubilden.
+- Betroffene Dateien: `inc/avibe_menu.h`, `src/avibe_menu.c`, `src/main.c`,
+  `README.md` und `Tagebuch.md`.
+
+### Doppelte Einfuegeaktion im Bearbeiten-Menue korrigiert
+
+- Der Nutzer meldete, dass Einfuegen ueber `Bearbeiten` den Zwischenablage-
+  Inhalt doppelt einfuegte, waehrend das MUI-Editor-Popup einmal einfuegte.
+- Bearbeitungsaktionen werden nun direkt als MUI-Benachrichtigungen an die
+  jeweilige MUI-Textinput-Methode des Editors gesendet. Sie laufen nicht mehr
+  erst ueber die Anwendungs-Rueckgabewertschleife.
+- Betroffene Dateien: `src/main.c`, `README.md` und `Tagebuch.md`.
+- DEV- und PROD-Builds liefen erfolgreich durch.
+- Der Nutzer hat den Laufzeittest auf dem Pegasos2 bestaetigt: Einfuegen ueber
+  `Bearbeiten` funktioniert jetzt sauber und fuegt den Inhalt nur einmal ein.
+
+### Wechsel auf TextEditor.mcc begonnen
+
+- Der `TextinputscrollObject` wurde durch eine eigene MUI-Custom-Class auf
+  Basis von `TextEditor.mcc` ersetzt. Die Anwendung registriert die Klasse
+  ueber `MUIA_Application_UsedClasses`.
+- Kann `TextEditor.mcc` nicht geladen werden, erscheint ein Fehlerdialog; die
+  Anwendung setzt den Start nicht ohne Editor fort.
+- Der MCC-Editor verwendet Festbreitenschrift und No-Wrap. Eine vertikale
+  Scrollleiste ist wie im TextEditor-Demo direkt neben dem MCC angeordnet.
+- Die Hauptspalten haben auf den direkten Kindern der HGroup `MUIA_Weight`
+  15:70:15. Die vertikalen
+  Gewichte sind davon getrennt. Editor und Ausgabe erhalten beide die volle
+  Breite der Mitte; ihre Hoehenaufteilung bleibt 75:25.
+- Ein zwischenzeitlicher Versuch, die rechten Registerreiter durch
+  Cycle-Wahlschalter/PageGroup und erzwungene Mindestbreiten zu ersetzen,
+  fuehrte auf dem Zielsystem dazu, dass nur „Projekt“ sichtbar blieb. Die
+  Aenderung wurde zurueckgenommen.
+- Die Registergruppe ist wiederhergestellt; ihre Reiternamen sind auf „Fkt“,
+  „Str“ und „Sym“ gekuerzt.
+- Die Bilder zeigten die stark zusammengeschobene Mittelspalte. Die
+  Spaltengewichte blieben bei `MUIA_Weight` 15:70:15 direkt an den drei
+  Kindern der obersten HGroup.
+- Explizite `MUIA_MinWidth`-Vorgaben liessen auf dem Pegasos2 nur noch die
+  linke Projektspalte sichtbar werden und wurden entfernt.
+- Laut MUI-Dokumentation werden die Mindest- und Maximalgroessen der Kinder
+  beim Group-Layout beruecksichtigt; Gewichte bestimmen die Platzverteilung.
+  `MUIA_Weight` allein verspricht daher kein exaktes Gesamtverhaeltnis bei
+  unterschiedlichen natuerlichen Mindestgroessen.
+- Der linke Platzhaltertext wurde auf „Dateien“ verkuerzt, damit auch sein
+  Text-Minimum nicht unnoetig die Spaltenaufteilung beeinflusst.
+- Nach erneuter Pruefung des lokalen TextEditor-Demos wird der MCC nun wie im
+  Beispiel direkt in einer HGroup neben seiner vertikalen Prop-Scrollleiste
+  angeordnet. Der zusaetzliche VGroup-Wrapper und der horizontale Prop-Slider
+  wurden entfernt, da die Demo den Editor nur mit einer vertikalen Leiste
+  verbindet und keinen weiteren Layout-Wrapper verwendet.
+- Laden setzt `MUIA_TextEditor_Contents`. Speichern exportiert den Text mit
+  `MUIM_TextEditor_ExportText` und gibt den MCC-Exportpuffer danach mit
+  `FreeVec` frei. Der Aenderungsstatus und die Rueckfrage vor dem Verwerfen
+  bleiben erhalten.
+- Das Bearbeiten-Menue verwendet die MCC-ARexx-Befehle fuer Rueckgaengig,
+  Wiederholen, Ausschneiden, Kopieren und Einfuegen. Alles markieren nutzt
+  `MUIM_TextEditor_MarkText`.
+- DEV- und PROD-Version wurden lokal kompiliert. Der Pegasos2-Laufzeittest
+  bestaetigt jetzt: Alle Bereiche sind wieder sichtbar, der Editor ist breit
+  genug und die Spaltenproportion 15:70:15 stimmt. Der Nutzer bestaetigte, dass
+  der Aufbau funktioniert und gut aussieht. Dateifunktionen, Bearbeiten-Menue
+  und 6-MB-Lasttest muessen mit dem neuen Editor noch weiter getestet werden.
+- Betroffene Dateien: `inc/avibe_editor.h`, `src/avibe_editor.c`,
+  `src/avibe_windows.c`, `src/main.c`, `README.md` und `Tagebuch.md`.
+
+### Zeilennummern im Editor
+
+- Unter `Einstellungen > Editor > Zeilennummern` wurde ein schaltbarer
+  Nummernstreifen ergaenzt. Er besteht aus einem separaten, schreibgeschuetzten
+  `TextEditor.mcc` neben dem Haupteditor; das bestehende Hauptlayout und die
+  bestaetigte 15:70:15-Aufteilung bleiben unveraendert.
+- Nach einem Absturz beim Einschalten mit einer 6-MB-Datei (rund 100.000
+  Zeilen) wurde der Streifen umgebaut: Der Nummern-MCC enthaelt nur die gerade
+  sichtbaren Zeilen statt einen Eintrag pro Dokumentzeile. Beim Scrollen wird
+  der sichtbare Ausschnitt aktualisiert, beim Einblenden beziehungsweise bei
+  geaenderter Zeilenzahl der Nummernbereich neu berechnet.
+- Fuer Zeilenzahl und erste sichtbare Zeile nutzt die Implementierung
+  `MUIA_TextEditor_Prop_Entries` und `MUIA_TextEditor_Prop_First`; beide sind
+  laut lokaler MCC-Dokumentation veraltet. Die tatsaechliche Zeilenzahl wird
+  nun aus dem exportierten Text gezaehlt, sodass auch eine abschliessende
+  Leerzeile nach einem Zeilenumbruch eine eigene Nummer bekommt. Fuer die
+  Benachrichtigung und Scrollsynchronisierung bleibt mangels dokumentierter
+  Alternative die MCC-Schnittstelle in Verwendung.
+- DEV- und PROD-Builds des speicherschonenden Aufbaus sind lokal erfolgreich.
+  Der Pegasos2-Test mit der 6-MB-Datei steht noch aus. Zu pruefen sind
+  Ein-/Ausblenden, Scrollsynchronisierung sowie Nummernaktualisierung bei
+  Einfuegen, Loeschen, Laden und Neu.
+
+### Projektbaum mit NListtree
+
+- Den bisherigen Textplatzhalter in der linken Projektspalte durch
+  `NListtree.mcc`, eingebettet in `NListview.mcc`, ersetzt. Die Projektansicht
+  ist vorerst bewusst leer; Projektordner, Dateisystemzugriff und
+  Oeffnen-Aktionen bleiben spaeteren Arbeitsschritten vorbehalten.
+- `NList.mcc`, `NListview.mcc` und `NListtree.mcc` wurden in
+  `MUIA_Application_UsedClasses` aufgenommen.
+- DEV-/PROD-Build und Pegasos2-Laufzeitpruefung stehen noch aus.
+
+### Suche und Ersetzen
+
+- Die bisherigen leeren Menuepunkte wurden mit den TextEditor.mcc-Methoden
+  `MUIM_TextEditor_Search` und `MUIM_TextEditor_Replace` verbunden.
+- `Suchen...` und `Ersetzen...` oeffnen einen eigenen MUI-Dialog mit Suchtext,
+  Ersetzungstext, Rueckwaertssuche, Umbruch am jeweils anderen Dokumentende,
+  Gross-/Kleinschreibung und den TextEditor.mcc-Suchmodi Normal/DOS-Muster.
+  `Weitersuchen` nutzt Suchtext und Optionen der letzten erfolgreichen Suche.
+  Ersetzen arbeitet am markierten Treffer; nach einem Ersetzen wird der
+  naechste Treffer markiert. Suche in Auswahl, ganze Woerter und Regex sind
+  noch nicht enthalten.
+- Der Suchdialog und die Methoden wurden lokal gebaut, der Laufzeittest auf dem
+  Pegasos2 steht noch aus. Ersetzen aller Treffer ist vorerst nicht enthalten.

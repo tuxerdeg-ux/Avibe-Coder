@@ -1,0 +1,220 @@
+# Avibe Coder
+
+## Projektstatus
+
+Der erste MUI-Grundtest wurde auf einem realen Pegasos2 mit
+AmigaOS 4.1 erfolgreich ausgefuehrt.
+
+- Fenster mit Titel "Avibe Coder" wird angezeigt.
+- Begruessungstext wird angezeigt.
+- OK-Schaltflaeche beendet die Anwendung.
+- Kein Fehler und kein Absturz beim Test.
+
+## Projektregeln
+
+- C-Quelldateien liegen in `src/`.
+- Eigene Header liegen in `inc/`.
+- Eigene Funktionen werden in `avibe.library` implementiert.
+- `make dev` erstellt eine zeitgestempelte Testversion.
+- `make prod` erstellt die Produktionsversion in `build/`.
+- Builds werden in `build.log` protokolliert.
+- Nach erfolgreichem Test werden Funktionen hier dokumentiert.
+
+## Hauptfenster
+
+- Die konfigurierte Startgroesse betraegt 1100 x 700 Pixel.
+- Das Hauptfenster hat keine MUI-Fenster-ID. Damit kann keine gespeicherte
+  Fenstergeometrie die konfigurierte Startgroesse ueberschreiben.
+- Die horizontale Hauptgruppe verteilt ihre Hoehe auf die drei Spalten.
+  Gewichtete Rectangle-Fuellobjekte machen die Seitenleisten und Registerseiten
+  vertikal dehnbar, obwohl deren Textobjekte selbst nur ihre Texthoehe
+  benoetigen.
+- Die Hauptaufteilung erhaelt das vertikale Restgewicht; die Statuszeile
+  bleibt auf ihrer Mindesthoehe.
+- DEV-Builds protokollieren Bildschirm-, Fenster-Aussen- und MUI-Innenmass
+  nach dem Oeffnen.
+
+## Editor: Datei oeffnen und speichern
+
+- Die Menuepunkte `Neu`, `Oeffnen...`, `Speichern` und `Beenden` sind mit der
+  Ereignisschleife verbunden.
+- Das Menue `Bearbeiten` verwendet die Bearbeitungsfunktionen des aktiven
+  Editors: Rueckgaengig, Wiederholen, Ausschneiden, Kopieren, Einfuegen und
+  Alles markieren.
+- Bearbeitungsmenueaktionen werden direkt per MUI-Benachrichtigung an den
+  Editor geleitet, nicht als Anwendungs-Rueckgabewert verarbeitet.
+- Der Nutzer hat bestaetigt, dass Einfuegen ueber `Bearbeiten` nun wie im
+  MUI-Editor-Popup funktioniert und den Inhalt nicht mehr doppelt einfuegt.
+- `Oeffnen...` und das erste `Speichern` verwenden den MUI/ASL-Dateiauswahldialog.
+  Das Hauptfenster wird waehrend der Auswahl mit gepaarten `Sleep`-/`Wake`-
+  Aufrufen geschlafen gelegt; es wird kein verschachtelter MUI-Ereignisloop
+  gestartet. Nach dem ersten Speichern merkt sich die Anwendung den Dokumentpfad.
+- Die vorherige `Filepanel.mui`-Auswahl lieferte trotz sichtbarem Dateinamen
+  leere `File`- und `Drawer`-Attribute und konnte beim Abbrechen das System
+  blockieren. Bis zur Klaerung dieser OS4-Laufzeitsemantik wird deshalb der
+  MUI/ASL-Dateiauswahldialog verwendet.
+- DEV-Logs protokollieren das Oeffnen, Bestaetigen oder Abbrechen des Dialogs,
+  den ausgewaehlten Pfad, das Freigeben des Requesters und die Schritte bis zur
+  Editoraktualisierung sowie Lese-/Schreibergebnis und gelesene Dateigroesse.
+- Ein leerer initialer Drawer ist jetzt `NULL`; freigegeben wird nur ein Drawer,
+  der tatsaechlich dynamisch alloziert wurde. So wird kein Stringliteral an
+  `FreeVec()` uebergeben.
+- Textdateien werden mit AmigaDOS gelesen und geschrieben. DOS-Fehler werden
+  in einem MUI-Dialog angezeigt; Dateien mit eingebetteten Nullbytes werden
+  als ungueltige Textdateien abgewiesen.
+- Die dynamischen Dateipuffer verwenden `AllocVecTags` mit `MEMF_PRIVATE`;
+  `MEMF_ANY` ist fuer das `AVT_Type`-Tag ungueltig.
+- Der Nutzer hat das Laden und Anzeigen einer 6.000.000 Byte grossen
+  Textdatei auf dem Zielsystem erfolgreich bestaetigt.
+- Vor `Neu`, `Oeffnen...`, `Beenden` und dem Schliessen des Fensters fragt die
+  Anwendung bei ungespeicherten Aenderungen nach `Speichern`, `Verwerfen` oder
+  `Abbrechen`.
+- DEV- und PROD-Builds liefen fuer die Dateifunktionen erfolgreich. Der Nutzer
+  hat das Laden und Anzeigen einer 6.000.000 Byte grossen Datei bestaetigt.
+
+## Editor: Wechsel zu TextEditor.mcc
+
+- Der bisherige `TextinputscrollObject` wurde durch die MUI-Custom-Class
+  `TextEditor.mcc` ersetzt.
+- Die Klasse wird beim Start geladen und der Anwendung ueber
+  `MUIA_Application_UsedClasses` bekannt gemacht. Kann sie nicht geladen
+  werden, zeigt die Anwendung einen Fehlerdialog und startet nicht ohne Editor.
+- Der Editor verwendet Festbreitenschrift und No-Wrap. Eine vertikale
+  Scrollleiste ist wie im TextEditor-Demo direkt neben dem MCC angeordnet.
+  Der zusaetzliche Wrapper und der horizontale Slider wurden entfernt, um die
+  Breitenberechnung nicht durch eine weitere Gruppe zu beeinflussen.
+- Die drei direkten Spaltenkinder der Haupt-HGroup verwenden
+  `MUIA_Weight` 15:70:15; die Mitte umfasst Editor und Scrollleiste. Der Nutzer
+  hat auf dem Pegasos2 bestaetigt, dass danach alle Bereiche sichtbar sind und
+  die Proportion stimmt.
+- Editor und Ausgabebereich innerhalb der Mittelspalte erhalten beide die
+  volle horizontale Breite; nur ihre vertikale Aufteilung betraegt 75:25.
+- Die rechte Bereichsauswahl bleibt eine MUI-Registergruppe mit kurzen
+  Reiternamen. Die vertikale Dehnung ist von der horizontalen Aufteilung
+  unabhaengig eingestellt.
+- Explizite `MUIA_MinWidth`-Vorgaben wurden entfernt: der Pegasos2-Test damit
+  zeigte nur noch die linke Projektspalte, die uebrigen Bereiche waren nicht
+  mehr sichtbar.
+- Laden setzt `MUIA_TextEditor_Contents`; Speichern exportiert den Text mit
+  `MUIM_TextEditor_ExportText` und gibt den Exportpuffer nach dem Schreiben
+  wieder frei.
+- Rueckgaengig, Wiederholen, Ausschneiden, Kopieren und Einfuegen verwenden
+  die MCC-ARexx-Befehle; Alles markieren verwendet
+  `MUIM_TextEditor_MarkText`.
+- Unter `Einstellungen > Editor > Zeilennummern` laesst sich ein eigener,
+  schreibgeschuetzter TextEditor-MCC als Nummernstreifen ein- und ausblenden.
+  Der Streifen enthaelt nur Nummern fuer die gerade sichtbaren Editorzeilen,
+  nicht fuer das ganze Dokument. So waechst der Aufwand nicht mit der
+  Dokumentlaenge; Scrollen aktualisiert die sichtbare Auswahl.
+- Die Zeilenzahl wird aus dem exportierten Editorinhalt ermittelt, damit eine
+  abschliessende Leerzeile nach einem Zeilenumbruch ebenfalls eine eigene
+  Nummer erhaelt. `MUIA_TextEditor_Prop_Entries` und
+  `MUIA_TextEditor_Prop_First` dienen weiterhin zur Benachrichtigung und
+  Scrollposition; beide Attribute sind laut MCC-Dokumentation veraltet.
+- Nach einem Absturz beim Aktivieren mit einer grossen Datei wurde der
+  Nummernstreifen auf sichtbare Zeilen begrenzt. DEV- und PROD-Builds sind
+  erfolgreich; der Pegasos2-Test mit der grossen Datei steht noch aus.
+- Die linke Projektspalte verwendet jetzt `NListtree.mcc`, eingebettet in
+  `NListview.mcc` fuer Listenansicht und Scrollleisten. Bis die Projektfunktion
+  umgesetzt ist, bleibt der Baum leer.
+  `NList.mcc`, `NListview.mcc` und `NListtree.mcc` werden als verwendete
+  Anwendungsklassen registriert.
+- Im Menue `Suchen` sind jetzt `Suchen...`, `Weitersuchen` und `Ersetzen...`
+  mit `MUIM_TextEditor_Search` und `MUIM_TextEditor_Replace` verdrahtet. Der
+  Suchdialog bietet Such- und Ersetzungsfelder sowie Rueckwaertssuche,
+  Gross-/Kleinschreibung, Umbruch am jeweils anderen Dokumentende und die
+  TextEditor.mcc-Modi Normal/DOS-Muster. `Ersetzen` ersetzt den markierten Treffer; bei
+  wiederholter Suche wird der naechste Treffer markiert. Ersetzen aller
+  Treffer sowie Suche in Auswahl, ganze Woerter und Regex sind noch nicht
+  enthalten.
+- DEV- und PROD-Builds sind lokal erfolgreich. Der Nutzer hat den Editoraufbau
+  und die Spaltenproportion auf dem Pegasos2 als passend bestaetigt. Weitere
+  Laufzeittests fuer Dateifunktionen, Bearbeiten-Menue und 6-MB-Datei bleiben
+  noch offen.
+
+### Fehleranalyse und behobene Ursache (12.10.2026)
+
+Das Fenster wurde zunaechst mit einem MUI-Innenmass von 1100 x 256 statt
+1100 x 700 geoeffnet. Der Bildschirm war 1280 x 720 gross; er war also nicht
+die Ursache. Die Fensterattribute fuer Breite und Hoehe waren gesetzt, aber
+MUI berechnet die zulaessige Fenstergeometrie auch aus dem Min/Max-Verhalten
+des gesamten Inhaltslayouts.
+
+Die Seitenleisten und Registerseiten enthielten Textobjekte mit fester
+Texthoehe. Vertikale Gewichte allein machten diese Inhalte nicht dehnbar, und
+die gesetzten Maximalhoehen hoben die feste Groesse der Kinder nicht auf.
+Gewichtete `RectangleObject`-Fuellobjekte geben den betroffenen Bereichen
+dehnbaren Inhalt. Dadurch kann das Layout die angeforderte Hoehe aufnehmen.
+
+**Ergebnis:** Auf dem Pegasos2 mit AmigaOS 4.1 wurde anschliessend bestaetigt,
+dass das Fenster mit 1100 x 700 geoeffnet wird.
+
+Betroffene Quelldateien:
+
+- `src/avibe_windows.c` – Fuellobjekte in den Seitenleisten und Registerseiten;
+  hier werden auch die Startmasse 1100 x 700 gesetzt.
+- `src/avibe_editor.c` – Gewicht fuer das mehrzeilige Editor-Objekt.
+- `src/main.c` – DEV-Laufzeitprotokoll fuer Bildschirm- und Fenstermasse zur
+  Diagnose.
+
+## Noch offen
+
+- `TextEditor.mcc` auf dem Pegasos2 testen: Start, Scrollleisten,
+  Bearbeiten-Menue, Laden/Speichern, 6-MB-Datei und Rueckfrage bei
+  ungespeicherten Aenderungen.
+- Datei oeffnen/speichern weiter testen (leere Dateien und Schreib-/Lesefehler).
+- `avibe.library` aufbauen und mit der Anwendung verbinden.
+- Header schrittweise mit getesteten Funktionen fuellen.
+
+## Verifiziertes DEV-Logging
+
+- Auf einem realen Pegasos2 mit AmigaOS 4.1 erfolgreich getestet.
+- `make dev` erzeugt eine Testversion mit Zeitstempel im Dateinamen.
+- Die zugehoerige Laufzeit-Logdatei liegt neben der Testversion.
+- Protokolliert werden Programmstart, Intuition- und MUI-Initialisierung,
+  Erstellung der MUI-Objekte, Oeffnen des Fensters, Aufraeumen und Programmende.
+- Die Logdatei wurde nach dem Schliessen der Anwendung erfolgreich ausgelesen.
+- Die Produktionsversion ohne DEV-Logging ist noch separat zu testen.
+
+
+## Verifizierte Versions-API von avibe.library
+
+- Die Versions-API wurde in einem isolierten Testaufbau erfolgreich gebaut.
+- Die Testbibliothek wurde auf einem realen Pegasos2 mit AmigaOS 4.1 ausgefuehrt.
+- Das Testprogramm konnte `avibe.library` oeffnen und das Interface `main`
+  in Version 1 beziehen.
+- `GetVersion()` liefert `1`.
+- `GetVersionString()` liefert:
+  `avibe.library 1.0`
+  `Copyright 2026 Christian Foltin`
+- `GetVersionInfo()` liefert erfolgreich die Versionsinformationen.
+- Gemeldete Werte: Bibliotheksversion 1.0, API-Version 1.0,
+  Interface `main` Version 1 und ABI-Version 1.
+- Die gemeldete Groesse von `AvibeVersionInfo` betraegt 44 Bytes.
+- Interface und Bibliothek wurden nach dem Test wieder freigegeben.
+- Der Test bestaetigt die Versionsfunktionen und den verwendeten Ladeweg.
+  Die Produktionsintegration und weitere Bibliotheksfunktionen sind damit
+  noch nicht verifiziert.
+- Die Testdateien liegen separat unter `version-api-test/`.
+  Sie sind keine freigegebene Produktionsbibliothek.
+
+## Weiterer Entwicklungsplan
+
+1. Die Entwicklung am Hauptprogramm und an der MUI-Oberflaeche fortsetzen.
+2. Die `TextEditor.mcc`-Integration auf dem Pegasos2 validieren und darauf
+   aufbauend Editorfunktionen fuer eine IDE entwickeln.
+3. Erfolgreich getestete Funktionen in dieser README dokumentieren.
+4. `avibe.library` erst dann in den regulaeren Build integrieren, wenn
+   eine konkrete Funktion sie benoetigt.
+5. Die Bibliotheksintegration insbesondere bei der Syntaxhervorhebung
+   (`avibe_highlight`) und gegebenenfalls bei Plugins (`avibe_plugins`)
+   wieder aufnehmen.
+
+## Aktueller Arbeitsfokus
+
+- Hauptprogramm von Avibe Coder weiterentwickeln.
+- Die funktionierende MUI-Grundoberflaeche erhalten.
+- `src/main.c` und das Root-Makefile nur nach ausdruecklicher Abstimmung
+  aendern.
+- Die isolierte Versions-API-Testbibliothek nicht als Produktionsbibliothek
+  verwenden.
