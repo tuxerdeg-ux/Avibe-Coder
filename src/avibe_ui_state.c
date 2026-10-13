@@ -1,0 +1,113 @@
+#define __USE_INLINE__
+
+#include <exec/types.h>
+#include <intuition/intuition.h>
+#include <libraries/mui.h>
+#include <mui/TextEditor_mcc.h>
+
+#include <proto/intuition.h>
+#include <proto/muimaster.h>
+
+#include "avibe_ui_state.h"
+
+static ULONG AvibeUiAppendNumber(char *buffer, ULONG offset, ULONG value)
+{
+    char digits[10];
+    ULONG count = 0;
+
+    do
+    {
+        digits[count++] = (char)('0' + value % 10);
+        value /= 10;
+    } while (value != 0 && count < sizeof(digits));
+
+    while (count != 0)
+        buffer[offset++] = digits[--count];
+
+    return offset;
+}
+
+void AvibeUiShowMessage(Object *app, Object *window, CONST_STRPTR title,
+                        CONST_STRPTR message)
+{
+    MUI_Request(app, window, 0, title, "OK", "%s", message);
+}
+
+void AvibeUiShowFileError(Object *app, Object *window, CONST_STRPTR action,
+                          CONST_STRPTR path, LONG dosError)
+{
+    MUI_Request(app, window, 0, "Dateifehler", "OK",
+                "%s\n%s\nDOS-Fehler: %ld", action, path, dosError);
+}
+
+void AvibeUiUpdateWindowTitle(Object *window, CONST_STRPTR documentPath,
+                              BOOL changed)
+{
+    static char title[256];
+    static const char suffix[] = "Avibe Coder";
+    CONST_STRPTR fileName = documentPath;
+    ULONG index;
+    ULONG start = 0;
+    ULONG length = 0;
+
+    if (window == NULL)
+        return;
+    if (fileName == NULL)
+        fileName = "Unbenannt";
+
+    for (index = 0; fileName[index] != '\0'; index++)
+    {
+        if (fileName[index] == ':' || fileName[index] == '/')
+            start = index + 1;
+    }
+
+    fileName += start;
+    while (fileName[length] != '\0' && length < sizeof(title) - 32)
+    {
+        title[length] = fileName[length];
+        ++length;
+    }
+
+    if (changed)
+        title[length++] = ' ';
+    title[length++] = changed ? '*' : '-';
+    title[length++] = ' ';
+
+    for (index = 0; suffix[index] != '\0'; index++)
+        title[length++] = suffix[index];
+
+    title[length] = '\0';
+    set(window, MUIA_Window_Title, title);
+}
+
+void AvibeUiUpdateStatusLine(Object *status, Object *editor, BOOL changed)
+{
+    static char line[96];
+    static const char prefix[] = "Bereit  |  Zeile ";
+    static const char middle[] = "  |  Spalte ";
+    static const char modified[] = "  |  Geaendert";
+    static const char saved[] = "  |  Unveraendert";
+    ULONG cursorX = 0;
+    ULONG cursorY = 0;
+    ULONG length = 0;
+    ULONG index;
+    CONST_STRPTR stateText = changed ? modified : saved;
+
+    if (status == NULL || editor == NULL)
+        return;
+
+    get(editor, MUIA_TextEditor_CursorX, &cursorX);
+    get(editor, MUIA_TextEditor_CursorY, &cursorY);
+
+    for (index = 0; prefix[index] != '\0'; index++)
+        line[length++] = prefix[index];
+    length = AvibeUiAppendNumber(line, length, cursorY + 1);
+    for (index = 0; middle[index] != '\0'; index++)
+        line[length++] = middle[index];
+    length = AvibeUiAppendNumber(line, length, cursorX + 1);
+    for (index = 0; stateText[index] != '\0'; index++)
+        line[length++] = stateText[index];
+
+    line[length] = '\0';
+    set(status, MUIA_Text_Contents, line);
+}
