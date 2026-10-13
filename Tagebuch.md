@@ -263,3 +263,18 @@ chronologisch mit Datum festgehalten.
 - Der Nutzer hat am 13.10.2026 auf dem Pegasos2 bestaetigt, dass der Build mit
   `<mui/Aboutbox_mcc.h>` funktioniert und die Aboutbox ueber das Menue
   geoeffnet wird.
+
+### Nachfrage beim Beenden des Programms
+
+- Beim Beenden (Menue `Projekt > Beenden`, Schliessknopf des Fensters,
+  Ctrl-C) wird jetzt `AvibeConfirmQuit()` in `src/main.c` verwendet:
+  - Dokument geaendert: "Sollen die Aenderungen gespeichert werden?" mit
+    `Ja`, `Nein` und `Abbrechen`. `Ja` speichert (bei einem Dokument ohne Pfad
+    ueber den Speichern-Dialog) und beendet das Programm; wird der Dialog
+    abgebrochen oder das Speichern schlaegt fehl, bleibt das Programm offen.
+    `Nein` fuehrt zur Beenden-Nachfrage. `Abbrechen` bleibt im Programm.
+  - Dokument unveraendert: direkt die Beenden-Nachfrage
+    ("Soll Avibe Coder beendet werden?" mit `Beenden` und `Abbrechen`).
+- `Neu` und `Oeffnen...` verwenden weiterhin `AvibeConfirmReplace()`
+  (Speichern / Verwerfen / Abbrechen).
+- Lokal nicht gebaut; Pegasos2-Test steht aus.

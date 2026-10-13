@@ -452,6 +452,42 @@ static BOOL AvibeConfirmReplace(struct AvibeFileSelector *selector,
     return choice == 2;
 }
 
+/*
+ * Abfrage beim Beenden des Programms:
+ * - Dokument geaendert: "Speichern?" Ja -> Speichern (bei neuem Dokument mit
+ *   Dateidialog), danach beenden; Nein -> Beenden-Nachfrage; Abbrechen bleibt.
+ * - Dokument unveraendert: Beenden-Nachfrage.
+ * Liefert TRUE, wenn das Programm beendet werden soll.
+ */
+static BOOL AvibeConfirmQuit(struct AvibeFileSelector *selector,
+                             Object *editor, STRPTR *documentPath)
+{
+    LONG choice;
+
+    if (AvibeEditorIsChanged(editor))
+    {
+        AVIBE_LOG("Beenden: Dokument geaendert, Nachfrage wird angezeigt\n");
+        choice = MUI_Request(selector->app, selector->parentWindow, 0,
+                             "Ungespeicherte Aenderungen",
+                             "_Ja|_Nein|*_Abbrechen",
+                             "Das Dokument wurde geaendert.\n"
+                             "Sollen die Aenderungen gespeichert werden?");
+        AvibeLogEvent("Beenden: MUI-Antwort", (ULONG)choice);
+        if (choice == 1)
+            return AvibeSaveDocument(selector, editor, documentPath);
+        if (choice != 2)
+            return FALSE;
+    }
+    else
+        AVIBE_LOG("Beenden: Dokument unveraendert\n");
+
+    choice = MUI_Request(selector->app, selector->parentWindow, 0,
+                         "Programm beenden", "_Beenden|*_Abbrechen",
+                         "Soll Avibe Coder beendet werden?");
+    AvibeLogEvent("Beenden: MUI-Antwort Beenden", (ULONG)choice);
+    return choice == 1;
+}
+
 static void AvibeOpenDocument(struct AvibeFileSelector *selector,
                               Object *editor,
                               Object *lineNumbers, STRPTR *documentPath)
@@ -1080,7 +1116,7 @@ int main(void)
             }
 
             case MUIV_Application_ReturnID_Quit:
-                if (AvibeConfirmReplace(&fileSelector, editor, &documentPath))
+                if (AvibeConfirmQuit(&fileSelector, editor, &documentPath))
                     running = FALSE;
                 break;
 
@@ -1104,7 +1140,7 @@ int main(void)
 
             if (sigs & SIGBREAKF_CTRL_C)
             {
-                if (AvibeConfirmReplace(&fileSelector, editor, &documentPath))
+                if (AvibeConfirmQuit(&fileSelector, editor, &documentPath))
                     running = FALSE;
             }
         }
