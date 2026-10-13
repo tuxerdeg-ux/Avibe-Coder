@@ -235,3 +235,12 @@ chronologisch mit Datum festgehalten.
   `MUIA_TextEditor_Columns` ist nur beim Erzeugen setzbar und steht jetzt auf 7
   (bis 9.999.999 Zeilen). Auf dem Pegasos2 bestaetigt. Ein scheinbarer Versatz
   um 1 stammte von einer doppelten Zeile in der Testdatei, nicht vom Zaehler.
+
+### Versionsnummer zentral in avibe_version.h
+
+- Die Programmversion steht jetzt nur noch in `inc/avibe_version.h`
+  (`AVIBE_VERSION_MAJOR`, `AVIBE_VERSION_MINOR`, `AVIBE_VERSION_DATE`). Daraus
+  entsteht `AVIBE_VER_STRING` (`$VER: Avibe_Coder 0.1 (13.10.2026)`), den
+  `src/main.c` fuer `MUIA_Application_Version` verwendet.
+- Zum Aendern der Version nur diese Header-Datei anpassen. Der Makrotest lief
+  lokal mit dem Host-Compiler; ein AmigaOS-Build steht aus.

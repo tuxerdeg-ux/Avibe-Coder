@@ -22,6 +22,7 @@
 #include "avibe_menu.h"
 #include "avibe_req.h"
 #include "avibe_setup.h"
+#include "avibe_version.h"
 #include "avibe_windows.h"
 
 #ifdef AVIBE_DEV
@@ -675,7 +676,7 @@ int main(void)
     /* MUI-Oberflaeche erstellen. */
     app = ApplicationObject,
         MUIA_Application_Title, "Avibe Coder",
-        MUIA_Application_Version, "$VER: Avibe_Coder 0.1",
+        MUIA_Application_Version, AVIBE_VER_STRING,
         MUIA_Application_UsedClasses, usedClasses,
         MUIA_Application_Menustrip, menustrip,
         SubWindow, wnd,
