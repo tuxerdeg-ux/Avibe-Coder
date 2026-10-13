@@ -1054,6 +1054,16 @@ int main(void)
                 break;
         }
 
+        /* Nummernstreifen nach jedem Durchlauf mit dem Editor abgleichen. */
+        if (running && lineNumbers != NULL)
+        {
+            ULONG gutterVisible = FALSE;
+
+            get(lineNumbers, MUIA_ShowMe, &gutterVisible);
+            if (gutterVisible)
+                (void)AvibeEditorSyncLineNumbers(editor, lineNumbers);
+        }
+
         if (sigs != 0 && !hasPendingReturnID)
         {
             sigs = Wait(sigs | SIGBREAKF_CTRL_C);

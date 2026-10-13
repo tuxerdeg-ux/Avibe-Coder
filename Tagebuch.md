@@ -211,3 +211,19 @@ chronologisch mit Datum festgehalten.
   noch nicht enthalten.
 - Der Suchdialog und die Methoden wurden lokal gebaut, der Laufzeittest auf dem
   Pegasos2 steht noch aus. Ersetzen aller Treffer ist vorerst nicht enthalten.
+
+## 13.10.2026
+
+### Zeilennummern: Scrollleiste und Cursortasten
+
+- Beim Ziehen der Scrollleiste blieb der Nummernstreifen stehen: TextEditor.mcc
+  gibt die Leistenposition intern per `MUIM_NoNotifySet` an den Editor weiter,
+  sodass die Benachrichtigung auf `MUIA_TextEditor_Prop_First` nie ausgeloest
+  wurde. Die Scrollleiste meldet ihre Position jetzt zusaetzlich an den Editor
+  zurueck (`src/avibe_editor.c`, `AvibeEditorCreate`).
+- Beim Scrollen mit den Cursortasten zeigte der Streifen eine um eins zu
+  niedrige Zeilennummer. Neu: `AvibeEditorSyncLineNumbers()` vergleicht nach
+  jedem Durchlauf der Ereignisschleife die erste sichtbare Zeile mit dem zuletzt
+  gezeichneten Stand und zeichnet nur bei Abweichung neu (`src/main.c`,
+  `src/avibe_editor.c`, `inc/avibe_editor.h`).
+- Lokal nicht gebaut (keine AmigaOS-Toolchain); Pegasos2-Test steht aus.

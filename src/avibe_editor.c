@@ -16,6 +16,12 @@
 static struct MUI_CustomClass *AvibeTextEditorClass = NULL;
 static ULONG AvibeLineNumberCount = 1;
 
+/* Zuletzt gezeichneter Zustand des Nummernstreifens (fuer Abgleich). */
+static BOOL AvibeGutterValid = FALSE;
+static ULONG AvibeGutterFirstLine = 0;
+static ULONG AvibeGutterVisible = 0;
+static ULONG AvibeGutterCount = 0;
+
 DISPATCHER(AvibeTextEditorDispatcher)
 {
     return IDoSuperMethodA(cl, obj, msg);
@@ -99,6 +105,18 @@ Object *AvibeEditorCreate(Object **editorOut, Object **lineNumbersOut)
         return NULL;
     }
 
+    /*
+     * Beim Ziehen der Scrollleiste setzt TextEditor.mcc seine Position intern
+     * per MUIM_NoNotifySet. Eine Benachrichtigung auf MUIA_TextEditor_Prop_First
+     * wird dadurch nie ausgeloest, und der Nummernstreifen bliebe stehen. Die
+     * Scrollleiste meldet die Position deshalb zusaetzlich selbst an den Editor
+     * zurueck (gleicher Wert, daher kein erneutes Scrollen); dadurch loesen
+     * auch Leistenbewegungen die bestehende Prop_First-Benachrichtigung aus.
+     */
+    DoMethod(verticalSlider, MUIM_Notify, MUIA_Prop_First, MUIV_EveryTime,
+             editor, 3, MUIM_Set, MUIA_TextEditor_Prop_First,
+             MUIV_TriggerValue);
+
     editorLayout = HGroup,
         MUIA_Group_Spacing, 0,
         Child, lineNumbers,
@@ -147,6 +165,8 @@ static BOOL AvibeEditorRenderVisibleLineNumbers(Object *editor,
     ULONG allocationSize;
     ULONG offset = 0;
     ULONG line;
+    ULONG rawFirstLine = 0;
+    ULONG rawVisibleLines = 0;
     STRPTR contents;
 
     if (editor == NULL || lineNumbers == NULL)
@@ -163,6 +183,8 @@ static BOOL AvibeEditorRenderVisibleLineNumbers(Object *editor,
         return TRUE;
 
     firstLine = firstOffset / lineHeight;
+    rawFirstLine = firstLine;
+    rawVisibleLines = visibleLines;
     if (firstLine >= AvibeLineNumberCount)
         firstLine = AvibeLineNumberCount - 1;
 
@@ -193,6 +215,11 @@ static BOOL AvibeEditorRenderVisibleLineNumbers(Object *editor,
     set(lineNumbers, MUIA_TextEditor_Contents, contents);
     set(lineNumbers, MUIA_TextEditor_HasChanged, FALSE);
     FreeVec(contents);
+
+    AvibeGutterFirstLine = rawFirstLine;
+    AvibeGutterVisible = rawVisibleLines;
+    AvibeGutterCount = AvibeLineNumberCount;
+    AvibeGutterValid = TRUE;
     return TRUE;
 }
 
@@ -206,6 +233,37 @@ BOOL AvibeEditorUpdateLineNumbers(Object *editor, Object *lineNumbers)
 
 BOOL AvibeEditorScrollLineNumbers(Object *editor, Object *lineNumbers)
 {
+    return AvibeEditorRenderVisibleLineNumbers(editor, lineNumbers);
+}
+
+/*
+ * Gleicht den Nummernstreifen mit der aktuellen Editorposition ab und zeichnet
+ * ihn nur neu, wenn sich erste sichtbare Zeile, Sichtzeilenzahl oder
+ * Dokumentzeilenzahl seit der letzten Darstellung geaendert haben. Er ist von
+ * der Zustellung der Prop_First-Benachrichtigung unabhaengig und soll nach
+ * jedem Durchlauf der Ereignisschleife aufgerufen werden.
+ */
+BOOL AvibeEditorSyncLineNumbers(Object *editor, Object *lineNumbers)
+{
+    ULONG firstOffset = 0;
+    ULONG lineHeight = 0;
+    ULONG visibleLines = 0;
+
+    if (editor == NULL || lineNumbers == NULL)
+        return FALSE;
+
+    get(editor, MUIA_TextEditor_Prop_First, &firstOffset);
+    get(editor, MUIA_TextEditor_Prop_DeltaFactor, &lineHeight);
+    get(editor, MUIA_TextEditor_Prop_Visible, &visibleLines);
+    if (visibleLines == 0 || lineHeight == 0)
+        return TRUE;
+
+    if (AvibeGutterValid &&
+        AvibeGutterFirstLine == firstOffset / lineHeight &&
+        AvibeGutterVisible == visibleLines &&
+        AvibeGutterCount == AvibeLineNumberCount)
+        return TRUE;
+
     return AvibeEditorRenderVisibleLineNumbers(editor, lineNumbers);
 }
 
