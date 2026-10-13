@@ -260,5 +260,6 @@ chronologisch mit Datum festgehalten.
   `OM_ADDMEMBER` angefuegt. Fehlt `Aboutbox.mcc`, startet Avibe Coder trotzdem
   und zeigt beim Menuepunkt eine Meldung. Sie steht bewusst nicht in
   `MUIA_Application_UsedClasses`.
-- Header-Name `<mui/Aboutbox_mcc.h>` ist angenommen; der Build auf dem
-  Zielsystem steht aus.
+- Der Nutzer hat am 13.10.2026 auf dem Pegasos2 bestaetigt, dass der Build mit
+  `<mui/Aboutbox_mcc.h>` funktioniert und die Aboutbox ueber das Menue
+  geoeffnet wird.

@@ -169,6 +169,26 @@ Betroffene Quelldateien:
 - `src/main.c` – DEV-Laufzeitprotokoll fuer Bildschirm- und Fenstermasse zur
   Diagnose.
 
+## Version und Aboutbox
+
+- Die Programmversion steht nur in `inc/avibe_version.h`
+  (`AVIBE_VERSION_MAJOR`, `AVIBE_VERSION_MINOR`, `AVIBE_VERSION_DATE`). Daraus
+  entsteht `AVIBE_VER_STRING` (`$VER: Avibe_Coder 0.1 (13.10.2026)`), den
+  `src/main.c` als `MUIA_Application_Version` verwendet. Dort stehen auch
+  `AVIBE_AUTHOR`, `AVIBE_COPYRIGHT` (ISO Latin1, `\251`) und
+  `AVIBE_DESCRIPTION`.
+- `Hilfe > Ueber Avibe Coder...` oeffnet eine nicht modale `Aboutbox.mcc`
+  (MUI5). Sie liest Name, Version, Autor, Copyright und Beschreibung aus den
+  `MUIA_Application_#?`-Attributen; als Logo dient das Programm-Icon. Unter
+  "Acknowledgements" nennt sie TextEditor.mcc und die NList-Klassen
+  (`AvibeCreateAboutWindow()` in `src/avibe_windows.c`).
+- Die Klasse ist optional und steht nicht in `MUIA_Application_UsedClasses`:
+  das Fenster wird nach dem Start per `OM_ADDMEMBER` angefuegt. Fehlt
+  `Aboutbox.mcc`, startet Avibe Coder trotzdem und der Menuepunkt zeigt eine
+  Meldung.
+- Der Nutzer hat am 13.10.2026 auf dem Pegasos2 bestaetigt, dass Build und
+  Aboutbox funktionieren.
+
 ## Noch offen
 
 - `TextEditor.mcc` auf dem Pegasos2 testen: Start, Scrollleisten,
