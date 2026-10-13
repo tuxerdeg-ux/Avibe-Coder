@@ -113,6 +113,7 @@ Object *AvibeCreateMenuStrip(void)
         Child, MenuObjectT("Hilfe"),
             Child, MenuitemObject,
                 MUIA_Menuitem_Title, "Ueber Avibe Coder...",
+                MUIA_UserData, AVIBE_MENU_ABOUT,
             End,
         End,
     End;

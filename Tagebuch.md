@@ -244,3 +244,21 @@ chronologisch mit Datum festgehalten.
   `src/main.c` fuer `MUIA_Application_Version` verwendet.
 - Zum Aendern der Version nur diese Header-Datei anpassen. Der Makrotest lief
   lokal mit dem Host-Compiler; ein AmigaOS-Build steht aus.
+
+### Aboutbox (Hilfe > Ueber Avibe Coder)
+
+- Der Menuepunkt `Hilfe > Ueber Avibe Coder...` oeffnet jetzt eine `Aboutbox.mcc`
+  (MUI5, Unterklasse von `MUIC_Window`, nicht modal). Menue-ID
+  `AVIBE_MENU_ABOUT`, Fenster-Erzeugung in `AvibeCreateAboutWindow()`
+  (`src/avibe_windows.c`).
+- Die Aboutbox liest Name, Version, Autor, Copyright und Beschreibung aus den
+  `MUIA_Application_#?`-Attributen. Die Werte stehen zentral in
+  `inc/avibe_version.h` (`AVIBE_AUTHOR`, `AVIBE_COPYRIGHT`,
+  `AVIBE_DESCRIPTION`, `AVIBE_VER_STRING`) und werden in `src/main.c` gesetzt.
+  Das Copyright-Zeichen ist ISO Latin1 (`\251`).
+- Die Klasse ist optional: das Fenster wird nach dem Erzeugen der Anwendung per
+  `OM_ADDMEMBER` angefuegt. Fehlt `Aboutbox.mcc`, startet Avibe Coder trotzdem
+  und zeigt beim Menuepunkt eine Meldung. Sie steht bewusst nicht in
+  `MUIA_Application_UsedClasses`.
+- Header-Name `<mui/Aboutbox_mcc.h>` ist angenommen; der Build auf dem
+  Zielsystem steht aus.

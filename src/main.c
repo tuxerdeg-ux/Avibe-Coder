@@ -562,6 +562,7 @@ int main(void)
     Object *app = NULL;
     Object *wnd = NULL;
     Object *searchWnd = NULL;
+    Object *aboutWnd = NULL;
     Object *menustrip = NULL;
     Object *layout = NULL;
     Object *editor = NULL;
@@ -677,6 +678,9 @@ int main(void)
     app = ApplicationObject,
         MUIA_Application_Title, "Avibe Coder",
         MUIA_Application_Version, AVIBE_VER_STRING,
+        MUIA_Application_Author, AVIBE_AUTHOR,
+        MUIA_Application_Copyright, AVIBE_COPYRIGHT,
+        MUIA_Application_Description, AVIBE_DESCRIPTION,
         MUIA_Application_UsedClasses, usedClasses,
         MUIA_Application_Menustrip, menustrip,
         SubWindow, wnd,
@@ -691,6 +695,17 @@ int main(void)
     fileSelector.app = app;
     fileSelector.parentWindow = wnd;
     AVIBE_LOG("MUI-Anwendung und Editor-Layout erstellt\n");
+
+    /* Aboutbox ist optional: fehlt Aboutbox.mcc, startet das Programm trotzdem. */
+    aboutWnd = AvibeCreateAboutWindow();
+    if (aboutWnd != NULL)
+    {
+        IDoMethod(app, OM_ADDMEMBER, aboutWnd);
+        IDoMethod(aboutWnd, MUIM_Notify, MUIA_Window_CloseRequest, TRUE,
+                  aboutWnd, 3, MUIM_Set, MUIA_Window_Open, FALSE);
+    }
+    else
+        AVIBE_LOG("HINWEIS: Aboutbox.mcc nicht verfuegbar\n");
 
     {
         Object *newItem = (Object *)IDoMethod(
@@ -721,13 +736,16 @@ int main(void)
             menustrip, MUIM_FindUData, AVIBE_MENU_REPLACE);
         lineNumbersMenuItem = (Object *)IDoMethod(
             menustrip, MUIM_FindUData, AVIBE_MENU_TOGGLE_LINE_NUMBERS);
+        Object *aboutItem = (Object *)IDoMethod(
+            menustrip, MUIM_FindUData, AVIBE_MENU_ABOUT);
 
         if (newItem == NULL || openItem == NULL ||
             saveItem == NULL || quitItem == NULL || undoItem == NULL ||
             redoItem == NULL || cutItem == NULL || copyItem == NULL ||
             pasteItem == NULL || selectAllItem == NULL ||
             searchItem == NULL || searchNextItem == NULL ||
-            replaceItem == NULL || lineNumbersMenuItem == NULL)
+            replaceItem == NULL || lineNumbersMenuItem == NULL ||
+            aboutItem == NULL)
         {
             AVIBE_LOG("FEHLER: Menueeintraege nicht verfuegbar\n");
             goto cleanup;
@@ -764,6 +782,9 @@ int main(void)
         IDoMethod(replaceItem, MUIM_Notify, MUIA_Menuitem_Trigger,
                   MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
                   AVIBE_MENU_REPLACE);
+        IDoMethod(aboutItem, MUIM_Notify, MUIA_Menuitem_Trigger,
+                  MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
+                  AVIBE_MENU_ABOUT);
         IDoMethod(findButton, MUIM_Notify, MUIA_Pressed, FALSE,
                   app, 2, MUIM_Application_ReturnID,
                   AVIBE_MENU_SEARCH_ACTION);
@@ -854,6 +875,18 @@ int main(void)
 
             case AVIBE_MENU_SAVE:
                 (void)AvibeSaveDocument(&fileSelector, editor, &documentPath);
+                break;
+
+            case AVIBE_MENU_ABOUT:
+                if (aboutWnd != NULL)
+                {
+                    set(aboutWnd, MUIA_Window_Open, TRUE);
+                    IDoMethod(aboutWnd, MUIM_Window_ToFront);
+                }
+                else
+                    AvibeShowMessage(app, wnd, "Ueber Avibe Coder",
+                                     "Die Klasse Aboutbox.mcc ist nicht "
+                                     "installiert.");
                 break;
 
             case AVIBE_MENU_SEARCH:

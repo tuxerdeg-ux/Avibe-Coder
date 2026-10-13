@@ -25,4 +25,8 @@ Object *AvibeCreateSearchWindow(Object **findStringOut,
                                 Object **closeButtonOut);
 Object *AvibeCreateEditorWindow(Object *layout);
 
+/* Aboutbox-Fenster erzeugen (noch nicht geoeffnet, noch nicht Teil einer
+ * Anwendung). Liefert NULL, wenn Aboutbox.mcc nicht installiert ist. */
+Object *AvibeCreateAboutWindow(void);
+
 #endif

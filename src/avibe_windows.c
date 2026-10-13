@@ -6,6 +6,7 @@
 #include <libraries/mui.h>
 #include <mui/NListtree_mcc.h>
 #include <mui/NListview_mcc.h>
+#include <mui/Aboutbox_mcc.h>
 
 #include <proto/exec.h>
 #include <proto/intuition.h>
@@ -333,5 +334,23 @@ Object *AvibeCreateEditorWindow(Object *layout)
         MUIA_Window_Width, AVIBE_WINDOW_WIDTH,
         MUIA_Window_Height, AVIBE_WINDOW_HEIGHT,
         WindowContents, layout,
+    End;
+}
+
+Object *AvibeCreateAboutWindow(void)
+{
+    /*
+     * Aboutbox.mcc liest Name, Version, Autor, Copyright und Beschreibung aus
+     * den MUIA_Application_#?-Attributen der Anwendung; das Fenster muss daher
+     * erst nach dem Erzeugen der Anwendung per OM_ADDMEMBER angefuegt werden.
+     * Format und Zeichensatz (ISO Latin1) siehe MCC_Aboutbox.doc.
+     */
+    static CONST_STRPTR credits =
+        "\33b%a\33n\n"
+        "\tTextEditor.mcc\n"
+        "\tNList.mcc, NListview.mcc, NListtree.mcc";
+
+    return AboutboxObject,
+        MUIA_Aboutbox_Credits, credits,
     End;
 }

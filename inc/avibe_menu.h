@@ -24,6 +24,7 @@
 #define AVIBE_MENU_REPLACE_ACTION 24
 #define AVIBE_MENU_CLOSE_SEARCH 25
 #define AVIBE_MENU_EDITOR_CHANGED 26
+#define AVIBE_MENU_ABOUT 27
 
 /*
  * Erstellt die MUI-Menueleiste fuer Avibe Coder.
