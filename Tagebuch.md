@@ -226,11 +226,12 @@ chronologisch mit Datum festgehalten.
   jedem Durchlauf der Ereignisschleife die erste sichtbare Zeile mit dem zuletzt
   gezeichneten Stand und zeichnet nur bei Abweichung neu (`src/main.c`,
   `src/avibe_editor.c`, `inc/avibe_editor.h`).
-- Lokal nicht gebaut (keine AmigaOS-Toolchain); Pegasos2-Test steht aus.
+- Pegasos2-Test mit der 6-MB-Datei: Cursortasten und Scrollleiste bestaetigt.
 
 ### Zeilennummern: Spaltenbreite
 
 - Bei der 6-MB-Datei (100.000 Zeilen) waren sechsstellige Nummern abgeschnitten
   (`10000` statt `100000`), weil der Nummernstreifen nur 5 Zeichen breit war.
   `MUIA_TextEditor_Columns` ist nur beim Erzeugen setzbar und steht jetzt auf 7
-  (bis 9.999.999 Zeilen). Pegasos2-Test steht aus.
+  (bis 9.999.999 Zeilen). Auf dem Pegasos2 bestaetigt. Ein scheinbarer Versatz
+  um 1 stammte von einer doppelten Zeile in der Testdatei, nicht vom Zaehler.

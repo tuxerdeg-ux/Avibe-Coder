@@ -117,7 +117,15 @@ AmigaOS 4.1 erfolgreich ausgefuehrt.
   Nummer.
 - Nach einem Absturz beim Aktivieren mit einer grossen Datei wurde der
   Nummernstreifen auf sichtbare Zeilen begrenzt. DEV- und PROD-Builds sind
-  erfolgreich; der Pegasos2-Test mit der grossen Datei steht noch aus.
+  erfolgreich.
+- Der Nutzer hat am 13.10.2026 auf dem Pegasos2 mit der 6-MB-Datei (rund
+  100.000 Zeilen) bestaetigt, dass der Nummernstreifen beim Scrollen mit
+  Cursortasten und Scrollleiste die richtigen Nummern zeigt. Die Scrollleiste
+  meldet ihre Position zusaetzlich an den Editor zurueck, weil TextEditor.mcc
+  sie intern per `MUIM_NoNotifySet` weitergibt; ausserdem gleicht
+  `AvibeEditorSyncLineNumbers()` den Streifen nach jedem Durchlauf der
+  Ereignisschleife mit der ersten sichtbaren Zeile ab. Der Streifen ist 7
+  Zeichen breit (bis 9.999.999 Zeilen).
 - Die linke Projektspalte verwendet jetzt `NListtree.mcc`, eingebettet in
   `NListview.mcc` fuer Listenansicht und Scrollleisten. Bis die Projektfunktion
   umgesetzt ist, bleibt der Baum leer.
