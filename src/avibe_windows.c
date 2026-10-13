@@ -15,7 +15,8 @@
 #include "avibe_windows.h"
 #include "avibe_editor.h"
 
-Object *AvibeCreateEditorLayout(Object **editorOut, Object **lineNumbersOut)
+Object *AvibeCreateEditorLayout(Object **editorOut, Object **lineNumbersOut,
+                                Object **statusTextOut)
 {
     static STRPTR rightTabs[] =
     {
@@ -35,6 +36,7 @@ Object *AvibeCreateEditorLayout(Object **editorOut, Object **lineNumbersOut)
     };
 
     Object *layout;
+    Object *statusText = NULL;
     Object *projectTree = NULL;
     Object *projectTreeView = NULL;
     Object *editor = NULL;
@@ -47,6 +49,8 @@ Object *AvibeCreateEditorLayout(Object **editorOut, Object **lineNumbersOut)
         *editorOut = NULL;
     if (lineNumbersOut != NULL)
         *lineNumbersOut = NULL;
+    if (statusTextOut != NULL)
+        *statusTextOut = NULL;
 
     layout = VGroup,
         Child, HGroup,
@@ -166,7 +170,7 @@ Object *AvibeCreateEditorLayout(Object **editorOut, Object **lineNumbersOut)
         MUIA_Weight, 100,
 
         /* Statusanzeige bleibt unterhalb der gesamten Aufteilung */
-        Child, TextObject,
+        Child, statusText = TextObject,
             MUIA_Text_Contents,
             "Bereit  |  Zeile 1  |  Spalte 1",
             MUIA_Weight, 0,
@@ -175,13 +179,15 @@ Object *AvibeCreateEditorLayout(Object **editorOut, Object **lineNumbersOut)
 
     if (layout == NULL || projectTree == NULL || projectTreeView == NULL ||
         editor == NULL || editorLayout == NULL || rightPages == NULL ||
-        bottomPages == NULL)
+        bottomPages == NULL || statusText == NULL)
         return NULL;
 
     if (editorOut != NULL)
         *editorOut = editor;
     if (lineNumbersOut != NULL)
         *lineNumbersOut = lineNumbers;
+    if (statusTextOut != NULL)
+        *statusTextOut = statusText;
 
     return layout;
 }

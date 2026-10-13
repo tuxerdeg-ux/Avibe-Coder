@@ -17,6 +17,7 @@ Object *AvibeCreateMenuStrip(void)
     Object *newItem = NULL;
     Object *openItem = NULL;
     Object *saveItem = NULL;
+    Object *saveAsItem = NULL;
     Object *quitItem = NULL;
     Object *undoItem = NULL;
     Object *redoItem = NULL;
@@ -33,58 +34,76 @@ Object *AvibeCreateMenuStrip(void)
         Child, MenuObjectT("Datei"),
             Child, newItem = MenuitemObject,
                 MUIA_Menuitem_Title, "Neu",
+                MUIA_Menuitem_Shortcut, "N",
                 MUIA_UserData, AVIBE_MENU_NEW,
             End,
             Child, openItem = MenuitemObject,
                 MUIA_Menuitem_Title, "Oeffnen...",
+                MUIA_Menuitem_Shortcut, "O",
                 MUIA_UserData, AVIBE_MENU_OPEN,
             End,
             Child, saveItem = MenuitemObject,
                 MUIA_Menuitem_Title, "Speichern",
+                MUIA_Menuitem_Shortcut, "S",
                 MUIA_UserData, AVIBE_MENU_SAVE,
+            End,
+            Child, saveAsItem = MenuitemObject,
+                MUIA_Menuitem_Title, "Speichern unter...",
+                MUIA_Menuitem_Shortcut, "A",
+                MUIA_UserData, AVIBE_MENU_SAVE_AS,
             End,
             Child, quitItem = MenuitemObject,
                 MUIA_Menuitem_Title, "Beenden",
+                MUIA_Menuitem_Shortcut, "Q",
                 MUIA_UserData, AVIBE_MENU_QUIT,
             End,
         End,
         Child, MenuObjectT("Bearbeiten"),
             Child, undoItem = MenuitemObject,
                 MUIA_Menuitem_Title, "Rueckgaengig",
+                MUIA_Menuitem_Shortcut, "Z",
                 MUIA_UserData, AVIBE_MENU_UNDO,
             End,
             Child, redoItem = MenuitemObject,
                 MUIA_Menuitem_Title, "Wiederholen",
+                MUIA_Menuitem_Shortcut, "Y",
                 MUIA_UserData, AVIBE_MENU_REDO,
             End,
             Child, cutItem = MenuitemObject,
                 MUIA_Menuitem_Title, "Ausschneiden",
+                MUIA_Menuitem_Shortcut, "X",
                 MUIA_UserData, AVIBE_MENU_CUT,
             End,
             Child, copyItem = MenuitemObject,
                 MUIA_Menuitem_Title, "Kopieren",
+                MUIA_Menuitem_Shortcut, "C",
                 MUIA_UserData, AVIBE_MENU_COPY,
             End,
             Child, pasteItem = MenuitemObject,
                 MUIA_Menuitem_Title, "Einfuegen",
+                MUIA_Menuitem_Shortcut, "V",
                 MUIA_UserData, AVIBE_MENU_PASTE,
             End,
             Child, selectAllItem = MenuitemObject,
                 MUIA_Menuitem_Title, "Alles markieren",
+                MUIA_Menuitem_Shortcut, "M",
                 MUIA_UserData, AVIBE_MENU_SELECT_ALL,
             End,
         End,
         Child, MenuObjectT("Suchen"),
             Child, searchItem = MenuitemObject,
                 MUIA_Menuitem_Title, "Suchen...",
+                MUIA_Menuitem_Shortcut, "F",
                 MUIA_UserData, AVIBE_MENU_SEARCH,
             End,
             Child, searchNextItem = MenuitemObject,
                 MUIA_Menuitem_Title, "Weitersuchen",
+                MUIA_Menuitem_Shortcut, "G",
                 MUIA_UserData, AVIBE_MENU_SEARCH_NEXT,
             End,
             Child, replaceItem = MenuitemObject,
                 MUIA_Menuitem_Title, "Ersetzen...",
+                MUIA_Menuitem_Shortcut, "H",
                 MUIA_UserData, AVIBE_MENU_REPLACE,
             End,
         End,
@@ -119,7 +138,8 @@ Object *AvibeCreateMenuStrip(void)
     End;
 
     if (menustrip == NULL || newItem == NULL || openItem == NULL ||
-        saveItem == NULL || quitItem == NULL || undoItem == NULL ||
+        saveItem == NULL || saveAsItem == NULL || quitItem == NULL ||
+        undoItem == NULL ||
         redoItem == NULL || cutItem == NULL || copyItem == NULL ||
         pasteItem == NULL || selectAllItem == NULL ||
         lineNumbersItem == NULL || searchItem == NULL ||
