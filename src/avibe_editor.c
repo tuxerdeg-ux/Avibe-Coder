@@ -70,7 +70,7 @@ Object *AvibeEditorCreate(Object **editorOut, Object **lineNumbersOut)
         MUIA_TextEditor_Contents, "1",
         MUIA_TextEditor_FixedFont, TRUE,
         MUIA_TextEditor_ReadOnly, TRUE,
-        MUIA_TextEditor_Columns, 5,
+        MUIA_TextEditor_Columns, 7,
         MUIA_TextEditor_WrapMode, MUIV_TextEditor_WrapMode_NoWrap,
         MUIA_ShowMe, FALSE,
         MUIA_Weight, 0,

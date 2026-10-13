@@ -227,3 +227,10 @@ chronologisch mit Datum festgehalten.
   gezeichneten Stand und zeichnet nur bei Abweichung neu (`src/main.c`,
   `src/avibe_editor.c`, `inc/avibe_editor.h`).
 - Lokal nicht gebaut (keine AmigaOS-Toolchain); Pegasos2-Test steht aus.
+
+### Zeilennummern: Spaltenbreite
+
+- Bei der 6-MB-Datei (100.000 Zeilen) waren sechsstellige Nummern abgeschnitten
+  (`10000` statt `100000`), weil der Nummernstreifen nur 5 Zeichen breit war.
+  `MUIA_TextEditor_Columns` ist nur beim Erzeugen setzbar und steht jetzt auf 7
+  (bis 9.999.999 Zeilen). Pegasos2-Test steht aus.
