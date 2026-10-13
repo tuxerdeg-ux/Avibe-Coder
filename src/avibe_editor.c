@@ -14,7 +14,7 @@
 #include "avibe_editor.h"
 
 static struct MUI_CustomClass *AvibeTextEditorClass = NULL;
-static ULONG AvibeLineNumberCount = 0;
+static ULONG AvibeLineNumberCount = 1;
 
 DISPATCHER(AvibeTextEditorDispatcher)
 {
@@ -138,6 +138,8 @@ static BOOL AvibeEditorRenderVisibleLineNumbers(Object *editor,
                                                 Object *lineNumbers)
 {
     ULONG firstLine = 0;
+    ULONG firstOffset = 0;
+    ULONG lineHeight = 0;
     ULONG visibleLines = 0;
     ULONG remainingLines;
     ULONG digits = 1;
@@ -154,10 +156,15 @@ static BOOL AvibeEditorRenderVisibleLineNumbers(Object *editor,
         return FALSE;
 
     /* Keep the gutter MCC proportional to the viewport, not document size. */
-    get(editor, MUIA_TextEditor_Prop_First, &firstLine);
+    get(editor, MUIA_TextEditor_Prop_First, &firstOffset);
+    get(editor, MUIA_TextEditor_Prop_DeltaFactor, &lineHeight);
     get(editor, MUIA_TextEditor_Prop_Visible, &visibleLines);
-    if (visibleLines == 0 || firstLine >= AvibeLineNumberCount)
-        return FALSE;
+    if (visibleLines == 0 || lineHeight == 0)
+        return TRUE;
+
+    firstLine = firstOffset / lineHeight;
+    if (firstLine >= AvibeLineNumberCount)
+        firstLine = AvibeLineNumberCount - 1;
 
     remainingLines = AvibeLineNumberCount - firstLine;
     if (visibleLines > remainingLines)
@@ -191,22 +198,36 @@ static BOOL AvibeEditorRenderVisibleLineNumbers(Object *editor,
 
 BOOL AvibeEditorUpdateLineNumbers(Object *editor, Object *lineNumbers)
 {
-    ULONG lineCount;
-
     if (editor == NULL || lineNumbers == NULL)
         return FALSE;
 
-    lineCount = AvibeEditorGetLineCount(editor);
-    if (lineCount == 0)
-        return FALSE;
-
-    AvibeLineNumberCount = lineCount;
     return AvibeEditorRenderVisibleLineNumbers(editor, lineNumbers);
 }
 
 BOOL AvibeEditorScrollLineNumbers(Object *editor, Object *lineNumbers)
 {
     return AvibeEditorRenderVisibleLineNumbers(editor, lineNumbers);
+}
+
+BOOL AvibeEditorRefreshLineCount(Object *editor)
+{
+    STRPTR text;
+    STRPTR current;
+    ULONG lineCount = 1;
+
+    text = AvibeEditorExportText(editor);
+    if (text == NULL)
+        return FALSE;
+
+    for (current = text; *current != '\0'; current++)
+    {
+        if (*current == '\n')
+            lineCount++;
+    }
+
+    FreeVec(text);
+    AvibeLineNumberCount = lineCount;
+    return TRUE;
 }
 
 /* Exportiert einen eigenen, vom Aufrufer freizugebenden Textpuffer. */
@@ -221,14 +242,24 @@ STRPTR AvibeEditorExportText(Object *editor)
 /* Ersetzt den gesamten Dokumenttext. */
 BOOL AvibeEditorSetText(Object *editor, CONST_STRPTR text)
 {
+    CONST_STRPTR current;
+    ULONG lineCount = 1;
+
     if (editor == NULL)
         return FALSE;
 
     if (text == NULL)
         text = "";
 
+    for (current = text; *current != '\0'; current++)
+    {
+        if (*current == '\n')
+            lineCount++;
+    }
+
     set(editor, MUIA_TextEditor_Contents, text);
     set(editor, MUIA_TextEditor_HasChanged, FALSE);
+    AvibeLineNumberCount = lineCount;
     return TRUE;
 }
 

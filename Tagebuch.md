@@ -175,6 +175,18 @@ chronologisch mit Datum festgehalten.
   Der Pegasos2-Test mit der 6-MB-Datei steht noch aus. Zu pruefen sind
   Ein-/Ausblenden, Scrollsynchronisierung sowie Nummernaktualisierung bei
   Einfuegen, Loeschen, Laden und Neu.
+- Beim Pegasos2-Test meldete die Scrollsynchronisierung wiederholt einen
+  Aktualisierungsfehler; mit der 6-MB-Datei trat ausserdem ein Absturz auf.
+  Die Zeilenzahl wird jetzt beim Laden aus dem vorhandenen Eingabepuffer
+  ermittelt und nur nach Inhaltsaenderungen neu exportiert. Beim Scrollen
+  werden ausschliesslich die sichtbaren Nummern aktualisiert. Ein temporaer
+  leerer sichtbarer Bereich wird als noch nicht renderbar behandelt, nicht als
+  Fehler.
+- Ein weiterer Pegasos2-Test zeigte falsche Scrollnummern: `Prop_First` wurde
+  faelschlich als Zeilenindex statt als Pixeloffset verwendet. Die erste
+  sichtbare Zeile wird nun durch Division durch `Prop_DeltaFactor` (Zeilenhoehe)
+  berechnet. TextEditor.mcc liefert Positions-/Scrollwerte, bietet aber keinen
+  automatischen Nummernrand; dieser bleibt eine separate MCC-Ansicht.
 
 ### Projektbaum mit NListtree
 

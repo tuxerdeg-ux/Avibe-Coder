@@ -106,11 +106,15 @@ AmigaOS 4.1 erfolgreich ausgefuehrt.
   Der Streifen enthaelt nur Nummern fuer die gerade sichtbaren Editorzeilen,
   nicht fuer das ganze Dokument. So waechst der Aufwand nicht mit der
   Dokumentlaenge; Scrollen aktualisiert die sichtbare Auswahl.
-- Die Zeilenzahl wird aus dem exportierten Editorinhalt ermittelt, damit eine
-  abschliessende Leerzeile nach einem Zeilenumbruch ebenfalls eine eigene
-  Nummer erhaelt. `MUIA_TextEditor_Prop_Entries` und
-  `MUIA_TextEditor_Prop_First` dienen weiterhin zur Benachrichtigung und
-  Scrollposition; beide Attribute sind laut MCC-Dokumentation veraltet.
+- TextEditor.mcc stellt Zeilenpositionen und Scroll-Prop-Werte bereit, zeichnet
+  aber keine automatische Zeilennummernleiste. `MUIA_TextEditor_Prop_First`
+  ist ein Pixeloffset; fuer die erste sichtbare Zeile muss er durch
+  `MUIA_TextEditor_Prop_DeltaFactor` (Zeilenhoehe) geteilt werden.
+- Die Zeilenzahl wird beim Laden direkt aus dem bereits vorhandenen Textpuffer
+  ermittelt; nach Bearbeitungen wird sie aus dem Editorinhalt aktualisiert.
+  Dadurch wird beim Scrollen kein kompletter Dokumentexport mehr benoetigt.
+  Eine abschliessende Leerzeile nach einem Zeilenumbruch erhaelt eine eigene
+  Nummer.
 - Nach einem Absturz beim Aktivieren mit einer grossen Datei wurde der
   Nummernstreifen auf sichtbare Zeilen begrenzt. DEV- und PROD-Builds sind
   erfolgreich; der Pegasos2-Test mit der grossen Datei steht noch aus.

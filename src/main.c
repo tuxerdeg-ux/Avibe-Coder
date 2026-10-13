@@ -4,7 +4,6 @@
 #include <exec/exectags.h>
 #include <intuition/intuition.h>
 #include <intuition/iobsolete.h>
-#include <libraries/asl.h>
 #include <libraries/mui.h>
 #include <mui/TextEditor_mcc.h>
 
@@ -21,14 +20,9 @@
 #include "avibe_editor.h"
 #include "avibe_file.h"
 #include "avibe_menu.h"
+#include "avibe_req.h"
+#include "avibe_setup.h"
 #include "avibe_windows.h"
-
-/* OS4-Library-Basen und Interfaces */
-struct Library *IntuitionBase = NULL;
-struct IntuitionIFace *IIntuition = NULL;
-
-struct Library *MUIMasterBase = NULL;
-struct MUIMasterIFace *IMUIMaster = NULL;
 
 #ifdef AVIBE_DEV
 static struct Library *DOSLogBase = NULL;
@@ -358,149 +352,22 @@ static BOOL AvibeChooseFile(struct AvibeFileSelector *selector,
                             BOOL save,
                             CONST_STRPTR initialPath, STRPTR *selectedPath)
 {
-    struct FileRequester *fileRequester;
-    struct Window *rawWindow = NULL;
-    APTR requester;
-    STRPTR initialFile = "";
-    STRPTR initialDrawer = NULL;
-    STRPTR path = NULL;
-    ULONG drawerLength = 0;
-    ULONG fileLength;
-    ULONG pathLength;
     BOOL accepted;
 
     if (save)
         AVIBE_LOG("Dateiauswahl: MUI/ASL-Speichern-Requester wird geoeffnet\n");
     else
         AVIBE_LOG("Dateiauswahl: MUI/ASL-Oeffnen-Requester wird geoeffnet\n");
-    *selectedPath = NULL;
-    if (!GetAttr(MUIA_Window_Window, selector->parentWindow,
-                 (ULONG *)(void *)&rawWindow) || rawWindow == NULL)
-    {
-        AvibeShowMessage(selector->app, selector->parentWindow,
-                         "Dateiauswahl",
-                         "Das Anwendungsfenster ist nicht verfuegbar.");
-        AVIBE_LOG("Dateiauswahl: Hauptfenster nicht verfuegbar\n");
-        return FALSE;
-    }
 
-    if (initialPath != NULL)
-    {
-        ULONG length = (ULONG)strlen(initialPath);
-        ULONG index = length;
-
-        while (index != 0)
-        {
-            char separator = initialPath[index - 1];
-
-            if (separator == ':' || separator == '/')
-            {
-                drawerLength = index;
-                initialFile = (STRPTR)(initialPath + index);
-                break;
-            }
-            --index;
-        }
-
-        if (drawerLength == 0)
-            initialFile = (STRPTR)initialPath;
-        else
-        {
-            initialDrawer = (STRPTR)AllocVecTags(drawerLength + 1,
-                                                 AVT_Type, MEMF_PRIVATE,
-                                                 TAG_DONE);
-            if (initialDrawer == NULL)
-            {
-                AvibeShowMessage(selector->app, selector->parentWindow,
-                                 "Dateiauswahl",
-                                 "Nicht genug Speicher fuer den Dateipfad.");
-                return FALSE;
-            }
-
-            CopyMem(initialPath, initialDrawer, drawerLength);
-            initialDrawer[drawerLength] = '\0';
-        }
-    }
-
-    requester = MUI_AllocAslRequestTags(ASL_FileRequest,
-        ASLFR_PrivateIDCMP, TRUE,
-        TAG_DONE);
-    if (requester == NULL)
-    {
-        if (initialDrawer != NULL)
-            FreeVec(initialDrawer);
-        AvibeShowMessage(selector->app, selector->parentWindow,
-                         "Dateiauswahl",
-                         "Der Dateiauswahldialog konnte nicht erstellt werden.");
-        AVIBE_LOG("Dateiauswahl: MUI/ASL-Requester konnte nicht erstellt werden\n");
-        return FALSE;
-    }
-
-    set(selector->parentWindow, MUIA_Window_Sleep, TRUE);
-    accepted = MUI_AslRequestTags(requester,
-        ASLFR_Window, rawWindow,
-        ASLFR_TitleText, save ? "Datei speichern" : "Datei oeffnen",
-        ASLFR_DoSaveMode, save,
-        ASLFR_InitialFile, initialFile,
-        ASLFR_InitialDrawer,
-        initialDrawer == NULL ? (STRPTR)"" : initialDrawer,
-        ASLFR_RejectIcons, TRUE,
-        TAG_DONE);
-    set(selector->parentWindow, MUIA_Window_Sleep, FALSE);
-    AVIBE_LOG("Dateiauswahl: Hauptfenster nach Requester aufgeweckt\n");
+    accepted = AvibeRequestFile(selector->app, selector->parentWindow, save,
+                                initialPath, selectedPath);
     if (accepted)
+    {
         AVIBE_LOG("Dateiauswahl: MUI/ASL-Requester bestaetigt\n");
+        AvibeLogText("Dateiauswahl: gewaehlter Pfad: ", *selectedPath);
+    }
     else
         AVIBE_LOG("Dateiauswahl: MUI/ASL-Requester abgebrochen\n");
-    if (accepted)
-    {
-        fileRequester = (struct FileRequester *)requester;
-        if (fileRequester->fr_File == NULL ||
-            fileRequester->fr_File[0] == '\0')
-        {
-            accepted = FALSE;
-            AVIBE_LOG("Dateiauswahl: bestaetigt, aber Dateiname leer\n");
-        }
-        else
-        {
-            ULONG drawerSize = fileRequester->fr_Drawer == NULL
-                ? 0 : (ULONG)strlen(fileRequester->fr_Drawer);
-            fileLength = (ULONG)strlen(fileRequester->fr_File);
-            pathLength = drawerSize + fileLength + 2;
-            path = (STRPTR)AllocVecTags(pathLength, AVT_Type, MEMF_PRIVATE,
-                                        TAG_DONE);
-            if (path == NULL)
-            {
-                AvibeShowMessage(selector->app, selector->parentWindow,
-                                 "Dateiauswahl",
-                                 "Nicht genug Speicher fuer den Dateipfad.");
-                accepted = FALSE;
-                AVIBE_LOG("Dateiauswahl: Speicher fuer Pfad fehlgeschlagen\n");
-            }
-            else
-            {
-                ULONG offset = 0;
-
-                if (drawerSize != 0)
-                {
-                    CopyMem(fileRequester->fr_Drawer, path, drawerSize);
-                    offset = drawerSize;
-                    if (path[offset - 1] != ':' && path[offset - 1] != '/')
-                        path[offset++] = '/';
-                }
-                CopyMem(fileRequester->fr_File, path + offset, fileLength);
-                path[offset + fileLength] = '\0';
-                *selectedPath = path;
-                AvibeLogText("Dateiauswahl: gewaehlter Pfad: ", path);
-            }
-        }
-    }
-
-    AVIBE_LOG("Dateiauswahl: Requester wird freigegeben\n");
-    MUI_FreeAslRequest(requester);
-    AVIBE_LOG("Dateiauswahl: Requester freigegeben\n");
-    if (initialDrawer != NULL)
-        FreeVec(initialDrawer);
     return accepted;
 }
 
@@ -714,6 +581,8 @@ int main(void)
     ULONG lastMatchSearchFlags = 0;
     char lastSearch[121] = "";
     ULONG sigs = 0;
+    LONG pendingReturnID = 0;
+    BOOL hasPendingReturnID = FALSE;
     STRPTR documentPath = NULL;
     BOOL running = TRUE;
     int result = 20;
@@ -723,41 +592,32 @@ int main(void)
 #endif
     AVIBE_LOG("Avibe Coder gestartet\n");
 
-    /* Intuition-Library und Interface initialisieren. */
-    IntuitionBase = OpenLibrary("intuition.library", 0);
-    if (IntuitionBase == NULL)
+    /* Betriebssystem-Libraries und Interfaces initialisieren. */
     {
-        AVIBE_LOG("FEHLER: intuition.library konnte nicht geoeffnet werden\n");
-        goto cleanup;
-    }
-    AVIBE_LOG("intuition.library geoeffnet\n");
+        enum AvibeSetupError setupError = AvibeSetupOpen();
 
-    IIntuition = (struct IntuitionIFace *)
-        GetInterface(IntuitionBase, "main", 1, NULL);
-    if (IIntuition == NULL)
-    {
-        AVIBE_LOG("FEHLER: Intuition-Interface fehlt\n");
-        goto cleanup;
+        switch (setupError)
+        {
+            case AVIBE_SETUP_OK:
+                AVIBE_LOG("intuition.library, muimaster.library und "
+                          "Interfaces bereit\n");
+                break;
+            case AVIBE_SETUP_INTUITION_LIBRARY:
+                AVIBE_LOG("FEHLER: intuition.library konnte nicht "
+                          "geoeffnet werden\n");
+                goto cleanup;
+            case AVIBE_SETUP_INTUITION_INTERFACE:
+                AVIBE_LOG("FEHLER: Intuition-Interface fehlt\n");
+                goto cleanup;
+            case AVIBE_SETUP_MUI_LIBRARY:
+                AVIBE_LOG("FEHLER: muimaster.library konnte nicht "
+                          "geoeffnet werden\n");
+                goto cleanup;
+            case AVIBE_SETUP_MUI_INTERFACE:
+                AVIBE_LOG("FEHLER: MUI-Interface fehlt\n");
+                goto cleanup;
+        }
     }
-    AVIBE_LOG("Intuition-Interface bereit\n");
-
-    /* MUI-Library und Interface initialisieren. */
-    MUIMasterBase = OpenLibrary(MUIMASTER_NAME, MUIMASTER_VMIN);
-    if (MUIMasterBase == NULL)
-    {
-        AVIBE_LOG("FEHLER: muimaster.library konnte nicht geoeffnet werden\n");
-        goto cleanup;
-    }
-    AVIBE_LOG("muimaster.library geoeffnet\n");
-
-    IMUIMaster = (struct MUIMasterIFace *)
-        GetInterface(MUIMasterBase, "main", 1, NULL);
-    if (IMUIMaster == NULL)
-    {
-        AVIBE_LOG("FEHLER: MUI-Interface fehlt\n");
-        goto cleanup;
-    }
-    AVIBE_LOG("MUI-Interface bereit\n");
 
     if (!AvibeEditorInit())
     {
@@ -919,9 +779,6 @@ int main(void)
                   MUIA_Menuitem_Checked, MUIV_EveryTime,
                   app, 2, MUIM_Application_ReturnID,
                   AVIBE_MENU_TOGGLE_LINE_NUMBERS);
-        IDoMethod(editor, MUIM_Notify, MUIA_TextEditor_Prop_Entries,
-                  MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
-                  AVIBE_MENU_REFRESH_LINE_NUMBERS);
         IDoMethod(editor, MUIM_Notify, MUIA_TextEditor_Prop_First,
                   MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
                   AVIBE_MENU_SCROLL_LINE_NUMBERS);
@@ -960,7 +817,15 @@ int main(void)
 
     while (running)
     {
-        LONG returnID = (LONG)IDoMethod(app, MUIM_Application_NewInput,
+        LONG returnID;
+
+        if (hasPendingReturnID)
+        {
+            returnID = pendingReturnID;
+            hasPendingReturnID = FALSE;
+        }
+        else
+            returnID = (LONG)IDoMethod(app, MUIM_Application_NewInput,
                                        (APTR)&sigs);
 
         switch (returnID)
@@ -975,6 +840,15 @@ int main(void)
                 searchMatchSelected = FALSE;
                 AvibeOpenDocument(&fileSelector, editor, lineNumbers,
                                   &documentPath);
+                returnID = (LONG)IDoMethod(app, MUIM_Application_NewInput,
+                                            (APTR)&sigs);
+                if (returnID == AVIBE_MENU_OPEN)
+                    AVIBE_LOG("MUI: doppelter Oeffnen-Auftrag verworfen\n");
+                else if (returnID != 0)
+                {
+                    pendingReturnID = returnID;
+                    hasPendingReturnID = TRUE;
+                }
                 break;
 
             case AVIBE_MENU_SAVE:
@@ -1085,6 +959,22 @@ int main(void)
 
             case AVIBE_MENU_EDITOR_CHANGED:
                 searchMatchSelected = FALSE;
+                if (!AvibeEditorRefreshLineCount(editor))
+                {
+                    AvibeShowMessage(app, wnd, "Zeilennummern",
+                                     "Die Zeilenzahl konnte nicht ermittelt werden.");
+                    break;
+                }
+                {
+                    ULONG visible = FALSE;
+
+                    get(lineNumbers, MUIA_ShowMe, &visible);
+                    if (visible &&
+                        !AvibeEditorUpdateLineNumbers(editor, lineNumbers))
+                        AvibeShowMessage(
+                            app, wnd, "Zeilennummern",
+                            "Die Zeilennummern konnten nicht aktualisiert werden.");
+                }
                 break;
 
             case AVIBE_MENU_TOGGLE_LINE_NUMBERS:
@@ -1130,11 +1020,28 @@ int main(void)
                 ULONG visible = FALSE;
 
                 get(lineNumbers, MUIA_ShowMe, &visible);
-                if (visible &&
-                    !AvibeEditorScrollLineNumbers(editor, lineNumbers))
-                    AvibeShowMessage(app, wnd, "Zeilennummern",
-                                     "Die sichtbaren Zeilennummern konnten "
-                                     "nicht aktualisiert werden.");
+                if (visible)
+                {
+                    ULONG firstOffset = 0;
+                    ULONG lineHeight = 0;
+                    ULONG firstLine = 0;
+
+                    get(editor, MUIA_TextEditor_Prop_First, &firstOffset);
+                    get(editor, MUIA_TextEditor_Prop_DeltaFactor, &lineHeight);
+                    if (lineHeight != 0)
+                        firstLine = firstOffset / lineHeight;
+#ifdef AVIBE_DEV
+                    AvibeLogEvent("Zeilenleiste Pixeloffset", firstOffset);
+                    AvibeLogEvent("Zeilenleiste Zeilenhoehe", lineHeight);
+                    AvibeLogEvent("Zeilenleiste erste Zeile (0-basiert)",
+                                  firstLine);
+#endif
+                    if (!AvibeEditorScrollLineNumbers(editor, lineNumbers))
+                        AvibeShowMessage(
+                            app, wnd, "Zeilennummern",
+                            "Die sichtbaren Zeilennummern konnten "
+                            "nicht aktualisiert werden.");
+                }
                 break;
             }
 
@@ -1147,7 +1054,7 @@ int main(void)
                 break;
         }
 
-        if (sigs != 0)
+        if (sigs != 0 && !hasPendingReturnID)
         {
             sigs = Wait(sigs | SIGBREAKF_CTRL_C);
 
@@ -1186,29 +1093,7 @@ cleanup:
         result = 20;
     }
 
-    if (IMUIMaster != NULL)
-    {
-        DropInterface((struct Interface *)IMUIMaster);
-        IMUIMaster = NULL;
-    }
-
-    if (MUIMasterBase != NULL)
-    {
-        CloseLibrary(MUIMasterBase);
-        MUIMasterBase = NULL;
-    }
-
-    if (IIntuition != NULL)
-    {
-        DropInterface((struct Interface *)IIntuition);
-        IIntuition = NULL;
-    }
-
-    if (IntuitionBase != NULL)
-    {
-        CloseLibrary(IntuitionBase);
-        IntuitionBase = NULL;
-    }
+    AvibeSetupClose();
 
     AVIBE_LOG("Avibe Coder beendet\n");
 #ifdef AVIBE_DEV

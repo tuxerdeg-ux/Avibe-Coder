@@ -10,6 +10,7 @@ BOOL AvibeEditorShutdown(void);
 Object *AvibeEditorCreate(Object **editorOut, Object **lineNumbersOut);
 BOOL AvibeEditorUpdateLineNumbers(Object *editor, Object *lineNumbers);
 BOOL AvibeEditorScrollLineNumbers(Object *editor, Object *lineNumbers);
+BOOL AvibeEditorRefreshLineCount(Object *editor);
 
 /* Exportpuffer des Dokumenttexts mit FreeVec freigeben. */
 STRPTR AvibeEditorExportText(Object *editor);
