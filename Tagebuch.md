@@ -270,11 +270,14 @@ chronologisch mit Datum festgehalten.
   Ctrl-C) wird jetzt `AvibeConfirmQuit()` in `src/main.c` verwendet:
   - Dokument geaendert: "Sollen die Aenderungen gespeichert werden?" mit
     `Ja`, `Nein` und `Abbrechen`. `Ja` speichert (bei einem Dokument ohne Pfad
-    ueber den Speichern-Dialog) und beendet das Programm; wird der Dialog
-    abgebrochen oder das Speichern schlaegt fehl, bleibt das Programm offen.
+    ueber den Speichern-Dialog) und fuehrt danach ebenfalls zur
+    Beenden-Nachfrage; wird der Dialog abgebrochen oder das Speichern
+    schlaegt fehl, bleibt das Programm offen.
     `Nein` fuehrt zur Beenden-Nachfrage. `Abbrechen` bleibt im Programm.
   - Dokument unveraendert: direkt die Beenden-Nachfrage
     ("Soll Avibe Coder beendet werden?" mit `Beenden` und `Abbrechen`).
 - `Neu` und `Oeffnen...` verwenden weiterhin `AvibeConfirmReplace()`
   (Speichern / Verwerfen / Abbrechen).
 - Lokal nicht gebaut; Pegasos2-Test steht aus.
+- Die Anzeige des Dateizustands (Statuszeile "Geaendert"/"Unveraendert" und
+  Fenstertitel mit `*`) war bereits mit dem Commit `adbf501` vorhanden.

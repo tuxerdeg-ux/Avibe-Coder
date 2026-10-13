@@ -471,7 +471,8 @@ static BOOL AvibeConfirmReplace(struct AvibeFileSelector *selector,
 /*
  * Abfrage beim Beenden des Programms:
  * - Dokument geaendert: "Speichern?" Ja -> Speichern (bei neuem Dokument mit
- *   Dateidialog), danach beenden; Nein -> Beenden-Nachfrage; Abbrechen bleibt.
+ *   Dateidialog), danach Beenden-Nachfrage; Nein -> Beenden-Nachfrage;
+ *   Abbrechen bleibt.
  * - Dokument unveraendert: Beenden-Nachfrage.
  * Liefert TRUE, wenn das Programm beendet werden soll.
  */
@@ -490,8 +491,12 @@ static BOOL AvibeConfirmQuit(struct AvibeFileSelector *selector,
                              "Sollen die Aenderungen gespeichert werden?");
         AvibeLogEvent("Beenden: MUI-Antwort", (ULONG)choice);
         if (choice == 1)
-            return AvibeSaveDocument(selector, editor, documentPath, FALSE);
-        if (choice != 2)
+        {
+            /* Nach dem Speichern folgt ebenfalls die Beenden-Nachfrage. */
+            if (!AvibeSaveDocument(selector, editor, documentPath, FALSE))
+                return FALSE;
+        }
+        else if (choice != 2)
             return FALSE;
     }
     else
