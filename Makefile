@@ -1,7 +1,8 @@
 CC := ppc-amigaos-gcc
 SDK_LIBDIR := /usr/local/amiga/ppc-amigaos/SDK/newlib/lib
 SRC := src/main.c src/avibe_menu.c src/avibe_windows.c src/avibe_editor.c \
-	src/avibe_file.c src/avibe_req.c src/avibe_setup.c
+	src/avibe_file.c src/avibe_req.c src/avibe_setup.c src/avibe_document.c \
+	src/avibe_search.c src/avibe_ui_state.c src/avibe_debounce.c
 TARGET := Avibe_Coder
 CFLAGS := -Wall -Wextra -O2 -Iinc
 LDFLAGS := -L$(SDK_LIBDIR) -lauto

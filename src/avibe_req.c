@@ -13,6 +13,7 @@
 #include <string.h>
 
 #include "avibe_req.h"
+#include "avibe_log.h"
 
 static void AvibeRequestShowError(Object *app, Object *parentWindow,
                                   CONST_STRPTR message)
@@ -100,6 +101,7 @@ BOOL AvibeRequestFile(Object *app, Object *parentWindow, BOOL save,
         return FALSE;
     }
 
+    AVIBE_LOG("REQ: ASL-Dialog blockiert, warte auf Auswahl (SleepWindow)\n");
     accepted = MUI_AslRequestTags(requester,
         ASLFR_Window, rawWindow,
         ASLFR_SleepWindow, TRUE,
@@ -112,6 +114,8 @@ BOOL AvibeRequestFile(Object *app, Object *parentWindow, BOOL save,
         initialDrawer == NULL ? (STRPTR)"" : initialDrawer,
         ASLFR_RejectIcons, TRUE,
         TAG_DONE);
+    AVIBE_LOG("REQ: ASL-Dialog zurueckgekehrt, Hauptfenster aufgeweckt\n");
+    AvibeLogEvent("REQ: accepted", (ULONG)accepted);
 
     if (accepted)
     {
@@ -153,7 +157,9 @@ BOOL AvibeRequestFile(Object *app, Object *parentWindow, BOOL save,
         }
     }
 
+    AVIBE_LOG("REQ: ASL-Requester wird freigegeben\n");
     MUI_FreeAslRequest(requester);
+    AVIBE_LOG("REQ: ASL-Requester freigegeben, Funktion kehrt zurueck\n");
     if (initialDrawer != NULL)
         FreeVec(initialDrawer);
 

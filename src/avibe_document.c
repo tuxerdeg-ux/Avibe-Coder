@@ -12,6 +12,7 @@
 #include "avibe_document.h"
 #include "avibe_editor.h"
 #include "avibe_file.h"
+#include "avibe_log.h"
 #include "avibe_req.h"
 #include "avibe_ui_state.h"
 
@@ -46,22 +47,37 @@ BOOL AvibeDocumentSave(const struct AvibeDocumentContext *context,
     LONG dosError = 0;
     BOOL usingNewPath = FALSE;
 
+    AVIBE_LOG("SAVE: enter\n");
+    AvibeLogEvent("SAVE: forceDialog", (ULONG)forceDialog);
+
     if (context == NULL || context->app == NULL || context->parentWindow == NULL ||
         context->editor == NULL || documentPath == NULL)
+    {
+        AVIBE_LOG("SAVE: ungueltiger Kontext\n");
         return FALSE;
+    }
 
     targetPath = *documentPath;
     if (targetPath == NULL || forceDialog)
     {
+        AVIBE_LOG("SAVE: Dateidialog oeffnet sich (blockierend)\n");
         if (!AvibeDocumentChooseFile(context, TRUE, *documentPath, &selectedPath))
+        {
+            AVIBE_LOG("SAVE: Dateidialog abgebrochen oder fehlgeschlagen\n");
             return FALSE;
+        }
+        AVIBE_LOG("SAVE: Dateidialog zurueck, Pfad gewaehlt\n");
         targetPath = selectedPath;
         usingNewPath = TRUE;
     }
+    else
+        AVIBE_LOG("SAVE: kein Dialog, vorhandener Pfad wird verwendet\n");
 
+    AVIBE_LOG("SAVE: Text wird exportiert\n");
     text = AvibeEditorExportText(context->editor);
     if (text == NULL)
     {
+        AVIBE_LOG("SAVE: FEHLER Text-Export lieferte NULL\n");
         AvibeUiShowMessage(context->app, context->parentWindow,
                            "Datei speichern",
                            "Der Dokumenttext konnte nicht exportiert werden.");
@@ -70,8 +86,10 @@ BOOL AvibeDocumentSave(const struct AvibeDocumentContext *context,
         return FALSE;
     }
 
+    AVIBE_LOG("SAVE: AvibeFileWrite startet\n");
     if (!AvibeFileWrite(targetPath, text, &dosError))
     {
+        AvibeLogEvent("SAVE: FEHLER Schreiben, DOS-Fehler", (ULONG)dosError);
         AvibeUiShowFileError(context->app, context->parentWindow,
                              "Die Datei konnte nicht gespeichert werden.",
                              targetPath, dosError);
@@ -80,16 +98,19 @@ BOOL AvibeDocumentSave(const struct AvibeDocumentContext *context,
             FreeVec(selectedPath);
         return FALSE;
     }
+    AVIBE_LOG("SAVE: AvibeFileWrite fertig\n");
     FreeVec(text);
 
     if (usingNewPath)
     {
         replacedPath = *documentPath;
         *documentPath = selectedPath;
+        AVIBE_LOG("SAVE: neuer Dokumentpfad uebernommen\n");
     }
     AvibeEditorMarkSaved(context->editor);
     if (replacedPath != NULL)
         FreeVec(replacedPath);
+    AVIBE_LOG("SAVE: erfolgreich abgeschlossen\n");
     return TRUE;
 }
 

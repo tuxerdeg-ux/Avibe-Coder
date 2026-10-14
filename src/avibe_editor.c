@@ -1,6 +1,8 @@
 #define __USE_INLINE__
 
 #include <exec/types.h>
+#include <exec/memory.h>
+#include <string.h>
 #include <intuition/intuition.h>
 #include <libraries/mui.h>
 #include <mui/TextEditor_mcc.h>
@@ -12,9 +14,171 @@
 #include <SDI_hook.h>
 
 #include "avibe_editor.h"
+#include "avibe_log.h"
 
 static struct MUI_CustomClass *AvibeTextEditorClass = NULL;
 static ULONG AvibeLineNumberCount = 1;
+static BOOL AvibeLineNumberCountDirty = FALSE;
+
+/*
+ * Effizienter Plain-Text-Export-Hook.
+ *
+ * Hintergrund: Der in TextEditor.mcc eingebaute Export-Hook (ExportHook.c)
+ * vergroessert seinen Sammelpuffer pro Zeile nur um wenige Bytes und kopiert
+ * dabei per memcpy den GESAMTEN bisherigen Puffer um. Bei sehr vielen Zeilen
+ * (100.000+) ist das quadratisch (O(n^2)): Der Aufruf MUIM_TextEditor_ExportText
+ * scheint dann zu "haengen". MUIA_TextEditor_ExportHook akzeptiert laut
+ * GetSetAttrs.c (default-Zweig) aber einen eigenen Hook. Dieser Hook sammelt den
+ * reinen Text mit geometrischem Pufferwachstum (Verdopplung) und ist damit O(n).
+ *
+ * Der Hook wird pro Zeile mit einem ExportMessage aufgerufen (CallHookPkt mit
+ * NULL als Objekt). UserData traegt unseren Pufferzustand zwischen den Aufrufen.
+ * emsg->Contents enthaelt die Zeile, emsg->Length deren Laenge inkl. '\n'; beim
+ * letzten Zeilenaufruf hat der MCC das abschliessende '\n' bereits abgezogen.
+ */
+struct AvibeExportBuffer
+{
+    STRPTR data;      /* gesammelter Text (NUL-terminiert nach letzter Zeile) */
+    ULONG size;       /* allozierte Groesse von data */
+    ULONG used;       /* belegte Bytes in data */
+    ULONG count;      /* Anzahl bislang verarbeiteter Zeilen (DEV-Diagnose) */
+    BOOL failed;      /* Allokationsfehler waehrend des Exports */
+};
+
+/*
+ * Kompatible Nachbildung der (privaten) ExportMessage des MCC. Damit die
+ * Offsets exakt uebereinstimmen, wird dieselbe 2-Byte-Packung verwendet, die
+ * auch der oeffentliche Header (mui/TextEditor_mcc.h) fuer PPC/GNUC setzt.
+ * Die privaten Styles/Colors-Felder sind fuer den reinen Text-Export
+ * unerheblich und werden als undurchsichtige Zeiger (APTR) nachgebildet.
+ * Verifizierte Offsets: UserData=0, Contents=4, Length=8, Last=38,
+ * failure=44, sizeof=46.
+ */
+#pragma pack(2)
+struct AvibeExportMessage
+{
+    APTR UserData;
+    CONST_STRPTR Contents;
+    ULONG Length;
+    ULONG SkipFront;   /* ungenutzt beim Ganztextexport */
+    ULONG SkipBack;    /* ungenutzt beim Ganztextexport */
+    APTR Styles;       /* privat im MCC, hier nicht ausgewertet */
+    APTR Colors;       /* privat im MCC, hier nicht ausgewertet */
+    BOOL Highlight;
+    UWORD Flow;
+    UWORD Separator;
+    LONG ExportWrap;
+    BOOL Last;
+    APTR data;
+    BOOL failure;
+};
+#pragma pack()
+
+#define AVIBE_EXPORT_INITIAL_SIZE 8192UL
+
+/*
+ * AllocVec/FreeVec sind in der OS4-Exec als DEPRECATED markiert, bleiben aber
+ * die Hooks kompatiblen Allokatoren (der MCC gibt den Puffer per FreeVec
+ * frei). Die Warnungen werden deshalb lokal unterdrueckt.
+ */
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+
+HOOKPROTONHNO(AvibeExportTextHook, STRPTR, struct AvibeExportMessage *emsg)
+{
+    struct AvibeExportBuffer *buf = (struct AvibeExportBuffer *)emsg->UserData;
+    ULONG length;
+    ULONG needed;
+
+    /* Erster Aufruf: Pufferzustand anlegen. */
+    if (buf == NULL)
+    {
+        buf = (struct AvibeExportBuffer *)AllocVec(sizeof(*buf), MEMF_ANY);
+        if (buf == NULL)
+            return NULL;
+
+        buf->data = (STRPTR)AllocVec(AVIBE_EXPORT_INITIAL_SIZE, MEMF_ANY);
+        if (buf->data == NULL)
+        {
+            FreeVec(buf);
+            return NULL;
+        }
+        buf->size = AVIBE_EXPORT_INITIAL_SIZE;
+        buf->used = 0;
+        buf->count = 0;
+        buf->failed = FALSE;
+    }
+
+    buf->count++;
+#ifdef AVIBE_DEV
+    /* Fortschritt protokollieren: belegt, dass der Hook laeuft und wie weit. */
+    if (buf->count == 1 || (buf->count % 20000) == 0)
+        AvibeLogEvent("EXPORT-HOOK: Zeile verarbeitet", buf->count);
+    if (buf->count == 1)
+    {
+        /* Diagnose: gemeldete Laenge der ersten Zeile (sollte 60 sein). */
+        AvibeLogEvent("EXPORT-HOOK: gemeldete Laenge Zeile 1", emsg->Length);
+        AvibeLogEvent("EXPORT-HOOK: Last-Flag Zeile 1", (ULONG)emsg->Last);
+    }
+#endif
+
+    /*
+     * Die Laenge NICHT blind aus emsg->Length uebernehmen: Ein falscher
+     * Struktur-Offset (Packung) wuerde hier Muell liefern und dazu fuehren,
+     * dass (fast) nichts kopiert wird. Stattdessen die Zeilenlaenge robust
+     * selbst bestimmen: Contents zeigt auf gueltigen, NUL-terminierten Text.
+     * So sind wir voellig unabhaengig vom emsg->Length-Offset.
+     */
+    length = 0;
+    while (emsg->Contents[length] != '\0' &&
+           emsg->Contents[length] != '\n')
+    {
+        length++;
+    }
+    /* Zeilenumbruch der Zeile mituebernehmen, sofern vorhanden. */
+    if (emsg->Contents[length] == '\n')
+        length++;
+
+    /* Platz fuer diese Zeile inkl. abschliessendem NUL sicherstellen. */
+    needed = buf->used + length + 1;
+    if (needed > buf->size)
+    {
+        ULONG newSize = buf->size;
+        STRPTR newData;
+
+        /* Geometrisch wachsen (Verdopplung) statt klein linear. */
+        while (newSize < needed)
+            newSize *= 2;
+
+        newData = (STRPTR)AllocVec(newSize, MEMF_ANY);
+        if (newData == NULL)
+        {
+            buf->failed = TRUE;
+            return NULL;
+        }
+        CopyMem(buf->data, newData, buf->used);
+        FreeVec(buf->data);
+        buf->data = newData;
+        buf->size = newSize;
+    }
+
+    /* Zeile anhaengen (Laenge inkl. '\n', beim letzten Zeilenaufruf ohne). */
+    CopyMem((APTR)emsg->Contents, buf->data + buf->used, length);
+    buf->used += length;
+
+    /*
+     * IMMER den State (buf) zurueckgeben, NICHT den Textpuffer. Der Offset
+     * von emsg->Last ist nicht zuverlaessig (private MCC-Struktur): Wuerde der
+     * Hook den Textpuffer zum falsch ermittelten Zeitpunkt zurueckgeben, gaebe
+     * es Datenverlust (genau der 3-Byte-Bug). Die Finalisierung - NUL-Terminator
+     * setzen und den Textpuffer aus dem State herausloesen - erledigt deshalb
+     * AvibeEditorExportText nach dem Durchlauf ueber alle Zeilen.
+     */
+    return (STRPTR)buf;
+}
+MakeHook(AvibeExportTextHookStatic, AvibeExportTextHook);
+
+#pragma GCC diagnostic pop
 
 /* Zuletzt gezeichneter Zustand des Nummernstreifens (fuer Abgleich). */
 static BOOL AvibeGutterValid = FALSE;
@@ -93,7 +257,7 @@ Object *AvibeEditorCreate(Object **editorOut, Object **lineNumbersOut)
         MUIA_TextEditor_Contents, "",
         MUIA_TextEditor_FixedFont, TRUE,
         MUIA_TextEditor_ImportHook, MUIV_TextEditor_ImportHook_Plain,
-        MUIA_TextEditor_ExportHook, MUIV_TextEditor_ExportHook_Plain,
+        MUIA_TextEditor_ExportHook, &AvibeExportTextHookStatic,
         MUIA_TextEditor_WrapMode, MUIV_TextEditor_WrapMode_NoWrap,
         MUIA_TextEditor_Slider, verticalSlider,
         MUIA_Weight, 100,
@@ -228,11 +392,17 @@ BOOL AvibeEditorUpdateLineNumbers(Object *editor, Object *lineNumbers)
     if (editor == NULL || lineNumbers == NULL)
         return FALSE;
 
+    if (!AvibeEditorRefreshLineCount(editor))
+        return FALSE;
+
     return AvibeEditorRenderVisibleLineNumbers(editor, lineNumbers);
 }
 
 BOOL AvibeEditorScrollLineNumbers(Object *editor, Object *lineNumbers)
 {
+    if (editor == NULL || lineNumbers == NULL)
+        return FALSE;
+
     return AvibeEditorRenderVisibleLineNumbers(editor, lineNumbers);
 }
 
@@ -267,11 +437,19 @@ BOOL AvibeEditorSyncLineNumbers(Object *editor, Object *lineNumbers)
     return AvibeEditorRenderVisibleLineNumbers(editor, lineNumbers);
 }
 
+void AvibeEditorMarkLineCountDirty(void)
+{
+    AvibeLineNumberCountDirty = TRUE;
+}
+
 BOOL AvibeEditorRefreshLineCount(Object *editor)
 {
     STRPTR text;
     STRPTR current;
     ULONG lineCount = 1;
+
+    if (!AvibeLineNumberCountDirty)
+        return TRUE;
 
     text = AvibeEditorExportText(editor);
     if (text == NULL)
@@ -285,16 +463,82 @@ BOOL AvibeEditorRefreshLineCount(Object *editor)
 
     FreeVec(text);
     AvibeLineNumberCount = lineCount;
+    AvibeLineNumberCountDirty = FALSE;
     return TRUE;
 }
 
 /* Exportiert einen eigenen, vom Aufrufer freizugebenden Textpuffer. */
 STRPTR AvibeEditorExportText(Object *editor)
 {
+    STRPTR text;
+
     if (editor == NULL)
         return NULL;
 
-    return (STRPTR)DoMethod(editor, MUIM_TextEditor_ExportText);
+#ifdef AVIBE_DEV
+    /*
+     * Diagnose vor dem eigentlichen Export: Zeilenanzahl (ohne Export, via
+     * Prop_Entries) und freier RAM. Das frueher hier verwendete StackSwap auf
+     * einen doppelten Stack half nicht und wurde entfernt - der eigene
+     * O(n)-Export-Hook (siehe oben) loest das eigentliche Problem.
+     */
+    {
+        ULONG entries = 0;
+        ULONG freeMem = 0;
+        ULONG largestMem = 0;
+
+        get(editor, MUIA_TextEditor_Prop_Entries, &entries);
+        freeMem = AvailMem(MEMF_ANY);
+        largestMem = AvailMem(MEMF_ANY | MEMF_LARGEST);
+        AvibeLogEvent("EXPORT: Zeilen im Editor", entries);
+        AvibeLogEvent("EXPORT: freier RAM (Bytes)", freeMem);
+        AvibeLogEvent("EXPORT: groesster freier Block (Bytes)", largestMem);
+    }
+    AVIBE_LOG("EXPORT: MUIM_TextEditor_ExportText wird aufgerufen\n");
+#endif
+
+    text = (STRPTR)DoMethod(editor, MUIM_TextEditor_ExportText);
+
+#ifdef AVIBE_DEV
+    if (text == NULL)
+        AVIBE_LOG("EXPORT: FEHLER Aufruf lieferte NULL\n");
+#endif
+
+    /*
+     * Der eigene Hook gibt durchgehend den State (struct AvibeExportBuffer *)
+     * zurueck, nie vorab den Textpuffer. Hier den State finalisieren:
+     * NUL-Terminator setzen, den Textpuffer herausloesen und den State freigeben.
+     * So ist das Ergebnis unabhaengig von jedem emsg->Last-Offset-Fehler.
+     */
+    if (text != NULL)
+    {
+        struct AvibeExportBuffer *state = (struct AvibeExportBuffer *)text;
+
+        if (state->failed)
+        {
+            /* Allokationsfehler waehrend des Exports: aufraeumen, Fehler melden. */
+            FreeVec(state->data);
+            FreeVec(state);
+#ifdef AVIBE_DEV
+            AVIBE_LOG("EXPORT: FEHLER Hook meldet Allokationsfehler\n");
+#endif
+            return NULL;
+        }
+
+        state->data[state->used] = '\0';
+        text = state->data;
+        FreeVec(state);
+    }
+
+#ifdef AVIBE_DEV
+    if (text != NULL)
+    {
+        AvibeLogEvent("EXPORT: Textlaenge (Bytes)", (ULONG)strlen(text));
+        AVIBE_LOG("EXPORT: Aufruf zurueckgekehrt, Puffer erhalten\n");
+    }
+#endif
+
+    return text;
 }
 
 /* Ersetzt den gesamten Dokumenttext. */
@@ -318,6 +562,7 @@ BOOL AvibeEditorSetText(Object *editor, CONST_STRPTR text)
     set(editor, MUIA_TextEditor_Contents, text);
     set(editor, MUIA_TextEditor_HasChanged, FALSE);
     AvibeLineNumberCount = lineCount;
+    AvibeLineNumberCountDirty = FALSE;
     return TRUE;
 }
 
@@ -327,46 +572,14 @@ void AvibeEditorMarkSaved(Object *editor)
         set(editor, MUIA_TextEditor_HasChanged, FALSE);
 }
 
-/* Cursorposition als Zeichenoffset abfragen. */
-ULONG AvibeEditorGetCursorPos(Object *editor)
-{
-    ULONG position = 0;
-
-    if (editor != NULL)
-        get(editor, MUIA_TextEditor_CursorIndex, &position);
-
-    return position;
-}
-
-/* Zeilenanzahl durch Export des reinen Textinhalts ermitteln. */
-ULONG AvibeEditorGetLineCount(Object *editor)
-{
-    STRPTR text;
-    STRPTR current;
-    ULONG lines = 0;
-
-    text = AvibeEditorExportText(editor);
-    if (text == NULL)
-        return 0;
-
-    lines = 1;
-    for (current = text; *current != '\0'; current++)
-    {
-        if (*current == '\n')
-            lines++;
-    }
-
-    FreeVec(text);
-    return lines;
-}
-
 /* Abfragen, ob der Editor Aenderungen meldet. */
 BOOL AvibeEditorIsChanged(Object *editor)
 {
-    BOOL changed = FALSE;
+    /* get() schreibt 32 Bit; BOOL ist unter AmigaOS 4 nur 16 Bit breit. */
+    ULONG changed = FALSE;
 
     if (editor != NULL)
         get(editor, MUIA_TextEditor_HasChanged, &changed);
 
-    return changed;
+    return changed != FALSE;
 }

@@ -103,6 +103,16 @@ AmigaOS 4.1 erfolgreich ausgefuehrt.
   `MUIM_TextEditor_MarkText`.
 - Unter `Einstellungen > Editor > Zeilennummern` laesst sich ein eigener,
   schreibgeschuetzter TextEditor-MCC als Nummernstreifen ein- und ausblenden.
+- Aenderungen markieren die Gesamtzeilenzahl nur als veraltet. Ist der
+  Nummernstreifen ausgeblendet, wird deshalb kein kompletter Dokumentexport
+  zur Zeilenzaehlung ausgefuehrt. Beim erneuten Anzeigen oder Aktualisieren
+  des Nummernstreifens wird die Zeilenzahl bei Bedarf einmal neu bestimmt.
+  Die Inhaltsaenderungs-Benachrichtigung verwendet `MUIV_EveryTime`, damit
+  auch aufeinanderfolgende Eingaben die veraltete Zeilenzahl erneut markieren.
+- Bei sichtbarem Nummernstreifen wird die vollstaendige Zeilenzaehlung um
+  250 Millisekunden nach der letzten Eingabe verschoben. Jede neue Eingabe
+  startet diese Wartezeit erneut; so erfolgt beim fortlaufenden Tippen kein
+  kompletter Dokumentexport pro Zeichen.
   Der Streifen enthaelt nur Nummern fuer die gerade sichtbaren Editorzeilen,
   nicht fuer das ganze Dokument. So waechst der Aufwand nicht mit der
   Dokumentlaenge; Scrollen aktualisiert die sichtbare Auswahl.

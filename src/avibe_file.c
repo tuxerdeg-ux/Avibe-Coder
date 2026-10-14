@@ -12,6 +12,7 @@
 #include <string.h>
 
 #include "avibe_file.h"
+#include "avibe_log.h"
 
 #define AVIBE_FILE_READ_BUFFER_SIZE 4096UL
 
@@ -197,14 +198,18 @@ BOOL AvibeFileWrite(CONST_STRPTR path, CONST_STRPTR contents,
     if (!AvibeDosOpen(&context, &error))
         goto cleanup;
 
+    AVIBE_LOG("FILE: DOS oeffnet Zieldatei\n");
     file = context.dos->Open(path, MODE_NEWFILE);
     if (file == 0)
     {
+        AvibeLogEvent("FILE: FEHLER Open, IoErr", (ULONG)context.dos->IoErr());
         error = context.dos->IoErr();
         goto cleanup;
     }
+    AVIBE_LOG("FILE: Zieldatei geoeffnet\n");
 
     remaining = (ULONG)strlen(contents);
+    AvibeLogEvent("FILE: zu schreibende Bytes", remaining);
     position = contents;
     while (remaining != 0)
     {
@@ -215,6 +220,7 @@ BOOL AvibeFileWrite(CONST_STRPTR path, CONST_STRPTR contents,
 
         if (bytesWritten <= 0)
         {
+            AvibeLogEvent("FILE: FEHLER Write, IoErr", (ULONG)context.dos->IoErr());
             error = context.dos->IoErr();
             goto cleanup;
         }
@@ -222,7 +228,9 @@ BOOL AvibeFileWrite(CONST_STRPTR path, CONST_STRPTR contents,
         position += bytesWritten;
         remaining -= (ULONG)bytesWritten;
     }
+    AVIBE_LOG("FILE: alle Bytes geschrieben\n");
 
+    AVIBE_LOG("FILE: DOS schliesst Datei\n");
     if (context.dos->Close(file) == DOSFALSE)
     {
         file = 0;

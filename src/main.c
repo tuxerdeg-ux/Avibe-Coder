@@ -15,20 +15,19 @@
 #include <proto/exec.h>
 #include <proto/intuition.h>
 #include <proto/muimaster.h>
-#include <string.h>
-
+#include "avibe_debounce.h"
+#include "avibe_document.h"
 #include "avibe_editor.h"
-#include "avibe_file.h"
+#include "avibe_log.h"
 #include "avibe_menu.h"
-#include "avibe_req.h"
+#include "avibe_search.h"
+#include "avibe_ui_state.h"
 #include "avibe_setup.h"
 #include "avibe_version.h"
 #include "avibe_windows.h"
 
-/*
- * Haengt die Dezimaldarstellung einer Zahl an buffer+offset an und liefert den
- * neuen Offset. Wird von der Statuszeile und vom Debug-Protokoll benutzt.
- */
+#ifdef AVIBE_DEV
+/* Haengt die Dezimaldarstellung einer Zahl an das Debug-Protokoll an. */
 static ULONG AvibeAppendNumber(char *buffer, ULONG offset, ULONG value)
 {
     char digits[10];
@@ -46,12 +45,11 @@ static ULONG AvibeAppendNumber(char *buffer, ULONG offset, ULONG value)
     return offset;
 }
 
-#ifdef AVIBE_DEV
 static struct Library *DOSLogBase = NULL;
 static struct DOSIFace *IDosLog = NULL;
 static BPTR AvibeLogFile = 0;
 
-static int AvibeLogOpen(void)
+int AvibeLogOpen(void)
 {
     DOSLogBase = OpenLibrary("dos.library", 0);
     if (DOSLogBase == NULL)
@@ -79,13 +77,22 @@ static int AvibeLogOpen(void)
     return 1;
 }
 
-static void AvibeLog(const char *message, ULONG length)
+void AvibeLog(const char *message, ULONG length)
 {
     if (IDosLog != NULL && AvibeLogFile != 0)
+    {
         IDosLog->Write(AvibeLogFile, (APTR)message, length);
+        /*
+         * Sofort auf die Platte schreiben: Bei einem Einfrieren (Busy-Loop oder
+         * Absturz) soll genau die letzte Zeile vor dem Haenger erhalten
+         * bleiben. Ohne Flush koennte sie noch im DOS-Puffer stehen und ginge
+         * verloren.
+         */
+        (void)IDosLog->FFlush(AvibeLogFile);
+    }
 }
 
-static void AvibeLogEvent(const char *event, ULONG value)
+void AvibeLogEvent(const char *event, ULONG value)
 {
     char line[128];
     ULONG length = 0;
@@ -99,26 +106,6 @@ static void AvibeLogEvent(const char *event, ULONG value)
     line[length++] = ')';
     line[length++] = '\n';
     AvibeLog(line, length);
-}
-
-static void AvibeLogText(const char *event, const char *text)
-{
-    ULONG length = 0;
-
-    while (event[length] != '\0')
-        ++length;
-    AvibeLog(event, length);
-
-    if (text != NULL)
-    {
-        ULONG textLength = 0;
-
-        while (text[textLength] != '\0')
-            ++textLength;
-        AvibeLog(text, textLength);
-    }
-
-    AvibeLog("\n", 1);
 }
 
 static void AvibeLogWindowSize(struct Window *window)
@@ -214,10 +201,7 @@ static void AvibeLogMinMax(const char *label, Object *object)
     AvibeLog(line, length);
 }
 
-#define AVIBE_LOG(message) \
-    AvibeLog((message), sizeof(message) - 1)
-
-static void AvibeLogClose(void)
+void AvibeLogClose(void)
 {
     if (AvibeLogFile != 0)
     {
@@ -237,482 +221,35 @@ static void AvibeLogClose(void)
         DOSLogBase = NULL;
     }
 }
-#else
-#define AVIBE_LOG(message) ((void)0)
-#define AvibeLogEvent(event, value) ((void)0)
-#define AvibeLogText(event, text) ((void)0)
 #endif
-
-static void AvibeShowMessage(Object *app, Object *wnd,
-                             CONST_STRPTR title, CONST_STRPTR message)
-{
-    MUI_Request(app, wnd, 0, title, "OK", "%s", message);
-}
-
-static void AvibeShowFileError(Object *app, Object *wnd,
-                               CONST_STRPTR action, CONST_STRPTR path,
-                               LONG dosError)
-{
-    MUI_Request(app, wnd, 0, "Dateifehler", "OK",
-                "%s\n%s\nDOS-Fehler: %ld", action, path, dosError);
-}
-
-struct AvibeFileSelector
-{
-    Object *app;
-    Object *parentWindow;
-};
-
-#define AVIBE_SEARCH_WRAP_FLAG (1UL << 31)
-
-static ULONG AvibeGetSearchSettings(Object *caseSensitive, Object *searchMode,
-                                   Object *backwards, Object *wrap)
-{
-    ULONG settings = 0;
-    ULONG selected = FALSE;
-    ULONG mode = 0;
-
-    get(caseSensitive, MUIA_Selected, &selected);
-    if (selected)
-        settings |= MUIF_TextEditor_Search_CaseSensitive;
-
-    get(searchMode, MUIA_Radio_Active, &mode);
-    if (mode == 1)
-        settings |= MUIF_TextEditor_Search_DOSPattern;
-
-    get(backwards, MUIA_Selected, &selected);
-    if (selected)
-        settings |= MUIF_TextEditor_Search_Backwards;
-
-    get(wrap, MUIA_Selected, &selected);
-    if (selected)
-        settings |= AVIBE_SEARCH_WRAP_FLAG;
-
-    return settings;
-}
-
-static BOOL AvibeSearchText(Object *app, Object *wnd, Object *editor,
-                           Object *findString, Object *caseSensitive,
-                           Object *searchMode, Object *backwards,
-                           Object *wrap, BOOL next, BOOL showNotFound,
-                           ULONG *usedFlags)
-{
-    STRPTR searchText = NULL;
-    ULONG settings;
-    ULONG flags;
-    BOOL reverse;
-    BOOL shouldWrap;
-    BOOL found;
-
-    get(findString, MUIA_String_Contents, &searchText);
-    if (searchText == NULL || searchText[0] == '\0')
-    {
-        if (showNotFound)
-            AvibeShowMessage(app, wnd, "Suchen", "Bitte einen Suchtext eingeben.");
-        return FALSE;
-    }
-
-    settings = AvibeGetSearchSettings(caseSensitive, searchMode, backwards,
-                                      wrap);
-    flags = settings & ~AVIBE_SEARCH_WRAP_FLAG;
-    reverse = (flags & MUIF_TextEditor_Search_Backwards) != 0;
-    shouldWrap = (settings & AVIBE_SEARCH_WRAP_FLAG) != 0;
-    if (next)
-        flags |= MUIF_TextEditor_Search_Next;
-
-    found = (BOOL)DoMethod(editor, MUIM_TextEditor_Search, searchText, flags);
-    if (!found && shouldWrap)
-    {
-        if (reverse)
-        {
-            STRPTR text = AvibeEditorExportText(editor);
-
-            if (text != NULL)
-            {
-                set(editor, MUIA_TextEditor_CursorIndex, strlen(text));
-                FreeVec(text);
-                flags &= ~(ULONG)MUIF_TextEditor_Search_Next;
-                found = (BOOL)DoMethod(editor, MUIM_TextEditor_Search,
-                                       searchText, flags);
-            }
-        }
-        else
-        {
-            flags &= ~(ULONG)MUIF_TextEditor_Search_Next;
-            flags |= MUIF_TextEditor_Search_FromTop;
-            found = (BOOL)DoMethod(editor, MUIM_TextEditor_Search,
-                                   searchText, flags);
-        }
-    }
-
-    if (usedFlags != NULL)
-        *usedFlags = settings;
-    if (!found && showNotFound)
-        AvibeShowMessage(app, wnd, "Suchen", "Der Suchtext wurde nicht gefunden.");
-
-    return found;
-}
-
-static BOOL AvibeChooseFile(struct AvibeFileSelector *selector,
-                            BOOL save,
-                            CONST_STRPTR initialPath, STRPTR *selectedPath)
-{
-    BOOL accepted;
-
-    if (save)
-        AVIBE_LOG("Dateiauswahl: MUI/ASL-Speichern-Requester wird geoeffnet\n");
-    else
-        AVIBE_LOG("Dateiauswahl: MUI/ASL-Oeffnen-Requester wird geoeffnet\n");
-
-    accepted = AvibeRequestFile(selector->app, selector->parentWindow, save,
-                                initialPath, selectedPath);
-    if (accepted)
-    {
-        AVIBE_LOG("Dateiauswahl: MUI/ASL-Requester bestaetigt\n");
-        AvibeLogText("Dateiauswahl: gewaehlter Pfad: ", *selectedPath);
-    }
-    else
-        AVIBE_LOG("Dateiauswahl: MUI/ASL-Requester abgebrochen\n");
-    return accepted;
-}
-
-/*
- * Das Dokument speichern. Ist noch kein Pfad bekannt oder wird forceDialog
- * verlangt ("Speichern unter..."), wird vorher der Dateidialog angezeigt.
- * Liefert TRUE, wenn das Dokument geschrieben wurde.
- */
-static BOOL AvibeSaveDocument(struct AvibeFileSelector *selector,
-                              Object *editor, STRPTR *documentPath,
-                              BOOL forceDialog)
-{
-    STRPTR selectedPath = NULL;
-    STRPTR replacedPath = NULL;
-    CONST_STRPTR targetPath = *documentPath;
-    STRPTR text;
-    LONG dosError = 0;
-    BOOL usingNewPath = FALSE;
-
-    if (targetPath == NULL || forceDialog)
-    {
-        if (!AvibeChooseFile(selector, TRUE, *documentPath, &selectedPath))
-            return FALSE;
-        targetPath = selectedPath;
-        usingNewPath = TRUE;
-    }
-
-    text = AvibeEditorExportText(editor);
-    if (text == NULL)
-    {
-        AvibeShowMessage(selector->app, selector->parentWindow,
-                         "Datei speichern",
-                         "Der Dokumenttext konnte nicht exportiert werden.");
-        if (selectedPath != NULL)
-            FreeVec(selectedPath);
-        return FALSE;
-    }
-
-    if (!AvibeFileWrite(targetPath, text, &dosError))
-    {
-        AvibeShowFileError(selector->app, selector->parentWindow,
-                           "Die Datei konnte nicht gespeichert werden.",
-                           targetPath, dosError);
-        FreeVec(text);
-        if (selectedPath != NULL)
-            FreeVec(selectedPath);
-        return FALSE;
-    }
-    FreeVec(text);
-    AVIBE_LOG("Datei: Schreiben erfolgreich\n");
-
-    /*
-     * Der neue Pfad wird erst nach dem erfolgreichen Schreiben uebernommen,
-     * damit ein Fehlschlag den zuletzt gueltigen Dokumentpfad erhaelt.
-     */
-    if (usingNewPath)
-    {
-        replacedPath = *documentPath;
-        *documentPath = selectedPath;
-    }
-    AvibeEditorMarkSaved(editor);
-    if (replacedPath != NULL)
-        FreeVec(replacedPath);
-    return TRUE;
-}
-
-static BOOL AvibeConfirmReplace(struct AvibeFileSelector *selector,
-                                Object *editor,
-                                STRPTR *documentPath)
-{
-    LONG choice;
-    BOOL changed;
-
-    AVIBE_LOG("Dokumentwechsel: Aenderungsstatus wird abgefragt\n");
-    changed = AvibeEditorIsChanged(editor);
-    AVIBE_LOG("Dokumentwechsel: Aenderungsstatus abgefragt\n");
-    if (!changed)
-    {
-        AVIBE_LOG("Dokumentwechsel: keine ungespeicherten Aenderungen\n");
-        return TRUE;
-    }
-
-    AVIBE_LOG("Dokumentwechsel: Nachfrage wird angezeigt\n");
-    choice = MUI_Request(selector->app, selector->parentWindow, 0,
-                         "Ungespeicherte Aenderungen",
-                         "_Speichern|_Verwerfen|*_Abbrechen",
-                         "Das Dokument wurde geaendert.\n"
-                         "Sollen die Aenderungen gespeichert werden?");
-    AvibeLogEvent("Dokumentwechsel: MUI-Antwort", (ULONG)choice);
-    if (choice == 1)
-        return AvibeSaveDocument(selector, editor, documentPath, FALSE);
-
-    return choice == 2;
-}
-
-/*
- * Abfrage beim Beenden des Programms:
- * - Dokument geaendert: "Speichern?" Ja -> Speichern (bei neuem Dokument mit
- *   Dateidialog), danach Beenden-Nachfrage; Nein -> Beenden-Nachfrage;
- *   Abbrechen bleibt.
- * - Dokument unveraendert: Beenden-Nachfrage.
- * Liefert TRUE, wenn das Programm beendet werden soll.
- */
-static BOOL AvibeConfirmQuit(struct AvibeFileSelector *selector,
-                             Object *editor, STRPTR *documentPath)
-{
-    LONG choice;
-
-    if (AvibeEditorIsChanged(editor))
-    {
-        AVIBE_LOG("Beenden: Dokument geaendert, Nachfrage wird angezeigt\n");
-        choice = MUI_Request(selector->app, selector->parentWindow, 0,
-                             "Ungespeicherte Aenderungen",
-                             "_Ja|_Nein|*_Abbrechen",
-                             "Das Dokument wurde geaendert.\n"
-                             "Sollen die Aenderungen gespeichert werden?");
-        AvibeLogEvent("Beenden: MUI-Antwort", (ULONG)choice);
-        if (choice == 1)
-        {
-            /* Nach dem Speichern folgt ebenfalls die Beenden-Nachfrage. */
-            if (!AvibeSaveDocument(selector, editor, documentPath, FALSE))
-                return FALSE;
-        }
-        else if (choice != 2)
-            return FALSE;
-    }
-    else
-        AVIBE_LOG("Beenden: Dokument unveraendert\n");
-
-    choice = MUI_Request(selector->app, selector->parentWindow, 0,
-                         "Programm beenden", "_Beenden|*_Abbrechen",
-                         "Soll Avibe Coder beendet werden?");
-    AvibeLogEvent("Beenden: MUI-Antwort Beenden", (ULONG)choice);
-    return choice == 1;
-}
-
-static void AvibeOpenDocument(struct AvibeFileSelector *selector,
-                              Object *editor,
-                              Object *lineNumbers, STRPTR *documentPath)
-{
-    STRPTR selectedPath = NULL;
-    STRPTR contents = NULL;
-    ULONG length = 0;
-    LONG dosError = 0;
-
-    if (!AvibeChooseFile(selector, FALSE, *documentPath, &selectedPath))
-        return;
-
-    AVIBE_LOG("Datei: Auswahl abgeschlossen; Dokumentwechsel wird geprueft\n");
-    if (!AvibeConfirmReplace(selector, editor, documentPath))
-    {
-        AVIBE_LOG("Datei: Oeffnen nach Dokumentwechsel abgebrochen\n");
-        FreeVec(selectedPath);
-        return;
-    }
-
-    AVIBE_LOG("Datei: Dokumentwechsel bestaetigt; Lesevorgang folgt\n");
-    AvibeLogText("Datei: Lesen beginnt: ", selectedPath);
-    if (!AvibeFileRead(selectedPath, &contents, &length, &dosError))
-    {
-        AVIBE_LOG("Datei: Lesen fehlgeschlagen\n");
-        AvibeShowFileError(selector->app, selector->parentWindow,
-                           "Die Datei konnte nicht gelesen werden.",
-                           selectedPath, dosError);
-        FreeVec(selectedPath);
-        return;
-    }
-    AVIBE_LOG("Datei: Lesen erfolgreich; Editor wird aktualisiert\n");
-    AvibeLogEvent("Datei: Gelesene Byte", length);
-
-    (void)length;
-    if (!AvibeEditorSetText(editor, contents))
-    {
-        AvibeShowMessage(selector->app, selector->parentWindow,
-                         "Datei oeffnen",
-                         "Der Dokumenttext konnte nicht in den Editor geladen werden.");
-        AvibeFileFree(contents);
-        FreeVec(selectedPath);
-        return;
-    }
-
-    AVIBE_LOG("Datei: Editorinhalt aktualisiert\n");
-    AvibeFileFree(contents);
-    {
-        ULONG showLineNumbers = FALSE;
-
-        get(lineNumbers, MUIA_ShowMe, &showLineNumbers);
-        if (showLineNumbers &&
-            !AvibeEditorUpdateLineNumbers(editor, lineNumbers))
-            AvibeShowMessage(selector->app, selector->parentWindow,
-                             "Zeilennummern",
-                             "Die Zeilennummern konnten nicht aktualisiert werden.");
-    }
-    if (*documentPath != NULL)
-        FreeVec(*documentPath);
-    *documentPath = selectedPath;
-}
-
-static void AvibeNewDocument(struct AvibeFileSelector *selector,
-                             Object *editor,
-                             Object *lineNumbers, STRPTR *documentPath)
-{
-    if (!AvibeConfirmReplace(selector, editor, documentPath))
-        return;
-
-    if (!AvibeEditorSetText(editor, ""))
-    {
-        AvibeShowMessage(selector->app, selector->parentWindow,
-                         "Neues Dokument",
-                         "Der Editor konnte nicht geleert werden.");
-        return;
-    }
-    {
-        ULONG showLineNumbers = FALSE;
-
-        get(lineNumbers, MUIA_ShowMe, &showLineNumbers);
-        if (showLineNumbers &&
-            !AvibeEditorUpdateLineNumbers(editor, lineNumbers))
-            AvibeShowMessage(selector->app, selector->parentWindow,
-                             "Zeilennummern",
-                             "Die Zeilennummern konnten nicht aktualisiert werden.");
-    }
-
-    if (*documentPath != NULL)
-    {
-        FreeVec(*documentPath);
-        *documentPath = NULL;
-    }
-}
 
 int __oslibversion = 0;
 int __nocommandline = 1;
 
-/*
- * Dateiname ohne Verzeichnisanteil ermitteln. Der Rueckgabezeiger zeigt in den
- * uebergebenen Pfad; ohne Trennzeichen wird der Pfad unveraendert geliefert.
- */
-static CONST_STRPTR AvibeFileNameOf(STRPTR path)
-{
-    ULONG index;
-    ULONG start = 0;
-
-    if (path == NULL)
-        return "Unbenannt";
-
-    for (index = 0; path[index] != '\0'; index++)
-    {
-        if (path[index] == ':' || path[index] == '/')
-            start = index + 1;
-    }
-
-    return &path[start];
-}
+#define AVIBE_LINE_NUMBER_DEBOUNCE_US 250000UL
 
 /*
- * Fenstertitel aus Dateiname und Aenderungszustand zusammensetzen, z. B.
- * "aufstellungMUI.txt * - Avibe Coder".
+ * Raeumt nach einem blockierenden ASL-Dateidialog die MUI-Warteschlange ab.
+ * Waehrend des Dialogs (ASLFR_SleepWindow) kann MUI/Intuition eine weitere
+ * ReturnID erzeugen. Ohne diesen Abgleich bleibt sie in der Hauptschleife
+ * haengen; das Signal in sigs laesst Wait() dann sofort zurueckkehren und die
+ * Schleife dreht heiss (Bild reagiert nicht mehr). ownID ist der Auftrag, der
+ * den Dialog ausgeloest hat: ein unmittelbar wiederholter eigener Auftrag ist
+ * ein Dialog-Artefakt und wird verworfen, jeder andere ReturnID wird fuer den
+ * naechsten Schleifendurchlauf vorgemerkt.
  */
-static void AvibeUpdateWindowTitle(Object *wnd, STRPTR documentPath,
-                                   BOOL changed)
+static void AvibeDrainAfterDialog(Object *app, LONG ownID, ULONG *sigs,
+                                  LONG *pendingReturnID, BOOL *hasPendingReturnID)
 {
-    static char title[256];
+    LONG id = (LONG)IDoMethod(app, MUIM_Application_NewInput, (APTR)sigs);
 
-    ULONG length = 0;
-    CONST_STRPTR fileName = AvibeFileNameOf(documentPath);
-
-    while (fileName[length] != '\0' && length < sizeof(title) - 32)
+    if (id == ownID)
+        AVIBE_LOG("MUI: doppelter Auftrag nach Dialog verworfen\n");
+    else if (id != 0)
     {
-        title[length] = fileName[length];
-        ++length;
+        *pendingReturnID = id;
+        *hasPendingReturnID = TRUE;
     }
-
-    if (changed)
-        title[length++] = ' ';
-    title[length++] = (changed) ? '*' : '-';
-    title[length++] = ' ';
-
-    {
-        static const char suffix[] = "Avibe Coder";
-        ULONG index;
-
-        for (index = 0; suffix[index] != '\0'; index++)
-            title[length++] = suffix[index];
-    }
-
-    title[length] = '\0';
-    set(wnd, MUIA_Window_Title, title);
-}
-
-/* Statuszeile mit Zeile, Spalte und Aenderungszustand aktualisieren. */
-static void AvibeUpdateStatusLine(Object *status, Object *editor,
-                                  BOOL changed)
-{
-    static char line[96];
-
-    ULONG cursorX = 0;
-    ULONG cursorY = 0;
-    ULONG length = 0;
-    static const char prefix[] = "Bereit  |  Zeile ";
-    static const char modified[] = "  |  Geaendert";
-    ULONG index;
-
-    if (status == NULL || editor == NULL)
-        return;
-
-    get(editor, MUIA_TextEditor_CursorX, &cursorX);
-    get(editor, MUIA_TextEditor_CursorY, &cursorY);
-
-    for (index = 0; prefix[index] != '\0'; index++)
-        line[length++] = prefix[index];
-    length = AvibeAppendNumber(line, length, cursorY + 1);
-    {
-        static const char middle[] = "  |  Spalte ";
-        ULONG middleIndex;
-
-        for (middleIndex = 0; middle[middleIndex] != '\0'; middleIndex++)
-            line[length++] = middle[middleIndex];
-    }
-    length = AvibeAppendNumber(line, length, cursorX + 1);
-
-    /*
-     * Der Aenderungszustand steht bewusst am Ende: "Bereit" beschreibt die
-     * Arbeitsbereitschaft des Editors, nicht den Dokumentzustand.
-     */
-    if (changed)
-    {
-        for (index = 0; modified[index] != '\0'; index++)
-            line[length++] = modified[index];
-    }
-    else
-    {
-        static const char saved[] = "  |  Unveraendert";
-        ULONG savedIndex;
-
-        for (savedIndex = 0; saved[savedIndex] != '\0'; savedIndex++)
-            line[length++] = saved[savedIndex];
-    }
-
-    line[length] = '\0';
-    set(status, MUIA_Text_Contents, line);
 }
 
 int main(void)
@@ -751,11 +288,9 @@ int main(void)
     Object *findButton = NULL;
     Object *replaceButton = NULL;
     Object *closeSearchButton = NULL;
-    struct AvibeFileSelector fileSelector = { 0 };
-    BOOL searchMatchSelected = FALSE;
-    ULONG lastMatchCursorPosition = 0;
-    ULONG lastMatchSearchFlags = 0;
-    char lastSearch[121] = "";
+    struct AvibeDebounce lineNumberDebounce = { 0 };
+    struct AvibeDocumentContext documentContext = { 0 };
+    struct AvibeSearchState searchState = { 0 };
     ULONG sigs = 0;
     LONG pendingReturnID = 0;
     BOOL hasPendingReturnID = FALSE;
@@ -814,6 +349,24 @@ int main(void)
     }
     AVIBE_LOG("TextEditor.mcc bereit\n");
 
+    if (!AvibeDebounceOpen(&lineNumberDebounce))
+    {
+        struct EasyStruct errorRequest =
+        {
+            sizeof(struct EasyStruct),
+            0,
+            "Avibe Coder",
+            "timer.device konnte nicht geoeffnet werden.",
+            "OK",
+            NULL,
+            NULL
+        };
+
+        AVIBE_LOG("FEHLER: timer.device konnte nicht geoeffnet werden\n");
+        EasyRequestArgs(NULL, &errorRequest, NULL, NULL);
+        goto cleanup;
+    }
+
     /* Menueleiste als eigenstaendige Komponente erstellen. */
     menustrip = AvibeCreateMenuStrip();
     if (menustrip == NULL)
@@ -866,8 +419,12 @@ int main(void)
         AVIBE_LOG("FEHLER: MUI-Objekte konnten nicht erstellt werden\n");
         goto cleanup;
     }
-    fileSelector.app = app;
-    fileSelector.parentWindow = wnd;
+    documentContext.app = app;
+    documentContext.parentWindow = wnd;
+    documentContext.editor = editor;
+    documentContext.lineNumbers = lineNumbers;
+    AvibeSearchInit(&searchState, app, wnd, editor, findString, replaceString,
+                    caseSensitive, searchMode, backwards, wrap);
     AVIBE_LOG("MUI-Anwendung und Editor-Layout erstellt\n");
 
     /* Aboutbox ist optional: fehlt Aboutbox.mcc, startet das Programm trotzdem. */
@@ -985,7 +542,7 @@ int main(void)
                   MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
                   AVIBE_MENU_SCROLL_LINE_NUMBERS);
         IDoMethod(editor, MUIM_Notify, MUIA_TextEditor_ContentsChanged,
-                  TRUE, app, 2, MUIM_Application_ReturnID,
+                  MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
                   AVIBE_MENU_EDITOR_CHANGED);
     }
 
@@ -1033,50 +590,47 @@ int main(void)
         switch (returnID)
         {
             case AVIBE_MENU_NEW:
-                searchMatchSelected = FALSE;
-                AvibeNewDocument(&fileSelector, editor, lineNumbers,
-                                 &documentPath);
-                AvibeUpdateWindowTitle(wnd, documentPath,
+                AvibeSearchReset(&searchState);
+                AvibeDebounceCancel(&lineNumberDebounce);
+                AvibeDocumentNew(&documentContext, &documentPath);
+                AvibeUiUpdateWindowTitle(wnd, documentPath,
                                        AvibeEditorIsChanged(editor));
-                AvibeUpdateStatusLine(statusText, editor,
+                AvibeUiUpdateStatusLine(statusText, editor,
                                       AvibeEditorIsChanged(editor));
                 break;
 
             case AVIBE_MENU_OPEN:
-                searchMatchSelected = FALSE;
-                AvibeOpenDocument(&fileSelector, editor, lineNumbers,
-                                  &documentPath);
-                AvibeUpdateWindowTitle(wnd, documentPath,
+                AvibeSearchReset(&searchState);
+                AvibeDebounceCancel(&lineNumberDebounce);
+                AvibeDocumentOpen(&documentContext, &documentPath);
+                AvibeUiUpdateWindowTitle(wnd, documentPath,
                                        AvibeEditorIsChanged(editor));
-                AvibeUpdateStatusLine(statusText, editor,
+                AvibeUiUpdateStatusLine(statusText, editor,
                                       AvibeEditorIsChanged(editor));
-                returnID = (LONG)IDoMethod(app, MUIM_Application_NewInput,
-                                            (APTR)&sigs);
-                if (returnID == AVIBE_MENU_OPEN)
-                    AVIBE_LOG("MUI: doppelter Oeffnen-Auftrag verworfen\n");
-                else if (returnID != 0)
-                {
-                    pendingReturnID = returnID;
-                    hasPendingReturnID = TRUE;
-                }
+                AvibeDrainAfterDialog(app, AVIBE_MENU_OPEN, &sigs,
+                                      &pendingReturnID, &hasPendingReturnID);
                 break;
 
             case AVIBE_MENU_SAVE:
-                (void)AvibeSaveDocument(&fileSelector, editor, &documentPath,
+                (void)AvibeDocumentSave(&documentContext, &documentPath,
                                         FALSE);
-                AvibeUpdateWindowTitle(wnd, documentPath,
+                AvibeUiUpdateWindowTitle(wnd, documentPath,
                                        AvibeEditorIsChanged(editor));
-                AvibeUpdateStatusLine(statusText, editor,
+                AvibeUiUpdateStatusLine(statusText, editor,
                                       AvibeEditorIsChanged(editor));
+                AvibeDrainAfterDialog(app, AVIBE_MENU_SAVE, &sigs,
+                                      &pendingReturnID, &hasPendingReturnID);
                 break;
 
             case AVIBE_MENU_SAVE_AS:
-                (void)AvibeSaveDocument(&fileSelector, editor, &documentPath,
+                (void)AvibeDocumentSave(&documentContext, &documentPath,
                                         TRUE);
-                AvibeUpdateWindowTitle(wnd, documentPath,
+                AvibeUiUpdateWindowTitle(wnd, documentPath,
                                        AvibeEditorIsChanged(editor));
-                AvibeUpdateStatusLine(statusText, editor,
+                AvibeUiUpdateStatusLine(statusText, editor,
                                       AvibeEditorIsChanged(editor));
+                AvibeDrainAfterDialog(app, AVIBE_MENU_SAVE_AS, &sigs,
+                                      &pendingReturnID, &hasPendingReturnID);
                 break;
 
             case AVIBE_MENU_ABOUT:
@@ -1086,7 +640,7 @@ int main(void)
                     IDoMethod(aboutWnd, MUIM_Window_ToFront);
                 }
                 else
-                    AvibeShowMessage(app, wnd, "Ueber Avibe Coder",
+                    AvibeUiShowMessage(app, wnd, "Ueber Avibe Coder",
                                      "Die Klasse Aboutbox.mcc ist nicht "
                                      "installiert.");
                 break;
@@ -1098,124 +652,35 @@ int main(void)
                 break;
 
             case AVIBE_MENU_SEARCH_NEXT:
-                searchMatchSelected = AvibeSearchText(
-                    app, wnd, editor, findString, caseSensitive, searchMode,
-                    backwards, wrap, TRUE, TRUE, &lastMatchSearchFlags);
-                if (searchMatchSelected)
-                {
-                    STRPTR currentSearch = NULL;
-
-                    get(findString, MUIA_String_Contents, &currentSearch);
-                    strncpy(lastSearch, currentSearch, sizeof(lastSearch) - 1);
-                    lastSearch[sizeof(lastSearch) - 1] = '\0';
-                    get(editor, MUIA_TextEditor_CursorIndex,
-                        &lastMatchCursorPosition);
-                }
+                AvibeSearchNext(&searchState);
                 break;
 
             case AVIBE_MENU_SEARCH_ACTION:
-            {
-                STRPTR currentSearch = NULL;
-                ULONG settings = AvibeGetSearchSettings(
-                    caseSensitive, searchMode, backwards, wrap);
-                BOOL next;
-
-                get(findString, MUIA_String_Contents, &currentSearch);
-                next = searchMatchSelected && currentSearch != NULL &&
-                       strcmp(lastSearch, currentSearch) == 0 &&
-                       settings == lastMatchSearchFlags;
-                searchMatchSelected = AvibeSearchText(
-                    app, wnd, editor, findString, caseSensitive, searchMode,
-                    backwards, wrap, next, TRUE, &lastMatchSearchFlags);
-                if (searchMatchSelected)
-                {
-                    strncpy(lastSearch, currentSearch, sizeof(lastSearch) - 1);
-                    lastSearch[sizeof(lastSearch) - 1] = '\0';
-                    get(editor, MUIA_TextEditor_CursorIndex,
-                        &lastMatchCursorPosition);
-                }
+                AvibeSearchAction(&searchState);
                 break;
-            }
 
             case AVIBE_MENU_REPLACE_ACTION:
-            {
-                STRPTR currentSearch = NULL;
-                STRPTR replacement = NULL;
-                ULONG cursorPosition = 0;
-
-                get(findString, MUIA_String_Contents, &currentSearch);
-                get(replaceString, MUIA_String_Contents, &replacement);
-                get(editor, MUIA_TextEditor_CursorIndex, &cursorPosition);
-                if (currentSearch == NULL || currentSearch[0] == '\0')
-                {
-                    AvibeShowMessage(app, wnd, "Ersetzen",
-                                     "Bitte einen Suchtext eingeben.");
-                    break;
-                }
-
-                if (!searchMatchSelected ||
-                    strcmp(lastSearch, currentSearch) != 0 ||
-                    lastMatchSearchFlags != AvibeGetSearchSettings(
-                        caseSensitive, searchMode, backwards, wrap) ||
-                    cursorPosition != lastMatchCursorPosition)
-                {
-                    searchMatchSelected = AvibeSearchText(
-                        app, wnd, editor, findString, caseSensitive,
-                        searchMode, backwards, wrap, FALSE, TRUE,
-                        &lastMatchSearchFlags);
-                    if (!searchMatchSelected)
-                        break;
-                    strncpy(lastSearch, currentSearch, sizeof(lastSearch) - 1);
-                    lastSearch[sizeof(lastSearch) - 1] = '\0';
-                    get(editor, MUIA_TextEditor_CursorIndex,
-                        &lastMatchCursorPosition);
-                }
-
-                if (!DoMethod(editor, MUIM_TextEditor_Replace,
-                              replacement == NULL ? "" : replacement, 0))
-                {
-                    searchMatchSelected = FALSE;
-                    AvibeShowMessage(app, wnd, "Ersetzen",
-                                     "Der markierte Treffer konnte nicht ersetzt werden.");
-                    break;
-                }
-
-                searchMatchSelected = AvibeSearchText(
-                    app, wnd, editor, findString, caseSensitive, searchMode,
-                    backwards, wrap, TRUE, FALSE, &lastMatchSearchFlags);
-                if (searchMatchSelected)
-                    get(editor, MUIA_TextEditor_CursorIndex,
-                        &lastMatchCursorPosition);
+                AvibeSearchReplace(&searchState);
                 break;
-            }
 
             case AVIBE_MENU_CLOSE_SEARCH:
                 set(searchWnd, MUIA_Window_Open, FALSE);
                 break;
 
             case AVIBE_MENU_EDITOR_CHANGED:
-                searchMatchSelected = FALSE;
-                if (!AvibeEditorRefreshLineCount(editor))
-                {
-                    AvibeShowMessage(app, wnd, "Zeilennummern",
-                                     "Die Zeilenzahl konnte nicht ermittelt werden.");
-                    break;
-                }
+                AvibeSearchReset(&searchState);
+                AvibeEditorMarkLineCountDirty();
                 {
                     ULONG visible = FALSE;
 
                     get(lineNumbers, MUIA_ShowMe, &visible);
-                    if (visible &&
-                        !AvibeEditorUpdateLineNumbers(editor, lineNumbers))
-                        AvibeShowMessage(
-                            app, wnd, "Zeilennummern",
-                            "Die Zeilennummern konnten nicht aktualisiert werden.");
+                    if (visible)
+                        AvibeDebounceRestart(&lineNumberDebounce,
+                                             AVIBE_LINE_NUMBER_DEBOUNCE_US);
                 }
                 {
-                    BOOL changed = FALSE;
-
-                    get(editor, MUIA_TextEditor_HasChanged, &changed);
-                    AvibeUpdateWindowTitle(wnd, documentPath, changed);
+                    AvibeUiUpdateWindowTitle(wnd, documentPath,
+                                             AvibeEditorIsChanged(editor));
                 }
                 break;
 
@@ -1227,18 +692,20 @@ int main(void)
                 if (checked && !AvibeEditorUpdateLineNumbers(editor, lineNumbers))
                 {
                     set(lineNumbersMenuItem, MUIA_Menuitem_Checked, FALSE);
-                    AvibeShowMessage(app, wnd, "Zeilennummern",
+                    AvibeUiShowMessage(app, wnd, "Zeilennummern",
                                      "Die Zeilennummern konnten nicht angezeigt werden.");
                 }
                 else
                 {
+                    if (!checked)
+                        AvibeDebounceCancel(&lineNumberDebounce);
                     set(lineNumbers, MUIA_ShowMe, checked);
                     if (checked &&
                         !AvibeEditorScrollLineNumbers(editor, lineNumbers))
                     {
                         set(lineNumbers, MUIA_ShowMe, FALSE);
                         set(lineNumbersMenuItem, MUIA_Menuitem_Checked, FALSE);
-                        AvibeShowMessage(app, wnd, "Zeilennummern",
+                        AvibeUiShowMessage(app, wnd, "Zeilennummern",
                                          "Die sichtbaren Zeilennummern konnten "
                                          "nicht aktualisiert werden.");
                     }
@@ -1252,7 +719,7 @@ int main(void)
 
                 get(lineNumbers, MUIA_ShowMe, &visible);
                 if (visible && !AvibeEditorUpdateLineNumbers(editor, lineNumbers))
-                    AvibeShowMessage(app, wnd, "Zeilennummern",
+                    AvibeUiShowMessage(app, wnd, "Zeilennummern",
                                      "Die Zeilennummern konnten nicht aktualisiert werden.");
                 break;
             }
@@ -1279,7 +746,7 @@ int main(void)
                                   firstLine);
 #endif
                     if (!AvibeEditorScrollLineNumbers(editor, lineNumbers))
-                        AvibeShowMessage(
+                        AvibeUiShowMessage(
                             app, wnd, "Zeilennummern",
                             "Die sichtbaren Zeilennummern konnten "
                             "nicht aktualisiert werden.");
@@ -1288,7 +755,7 @@ int main(void)
             }
 
             case MUIV_Application_ReturnID_Quit:
-                if (AvibeConfirmQuit(&fileSelector, editor, &documentPath))
+                if (AvibeDocumentConfirmQuit(&documentContext, &documentPath))
                     running = FALSE;
                 break;
 
@@ -1312,16 +779,30 @@ int main(void)
          * pro Schleifendurchlauf ist daher der nur verlaessliche Weg.
          */
         if (running && statusText != NULL)
-            AvibeUpdateStatusLine(statusText, editor,
+            AvibeUiUpdateStatusLine(statusText, editor,
                                   AvibeEditorIsChanged(editor));
 
         if (sigs != 0 && !hasPendingReturnID)
         {
-            sigs = Wait(sigs | SIGBREAKF_CTRL_C);
+            sigs = Wait(sigs | AvibeDebounceSignalMask(&lineNumberDebounce) |
+                        SIGBREAKF_CTRL_C);
+
+            if (AvibeDebounceElapsed(&lineNumberDebounce, sigs))
+            {
+                ULONG gutterVisible = FALSE;
+
+                get(lineNumbers, MUIA_ShowMe, &gutterVisible);
+                if (gutterVisible &&
+                    !AvibeEditorUpdateLineNumbers(editor, lineNumbers))
+                    AvibeUiShowMessage(
+                        app, wnd, "Zeilennummern",
+                        "Die Zeilenzahl oder sichtbaren Zeilennummern konnten "
+                        "nicht aktualisiert werden.");
+            }
 
             if (sigs & SIGBREAKF_CTRL_C)
             {
-                if (AvibeConfirmQuit(&fileSelector, editor, &documentPath))
+                if (AvibeDocumentConfirmQuit(&documentContext, &documentPath))
                     running = FALSE;
             }
         }
@@ -1329,6 +810,7 @@ int main(void)
 
 cleanup:
     AVIBE_LOG("Aufraeumen beginnt\n");
+    AvibeDebounceClose(&lineNumberDebounce);
     if (documentPath != NULL)
         FreeVec(documentPath);
     if (app != NULL)
