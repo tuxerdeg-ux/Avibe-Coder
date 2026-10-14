@@ -281,3 +281,18 @@ chronologisch mit Datum festgehalten.
 - Lokal nicht gebaut; Pegasos2-Test steht aus.
 - Die Anzeige des Dateizustands (Statuszeile "Geaendert"/"Unveraendert" und
   Fenstertitel mit `*`) war bereits mit dem Commit `adbf501` vorhanden.
+
+## 14.10.2026
+
+### Aenderungszustand wurde nicht erkannt (Statuszeile und Titel)
+
+- Statuszeile ("Geaendert"/"Unveraendert") und Fenstertitel (`*`) zeigten den
+  Aenderungszustand nicht. Wahrscheinliche Ursache: `AvibeEditorIsChanged()`
+  und eine Stelle in `src/main.c` lasen `MUIA_TextEditor_HasChanged` per
+  `get()` in eine `BOOL`-Variable. `get()` schreibt 32 Bit, `BOOL` ist unter
+  AmigaOS 4 nur 16 Bit breit; auf dem Big-Endian-PPC landet dann die obere
+  Haelfte (0) in der Variablen und der Zustand liest sich immer als FALSE.
+- Beide Stellen verwenden jetzt `ULONG`; `AvibeEditorIsChanged()` liefert
+  `changed != FALSE`. Das betrifft auch die Rueckfragen beim Neu/Oeffnen/
+  Beenden, die denselben Aufruf nutzen.
+- Lokal nicht gebaut; Pegasos2-Test steht aus.

@@ -1212,10 +1212,8 @@ int main(void)
                             "Die Zeilennummern konnten nicht aktualisiert werden.");
                 }
                 {
-                    BOOL changed = FALSE;
-
-                    get(editor, MUIA_TextEditor_HasChanged, &changed);
-                    AvibeUpdateWindowTitle(wnd, documentPath, changed);
+                    AvibeUpdateWindowTitle(wnd, documentPath,
+                                           AvibeEditorIsChanged(editor));
                 }
                 break;
 

@@ -363,10 +363,11 @@ ULONG AvibeEditorGetLineCount(Object *editor)
 /* Abfragen, ob der Editor Aenderungen meldet. */
 BOOL AvibeEditorIsChanged(Object *editor)
 {
-    BOOL changed = FALSE;
+    /* get() schreibt 32 Bit; BOOL ist unter AmigaOS 4 nur 16 Bit breit. */
+    ULONG changed = FALSE;
 
     if (editor != NULL)
         get(editor, MUIA_TextEditor_HasChanged, &changed);
 
-    return changed;
+    return changed != FALSE;
 }
