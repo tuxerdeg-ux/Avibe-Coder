@@ -322,3 +322,9 @@ chronologisch mit Datum festgehalten.
 - Beim Oeffnen wird das Zeilenende der Datei erkannt (haeufigste Art gewinnt, bei Mischformen Hinweis "(gemischt)") und in der Statuszeile angezeigt.
 - Beim Speichern wird dieses Zeilenende wieder geschrieben (CRLF/CR statt immer LF). Gemischte Dateien werden dabei auf die haeufigste Art vereinheitlicht. Neue Dokumente verwenden LF.
 - Logik auf dem Host getestet; Build und Test auf der Pegasos2 stehen aus.
+## 2026-10-15 – Menue "Ansicht"
+
+- Neues Menue "Ansicht" zwischen "Suchen" und "Projekt".
+- "Zeilennummern" (ein/aus) ist von Einstellungen > Editor nach Ansicht umgezogen; das Untermenue "Editor" ist entfallen. Funktion unveraendert (gleiche Menue-ID).
+- "Leerzeichen und Tabs anzeigen" ist als Menuepunkt angelegt, aber noch deaktiviert, weil der Editor die Anzeige noch nicht kann (naechster Schritt).
+- Nicht gebaut/getestet (kein Cross-Compiler im Workspace).
