@@ -316,3 +316,9 @@ chronologisch mit Datum festgehalten.
   Nummernstreifen. Erst wenn die neue Klasse auf dem Pegasos2 gebaut und
   getestet ist, wird die Anwendung umgestellt (zweiter Schritt).
 - Nicht gebaut und nicht getestet (keine AmigaOS-Toolchain im Arbeitsbereich).
+
+## 2026-10-15 – Zeilenende (LF/CRLF/CR)
+
+- Beim Oeffnen wird das Zeilenende der Datei erkannt (haeufigste Art gewinnt, bei Mischformen Hinweis "(gemischt)") und in der Statuszeile angezeigt.
+- Beim Speichern wird dieses Zeilenende wieder geschrieben (CRLF/CR statt immer LF). Gemischte Dateien werden dabei auf die haeufigste Art vereinheitlicht. Neue Dokumente verwenden LF.
+- Logik auf dem Host getestet; Build und Test auf der Pegasos2 stehen aus.

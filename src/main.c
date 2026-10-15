@@ -596,7 +596,8 @@ int main(void)
                 AvibeUiUpdateWindowTitle(wnd, documentPath,
                                        AvibeEditorIsChanged(editor));
                 AvibeUiUpdateStatusLine(statusText, editor,
-                                      AvibeEditorIsChanged(editor));
+                                      AvibeEditorIsChanged(editor),
+                                        AvibeDocumentLineEndingName());
                 break;
 
             case AVIBE_MENU_OPEN:
@@ -606,7 +607,8 @@ int main(void)
                 AvibeUiUpdateWindowTitle(wnd, documentPath,
                                        AvibeEditorIsChanged(editor));
                 AvibeUiUpdateStatusLine(statusText, editor,
-                                      AvibeEditorIsChanged(editor));
+                                      AvibeEditorIsChanged(editor),
+                                        AvibeDocumentLineEndingName());
                 AvibeDrainAfterDialog(app, AVIBE_MENU_OPEN, &sigs,
                                       &pendingReturnID, &hasPendingReturnID);
                 break;
@@ -617,7 +619,8 @@ int main(void)
                 AvibeUiUpdateWindowTitle(wnd, documentPath,
                                        AvibeEditorIsChanged(editor));
                 AvibeUiUpdateStatusLine(statusText, editor,
-                                      AvibeEditorIsChanged(editor));
+                                      AvibeEditorIsChanged(editor),
+                                        AvibeDocumentLineEndingName());
                 AvibeDrainAfterDialog(app, AVIBE_MENU_SAVE, &sigs,
                                       &pendingReturnID, &hasPendingReturnID);
                 break;
@@ -628,7 +631,8 @@ int main(void)
                 AvibeUiUpdateWindowTitle(wnd, documentPath,
                                        AvibeEditorIsChanged(editor));
                 AvibeUiUpdateStatusLine(statusText, editor,
-                                      AvibeEditorIsChanged(editor));
+                                      AvibeEditorIsChanged(editor),
+                                        AvibeDocumentLineEndingName());
                 AvibeDrainAfterDialog(app, AVIBE_MENU_SAVE_AS, &sigs,
                                       &pendingReturnID, &hasPendingReturnID);
                 break;
@@ -780,7 +784,8 @@ int main(void)
          */
         if (running && statusText != NULL)
             AvibeUiUpdateStatusLine(statusText, editor,
-                                  AvibeEditorIsChanged(editor));
+                                  AvibeEditorIsChanged(editor),
+                                        AvibeDocumentLineEndingName());
 
         if (sigs != 0 && !hasPendingReturnID)
         {

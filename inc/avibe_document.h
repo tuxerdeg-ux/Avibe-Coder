@@ -12,6 +12,10 @@ struct AvibeDocumentContext
     Object *lineNumbers;
 };
 
+/* Zeilenende des aktuellen Dokuments: wird beim Oeffnen erkannt, beim Speichern
+   wieder geschrieben und in der Statuszeile angezeigt. */
+CONST_STRPTR AvibeDocumentLineEndingName(void);
+
 BOOL AvibeDocumentSave(const struct AvibeDocumentContext *context,
                        STRPTR *documentPath, BOOL forceDialog);
 BOOL AvibeDocumentConfirmReplace(const struct AvibeDocumentContext *context,

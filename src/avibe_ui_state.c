@@ -80,13 +80,15 @@ void AvibeUiUpdateWindowTitle(Object *window, CONST_STRPTR documentPath,
     set(window, MUIA_Window_Title, title);
 }
 
-void AvibeUiUpdateStatusLine(Object *status, Object *editor, BOOL changed)
+void AvibeUiUpdateStatusLine(Object *status, Object *editor, BOOL changed,
+                             CONST_STRPTR lineEnding)
 {
-    static char line[96];
+    static char line[128];
     static const char prefix[] = "Bereit  |  Zeile ";
     static const char middle[] = "  |  Spalte ";
     static const char modified[] = "  |  Geaendert";
     static const char saved[] = "  |  Unveraendert";
+    static const char eolPrefix[] = "  |  ";
     ULONG cursorX = 0;
     ULONG cursorY = 0;
     ULONG length = 0;
@@ -107,6 +109,15 @@ void AvibeUiUpdateStatusLine(Object *status, Object *editor, BOOL changed)
     length = AvibeUiAppendNumber(line, length, cursorX + 1);
     for (index = 0; stateText[index] != '\0'; index++)
         line[length++] = stateText[index];
+
+    if (lineEnding != NULL)
+    {
+        for (index = 0; eolPrefix[index] != '\0'; index++)
+            line[length++] = eolPrefix[index];
+        for (index = 0; lineEnding[index] != '\0' && length < sizeof(line) - 1;
+             index++)
+            line[length++] = lineEnding[index];
+    }
 
     line[length] = '\0';
     set(status, MUIA_Text_Contents, line);
