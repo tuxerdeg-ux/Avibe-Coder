@@ -316,3 +316,10 @@ chronologisch mit Datum festgehalten.
   Nummernstreifen. Erst wenn die neue Klasse auf dem Pegasos2 gebaut und
   getestet ist, wird die Anwendung umgestellt (zweiter Schritt).
 - Nicht gebaut und nicht getestet (keine AmigaOS-Toolchain im Arbeitsbereich).
+
+## 2026-10-15 – Menue "Ansicht"
+
+- Neues Menue "Ansicht" zwischen "Suchen" und "Projekt".
+- "Zeilennummern" (ein/aus) ist von Einstellungen > Editor nach Ansicht umgezogen; das Untermenue "Editor" ist entfallen. Funktion unveraendert (gleiche Menue-ID).
+- "Leerzeichen und Tabs anzeigen" ist als Menuepunkt angelegt, aber noch deaktiviert, weil der Editor die Anzeige noch nicht kann (naechster Schritt).
+- Nicht gebaut/getestet (kein Cross-Compiler im Workspace).
