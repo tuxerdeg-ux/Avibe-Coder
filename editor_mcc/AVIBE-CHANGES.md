@@ -1,0 +1,52 @@
+# AvibeEditor.mcc – geaenderte Kopie von TextEditor.mcc
+
+`AvibeEditor.mcc` ist eine **geaenderte Kopie** von TextEditor.mcc
+(<https://github.com/amiga-mui/texteditor>, Stand Commit `ceef9b7`,
+Version 15.56) und steht wie das Original unter der
+GNU Lesser General Public License 2.1 oder spaeter (`COPYING`).
+Copyright (C) 1997-2000 Allan Odgaard, Copyright (C) 2005-2021 TextEditor.mcc
+Open Source Team, Aenderungen Copyright (C) 2026 Christian Foltin.
+
+Das System-`TextEditor.mcc` wird nicht ersetzt; beide Klassen koennen
+nebeneinander installiert sein. Die Einstellungen kommen weiter aus
+`TextEditor.mcp`.
+
+## Aenderungen gegenueber dem Original
+
+1. **Klassenname** `AvibeEditor.mcc` (`MUIC_AvibeEditor` in
+   `include/mui/AvibeEditor_mcc.h`), Version 1.0. Alle `MUIA_TextEditor_*`
+   und `MUIM_TextEditor_*` behalten Namen und Werte; nur der Klassenname
+   unterscheidet sich. Umbenannt wurden ausserdem der Name des
+   Clipboard-Server-Prozesses und des Speicherpools.
+2. **Zeilennummernrand**, neue Attribute:
+   - `MUIA_AvibeEditor_LineNumbers` [ISG] BOOL: Rand ein/aus.
+   - `MUIA_AvibeEditor_LineNumberDigits` [ISG] ULONG: Mindestbreite in
+     Ziffern (Standard 4; der Rand wird bei Bedarf breiter).
+   Der Rand ist Teil des Objekts und wird mit dem Text gezeichnet. Nur mit
+   `MUIV_TextEditor_WrapMode_NoWrap`.
+3. **Textbereich-Geometrie:** `_mleft(obj)` und `_mwidth(obj)` wurden an
+   62 Stellen durch `TLEFT(data)` und `TWIDTH(data)` ersetzt (Definition in
+   `mcc/private.h`). Sie ziehen die Randbreite `data->gutter` ab. Der
+   Doppelpuffer behaelt bewusst die volle Objektbreite.
+4. **Neue Funktionen** in `mcc/MixedFunctions.c`: `GutterWidth()`,
+   `DrawGutter()`, `ApplyGutter()`. `DrawGutter()` wird am Ende von
+   `DumpText()` (nur bei geaenderter erster Zeile, Zeilenzahl oder
+   Scrollversatz) und nach jedem vollstaendigen `MUIM_Draw` (immer)
+   aufgerufen. Weitere Stellen: `ResetDisplay()`, `mShow()`, `mHide()`,
+   `mSet()`, `mGet()`.
+5. Entfernt: `mmakefile.src` (AROS), `TextEditor-Test.c` und `Makefile.dep`
+   (wird beim ersten `make` neu erzeugt). Das Makefile baut nur noch die MCC.
+
+Der Code ist **noch nicht gebaut oder getestet**; die Aenderungen wurden ohne
+AmigaOS-Toolchain geschrieben.
+
+## Bauen (AmigaOS 4)
+
+```
+cd editor_mcc/mcc
+make OS=os4            # auf Debian: ppc-amigaos-gcc, siehe Makefile
+```
+
+Ergebnis: `bin_os4/AvibeEditor.mcc`. Nach `MUI:Libs/MUI/` kopieren und mit
+`Avail FLUSH` den Speicher freigeben, damit die Klasse neu geladen wird.
+Der erste `make`-Lauf erzeugt `Makefile.dep`.

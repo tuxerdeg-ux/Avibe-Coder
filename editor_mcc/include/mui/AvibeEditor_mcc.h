@@ -1,0 +1,44 @@
+/***************************************************************************
+
+ AvibeEditor.mcc - Avibe Coder editor class (modified TextEditor.mcc)
+
+ Based on TextEditor.mcc, Copyright (C) 1997-2000 Allan Odgaard and
+ Copyright (C) 2005-2021 TextEditor.mcc Open Source Team, licensed under the
+ GNU Lesser General Public License, version 2.1 or later. This is a MODIFIED
+ version; see AVIBE-CHANGES.md in the parent directory.
+
+ The class is API compatible with TextEditor.mcc (all MUIA_TextEditor_* and
+ MUIM_TextEditor_* identifiers keep their values) and adds the attributes
+ below. Only the class name differs.
+
+***************************************************************************/
+
+#ifndef MUI_AVIBEEDITOR_MCC_H
+#define MUI_AVIBEEDITOR_MCC_H
+
+#include <mui/TextEditor_mcc.h>
+
+#define MUIC_AvibeEditor    "AvibeEditor.mcc"
+
+#if defined(__AROS__) && !defined(NO_INLINE_STDARG)
+#define AvibeEditorObject   MUIOBJMACRO_START(MUIC_AvibeEditor)
+#else
+#define AvibeEditorObject   MUI_NewObject(MUIC_AvibeEditor
+#endif
+
+/*
+ * MUIA_AvibeEditor_LineNumbers -- [ISG], BOOL
+ *   Shows a line number gutter at the left edge of the text area. The gutter
+ *   is part of the object (inner left margin), is drawn together with the
+ *   text and follows scrolling and editing automatically. Only supported with
+ *   MUIV_TextEditor_WrapMode_NoWrap. Defaults to FALSE.
+ *
+ * MUIA_AvibeEditor_LineNumberDigits -- [ISG], ULONG
+ *   Minimum number of digits the gutter is dimensioned for. The gutter is
+ *   widened automatically if the document has more lines when the gutter is
+ *   (re)calculated (on show and when toggled). Defaults to 4.
+ */
+#define MUIA_AvibeEditor_LineNumbers       (TextEditor_Dummy + 0x60)
+#define MUIA_AvibeEditor_LineNumberDigits  (TextEditor_Dummy + 0x61)
+
+#endif /* MUI_AVIBEEDITOR_MCC_H */

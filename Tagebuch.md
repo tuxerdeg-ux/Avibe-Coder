@@ -296,3 +296,23 @@ chronologisch mit Datum festgehalten.
   `changed != FALSE`. Das betrifft auch die Rueckfragen beim Neu/Oeffnen/
   Beenden, die denselben Aufruf nutzen.
 - Lokal nicht gebaut; Pegasos2-Test steht aus.
+
+## 15.10.2026
+
+### AvibeEditor.mcc: eigene Editor-Klasse mit Zeilennummernrand (Branch avibe-editor-mcc)
+
+- Wunsch: eine saubere Loesung fuer Zeilennummern, die der Editor selbst
+  mitbringt. TextEditor.mcc kennt sie nicht. Entscheidung: Fork von
+  TextEditor.mcc (LGPL 2.1, Stand `ceef9b7`) als eigene Klasse
+  `AvibeEditor.mcc` im Ordner `editor_mcc/`; das System-TextEditor.mcc bleibt
+  unveraendert. Die Aenderungen sind in `editor_mcc/AVIBE-CHANGES.md`
+  beschrieben.
+- Der Rand ist Teil des Objekts: `MUIA_AvibeEditor_LineNumbers` und
+  `MUIA_AvibeEditor_LineNumberDigits`. Die Textgeometrie rechnet mit
+  `TLEFT(data)` und `TWIDTH(data)`; der Rand wird in `DrawGutter()` gezeichnet,
+  nach jedem vollen Neuzeichnen und nach `DumpText()`, sofern sich die erste
+  sichtbare Zeile, der Scrollversatz oder die Zeilenzahl geaendert haben.
+- Die Anwendung nutzt weiter TextEditor.mcc mit dem zweiten Editor als
+  Nummernstreifen. Erst wenn die neue Klasse auf dem Pegasos2 gebaut und
+  getestet ist, wird die Anwendung umgestellt (zweiter Schritt).
+- Nicht gebaut und nicht getestet (keine AmigaOS-Toolchain im Arbeitsbereich).
