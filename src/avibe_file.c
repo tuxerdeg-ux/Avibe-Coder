@@ -15,6 +15,8 @@
 #include "avibe_log.h"
 
 #define AVIBE_FILE_READ_BUFFER_SIZE 4096UL
+/* Schreibblock: gross, damit bei 6-MB-Dateien nicht ~1500 DOS-Aufrufe noetig sind. */
+#define AVIBE_FILE_WRITE_BLOCK_SIZE 262144UL
 
 struct AvibeDosContext
 {
@@ -213,8 +215,8 @@ BOOL AvibeFileWrite(CONST_STRPTR path, CONST_STRPTR contents,
     position = contents;
     while (remaining != 0)
     {
-        LONG bytesToWrite = remaining > AVIBE_FILE_READ_BUFFER_SIZE
-            ? (LONG)AVIBE_FILE_READ_BUFFER_SIZE
+        LONG bytesToWrite = remaining > AVIBE_FILE_WRITE_BLOCK_SIZE
+            ? (LONG)AVIBE_FILE_WRITE_BLOCK_SIZE
             : (LONG)remaining;
         LONG bytesWritten = context.dos->Write(file, position, bytesToWrite);
 
