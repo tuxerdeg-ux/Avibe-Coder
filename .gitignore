@@ -26,3 +26,8 @@
 *~
 *.swp
 .DS_Store
+
+# Build output of the AvibeEditor.mcc fork
+editor_mcc/mcc/.obj_*/
+editor_mcc/mcc/bin_*/
+editor_mcc/mcc/Makefile.dep
