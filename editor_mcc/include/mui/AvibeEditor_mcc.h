@@ -35,8 +35,9 @@
  *
  * MUIA_AvibeEditor_LineNumberDigits -- [ISG], ULONG
  *   Minimum number of digits the gutter is dimensioned for. The gutter is
- *   widened automatically if the document has more lines when the gutter is
- *   (re)calculated (on show and when toggled). Defaults to 4.
+ *   widened automatically whenever the line count needs more digits (when
+ *   the object is shown, when the gutter is toggled and while typing).
+ *   Defaults to 4.
  */
 #define MUIA_AvibeEditor_LineNumbers       (TextEditor_Dummy + 0x60)
 #define MUIA_AvibeEditor_LineNumberDigits  (TextEditor_Dummy + 0x61)

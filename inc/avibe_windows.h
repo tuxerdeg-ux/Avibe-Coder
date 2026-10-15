@@ -13,8 +13,7 @@
 /* NULL verwendet den von MUI gewaehlten Standard-Screen. */
 #define AVIBE_WINDOW_PUBLIC_SCREEN NULL
 
-Object *AvibeCreateEditorLayout(Object **editorOut, Object **lineNumbersOut,
-                                Object **statusTextOut);
+Object *AvibeCreateEditorLayout(Object **editorOut, Object **statusTextOut);
 Object *AvibeCreateSearchWindow(Object **findStringOut,
                                 Object **replaceStringOut,
                                 Object **caseSensitiveOut,

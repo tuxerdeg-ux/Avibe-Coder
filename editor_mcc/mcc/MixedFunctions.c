@@ -790,7 +790,15 @@ void DrawGutter(struct InstData *data, BOOL force)
   if(data->gutter > 0 && data->shown == TRUE && data->rport != NULL &&
      data->update == TRUE && isFlagClear(data->flags, FLG_Quiet))
   {
-    if(force == TRUE || data->gutterValid == FALSE ||
+    // the number of digits of the line count may have changed while typing
+    // (e.g. 9999 -> 10000 lines): resize the gutter, ApplyGutter() redraws
+    // everything including the gutter (GutterWidth() is stable afterwards,
+    // so this cannot recurse more than once)
+    if(GutterWidth(data) != data->gutter)
+    {
+      ApplyGutter(data);
+    }
+    else if(force == TRUE || data->gutterValid == FALSE ||
        data->gutterFirst != data->visual_y ||
        data->gutterTotal != data->totallines ||
        data->gutterYpos != data->ypos)

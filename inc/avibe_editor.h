@@ -4,18 +4,17 @@
 #include <exec/types.h>
 #include <libraries/mui.h>
 
+/* Klassenname und Attribute von AvibeEditor.mcc (Quellen in editor_mcc/). */
+#include "../editor_mcc/include/mui/AvibeEditor_mcc.h"
+
 /* Editor-Objekt erzeugen. */
 BOOL AvibeEditorInit(void);
 BOOL AvibeEditorShutdown(void);
-Object *AvibeEditorCreate(Object **editorOut, Object **lineNumbersOut);
-BOOL AvibeEditorUpdateLineNumbers(Object *editor, Object *lineNumbers);
-/* Rendert mit der zuletzt bekannten Zeilenzahl, ohne einen Text-Export. */
-BOOL AvibeEditorScrollLineNumbers(Object *editor, Object *lineNumbers);
-BOOL AvibeEditorSyncLineNumbers(Object *editor, Object *lineNumbers);
-/* Markiert die zwischengespeicherte Gesamtzeilenzahl als veraltet. */
-void AvibeEditorMarkLineCountDirty(void);
-/* Aktualisiert die Gesamtzeilenzahl nur, wenn sie als veraltet markiert ist. */
-BOOL AvibeEditorRefreshLineCount(Object *editor);
+Object *AvibeEditorCreate(Object **editorOut);
+
+/* Zeilennummernrand von AvibeEditor.mcc ein- oder ausschalten und abfragen. */
+void AvibeEditorSetLineNumbers(Object *editor, BOOL show);
+BOOL AvibeEditorGetLineNumbers(Object *editor);
 
 /* Exportpuffer des Dokumenttexts mit FreeVec freigeben. */
 STRPTR AvibeEditorExportText(Object *editor);

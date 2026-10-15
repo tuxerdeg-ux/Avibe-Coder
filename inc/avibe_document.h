@@ -9,7 +9,6 @@ struct AvibeDocumentContext
     Object *app;
     Object *parentWindow;
     Object *editor;
-    Object *lineNumbers;
 };
 
 BOOL AvibeDocumentSave(const struct AvibeDocumentContext *context,

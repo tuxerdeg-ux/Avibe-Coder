@@ -316,3 +316,26 @@ chronologisch mit Datum festgehalten.
   Nummernstreifen. Erst wenn die neue Klasse auf dem Pegasos2 gebaut und
   getestet ist, wird die Anwendung umgestellt (zweiter Schritt).
 - Nicht gebaut und nicht getestet (keine AmigaOS-Toolchain im Arbeitsbereich).
+
+### Anwendung auf AvibeEditor.mcc umgestellt (Branch avibe-editor-integration)
+
+- Build von `AvibeEditor.mcc` auf dem Zielrechner erfolgreich (nur Warnungen
+  aus dem Originalcode). `main` enthaelt den Fork seit dem Pull Request #1.
+- `src/avibe_editor.c`: Die Klasse leitet jetzt von `MUIC_AvibeEditor` ab;
+  `AvibeEditorCreate()` erzeugt nur noch einen Editor (kein zweiter Editor als
+  Nummernstreifen). Neu: `AvibeEditorSetLineNumbers()` und
+  `AvibeEditorGetLineNumbers()`. Entfernt: Streifen-Rendering, Zeilenzaehlung per
+  Export, `AvibeEditorSyncLineNumbers()`, die Rueckmeldung der Scrollleiste.
+- `src/main.c` (nach Absprache): Variable `lineNumbers`, Prop_First-
+  Benachrichtigung, die Menuezweige `SCROLL`/`REFRESH_LINE_NUMBERS`, der
+  Streifenabgleich in der Schleife und der Entprell-Timer (`timer.device`)
+  entfallen. `TOGGLE_LINE_NUMBERS` setzt das Attribut am Editor. Klassenname
+  in `usedClasses` und in den Fehlermeldungen ist `AvibeEditor.mcc`.
+- `src/avibe_windows.c`, `src/avibe_document.c`, `inc/*.h`: `lineNumbers`-
+  Parameter und -Aufrufe entfernt; die Menue-IDs 17 und 18 sind frei.
+- `editor_mcc/mcc/MixedFunctions.c`: `DrawGutter()` passt die Randbreite
+  selbst an, wenn die Zeilenzahl eine Ziffer mehr braucht (z. B. beim Tippen
+  ueber 9999 Zeilen).
+- Lokal nicht gebaut (keine AmigaOS-Toolchain im Arbeitsbereich); Klammerbilanz
+  und Verweise per Suche geprueft. Pegasos2-Test steht aus.
+
