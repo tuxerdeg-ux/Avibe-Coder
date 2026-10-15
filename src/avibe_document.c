@@ -104,7 +104,8 @@ static STRPTR AvibeDocumentApplyEol(STRPTR text)
         return text;
     }
 
-    result = (STRPTR)AllocVec(length + breaks + 1, MEMF_ANY);
+    result = (STRPTR)AllocVecTags(length + breaks + 1,
+                                  AVT_Type, MEMF_PRIVATE, TAG_DONE);
     if (result == NULL)
         return NULL;
 
