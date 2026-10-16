@@ -355,3 +355,10 @@ chronologisch mit Datum festgehalten.
 
 - `AvibeFileWrite` schreibt jetzt in 256-KB-Bloecken statt 4 KB (6 MB: ca. 24 statt ca. 1500 DOS-Write-Aufrufe; v.a. auf Netzlaufwerken/Samba deutlich schneller).
 - Nicht auf Hardware getestet. Hinweis: `AvibeEditor.mcc` bitte mit `make OS=os4 DEBUG=` (Release) bauen, der Standard-Build ist ein -O0-Debug-Build mit Speicher-Tracking.
+
+## 2026-10-16 – Leerzeichen und Tabs anzeigen
+
+- Neuer Branch `feature-whitespace`: enthaelt den Integrations-Branch (App nutzt `AvibeEditor.mcc`), Zeilenende, Menue Ansicht und den Speicher-Fix.
+- `AvibeEditor.mcc`: neues Attribut `MUIA_AvibeEditor_ShowWhitespace`; `DrawWhitespace()` legt nach dem Zeichnen jeder Zeile Punkte (Leerzeichen) und Pfeile (Tabs) darueber. Nur Anzeige, Text bleibt unveraendert.
+- App: `MUIA_TextEditor_ConvertTabs` ist aus, Tabs bleiben echte Tab-Zeichen (Laden, Tab-Taste, Speichern). Menuepunkt `Ansicht > Leerzeichen und Tabs anzeigen` ist aktiv.
+- Nicht gebaut und nicht getestet (kein Cross-Compiler im Workspace). Der MCC muss neu gebaut und nach `MUI:Libs/MUI/` kopiert werden (`make OS=os4 DEBUG=`).

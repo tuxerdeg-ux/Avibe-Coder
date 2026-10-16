@@ -37,6 +37,10 @@ nebeneinander installiert sein. Die Einstellungen kommen weiter aus
    `mSet()`, `mGet()`.
 5. Entfernt: `mmakefile.src` (AROS), `TextEditor-Test.c` und `Makefile.dep`
    (wird beim ersten `make` neu erzeugt). Das Makefile baut nur noch die MCC.
+6. **Whitespace-Anzeige** (`MUIA_AvibeEditor_ShowWhitespace`): `private.h`
+   (`showWhitespace`), `GetSetAttrs.c` (Get/Set, Set loest `DumpText()` aus),
+   `PrintLineWithStyles.c` (`DrawWhitespace()`, aufgerufen in `PrintLine()`
+   nach dem Textzeichnen).
 
 Der Code ist **noch nicht gebaut oder getestet**; die Aenderungen wurden ohne
 AmigaOS-Toolchain geschrieben.
