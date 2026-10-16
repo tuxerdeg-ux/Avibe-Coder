@@ -9,7 +9,6 @@ struct AvibeDocumentContext
     Object *app;
     Object *parentWindow;
     Object *editor;
-    Object *lineNumbers;
 };
 
 /* Zeilenende des aktuellen Dokuments: wird beim Oeffnen erkannt, beim Speichern

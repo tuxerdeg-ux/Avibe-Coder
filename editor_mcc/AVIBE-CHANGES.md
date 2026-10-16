@@ -21,7 +21,8 @@ nebeneinander installiert sein. Die Einstellungen kommen weiter aus
 2. **Zeilennummernrand**, neue Attribute:
    - `MUIA_AvibeEditor_LineNumbers` [ISG] BOOL: Rand ein/aus.
    - `MUIA_AvibeEditor_LineNumberDigits` [ISG] ULONG: Mindestbreite in
-     Ziffern (Standard 4; der Rand wird bei Bedarf breiter).
+     Ziffern (Standard 4; der Rand wird bei Bedarf breiter, auch beim Tippen,
+     wenn die Zeilenzahl eine Ziffer mehr braucht).
    Der Rand ist Teil des Objekts und wird mit dem Text gezeichnet. Nur mit
    `MUIV_TextEditor_WrapMode_NoWrap`.
 3. **Textbereich-Geometrie:** `_mleft(obj)` und `_mwidth(obj)` wurden an

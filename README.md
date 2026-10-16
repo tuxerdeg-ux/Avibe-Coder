@@ -179,6 +179,30 @@ Betroffene Quelldateien:
 - `src/main.c` – DEV-Laufzeitprotokoll fuer Bildschirm- und Fenstermasse zur
   Diagnose.
 
+## Editor: AvibeEditor.mcc (eigene Klasse mit Zeilennummernrand)
+
+- `editor_mcc/` enthaelt `AvibeEditor.mcc`, eine geaenderte Kopie von
+  TextEditor.mcc (LGPL 2.1, siehe `editor_mcc/AVIBE-CHANGES.md`). Sie kennt den
+  Zeilennummernrand selbst (`MUIA_AvibeEditor_LineNumbers`,
+  `MUIA_AvibeEditor_LineNumberDigits`); die Nummern werden zusammen mit dem Text
+  gezeichnet und folgen Scrollen und Bearbeiten ohne Abgleich in der
+  Anwendung.
+- Bauen: `cd editor_mcc/mcc && make OS=os4`, danach
+  `bin_os4/AvibeEditor.mcc` nach `MUI:Libs/MUI/` kopieren. Der Build lief am
+  15.10.2026 auf dem Zielrechner erfolgreich durch (nur Warnungen aus dem
+  Originalcode).
+- Die Anwendung verwendet `AvibeEditor.mcc` statt `TextEditor.mcc`; ohne die
+  installierte Klasse startet sie nicht. Das Menue `Einstellungen > Editor >
+  Zeilennummern` setzt nur noch das Attribut am Editor.
+- Entfallen sind der zweite, schreibgeschuetzte Editor als Nummernstreifen, die
+  Zeilenzaehlung per Textexport, der Abgleich in der Ereignisschleife und der
+  Timer fuer das verzoegerte Aktualisieren (`avibe_debounce.c` bleibt im Build,
+  wird aber nicht mehr benutzt). Die Beschreibungen des Nummernstreifens oben
+  im Abschnitt zu TextEditor.mcc sind damit historisch.
+- Laufzeittest auf dem Pegasos2 mit der neuen Klasse steht aus (Rand ein/aus,
+  Scrollen mit Cursortasten und Scrollleiste, 6-MB-Datei, Wachsen ueber 9999
+  Zeilen, Laden/Neu).
+
 ## Version und Aboutbox
 
 - Die Programmversion steht nur in `inc/avibe_version.h`

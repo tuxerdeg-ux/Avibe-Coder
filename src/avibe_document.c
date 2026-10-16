@@ -129,19 +129,6 @@ static BOOL AvibeDocumentChooseFile(const struct AvibeDocumentContext *context,
                             initialPath, selectedPath);
 }
 
-static void AvibeDocumentRefreshLineNumbers(
-    const struct AvibeDocumentContext *context)
-{
-    ULONG visible = FALSE;
-
-    get(context->lineNumbers, MUIA_ShowMe, &visible);
-    if (visible && !AvibeEditorUpdateLineNumbers(context->editor,
-                                                  context->lineNumbers))
-        AvibeUiShowMessage(context->app, context->parentWindow,
-                           "Zeilennummern",
-                           "Die Zeilennummern konnten nicht aktualisiert werden.");
-}
-
 BOOL AvibeDocumentSave(const struct AvibeDocumentContext *context,
                        STRPTR *documentPath, BOOL forceDialog)
 {
@@ -325,7 +312,6 @@ void AvibeDocumentOpen(const struct AvibeDocumentContext *context,
 
     AvibeDocumentDetectEol(contents, length);
     AvibeFileFree(contents);
-    AvibeDocumentRefreshLineNumbers(context);
     if (*documentPath != NULL)
         FreeVec(*documentPath);
     *documentPath = selectedPath;
@@ -348,7 +334,6 @@ void AvibeDocumentNew(const struct AvibeDocumentContext *context,
 
     AvibeDocumentEol = AVIBE_EOL_LF;
     AvibeDocumentEolMixed = FALSE;
-    AvibeDocumentRefreshLineNumbers(context);
     if (*documentPath != NULL)
     {
         FreeVec(*documentPath);
