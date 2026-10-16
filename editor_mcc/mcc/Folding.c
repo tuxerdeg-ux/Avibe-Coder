@@ -538,3 +538,64 @@ ULONG FoldSignature(struct InstData *data)
 }
 
 ///
+/// FoldPointerOver()
+/*----------------------------------------------------------------------*
+ * Is the mouse (window coordinates) over a fold symbol, i.e. over the  *
+ * fold column of a line that can be collapsed or expanded?             *
+ *----------------------------------------------------------------------*/
+BOOL FoldPointerOver(struct InstData *data, LONG mx, LONG my)
+{
+  BOOL result = FALSE;
+
+  ENTER();
+
+  if(data->folding == TRUE && data->gutter > 0 && data->shown == TRUE &&
+     mx >= _mleft(data->object) + data->gutter - FOLD_COLUMN(data) - 1 &&
+     mx < _mleft(data->object) + data->gutter &&
+     my >= data->ypos && my < _mbottom(data->object))
+  {
+    LONG row = (my - data->ypos) / data->fontheight;
+
+    if(data->visual_y + row <= data->totallines)
+    {
+      struct pos_info pos;
+
+      GetLine(data, data->visual_y + row, &pos);
+      if(pos.line != NULL && (isFlagSet(pos.line->flags, LNF_FOLD_HEAD) || IsFoldable(data, pos.line) == TRUE))
+        result = TRUE;
+    }
+  }
+
+  RETURN(result);
+  return result;
+}
+
+///
+/// FoldUpdateEvents()
+/*----------------------------------------------------------------------*
+ * The pointer over the fold symbols needs mouse move events. Called    *
+ * when folding is switched on or off while the object is set up.       *
+ *----------------------------------------------------------------------*/
+void FoldUpdateEvents(struct InstData *data)
+{
+  ENTER();
+
+  if(isFlagSet(data->flags, FLG_SetupDone))
+  {
+    DoMethod(_win(data->object), MUIM_Window_RemEventHandler, &data->ehnode);
+
+    if(data->folding == TRUE)
+      setFlag(data->ehnode.ehn_Events, IDCMP_MOUSEMOVE);
+    else if(data->PointerObj == NULL)
+      clearFlag(data->ehnode.ehn_Events, IDCMP_MOUSEMOVE);
+
+    DoMethod(_win(data->object), MUIM_Window_AddEventHandler, &data->ehnode);
+
+    if(data->folding == FALSE)
+      SetFoldPointer(data, data->object, FALSE);
+  }
+
+  LEAVE();
+}
+
+///

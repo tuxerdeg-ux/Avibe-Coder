@@ -369,3 +369,9 @@ chronologisch mit Datum festgehalten.
 - Aendern in/neben einem eingeklappten Block sowie Markieren, Einfuegen, Undo/Redo klappen alle Bloecke auf (`FoldEditGuard()`), damit versteckte Zeilen nicht aus dem Tritt geraten. Tippen weit entfernt davon laesst Faltungen stehen.
 - Noch offen (Stufe 2/3): Einrueckungsbloecke, Alles ein-/ausklappen, Suchtreffer klappt auf, Statuszeile/Cursor-Attribute bei Faltungen, feinere Regeln beim Aendern.
 - Nicht gebaut und nicht getestet (kein Cross-Compiler im Workspace). MCC neu bauen (`make OS=os4`) und nach `MUI:Libs/MUI/` kopieren, dann die App mit `make dev`.
+
+## 2026-10-17 – Folding: Mausscrollen und Mauszeiger
+
+- Beim Scrollen mit der Maus (Scrollbalken, Mausrad) wird der Rand (Zeilennummern und Faltsymbole) jetzt nach dem Verschieben ausserhalb der Clipping-Region neu gezeichnet (`DrawGutter(data, TRUE)` in `GetSetAttrs.c`, Fall `Prop_First`). Ursache der stehenbleibenden Zeilennummern ist vermutet, nicht bestaetigt.
+- Neuer Mauszeiger ("Hand") ueber einem Faltsymbol (`SetFoldPointer()` in `Pointer.c`, `FoldPointerOver()` in `Folding.c`). Dafuer wird bei eingeschaltetem Folding das Ereignis `IDCMP_MOUSEMOVE` abonniert (`FoldUpdateEvents()`). Der Zeiger funktioniert nur, wenn das SDK `POINTERTYPE_HAND` oder `POINTERTYPE_LINK` kennt; sonst bleibt der Zeiger unveraendert.
+- Nicht gebaut/getestet.

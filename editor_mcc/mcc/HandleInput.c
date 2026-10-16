@@ -824,6 +824,10 @@ IPTR mHandleInput(struct IClass *cl, Object *obj, struct MUIP_HandleEvent *msg)
         }
       }
 
+      // hand pointer over the fold symbols
+      if(data->folding == TRUE)
+        SetFoldPointer(data, obj, isOverObject == TRUE && FoldPointerOver(data, imsg->MouseX, imsg->MouseY));
+
       if(isOverObject == TRUE)
         ShowSelectPointer(data, obj);
       else

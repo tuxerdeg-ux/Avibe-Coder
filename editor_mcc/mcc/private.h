@@ -489,6 +489,7 @@ struct InstData
   LONG    foldCount;      // number of collapsed blocks
   LONG    foldHidden;     // number of lines hidden by collapsed blocks
   ULONG   gutterSig;      // fold symbols of the last gutter drawing
+  BOOL    foldPointer;    // the "hand" pointer is shown over a fold symbol
 };
 
 // The text area is the inner area of the object minus the line number gutter
@@ -638,6 +639,9 @@ BOOL ToggleFoldAtRow(struct InstData *, LONG);
 void FoldFixCursor(struct InstData *, struct line_node *);
 void FoldEditGuard(struct InstData *, BOOL);
 ULONG FoldSignature(struct InstData *);
+BOOL FoldPointerOver(struct InstData *, LONG, LONG);
+void FoldUpdateEvents(struct InstData *);
+void SetFoldPointer(struct InstData *, Object *, BOOL);
 struct line_node *FoldPrevVisible(struct line_node *);
 struct line_node *FoldNextVisible(struct line_node *);
 void GetLine(struct InstData *, LONG, struct pos_info *);

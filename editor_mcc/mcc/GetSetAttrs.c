@@ -427,6 +427,7 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
             UnfoldAll(data);
 
           data->folding = ti_Data ? TRUE : FALSE;
+          FoldUpdateEvents(data);
           ApplyGutter(data);
         }
       break;
@@ -549,6 +550,10 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
           }
           MUI_RemoveClipping(muiRenderInfo(obj), cliphandle);
           InstallLayerHook(data->rport->Layer, oldhook);
+
+          // the numbers and fold symbols in the gutter belong to the lines
+          // that are visible now: redraw them outside of the clipping above
+          DrawGutter(data, TRUE);
 
           if(data->scrollaction == FALSE)
           {
