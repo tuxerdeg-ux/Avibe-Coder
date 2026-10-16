@@ -195,6 +195,10 @@ IPTR mGet(struct IClass *cl, Object *obj, struct opGet *msg)
       ti_Data = data->lnDigits;
       break;
 
+    case MUIA_AvibeEditor_ShowWhitespace:
+      ti_Data = data->showWhitespace;
+      break;
+
     case MUIA_TextEditor_ReadOnly:
       ti_Data = isFlagSet(data->flags, FLG_ReadOnly);
       break;
@@ -409,6 +413,17 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
       case MUIA_AvibeEditor_LineNumberDigits:
         data->lnDigits = ti_Data;
         ApplyGutter(data);
+      break;
+
+      case MUIA_AvibeEditor_ShowWhitespace:
+        if(data->showWhitespace != (ti_Data ? TRUE : FALSE))
+        {
+          data->showWhitespace = ti_Data ? TRUE : FALSE;
+
+          // only the display changes: redraw all visible lines
+          if(data->shown == TRUE)
+            DumpText(data, data->visual_y, 0, data->maxlines, TRUE);
+        }
       break;
 
       case MUIA_TextEditor_AutoClip:

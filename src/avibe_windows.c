@@ -15,8 +15,7 @@
 #include "avibe_windows.h"
 #include "avibe_editor.h"
 
-Object *AvibeCreateEditorLayout(Object **editorOut, Object **lineNumbersOut,
-                                Object **statusTextOut)
+Object *AvibeCreateEditorLayout(Object **editorOut, Object **statusTextOut)
 {
     static STRPTR rightTabs[] =
     {
@@ -41,14 +40,11 @@ Object *AvibeCreateEditorLayout(Object **editorOut, Object **lineNumbersOut,
     Object *projectTreeView = NULL;
     Object *editor = NULL;
     Object *editorLayout = NULL;
-    Object *lineNumbers = NULL;
     Object *rightPages = NULL;
     Object *bottomPages = NULL;
 
     if (editorOut != NULL)
         *editorOut = NULL;
-    if (lineNumbersOut != NULL)
-        *lineNumbersOut = NULL;
     if (statusTextOut != NULL)
         *statusTextOut = NULL;
 
@@ -78,7 +74,7 @@ Object *AvibeCreateEditorLayout(Object **editorOut, Object **lineNumbersOut,
                 Child, VGroup,
                     GroupFrameT("Editor"),
                     Child, editorLayout =
-                        AvibeEditorCreate(&editor, &lineNumbers),
+                        AvibeEditorCreate(&editor),
                     MUIA_HorizWeight, 100,
                     MUIA_VertWeight, 75,
                 End,
@@ -184,8 +180,6 @@ Object *AvibeCreateEditorLayout(Object **editorOut, Object **lineNumbersOut,
 
     if (editorOut != NULL)
         *editorOut = editor;
-    if (lineNumbersOut != NULL)
-        *lineNumbersOut = lineNumbers;
     if (statusTextOut != NULL)
         *statusTextOut = statusText;
 
@@ -353,7 +347,7 @@ Object *AvibeCreateAboutWindow(void)
      */
     static CONST_STRPTR credits =
         "\33b%a\33n\n"
-        "\tTextEditor.mcc\n"
+        "\tTextEditor.mcc (Basis von AvibeEditor.mcc)\n"
         "\tNList.mcc, NListview.mcc, NListtree.mcc";
 
     return AboutboxObject,

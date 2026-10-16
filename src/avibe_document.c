@@ -16,25 +16,117 @@
 #include "avibe_req.h"
 #include "avibe_ui_state.h"
 
+#define AVIBE_EOL_LF 0UL
+#define AVIBE_EOL_CRLF 1UL
+#define AVIBE_EOL_CR 2UL
+
+static ULONG AvibeDocumentEol = AVIBE_EOL_LF;
+static BOOL AvibeDocumentEolMixed = FALSE;
+
+CONST_STRPTR AvibeDocumentLineEndingName(void)
+{
+    switch (AvibeDocumentEol)
+    {
+    case AVIBE_EOL_CRLF:
+        return AvibeDocumentEolMixed ? "CRLF (gemischt)" : "CRLF";
+    case AVIBE_EOL_CR:
+        return AvibeDocumentEolMixed ? "CR (gemischt)" : "CR";
+    default:
+        return AvibeDocumentEolMixed ? "LF (gemischt)" : "LF";
+    }
+}
+
+/* Zeilenende der geladenen Datei bestimmen (haeufigste Art gewinnt). */
+static void AvibeDocumentDetectEol(CONST_STRPTR text, ULONG length)
+{
+    ULONG counts[3] = { 0, 0, 0 };
+    ULONG kinds = 0;
+    ULONG best = AVIBE_EOL_LF;
+    ULONG i;
+
+    for (i = 0; i < length; i++)
+    {
+        if (text[i] == '\r')
+        {
+            if (i + 1 < length && text[i + 1] == '\n')
+            {
+                counts[AVIBE_EOL_CRLF]++;
+                i++;
+            }
+            else
+                counts[AVIBE_EOL_CR]++;
+        }
+        else if (text[i] == '\n')
+            counts[AVIBE_EOL_LF]++;
+    }
+
+    for (i = 0; i < 3; i++)
+    {
+        if (counts[i] != 0)
+            kinds++;
+        if (counts[i] > counts[best])
+            best = i;
+    }
+
+    AvibeDocumentEol = best;
+    AvibeDocumentEolMixed = kinds > 1;
+}
+
+/*
+ * Exportierten Text (LF) ins Zeilenende des Dokuments umwandeln.
+ * Rueckgabe: Zielpuffer (bei CRLF neu, der alte wird freigegeben) oder NULL
+ * bei Speichermangel (dann bleibt der alte Puffer unveraendert).
+ */
+static STRPTR AvibeDocumentApplyEol(STRPTR text)
+{
+    ULONG length = 0;
+    ULONG breaks = 0;
+    STRPTR result;
+    STRPTR dest;
+    CONST_STRPTR src;
+
+    if (AvibeDocumentEol == AVIBE_EOL_LF)
+        return text;
+
+    for (src = text; *src != '\0'; src++)
+    {
+        length++;
+        if (*src == '\n')
+            breaks++;
+    }
+
+    if (AvibeDocumentEol == AVIBE_EOL_CR)
+    {
+        STRPTR p;
+        for (p = text; *p != '\0'; p++)
+            if (*p == '\n')
+                *p = '\r';
+        return text;
+    }
+
+    result = (STRPTR)AllocVecTags(length + breaks + 1,
+                                  AVT_Type, MEMF_PRIVATE, TAG_DONE);
+    if (result == NULL)
+        return NULL;
+
+    dest = result;
+    for (src = text; *src != '\0'; src++)
+    {
+        if (*src == '\n')
+            *dest++ = '\r';
+        *dest++ = *src;
+    }
+    *dest = '\0';
+    FreeVec(text);
+    return result;
+}
+
 static BOOL AvibeDocumentChooseFile(const struct AvibeDocumentContext *context,
                                     BOOL save, CONST_STRPTR initialPath,
                                     STRPTR *selectedPath)
 {
     return AvibeRequestFile(context->app, context->parentWindow, save,
                             initialPath, selectedPath);
-}
-
-static void AvibeDocumentRefreshLineNumbers(
-    const struct AvibeDocumentContext *context)
-{
-    ULONG visible = FALSE;
-
-    get(context->lineNumbers, MUIA_ShowMe, &visible);
-    if (visible && !AvibeEditorUpdateLineNumbers(context->editor,
-                                                  context->lineNumbers))
-        AvibeUiShowMessage(context->app, context->parentWindow,
-                           "Zeilennummern",
-                           "Die Zeilennummern konnten nicht aktualisiert werden.");
 }
 
 BOOL AvibeDocumentSave(const struct AvibeDocumentContext *context,
@@ -84,6 +176,23 @@ BOOL AvibeDocumentSave(const struct AvibeDocumentContext *context,
         if (selectedPath != NULL)
             FreeVec(selectedPath);
         return FALSE;
+    }
+
+    {
+        STRPTR converted = AvibeDocumentApplyEol(text);
+
+        if (converted == NULL)
+        {
+            AVIBE_LOG("SAVE: FEHLER Zeilenende-Umwandlung\n");
+            AvibeUiShowMessage(context->app, context->parentWindow,
+                               "Datei speichern",
+                               "Zu wenig Speicher zum Speichern.");
+            FreeVec(text);
+            if (selectedPath != NULL)
+                FreeVec(selectedPath);
+            return FALSE;
+        }
+        text = converted;
     }
 
     AVIBE_LOG("SAVE: AvibeFileWrite startet\n");
@@ -191,7 +300,6 @@ void AvibeDocumentOpen(const struct AvibeDocumentContext *context,
         return;
     }
 
-    (void)length;
     if (!AvibeEditorSetText(context->editor, contents))
     {
         AvibeUiShowMessage(context->app, context->parentWindow,
@@ -202,8 +310,8 @@ void AvibeDocumentOpen(const struct AvibeDocumentContext *context,
         return;
     }
 
+    AvibeDocumentDetectEol(contents, length);
     AvibeFileFree(contents);
-    AvibeDocumentRefreshLineNumbers(context);
     if (*documentPath != NULL)
         FreeVec(*documentPath);
     *documentPath = selectedPath;
@@ -224,7 +332,8 @@ void AvibeDocumentNew(const struct AvibeDocumentContext *context,
         return;
     }
 
-    AvibeDocumentRefreshLineNumbers(context);
+    AvibeDocumentEol = AVIBE_EOL_LF;
+    AvibeDocumentEolMixed = FALSE;
     if (*documentPath != NULL)
     {
         FreeVec(*documentPath);

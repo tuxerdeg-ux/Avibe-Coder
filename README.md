@@ -179,6 +179,51 @@ Betroffene Quelldateien:
 - `src/main.c` – DEV-Laufzeitprotokoll fuer Bildschirm- und Fenstermasse zur
   Diagnose.
 
+## Editor: AvibeEditor.mcc (eigene Klasse mit Zeilennummernrand)
+
+- `editor_mcc/` enthaelt `AvibeEditor.mcc`, eine geaenderte Kopie von
+  TextEditor.mcc (LGPL 2.1, siehe `editor_mcc/AVIBE-CHANGES.md`). Sie kennt den
+  Zeilennummernrand selbst (`MUIA_AvibeEditor_LineNumbers`,
+  `MUIA_AvibeEditor_LineNumberDigits`); die Nummern werden zusammen mit dem Text
+  gezeichnet und folgen Scrollen und Bearbeiten ohne Abgleich in der
+  Anwendung.
+- Bauen: `cd editor_mcc/mcc && make OS=os4`, danach
+  `bin_os4/AvibeEditor.mcc` nach `MUI:Libs/MUI/` kopieren. Der Build lief am
+  15.10.2026 auf dem Zielrechner erfolgreich durch (nur Warnungen aus dem
+  Originalcode).
+- Die Anwendung verwendet `AvibeEditor.mcc` statt `TextEditor.mcc`; ohne die
+  installierte Klasse startet sie nicht. Das Menue `Ansicht >
+  Zeilennummern` setzt nur noch das Attribut am Editor. Seit der Ansicht-Erweiterung
+  liegt der Eintrag im Menue `Ansicht > Zeilennummern`.
+- Entfallen sind der zweite, schreibgeschuetzte Editor als Nummernstreifen, die
+  Zeilenzaehlung per Textexport, der Abgleich in der Ereignisschleife und der
+  Timer fuer das verzoegerte Aktualisieren (`avibe_debounce.c` bleibt im Build,
+  wird aber nicht mehr benutzt). Die Beschreibungen des Nummernstreifens oben
+  im Abschnitt zu TextEditor.mcc sind damit historisch.
+- Laufzeittest auf dem Pegasos2 mit der neuen Klasse steht aus (Rand ein/aus,
+  Scrollen mit Cursortasten und Scrollleiste, 6-MB-Datei, Wachsen ueber 9999
+  Zeilen, Laden/Neu).
+
+## Ansicht, Tabs und Zeilenende
+
+- Menue `Ansicht` (zwischen `Suchen` und `Projekt`): `Zeilennummern` und
+  `Leerzeichen und Tabs anzeigen` (jeweils ein/aus).
+- `MUIA_AvibeEditor_ShowWhitespace` (in `AvibeEditor_mcc.h`): zeichnet beim
+  Darstellen jeder Zeile einen Punkt fuer jedes Leerzeichen und einen Pfeil
+  fuer jeden Tab ueber den Text (`DrawWhitespace()` in
+  `PrintLineWithStyles.c`, Farbe: Schattenfarbe des Separators). Der Text
+  bleibt unveraendert.
+- Tabs bleiben im Editor echte Tab-Zeichen (`MUIA_TextEditor_ConvertTabs =
+  FALSE`): Beim Laden werden sie nicht mehr in Leerzeichen umgewandelt, die
+  Tab-Taste fuegt ein Tab-Zeichen ein, beim Speichern bleiben Tabs erhalten
+  (wichtig z. B. fuer Makefiles). Ein Tab ist so breit wie `TabSize`
+  Leerzeichen (Standard 4), nicht auf Tabstops ausgerichtet.
+- Zeilenende: Beim Oeffnen wird LF, CRLF oder CR erkannt (bei Mischformen die
+  haeufigste Art, Anzeige `(gemischt)`), in der Statuszeile angezeigt und beim
+  Speichern wieder geschrieben. Neue Dokumente verwenden LF.
+- Nicht auf dem Pegasos2 getestet: Pfeile/Punkte beim Scrollen und mit
+  Auswahl, Tabs laden/speichern, Tab-Taste, Cursorposition hinter Tabs.
+
 ## Version und Aboutbox
 
 - Die Programmversion steht nur in `inc/avibe_version.h`

@@ -21,7 +21,8 @@ nebeneinander installiert sein. Die Einstellungen kommen weiter aus
 2. **Zeilennummernrand**, neue Attribute:
    - `MUIA_AvibeEditor_LineNumbers` [ISG] BOOL: Rand ein/aus.
    - `MUIA_AvibeEditor_LineNumberDigits` [ISG] ULONG: Mindestbreite in
-     Ziffern (Standard 4; der Rand wird bei Bedarf breiter).
+     Ziffern (Standard 4; der Rand wird bei Bedarf breiter, auch beim Tippen,
+     wenn die Zeilenzahl eine Ziffer mehr braucht).
    Der Rand ist Teil des Objekts und wird mit dem Text gezeichnet. Nur mit
    `MUIV_TextEditor_WrapMode_NoWrap`.
 3. **Textbereich-Geometrie:** `_mleft(obj)` und `_mwidth(obj)` wurden an
@@ -36,6 +37,10 @@ nebeneinander installiert sein. Die Einstellungen kommen weiter aus
    `mSet()`, `mGet()`.
 5. Entfernt: `mmakefile.src` (AROS), `TextEditor-Test.c` und `Makefile.dep`
    (wird beim ersten `make` neu erzeugt). Das Makefile baut nur noch die MCC.
+6. **Whitespace-Anzeige** (`MUIA_AvibeEditor_ShowWhitespace`): `private.h`
+   (`showWhitespace`), `GetSetAttrs.c` (Get/Set, Set loest `DumpText()` aus),
+   `PrintLineWithStyles.c` (`DrawWhitespace()`, aufgerufen in `PrintLine()`
+   nach dem Textzeichnen).
 
 Der Code ist **noch nicht gebaut oder getestet**; die Aenderungen wurden ohne
 AmigaOS-Toolchain geschrieben.

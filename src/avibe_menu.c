@@ -26,6 +26,7 @@ Object *AvibeCreateMenuStrip(void)
     Object *pasteItem = NULL;
     Object *selectAllItem = NULL;
     Object *lineNumbersItem = NULL;
+    Object *whitespaceItem = NULL;
     Object *searchItem = NULL;
     Object *searchNextItem = NULL;
     Object *replaceItem = NULL;
@@ -107,6 +108,22 @@ Object *AvibeCreateMenuStrip(void)
                 MUIA_UserData, AVIBE_MENU_REPLACE,
             End,
         End,
+        Child, MenuObjectT("Ansicht"),
+            Child, lineNumbersItem = MenuitemObject,
+                MUIA_Menuitem_Title, "Zeilennummern",
+                MUIA_Menuitem_Checkit, TRUE,
+                MUIA_Menuitem_Toggle, TRUE,
+                MUIA_Menuitem_Checked, FALSE,
+                MUIA_UserData, AVIBE_MENU_TOGGLE_LINE_NUMBERS,
+            End,
+            Child, whitespaceItem = MenuitemObject,
+                MUIA_Menuitem_Title, "Leerzeichen und Tabs anzeigen",
+                MUIA_Menuitem_Checkit, TRUE,
+                MUIA_Menuitem_Toggle, TRUE,
+                MUIA_Menuitem_Checked, FALSE,
+                MUIA_UserData, AVIBE_MENU_TOGGLE_WHITESPACE,
+            End,
+        End,
         Child, MenuObjectT("Projekt"),
             Child, MenuitemObject,
                 MUIA_Menuitem_Title, "Projekt oeffnen...",
@@ -118,15 +135,6 @@ Object *AvibeCreateMenuStrip(void)
         Child, MenuObjectT("Einstellungen"),
             Child, MenuitemObject,
                 MUIA_Menuitem_Title, "Editor-Einstellungen...",
-            End,
-            Child, MenuObjectT("Editor"),
-                Child, lineNumbersItem = MenuitemObject,
-                    MUIA_Menuitem_Title, "Zeilennummern",
-                    MUIA_Menuitem_Checkit, TRUE,
-                    MUIA_Menuitem_Toggle, TRUE,
-                    MUIA_Menuitem_Checked, FALSE,
-                    MUIA_UserData, AVIBE_MENU_TOGGLE_LINE_NUMBERS,
-                End,
             End,
         End,
         Child, MenuObjectT("Hilfe"),
@@ -142,7 +150,7 @@ Object *AvibeCreateMenuStrip(void)
         undoItem == NULL ||
         redoItem == NULL || cutItem == NULL || copyItem == NULL ||
         pasteItem == NULL || selectAllItem == NULL ||
-        lineNumbersItem == NULL || searchItem == NULL ||
+        lineNumbersItem == NULL || whitespaceItem == NULL || searchItem == NULL ||
         searchNextItem == NULL || replaceItem == NULL)
         return NULL;
 

@@ -316,3 +316,49 @@ chronologisch mit Datum festgehalten.
   Nummernstreifen. Erst wenn die neue Klasse auf dem Pegasos2 gebaut und
   getestet ist, wird die Anwendung umgestellt (zweiter Schritt).
 - Nicht gebaut und nicht getestet (keine AmigaOS-Toolchain im Arbeitsbereich).
+
+## 2026-10-15 – Zeilenende (LF/CRLF/CR)
+
+- Beim Oeffnen wird das Zeilenende der Datei erkannt (haeufigste Art gewinnt, bei Mischformen Hinweis "(gemischt)") und in der Statuszeile angezeigt.
+- Beim Speichern wird dieses Zeilenende wieder geschrieben (CRLF/CR statt immer LF). Gemischte Dateien werden dabei auf die haeufigste Art vereinheitlicht. Neue Dokumente verwenden LF.
+- Logik auf dem Host getestet; Build und Test auf der Pegasos2 stehen aus.
+## 2026-10-15 – Menue "Ansicht"
+
+- Neues Menue "Ansicht" zwischen "Suchen" und "Projekt".
+- "Zeilennummern" (ein/aus) ist von Einstellungen > Editor nach Ansicht umgezogen; das Untermenue "Editor" ist entfallen. Funktion unveraendert (gleiche Menue-ID).
+- "Leerzeichen und Tabs anzeigen" ist als Menuepunkt angelegt, aber noch deaktiviert, weil der Editor die Anzeige noch nicht kann (naechster Schritt).
+- Nicht gebaut/getestet (kein Cross-Compiler im Workspace).
+
+### Anwendung auf AvibeEditor.mcc umgestellt (Branch avibe-editor-integration)
+
+- Build von `AvibeEditor.mcc` auf dem Zielrechner erfolgreich (nur Warnungen
+  aus dem Originalcode). `main` enthaelt den Fork seit dem Pull Request #1.
+- `src/avibe_editor.c`: Die Klasse leitet jetzt von `MUIC_AvibeEditor` ab;
+  `AvibeEditorCreate()` erzeugt nur noch einen Editor (kein zweiter Editor als
+  Nummernstreifen). Neu: `AvibeEditorSetLineNumbers()` und
+  `AvibeEditorGetLineNumbers()`. Entfernt: Streifen-Rendering, Zeilenzaehlung per
+  Export, `AvibeEditorSyncLineNumbers()`, die Rueckmeldung der Scrollleiste.
+- `src/main.c` (nach Absprache): Variable `lineNumbers`, Prop_First-
+  Benachrichtigung, die Menuezweige `SCROLL`/`REFRESH_LINE_NUMBERS`, der
+  Streifenabgleich in der Schleife und der Entprell-Timer (`timer.device`)
+  entfallen. `TOGGLE_LINE_NUMBERS` setzt das Attribut am Editor. Klassenname
+  in `usedClasses` und in den Fehlermeldungen ist `AvibeEditor.mcc`.
+- `src/avibe_windows.c`, `src/avibe_document.c`, `inc/*.h`: `lineNumbers`-
+  Parameter und -Aufrufe entfernt; die Menue-IDs 17 und 18 sind frei.
+- `editor_mcc/mcc/MixedFunctions.c`: `DrawGutter()` passt die Randbreite
+  selbst an, wenn die Zeilenzahl eine Ziffer mehr braucht (z. B. beim Tippen
+  ueber 9999 Zeilen).
+- Lokal nicht gebaut (keine AmigaOS-Toolchain im Arbeitsbereich); Klammerbilanz
+  und Verweise per Suche geprueft. Pegasos2-Test steht aus.
+
+## 2026-10-15 – Speichern grosser Dateien
+
+- `AvibeFileWrite` schreibt jetzt in 256-KB-Bloecken statt 4 KB (6 MB: ca. 24 statt ca. 1500 DOS-Write-Aufrufe; v.a. auf Netzlaufwerken/Samba deutlich schneller).
+- Nicht auf Hardware getestet. Hinweis: `AvibeEditor.mcc` bitte mit `make OS=os4 DEBUG=` (Release) bauen, der Standard-Build ist ein -O0-Debug-Build mit Speicher-Tracking.
+
+## 2026-10-16 – Leerzeichen und Tabs anzeigen
+
+- Neuer Branch `feature-whitespace`: enthaelt den Integrations-Branch (App nutzt `AvibeEditor.mcc`), Zeilenende, Menue Ansicht und den Speicher-Fix.
+- `AvibeEditor.mcc`: neues Attribut `MUIA_AvibeEditor_ShowWhitespace`; `DrawWhitespace()` legt nach dem Zeichnen jeder Zeile Punkte (Leerzeichen) und Pfeile (Tabs) darueber. Nur Anzeige, Text bleibt unveraendert.
+- App: `MUIA_TextEditor_ConvertTabs` ist aus, Tabs bleiben echte Tab-Zeichen (Laden, Tab-Taste, Speichern). Menuepunkt `Ansicht > Leerzeichen und Tabs anzeigen` ist aktiv.
+- Nicht gebaut und nicht getestet (kein Cross-Compiler im Workspace). Der MCC muss neu gebaut und nach `MUI:Libs/MUI/` kopiert werden (`make OS=os4 DEBUG=`).

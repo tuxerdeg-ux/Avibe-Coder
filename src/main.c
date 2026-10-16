@@ -15,7 +15,6 @@
 #include <proto/exec.h>
 #include <proto/intuition.h>
 #include <proto/muimaster.h>
-#include "avibe_debounce.h"
 #include "avibe_document.h"
 #include "avibe_editor.h"
 #include "avibe_log.h"
@@ -226,8 +225,6 @@ void AvibeLogClose(void)
 int __oslibversion = 0;
 int __nocommandline = 1;
 
-#define AVIBE_LINE_NUMBER_DEBOUNCE_US 250000UL
-
 /*
  * Raeumt nach einem blockierenden ASL-Dateidialog die MUI-Warteschlange ab.
  * Waehrend des Dialogs (ASLFR_SleepWindow) kann MUI/Intuition eine weitere
@@ -257,6 +254,7 @@ int main(void)
     static STRPTR usedClasses[] =
     {
         "TextEditor.mcc",
+        "AvibeEditor.mcc",
         "NList.mcc",
         "NListview.mcc",
         "NListtree.mcc",
@@ -269,8 +267,8 @@ int main(void)
     Object *menustrip = NULL;
     Object *layout = NULL;
     Object *editor = NULL;
-    Object *lineNumbers = NULL;
     Object *lineNumbersMenuItem = NULL;
+    Object *whitespaceMenuItem = NULL;
     Object *statusText = NULL;
     Object *saveItem = NULL;
     Object *saveAsItem = NULL;
@@ -288,7 +286,6 @@ int main(void)
     Object *findButton = NULL;
     Object *replaceButton = NULL;
     Object *closeSearchButton = NULL;
-    struct AvibeDebounce lineNumberDebounce = { 0 };
     struct AvibeDocumentContext documentContext = { 0 };
     struct AvibeSearchState searchState = { 0 };
     ULONG sigs = 0;
@@ -337,35 +334,17 @@ int main(void)
             sizeof(struct EasyStruct),
             0,
             "Avibe Coder",
-            "TextEditor.mcc konnte nicht geladen werden.",
+            "AvibeEditor.mcc konnte nicht geladen werden.",
             "OK",
             NULL,
             NULL
         };
 
-        AVIBE_LOG("FEHLER: TextEditor.mcc konnte nicht geladen werden\n");
+        AVIBE_LOG("FEHLER: AvibeEditor.mcc konnte nicht geladen werden\n");
         EasyRequestArgs(NULL, &errorRequest, NULL, NULL);
         goto cleanup;
     }
-    AVIBE_LOG("TextEditor.mcc bereit\n");
-
-    if (!AvibeDebounceOpen(&lineNumberDebounce))
-    {
-        struct EasyStruct errorRequest =
-        {
-            sizeof(struct EasyStruct),
-            0,
-            "Avibe Coder",
-            "timer.device konnte nicht geoeffnet werden.",
-            "OK",
-            NULL,
-            NULL
-        };
-
-        AVIBE_LOG("FEHLER: timer.device konnte nicht geoeffnet werden\n");
-        EasyRequestArgs(NULL, &errorRequest, NULL, NULL);
-        goto cleanup;
-    }
+    AVIBE_LOG("AvibeEditor.mcc bereit\n");
 
     /* Menueleiste als eigenstaendige Komponente erstellen. */
     menustrip = AvibeCreateMenuStrip();
@@ -376,7 +355,7 @@ int main(void)
     }
 
     /* Editor-Grundlayout erstellen. */
-    layout = AvibeCreateEditorLayout(&editor, &lineNumbers, &statusText);
+    layout = AvibeCreateEditorLayout(&editor, &statusText);
     if (layout == NULL)
     {
         AVIBE_LOG("FEHLER: Editor-Layout konnte nicht erstellt werden\n");
@@ -422,7 +401,6 @@ int main(void)
     documentContext.app = app;
     documentContext.parentWindow = wnd;
     documentContext.editor = editor;
-    documentContext.lineNumbers = lineNumbers;
     AvibeSearchInit(&searchState, app, wnd, editor, findString, replaceString,
                     caseSensitive, searchMode, backwards, wrap);
     AVIBE_LOG("MUI-Anwendung und Editor-Layout erstellt\n");
@@ -469,6 +447,8 @@ int main(void)
             menustrip, MUIM_FindUData, AVIBE_MENU_REPLACE);
         lineNumbersMenuItem = (Object *)IDoMethod(
             menustrip, MUIM_FindUData, AVIBE_MENU_TOGGLE_LINE_NUMBERS);
+        whitespaceMenuItem = (Object *)IDoMethod(
+            menustrip, MUIM_FindUData, AVIBE_MENU_TOGGLE_WHITESPACE);
         Object *aboutItem = (Object *)IDoMethod(
             menustrip, MUIM_FindUData, AVIBE_MENU_ABOUT);
 
@@ -479,6 +459,7 @@ int main(void)
             pasteItem == NULL || selectAllItem == NULL ||
             searchItem == NULL || searchNextItem == NULL ||
             replaceItem == NULL || lineNumbersMenuItem == NULL ||
+            whitespaceMenuItem == NULL ||
             aboutItem == NULL)
         {
             AVIBE_LOG("FEHLER: Menueeintraege nicht verfuegbar\n");
@@ -538,9 +519,10 @@ int main(void)
                   MUIA_Menuitem_Checked, MUIV_EveryTime,
                   app, 2, MUIM_Application_ReturnID,
                   AVIBE_MENU_TOGGLE_LINE_NUMBERS);
-        IDoMethod(editor, MUIM_Notify, MUIA_TextEditor_Prop_First,
-                  MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
-                  AVIBE_MENU_SCROLL_LINE_NUMBERS);
+        IDoMethod(whitespaceMenuItem, MUIM_Notify,
+                  MUIA_Menuitem_Checked, MUIV_EveryTime,
+                  app, 2, MUIM_Application_ReturnID,
+                  AVIBE_MENU_TOGGLE_WHITESPACE);
         IDoMethod(editor, MUIM_Notify, MUIA_TextEditor_ContentsChanged,
                   MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
                   AVIBE_MENU_EDITOR_CHANGED);
@@ -591,22 +573,22 @@ int main(void)
         {
             case AVIBE_MENU_NEW:
                 AvibeSearchReset(&searchState);
-                AvibeDebounceCancel(&lineNumberDebounce);
                 AvibeDocumentNew(&documentContext, &documentPath);
                 AvibeUiUpdateWindowTitle(wnd, documentPath,
                                        AvibeEditorIsChanged(editor));
                 AvibeUiUpdateStatusLine(statusText, editor,
-                                      AvibeEditorIsChanged(editor));
+                                      AvibeEditorIsChanged(editor),
+                                        AvibeDocumentLineEndingName());
                 break;
 
             case AVIBE_MENU_OPEN:
                 AvibeSearchReset(&searchState);
-                AvibeDebounceCancel(&lineNumberDebounce);
                 AvibeDocumentOpen(&documentContext, &documentPath);
                 AvibeUiUpdateWindowTitle(wnd, documentPath,
                                        AvibeEditorIsChanged(editor));
                 AvibeUiUpdateStatusLine(statusText, editor,
-                                      AvibeEditorIsChanged(editor));
+                                      AvibeEditorIsChanged(editor),
+                                        AvibeDocumentLineEndingName());
                 AvibeDrainAfterDialog(app, AVIBE_MENU_OPEN, &sigs,
                                       &pendingReturnID, &hasPendingReturnID);
                 break;
@@ -617,7 +599,8 @@ int main(void)
                 AvibeUiUpdateWindowTitle(wnd, documentPath,
                                        AvibeEditorIsChanged(editor));
                 AvibeUiUpdateStatusLine(statusText, editor,
-                                      AvibeEditorIsChanged(editor));
+                                      AvibeEditorIsChanged(editor),
+                                        AvibeDocumentLineEndingName());
                 AvibeDrainAfterDialog(app, AVIBE_MENU_SAVE, &sigs,
                                       &pendingReturnID, &hasPendingReturnID);
                 break;
@@ -628,7 +611,8 @@ int main(void)
                 AvibeUiUpdateWindowTitle(wnd, documentPath,
                                        AvibeEditorIsChanged(editor));
                 AvibeUiUpdateStatusLine(statusText, editor,
-                                      AvibeEditorIsChanged(editor));
+                                      AvibeEditorIsChanged(editor),
+                                        AvibeDocumentLineEndingName());
                 AvibeDrainAfterDialog(app, AVIBE_MENU_SAVE_AS, &sigs,
                                       &pendingReturnID, &hasPendingReturnID);
                 break;
@@ -669,15 +653,6 @@ int main(void)
 
             case AVIBE_MENU_EDITOR_CHANGED:
                 AvibeSearchReset(&searchState);
-                AvibeEditorMarkLineCountDirty();
-                {
-                    ULONG visible = FALSE;
-
-                    get(lineNumbers, MUIA_ShowMe, &visible);
-                    if (visible)
-                        AvibeDebounceRestart(&lineNumberDebounce,
-                                             AVIBE_LINE_NUMBER_DEBOUNCE_US);
-                }
                 {
                     AvibeUiUpdateWindowTitle(wnd, documentPath,
                                              AvibeEditorIsChanged(editor));
@@ -688,69 +663,18 @@ int main(void)
             {
                 ULONG checked = FALSE;
 
+                /* Der Zeilennummernrand ist Teil von AvibeEditor.mcc. */
                 get(lineNumbersMenuItem, MUIA_Menuitem_Checked, &checked);
-                if (checked && !AvibeEditorUpdateLineNumbers(editor, lineNumbers))
-                {
-                    set(lineNumbersMenuItem, MUIA_Menuitem_Checked, FALSE);
-                    AvibeUiShowMessage(app, wnd, "Zeilennummern",
-                                     "Die Zeilennummern konnten nicht angezeigt werden.");
-                }
-                else
-                {
-                    if (!checked)
-                        AvibeDebounceCancel(&lineNumberDebounce);
-                    set(lineNumbers, MUIA_ShowMe, checked);
-                    if (checked &&
-                        !AvibeEditorScrollLineNumbers(editor, lineNumbers))
-                    {
-                        set(lineNumbers, MUIA_ShowMe, FALSE);
-                        set(lineNumbersMenuItem, MUIA_Menuitem_Checked, FALSE);
-                        AvibeUiShowMessage(app, wnd, "Zeilennummern",
-                                         "Die sichtbaren Zeilennummern konnten "
-                                         "nicht aktualisiert werden.");
-                    }
-                }
+                AvibeEditorSetLineNumbers(editor, checked != FALSE);
                 break;
             }
 
-            case AVIBE_MENU_REFRESH_LINE_NUMBERS:
+            case AVIBE_MENU_TOGGLE_WHITESPACE:
             {
-                ULONG visible = FALSE;
+                ULONG checked = FALSE;
 
-                get(lineNumbers, MUIA_ShowMe, &visible);
-                if (visible && !AvibeEditorUpdateLineNumbers(editor, lineNumbers))
-                    AvibeUiShowMessage(app, wnd, "Zeilennummern",
-                                     "Die Zeilennummern konnten nicht aktualisiert werden.");
-                break;
-            }
-
-            case AVIBE_MENU_SCROLL_LINE_NUMBERS:
-            {
-                ULONG visible = FALSE;
-
-                get(lineNumbers, MUIA_ShowMe, &visible);
-                if (visible)
-                {
-#ifdef AVIBE_DEV
-                    ULONG firstOffset = 0;
-                    ULONG lineHeight = 0;
-                    ULONG firstLine = 0;
-
-                    get(editor, MUIA_TextEditor_Prop_First, &firstOffset);
-                    get(editor, MUIA_TextEditor_Prop_DeltaFactor, &lineHeight);
-                    if (lineHeight != 0)
-                        firstLine = firstOffset / lineHeight;
-                    AvibeLogEvent("Zeilenleiste Pixeloffset", firstOffset);
-                    AvibeLogEvent("Zeilenleiste Zeilenhoehe", lineHeight);
-                    AvibeLogEvent("Zeilenleiste erste Zeile (0-basiert)",
-                                  firstLine);
-#endif
-                    if (!AvibeEditorScrollLineNumbers(editor, lineNumbers))
-                        AvibeUiShowMessage(
-                            app, wnd, "Zeilennummern",
-                            "Die sichtbaren Zeilennummern konnten "
-                            "nicht aktualisiert werden.");
-                }
+                get(whitespaceMenuItem, MUIA_Menuitem_Checked, &checked);
+                AvibeEditorSetShowWhitespace(editor, checked != FALSE);
                 break;
             }
 
@@ -763,42 +687,19 @@ int main(void)
                 break;
         }
 
-        /* Nummernstreifen nach jedem Durchlauf mit dem Editor abgleichen. */
-        if (running && lineNumbers != NULL)
-        {
-            ULONG gutterVisible = FALSE;
-
-            get(lineNumbers, MUIA_ShowMe, &gutterVisible);
-            if (gutterVisible)
-                (void)AvibeEditorSyncLineNumbers(editor, lineNumbers);
-        }
-
         /*
-         * Statuszeile ebenfalls hier abgleichen: MUIA_TextEditor_CursorX und
+         * Statuszeile hier abgleichen: MUIA_TextEditor_CursorX und
          * CursorY loesen laut Autodoc keine Benachrichtigung aus, ein Abgleich
          * pro Schleifendurchlauf ist daher der nur verlaessliche Weg.
          */
         if (running && statusText != NULL)
             AvibeUiUpdateStatusLine(statusText, editor,
-                                  AvibeEditorIsChanged(editor));
+                                  AvibeEditorIsChanged(editor),
+                                        AvibeDocumentLineEndingName());
 
         if (sigs != 0 && !hasPendingReturnID)
         {
-            sigs = Wait(sigs | AvibeDebounceSignalMask(&lineNumberDebounce) |
-                        SIGBREAKF_CTRL_C);
-
-            if (AvibeDebounceElapsed(&lineNumberDebounce, sigs))
-            {
-                ULONG gutterVisible = FALSE;
-
-                get(lineNumbers, MUIA_ShowMe, &gutterVisible);
-                if (gutterVisible &&
-                    !AvibeEditorUpdateLineNumbers(editor, lineNumbers))
-                    AvibeUiShowMessage(
-                        app, wnd, "Zeilennummern",
-                        "Die Zeilenzahl oder sichtbaren Zeilennummern konnten "
-                        "nicht aktualisiert werden.");
-            }
+            sigs = Wait(sigs | SIGBREAKF_CTRL_C);
 
             if (sigs & SIGBREAKF_CTRL_C)
             {
@@ -810,7 +711,6 @@ int main(void)
 
 cleanup:
     AVIBE_LOG("Aufraeumen beginnt\n");
-    AvibeDebounceClose(&lineNumberDebounce);
     if (documentPath != NULL)
         FreeVec(documentPath);
     if (app != NULL)
@@ -832,7 +732,7 @@ cleanup:
 
     if (!AvibeEditorShutdown())
     {
-        AVIBE_LOG("FEHLER: TextEditor.mcc-Klasse konnte nicht freigegeben werden\n");
+        AVIBE_LOG("FEHLER: AvibeEditor.mcc-Klasse konnte nicht freigegeben werden\n");
         result = 20;
     }
 
