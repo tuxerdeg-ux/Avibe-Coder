@@ -13,7 +13,7 @@ immer 1), `totallines` ist deren Summe, `GetLine(visual_y)` und `CountLines()`
 bilden Anzeigezeile <-> Textzeile ab, und `VisualHeight()` ist die einzige
 Stelle, die `visual` berechnet.
 
-Ein versteckte Zeile bekommt `visual = 0`. Dadurch laufen Zeichnen,
+Eine versteckte Zeile bekommt `visual = 0`. Dadurch laufen Zeichnen,
 Scrollleiste (`totallines`), Scrollen und Mausklick-Abbildung ohne weitere
 Aenderung an den versteckten Zeilen vorbei. Der Text bleibt vollstaendig in
 der Zeilenliste, Speichern und Export sind unveraendert.
