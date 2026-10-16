@@ -275,7 +275,11 @@ BOOL FoldAt(struct InstData *data, struct line_node *header)
         clearFlag(line->flags, LNF_FOLD_HEAD);
         data->foldCount--;
       }
-      setFlag(line->flags, LNF_FOLD_HIDDEN);
+      if(isFlagClear(line->flags, LNF_FOLD_HIDDEN))
+      {
+        setFlag(line->flags, LNF_FOLD_HIDDEN);
+        data->foldHidden++;
+      }
     }
 
     setFlag(header->flags, LNF_FOLD_HEAD);
@@ -313,7 +317,11 @@ BOOL UnfoldAt(struct InstData *data, struct line_node *header)
     FoldPrepare(data);
 
     for(line = GetNextLine(header); line != NULL && isFlagSet(line->flags, LNF_FOLD_HIDDEN); line = GetNextLine(line))
+    {
       clearFlag(line->flags, LNF_FOLD_HIDDEN);
+      if(data->foldHidden > 0)
+        data->foldHidden--;
+    }
 
     clearFlag(header->flags, LNF_FOLD_HEAD);
     if(data->foldCount > 0)
@@ -347,6 +355,7 @@ void UnfoldAll(struct InstData *data)
       clearFlag(line->flags, LNF_FOLD_HEAD | LNF_FOLD_HIDDEN);
 
     data->foldCount = 0;
+    data->foldHidden = 0;
     FoldRefresh(data);
   }
 
@@ -432,6 +441,100 @@ void FoldFixCursor(struct InstData *data, struct line_node *oldline)
   }
 
   LEAVE();
+}
+
+///
+/// FoldPrevVisible()
+// previous line that is not hidden by a collapsed block
+struct line_node *FoldPrevVisible(struct line_node *line)
+{
+  struct line_node *prev = GetPrevLine(line);
+
+  while(prev != NULL && isFlagSet(prev->flags, LNF_FOLD_HIDDEN))
+    prev = GetPrevLine(prev);
+
+  return prev;
+}
+
+///
+/// FoldNextVisible()
+// next line that is not hidden by a collapsed block
+struct line_node *FoldNextVisible(struct line_node *line)
+{
+  struct line_node *next = GetNextLine(line);
+
+  while(next != NULL && isFlagSet(next->flags, LNF_FOLD_HIDDEN))
+    next = GetNextLine(next);
+
+  return next;
+}
+
+///
+/// FoldEditGuard()
+/*----------------------------------------------------------------------*
+ * Called before text is changed. Typing in a line far away from a      *
+ * collapsed block keeps the folds. If the change could touch a hidden  *
+ * block (cursor in a collapsed header, a neighbour of a collapsed      *
+ * block, a selection) or if force is TRUE (paste, undo, ...), all      *
+ * folds are expanded first, because the hidden lines would otherwise   *
+ * get out of step with their header lines.                             *
+ *----------------------------------------------------------------------*/
+void FoldEditGuard(struct InstData *data, BOOL force)
+{
+  ENTER();
+
+  if(data->foldCount > 0)
+  {
+    struct line_node *line = data->actualline;
+    struct line_node *prev = GetPrevLine(line);
+    struct line_node *next = GetNextLine(line);
+
+    if(force == TRUE || data->blockinfo.enabled == TRUE ||
+       isFlagClear(line->flags, LNF_FOLD_HEAD | LNF_FOLD_HIDDEN) == FALSE ||
+       (prev != NULL && isFlagClear(prev->flags, LNF_FOLD_HEAD | LNF_FOLD_HIDDEN) == FALSE) ||
+       (next != NULL && isFlagClear(next->flags, LNF_FOLD_HEAD | LNF_FOLD_HIDDEN) == FALSE))
+    {
+      UnfoldAll(data);
+    }
+  }
+
+  LEAVE();
+}
+
+///
+/// FoldSignature()
+/*----------------------------------------------------------------------*
+ * A number that describes which visible rows show a fold symbol. If it *
+ * changes (e.g. after typing a "{") the gutter has to be redrawn.      *
+ *----------------------------------------------------------------------*/
+ULONG FoldSignature(struct InstData *data)
+{
+  ULONG sig = 0;
+
+  ENTER();
+
+  if(data->folding == TRUE && data->totallines > 0)
+  {
+    struct pos_info pos;
+    struct line_node *line;
+    LONG row;
+
+    GetLine(data, data->visual_y, &pos);
+    line = pos.line;
+
+    for(row = 0; row <= data->maxlines && line != NULL; row++)
+    {
+      if(isFlagSet(line->flags, LNF_FOLD_HEAD))
+        sig += (ULONG)(row + 1) * 3;
+      else if(IsFoldable(data, line) == TRUE)
+        sig += (ULONG)(row + 1) * 5;
+
+      line = FoldNextVisible(line);
+    }
+  }
+
+  RETURN(sig);
+  return sig;
 }
 
 ///

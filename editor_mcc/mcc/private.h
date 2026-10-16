@@ -487,12 +487,17 @@ struct InstData
   BOOL    showWhitespace; // MUIA_AvibeEditor_ShowWhitespace
   BOOL    folding;        // MUIA_AvibeEditor_Folding
   LONG    foldCount;      // number of collapsed blocks
+  LONG    foldHidden;     // number of lines hidden by collapsed blocks
+  ULONG   gutterSig;      // fold symbols of the last gutter drawing
 };
 
 // The text area is the inner area of the object minus the line number gutter
 // at its left edge. All text geometry must use these instead of _mleft() and
 // _mwidth(); the gutter itself is drawn at _mleft() with a width of data->gutter.
 #define TLEFT(data)   (_mleft((data)->object) + (data)->gutter)
+
+// width of the fold symbol column inside the gutter
+#define FOLD_COLUMN(data)  ((data)->font->tf_XSize + 4)
 #define TWIDTH(data)  (_mwidth((data)->object) - (data)->gutter)
 
 // AllocBitMap.c
@@ -631,6 +636,10 @@ BOOL UnfoldAt(struct InstData *, struct line_node *);
 void UnfoldAll(struct InstData *);
 BOOL ToggleFoldAtRow(struct InstData *, LONG);
 void FoldFixCursor(struct InstData *, struct line_node *);
+void FoldEditGuard(struct InstData *, BOOL);
+ULONG FoldSignature(struct InstData *);
+struct line_node *FoldPrevVisible(struct line_node *);
+struct line_node *FoldNextVisible(struct line_node *);
 void GetLine(struct InstData *, LONG, struct pos_info *);
 LONG LineToVisual(struct InstData *, struct line_node *);
 LONG CountLines(struct InstData *, struct MinList *);

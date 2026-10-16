@@ -199,6 +199,10 @@ IPTR mGet(struct IClass *cl, Object *obj, struct opGet *msg)
       ti_Data = data->showWhitespace;
       break;
 
+    case MUIA_AvibeEditor_Folding:
+      ti_Data = data->folding;
+      break;
+
     case MUIA_TextEditor_ReadOnly:
       ti_Data = isFlagSet(data->flags, FLG_ReadOnly);
       break;
@@ -413,6 +417,18 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
       case MUIA_AvibeEditor_LineNumberDigits:
         data->lnDigits = ti_Data;
         ApplyGutter(data);
+      break;
+
+      case MUIA_AvibeEditor_Folding:
+        if(data->folding != (ti_Data ? TRUE : FALSE))
+        {
+          // show all lines again before the function is switched off
+          if(ti_Data == 0)
+            UnfoldAll(data);
+
+          data->folding = ti_Data ? TRUE : FALSE;
+          ApplyGutter(data);
+        }
       break;
 
       case MUIA_AvibeEditor_ShowWhitespace:

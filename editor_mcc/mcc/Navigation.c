@@ -272,7 +272,10 @@ void GoUp(struct InstData *data)
     {
       if(HasPrevLine(data->actualline) == TRUE)
       {
-        data->actualline = GetPrevLine(data->actualline);
+        // skip the lines hidden by collapsed blocks
+        struct line_node *prevline = FoldPrevVisible(data->actualline);
+
+        data->actualline = prevline != NULL ? prevline : GetPrevLine(data->actualline);
         pos.lines = data->actualline->visual+1;
       }
       else
@@ -387,7 +390,8 @@ void GoDown (struct InstData *data)
 
     if(pos.lines == data->actualline->visual)
     {
-      struct line_node *next = GetNextLine(data->actualline);
+      // skip the lines hidden by collapsed blocks
+      struct line_node *next = FoldNextVisible(data->actualline);
 
       if(next != NULL)
       {

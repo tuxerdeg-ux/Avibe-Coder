@@ -50,6 +50,8 @@ void ResetDisplay(struct InstData *data)
 {
   ENTER();
 
+  data->foldCount = 0; // all lines are new, nothing is folded
+  data->foldHidden = 0;
   data->blockinfo.enabled = FALSE;
   data->visual_y = 1;
   data->xpos = 0;
@@ -782,6 +784,8 @@ IPTR mInsertText(struct IClass *cl, Object *obj, struct MUIP_TextEditor_InsertTe
   IPTR result;
 
   ENTER();
+
+  FoldEditGuard(data, TRUE);
 
   switch(msg->pos)
   {
