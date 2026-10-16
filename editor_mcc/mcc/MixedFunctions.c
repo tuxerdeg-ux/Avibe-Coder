@@ -115,6 +115,7 @@ BOOL Init_LineNode(struct InstData *data, struct line_node *line, CONST_STRPTR t
   {
     strlcpy(ctext, text, textlength+1);
 
+    line->flags = 0;
     line->line.Contents = ctext;
     line->line.Length = textlength;
     line->line.allocatedContents = textlength+1;
@@ -310,7 +311,9 @@ ULONG VisualHeight(struct InstData *data, struct line_node *line)
 
   ENTER();
 
-  if(data->WrapMode == MUIV_TextEditor_WrapMode_NoWrap)
+  if(isFlagSet(line->flags, LNF_FOLD_HIDDEN))
+    lines = 0; // hidden by a collapsed block
+  else if(data->WrapMode == MUIV_TextEditor_WrapMode_NoWrap)
     lines = 1;
   else
   {
@@ -677,6 +680,14 @@ void DumpText(struct InstData *data, LONG visual_y, LONG line_nr, LONG lines, BO
     {
       while(line != NULL && line_nr != lines)
       {
+        // lines hidden by a collapsed block take no room
+        if(isFlagSet(line->flags, LNF_FOLD_HIDDEN))
+        {
+          line = GetNextLine(line);
+          x = 0;
+          continue;
+        }
+
         while(x < line->line.Length && line_nr != lines)
           x = x + PrintLine(data, x, line, ++line_nr, doublebuffer);
 

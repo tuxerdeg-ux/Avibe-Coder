@@ -234,6 +234,10 @@ struct line_node
   UWORD flags;                // Different flags...
 };
 
+// flags of a line_node (code folding)
+#define LNF_FOLD_HEAD    0x0001  // first line of a collapsed block
+#define LNF_FOLD_HIDDEN  0x0002  // line is hidden by a collapsed block
+
 struct bookmark
 {
   struct line_node *line;
@@ -481,6 +485,8 @@ struct InstData
   LONG    gutterYpos;     // ypos (smooth scroll offset) of the last gutter drawing
 
   BOOL    showWhitespace; // MUIA_AvibeEditor_ShowWhitespace
+  BOOL    folding;        // MUIA_AvibeEditor_Folding
+  LONG    foldCount;      // number of collapsed blocks
 };
 
 // The text area is the inner area of the object minus the line number gutter
@@ -617,6 +623,14 @@ void DumpText(struct InstData *, LONG, LONG, LONG, BOOL);
 LONG GutterWidth(struct InstData *);
 void DrawGutter(struct InstData *, BOOL);
 void ApplyGutter(struct InstData *);
+
+// Folding.c
+BOOL IsFoldable(struct InstData *, struct line_node *);
+BOOL FoldAt(struct InstData *, struct line_node *);
+BOOL UnfoldAt(struct InstData *, struct line_node *);
+void UnfoldAll(struct InstData *);
+BOOL ToggleFoldAtRow(struct InstData *, LONG);
+void FoldFixCursor(struct InstData *, struct line_node *);
 void GetLine(struct InstData *, LONG, struct pos_info *);
 LONG LineToVisual(struct InstData *, struct line_node *);
 LONG CountLines(struct InstData *, struct MinList *);

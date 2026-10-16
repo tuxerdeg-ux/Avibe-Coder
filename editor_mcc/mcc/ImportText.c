@@ -99,6 +99,8 @@ BOOL ImportText(struct InstData *data, const char *contents, struct Hook *import
       if((new_line = AllocVecPooled(data->mypool, sizeof(struct line_node))) == NULL)
         break;
 
+      new_line->flags = 0;
+
       // inherit the flow from the current line for the next line,
       // but only if the clearFlow variable is not set
       if(line->line.clearFlow == FALSE)

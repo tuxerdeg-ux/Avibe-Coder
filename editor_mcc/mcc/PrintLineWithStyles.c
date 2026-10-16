@@ -418,6 +418,13 @@ LONG PrintLine(struct InstData *data, LONG x, struct line_node *line, LONG line_
 
   length = LineCharsWidth(data, text+x);
 
+  // hidden lines are not drawn
+  if(isFlagSet(line->flags, LNF_FOLD_HIDDEN))
+  {
+    RETURN(length);
+    return length;
+  }
+
   // fall back to non-doublebuffered drawing in case we have no layered double buffer rastport
   if(rp == NULL)
     doublebuffer = FALSE;

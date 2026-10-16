@@ -1,0 +1,437 @@
+/***************************************************************************
+
+ AvibeEditor.mcc - based on TextEditor.mcc (LGPL 2.1)
+
+ Code folding (MUIA_AvibeEditor_Folding): blocks of lines can be collapsed
+ so that only their first line stays visible. Hidden lines get visual = 0
+ (see VisualHeight()), so drawing, scrolling and the slider simply skip
+ them. The text itself is never changed. See editor_mcc/FOLDING-KONZEPT.md.
+
+***************************************************************************/
+
+#include <string.h>
+
+#include <proto/exec.h>
+#include <proto/graphics.h>
+#include <proto/intuition.h>
+
+#include "private.h"
+#include "Debug.h"
+
+#define FOLD_MARKER_NONE   0
+#define FOLD_MARKER_BEGIN  1
+#define FOLD_MARKER_END    2
+
+/// IsWordChar()
+static BOOL IsWordChar(char c)
+{
+  return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_';
+}
+
+///
+/// MarkerKind()
+/*------------------------------------------------------------------*
+ * Is the line a region marker comment? Comment starter (double     *
+ * slash, slash-star or hash) followed by "region" or "endregion".  *
+ *------------------------------------------------------------------*/
+static LONG MarkerKind(const char *text)
+{
+  const char *p = text;
+
+  while(*p == ' ' || *p == '\t')
+    p++;
+
+  if(p[0] == '/' && (p[1] == '/' || p[1] == '*'))
+    p += 2;
+  else if(p[0] == '#')
+    p += 1;
+  else
+    return FOLD_MARKER_NONE;
+
+  while(*p == ' ' || *p == '\t')
+    p++;
+
+  if(strncmp(p, "endregion", 9) == 0 && IsWordChar(p[9]) == FALSE)
+    return FOLD_MARKER_END;
+
+  if(strncmp(p, "region", 6) == 0 && IsWordChar(p[6]) == FALSE)
+    return FOLD_MARKER_BEGIN;
+
+  return FOLD_MARKER_NONE;
+}
+
+///
+/// BraceDepth()
+/*--------------------------------------------------------------------*
+ * Brace depth after the line, starting with the given depth. Braces  *
+ * in strings, character literals and comments are ignored (comments  *
+ * spanning several lines are not tracked).                           *
+ *--------------------------------------------------------------------*/
+static LONG BraceDepth(const char *text, LONG depth)
+{
+  const char *p = text;
+
+  while(*p != '\0')
+  {
+    char c = *p;
+
+    if(c == '/' && p[1] == '/')
+      break;
+
+    if(c == '/' && p[1] == '*')
+    {
+      p += 2;
+      while(*p != '\0' && !(p[0] == '*' && p[1] == '/'))
+        p++;
+      if(*p == '\0')
+        break;
+      p += 2;
+      continue;
+    }
+
+    if(c == '"' || c == '\'')
+    {
+      char quote = c;
+
+      p++;
+      while(*p != '\0' && *p != quote && *p != '\n')
+      {
+        if(*p == '\\' && p[1] != '\0')
+          p++;
+        p++;
+      }
+      if(*p == quote)
+        p++;
+      continue;
+    }
+
+    if(c == '{')
+      depth++;
+    else if(c == '}' && depth > 0)
+      depth--;
+
+    p++;
+  }
+
+  return depth;
+}
+
+///
+/// IsFoldable()
+/*-------------------------------------------------------------------*
+ * Quick check whether a visible line starts a foldable block. The   *
+ * matching end is only searched when the block is really folded.    *
+ *-------------------------------------------------------------------*/
+BOOL IsFoldable(struct InstData *data, struct line_node *line)
+{
+  BOOL result = FALSE;
+
+  ENTER();
+
+  if(data->folding == TRUE && line != NULL && isFlagClear(line->flags, LNF_FOLD_HIDDEN))
+  {
+    if(MarkerKind(line->line.Contents) == FOLD_MARKER_BEGIN)
+      result = TRUE;
+    else if(BraceDepth(line->line.Contents, 0) > 0)
+      result = TRUE;
+  }
+
+  RETURN(result);
+  return result;
+}
+
+///
+/// FoldRange()
+/*---------------------------------------------------------------------*
+ * Number of lines that are hidden after the header line, 0 if the     *
+ * header has no (matching) end. The last line of the document always  *
+ * stays visible.                                                      *
+ *---------------------------------------------------------------------*/
+static LONG FoldRange(struct line_node *header)
+{
+  struct line_node *line = NULL;
+  LONG count = 0;
+  BOOL found = FALSE;
+
+  ENTER();
+
+  if(MarkerKind(header->line.Contents) == FOLD_MARKER_BEGIN)
+  {
+    LONG depth = 1;
+
+    for(line = GetNextLine(header); line != NULL; line = GetNextLine(line))
+    {
+      LONG kind = MarkerKind(line->line.Contents);
+
+      count++;
+      if(kind == FOLD_MARKER_BEGIN)
+        depth++;
+      else if(kind == FOLD_MARKER_END && --depth == 0)
+      {
+        found = TRUE;
+        break;
+      }
+    }
+  }
+  else
+  {
+    LONG depth = BraceDepth(header->line.Contents, 0);
+
+    if(depth > 0)
+    {
+      for(line = GetNextLine(header); line != NULL; line = GetNextLine(line))
+      {
+        count++;
+        depth = BraceDepth(line->line.Contents, depth);
+        if(depth <= 0)
+        {
+          found = TRUE;
+          break;
+        }
+      }
+    }
+  }
+
+  if(found == FALSE)
+    count = 0;
+  else if(GetNextLine(line) == NULL)
+    count--; // keep the last line of the document visible
+
+  RETURN(count);
+  return count;
+}
+
+///
+/// FoldRefresh()
+/*-------------------------------------------------------------------*
+ * Update the line count and redraw after folds have been changed.   *
+ * The slider is updated by the dispatcher because totallines and/or *
+ * visual_y change.                                                  *
+ *-------------------------------------------------------------------*/
+static void FoldRefresh(struct InstData *data)
+{
+  ENTER();
+
+  data->totallines = CountLines(data, &data->linelist);
+
+  if(data->visual_y > data->totallines - data->maxlines + 1)
+    data->visual_y = data->totallines - data->maxlines + 1;
+  if(data->visual_y < 1)
+    data->visual_y = 1;
+
+  data->gutterValid = FALSE;
+
+  if(data->shown == TRUE && data->update == TRUE && isFlagClear(data->flags, FLG_Quiet))
+  {
+    DumpText(data, data->visual_y, 0, data->maxlines, TRUE);
+    SetCursor(data, data->CPos_X, data->actualline, TRUE);
+  }
+
+  LEAVE();
+}
+
+///
+/// FoldPrepare()
+// remove selection and cursor from the display before lines are hidden
+static void FoldPrepare(struct InstData *data)
+{
+  ENTER();
+
+  SetCursor(data, data->CPos_X, data->actualline, FALSE);
+
+  if(data->blockinfo.enabled == TRUE)
+  {
+    data->blockinfo.enabled = FALSE;
+    MarkText(data, data->blockinfo.startx, data->blockinfo.startline, data->blockinfo.stopx, data->blockinfo.stopline);
+  }
+
+  LEAVE();
+}
+
+///
+/// FoldAt()
+BOOL FoldAt(struct InstData *data, struct line_node *header)
+{
+  BOOL result = FALSE;
+  LONG count;
+
+  ENTER();
+
+  if(data->folding == TRUE && header != NULL && isFlagClear(header->flags, LNF_FOLD_HIDDEN | LNF_FOLD_HEAD) &&
+     (count = FoldRange(header)) > 0)
+  {
+    struct line_node *line = header;
+    LONG i;
+
+    FoldPrepare(data);
+
+    for(i = 0; i < count; i++)
+    {
+      line = GetNextLine(line);
+
+      // folds inside the block are merged into this one
+      if(isFlagSet(line->flags, LNF_FOLD_HEAD))
+      {
+        clearFlag(line->flags, LNF_FOLD_HEAD);
+        data->foldCount--;
+      }
+      setFlag(line->flags, LNF_FOLD_HIDDEN);
+    }
+
+    setFlag(header->flags, LNF_FOLD_HEAD);
+    data->foldCount++;
+
+    // the cursor must not stay in a hidden line
+    if(isFlagSet(data->actualline->flags, LNF_FOLD_HIDDEN))
+    {
+      data->actualline = header;
+      if(data->CPos_X > header->line.Length - 1)
+        data->CPos_X = header->line.Length - 1;
+      data->pixel_x = 0;
+    }
+
+    FoldRefresh(data);
+    result = TRUE;
+  }
+
+  RETURN(result);
+  return result;
+}
+
+///
+/// UnfoldAt()
+BOOL UnfoldAt(struct InstData *data, struct line_node *header)
+{
+  BOOL result = FALSE;
+
+  ENTER();
+
+  if(header != NULL && isFlagSet(header->flags, LNF_FOLD_HEAD))
+  {
+    struct line_node *line;
+
+    FoldPrepare(data);
+
+    for(line = GetNextLine(header); line != NULL && isFlagSet(line->flags, LNF_FOLD_HIDDEN); line = GetNextLine(line))
+      clearFlag(line->flags, LNF_FOLD_HIDDEN);
+
+    clearFlag(header->flags, LNF_FOLD_HEAD);
+    if(data->foldCount > 0)
+      data->foldCount--;
+
+    FoldRefresh(data);
+    result = TRUE;
+  }
+
+  RETURN(result);
+  return result;
+}
+
+///
+/// UnfoldAll()
+/*-----------------------------------------------------------------*
+ * Show all lines again. Called before every change of the text, so *
+ * the fast path (nothing folded) must stay cheap.                  *
+ *-----------------------------------------------------------------*/
+void UnfoldAll(struct InstData *data)
+{
+  ENTER();
+
+  if(data->foldCount > 0)
+  {
+    struct line_node *line;
+
+    FoldPrepare(data);
+
+    for(line = GetFirstLine(&data->linelist); line != NULL; line = GetNextLine(line))
+      clearFlag(line->flags, LNF_FOLD_HEAD | LNF_FOLD_HIDDEN);
+
+    data->foldCount = 0;
+    FoldRefresh(data);
+  }
+
+  LEAVE();
+}
+
+///
+/// ToggleFoldAtRow()
+// fold or unfold the line in the given visible row (0 = first visible row)
+BOOL ToggleFoldAtRow(struct InstData *data, LONG row)
+{
+  BOOL result = FALSE;
+
+  ENTER();
+
+  if(data->folding == TRUE && row >= 0 && data->visual_y + row <= data->totallines)
+  {
+    struct pos_info pos;
+
+    GetLine(data, data->visual_y + row, &pos);
+
+    if(isFlagSet(pos.line->flags, LNF_FOLD_HEAD))
+      result = UnfoldAt(data, pos.line);
+    else
+      result = FoldAt(data, pos.line);
+  }
+
+  RETURN(result);
+  return result;
+}
+
+///
+/// FoldFixCursor()
+/*----------------------------------------------------------------------*
+ * Called after cursor movements: if the cursor ended up in a hidden    *
+ * line, move it to the first visible line after the hidden block (when *
+ * moving down) or to the header line (when moving up).                 *
+ *----------------------------------------------------------------------*/
+void FoldFixCursor(struct InstData *data, struct line_node *oldline)
+{
+  ENTER();
+
+  if(data->foldCount > 0 && isFlagSet(data->actualline->flags, LNF_FOLD_HIDDEN))
+  {
+    struct line_node *header = data->actualline;
+    struct line_node *after;
+    BOOL movedDown;
+
+    // header line = last visible line in front of the hidden block
+    while(header != NULL && isFlagSet(header->flags, LNF_FOLD_HIDDEN))
+      header = GetPrevLine(header);
+
+    after = data->actualline;
+    while(after != NULL && isFlagSet(after->flags, LNF_FOLD_HIDDEN))
+      after = GetNextLine(after);
+
+    // we came from above if the old line is the header or in front of it
+    movedDown = FALSE;
+    if(header != NULL)
+    {
+      struct line_node *l;
+
+      for(l = header; l != NULL; l = GetPrevLine(l))
+      {
+        if(l == oldline)
+        {
+          movedDown = TRUE;
+          break;
+        }
+      }
+    }
+
+    if(movedDown == TRUE && after != NULL)
+      data->actualline = after;
+    else if(header != NULL)
+      data->actualline = header;
+    else if(after != NULL)
+      data->actualline = after;
+
+    if(data->CPos_X > data->actualline->line.Length - 1)
+      data->CPos_X = data->actualline->line.Length - 1;
+    data->pixel_x = 0;
+  }
+
+  LEAVE();
+}
+
+///
