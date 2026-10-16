@@ -187,7 +187,8 @@ Betroffene Quelldateien:
   `MUIA_AvibeEditor_LineNumberDigits`); die Nummern werden zusammen mit dem Text
   gezeichnet und folgen Scrollen und Bearbeiten ohne Abgleich in der
   Anwendung.
-- Bauen: `cd editor_mcc/mcc && make OS=os4`, danach
+- Bauen: `cd editor_mcc/mcc && make OS=os4` (Release, `-Os`; Debug-Build mit
+  `make OS=os4 debug`, danach vor dem Release-Bau `make OS=os4 clean`), danach
   `bin_os4/AvibeEditor.mcc` nach `MUI:Libs/MUI/` kopieren. Der Build lief am
   15.10.2026 auf dem Zielrechner erfolgreich durch (nur Warnungen aus dem
   Originalcode).

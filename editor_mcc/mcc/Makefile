@@ -160,9 +160,12 @@ TARGET    = $(BINDIR)/AvibeEditor.mcc
 TESTTARGET= $(BINDIR)/TextEditor-Test
 
 # Common compiler/linker flags
-WARN     = -W -Wall -Wwrite-strings -Wpointer-arith -Wsign-compare
-OPTFLAGS = -O3 -fomit-frame-pointer
-DEBUG    = -DDEBUG -O0
+WARN     = -W -Wall -Wwrite-strings -Wpointer-arith -Wsign-compare \
+           -Wno-cast-function-type
+# Standard ist ein Release-Build (klein, ohne Debug-Ausgaben und Speicher-
+# Tracking). Einen Debug-Build erzeugt "make debug".
+OPTFLAGS = -Os -fomit-frame-pointer -fno-strict-aliasing
+DEBUG    =
 DEBUGSYM = -g -gstabs
 CFLAGS   = -I. -I../mcp -I../include $(CPU) $(WARN) $(OPTFLAGS) \
            $(DEBUG) $(DEBUGSYM) $(USER_CFLAGS) -c
@@ -368,6 +371,14 @@ all: depend
 	@make --no-print-directory all
 endif
 
+# Debug-Build: unoptimiert, mit -DDEBUG (ENTER/LEAVE/D()-Ausgaben und
+# Speicher-Tracking). Die Objekte werden vorher geloescht, weil sich die
+# Compiler-Flags aendern. Danach "make clean", um wieder Release zu bauen.
+.PHONY: debug
+debug:
+	@$(MAKE) --no-print-directory clean
+	@$(MAKE) --no-print-directory DEBUG="-DDEBUG -O0"
+
 # for making a release we compile ALL target with no debug
 release:
 	@echo "  CC $<"
@@ -459,7 +470,8 @@ help:
 	@echo ""
 	@echo "Parameters:"
 	@echo "  make OS=os3|os4|mos|aros-i386|aros-i686|aros-ppc|aros-x86_64"
-	@echo "  make DEBUG= : build $(TARGET) without debugging information"
+	@echo "  make        : Release-Build (Standard, -Os)"; \
+	  echo "  make debug  : Debug-Build (-O0 -DDEBUG)"
 	@echo ""
 
 ## DEPENDENCY GENERATION ##############

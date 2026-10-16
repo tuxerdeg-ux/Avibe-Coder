@@ -49,7 +49,8 @@ AmigaOS-Toolchain geschrieben.
 
 ```
 cd editor_mcc/mcc
-make OS=os4            # auf Debian: ppc-amigaos-gcc, siehe Makefile
+make OS=os4            # Release (-Os); auf Debian: ppc-amigaos-gcc
+make OS=os4 debug      # Debug-Build (-O0 -DDEBUG, mit Speicher-Tracking)
 ```
 
 Ergebnis: `bin_os4/AvibeEditor.mcc`. Nach `MUI:Libs/MUI/` kopieren und mit

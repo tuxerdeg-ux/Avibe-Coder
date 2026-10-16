@@ -362,3 +362,9 @@ chronologisch mit Datum festgehalten.
 - `AvibeEditor.mcc`: neues Attribut `MUIA_AvibeEditor_ShowWhitespace`; `DrawWhitespace()` legt nach dem Zeichnen jeder Zeile Punkte (Leerzeichen) und Pfeile (Tabs) darueber. Nur Anzeige, Text bleibt unveraendert.
 - App: `MUIA_TextEditor_ConvertTabs` ist aus, Tabs bleiben echte Tab-Zeichen (Laden, Tab-Taste, Speichern). Menuepunkt `Ansicht > Leerzeichen und Tabs anzeigen` ist aktiv.
 - Nicht gebaut und nicht getestet (kein Cross-Compiler im Workspace). Der MCC muss neu gebaut und nach `MUI:Libs/MUI/` kopiert werden (`make OS=os4 DEBUG=`).
+
+## 2026-10-16 – Makefile des MCC: Release als Standard
+
+- `editor_mcc/mcc/Makefile`: Standard ist jetzt ein Release-Build (`-Os -fomit-frame-pointer`, ohne `-DDEBUG`). Der Debug-Build (`-O0 -DDEBUG` mit Speicher-Tracking) wird mit `make OS=os4 debug` gebaut (loescht vorher die Objekte); danach `make OS=os4 clean` fuer den Release-Bau.
+- `-fno-strict-aliasing` (gegen die Warnung in `PasteClip`/`ContainsLines`) und `-Wno-cast-function-type` (Hook-Casts aus SDI_hook.h) ergaenzt. Gemessen am 15.10.2026: Release mit `-Os` ca. 181 KB, Debug-Build ca. 407 KB.
+- Nicht gebaut (kein Cross-Compiler im Workspace); Dry-Run mit `make -n` geprueft.
