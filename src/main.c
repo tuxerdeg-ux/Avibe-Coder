@@ -269,6 +269,7 @@ int main(void)
     Object *editor = NULL;
     Object *lineNumbersMenuItem = NULL;
     Object *whitespaceMenuItem = NULL;
+    Object *foldingMenuItem = NULL;
     Object *statusText = NULL;
     Object *saveItem = NULL;
     Object *saveAsItem = NULL;
@@ -449,6 +450,8 @@ int main(void)
             menustrip, MUIM_FindUData, AVIBE_MENU_TOGGLE_LINE_NUMBERS);
         whitespaceMenuItem = (Object *)IDoMethod(
             menustrip, MUIM_FindUData, AVIBE_MENU_TOGGLE_WHITESPACE);
+        foldingMenuItem = (Object *)IDoMethod(
+            menustrip, MUIM_FindUData, AVIBE_MENU_TOGGLE_FOLDING);
         Object *aboutItem = (Object *)IDoMethod(
             menustrip, MUIM_FindUData, AVIBE_MENU_ABOUT);
 
@@ -459,7 +462,7 @@ int main(void)
             pasteItem == NULL || selectAllItem == NULL ||
             searchItem == NULL || searchNextItem == NULL ||
             replaceItem == NULL || lineNumbersMenuItem == NULL ||
-            whitespaceMenuItem == NULL ||
+            whitespaceMenuItem == NULL || foldingMenuItem == NULL ||
             aboutItem == NULL)
         {
             AVIBE_LOG("FEHLER: Menueeintraege nicht verfuegbar\n");
@@ -523,6 +526,10 @@ int main(void)
                   MUIA_Menuitem_Checked, MUIV_EveryTime,
                   app, 2, MUIM_Application_ReturnID,
                   AVIBE_MENU_TOGGLE_WHITESPACE);
+        IDoMethod(foldingMenuItem, MUIM_Notify,
+                  MUIA_Menuitem_Checked, MUIV_EveryTime,
+                  app, 2, MUIM_Application_ReturnID,
+                  AVIBE_MENU_TOGGLE_FOLDING);
         IDoMethod(editor, MUIM_Notify, MUIA_TextEditor_ContentsChanged,
                   MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
                   AVIBE_MENU_EDITOR_CHANGED);
@@ -675,6 +682,15 @@ int main(void)
 
                 get(whitespaceMenuItem, MUIA_Menuitem_Checked, &checked);
                 AvibeEditorSetShowWhitespace(editor, checked != FALSE);
+                break;
+            }
+
+            case AVIBE_MENU_TOGGLE_FOLDING:
+            {
+                ULONG checked = FALSE;
+
+                get(foldingMenuItem, MUIA_Menuitem_Checked, &checked);
+                AvibeEditorSetFolding(editor, checked != FALSE);
                 break;
             }
 

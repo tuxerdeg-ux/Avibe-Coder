@@ -362,3 +362,10 @@ chronologisch mit Datum festgehalten.
 - `AvibeEditor.mcc`: neues Attribut `MUIA_AvibeEditor_ShowWhitespace`; `DrawWhitespace()` legt nach dem Zeichnen jeder Zeile Punkte (Leerzeichen) und Pfeile (Tabs) darueber. Nur Anzeige, Text bleibt unveraendert.
 - App: `MUIA_TextEditor_ConvertTabs` ist aus, Tabs bleiben echte Tab-Zeichen (Laden, Tab-Taste, Speichern). Menuepunkt `Ansicht > Leerzeichen und Tabs anzeigen` ist aktiv.
 - Nicht gebaut und nicht getestet (kein Cross-Compiler im Workspace). Der MCC muss neu gebaut und nach `MUI:Libs/MUI/` kopiert werden (`make OS=os4 DEBUG=`).
+
+## 2026-10-17 – Code-Folding Stufe 1
+
+- Branch `folding-stufe1`: Attribut `MUIA_AvibeEditor_Folding`, Menue `Ansicht > Code-Folding`, Faltsymbole im Rand, Klick klappt Klammerbloecke und `region`-Bloecke ein/aus, Kopfzeile mit `...`-Box, echte Zeilennummern im Rand, Cursor ueberspringt versteckte Zeilen.
+- Aendern in/neben einem eingeklappten Block sowie Markieren, Einfuegen, Undo/Redo klappen alle Bloecke auf (`FoldEditGuard()`), damit versteckte Zeilen nicht aus dem Tritt geraten. Tippen weit entfernt davon laesst Faltungen stehen.
+- Noch offen (Stufe 2/3): Einrueckungsbloecke, Alles ein-/ausklappen, Suchtreffer klappt auf, Statuszeile/Cursor-Attribute bei Faltungen, feinere Regeln beim Aendern.
+- Nicht gebaut und nicht getestet (kein Cross-Compiler im Workspace). MCC neu bauen (`make OS=os4`) und nach `MUI:Libs/MUI/` kopieren, dann die App mit `make dev`.
