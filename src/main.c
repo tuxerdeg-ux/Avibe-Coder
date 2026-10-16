@@ -268,6 +268,7 @@ int main(void)
     Object *layout = NULL;
     Object *editor = NULL;
     Object *lineNumbersMenuItem = NULL;
+    Object *whitespaceMenuItem = NULL;
     Object *statusText = NULL;
     Object *saveItem = NULL;
     Object *saveAsItem = NULL;
@@ -446,6 +447,8 @@ int main(void)
             menustrip, MUIM_FindUData, AVIBE_MENU_REPLACE);
         lineNumbersMenuItem = (Object *)IDoMethod(
             menustrip, MUIM_FindUData, AVIBE_MENU_TOGGLE_LINE_NUMBERS);
+        whitespaceMenuItem = (Object *)IDoMethod(
+            menustrip, MUIM_FindUData, AVIBE_MENU_TOGGLE_WHITESPACE);
         Object *aboutItem = (Object *)IDoMethod(
             menustrip, MUIM_FindUData, AVIBE_MENU_ABOUT);
 
@@ -456,6 +459,7 @@ int main(void)
             pasteItem == NULL || selectAllItem == NULL ||
             searchItem == NULL || searchNextItem == NULL ||
             replaceItem == NULL || lineNumbersMenuItem == NULL ||
+            whitespaceMenuItem == NULL ||
             aboutItem == NULL)
         {
             AVIBE_LOG("FEHLER: Menueeintraege nicht verfuegbar\n");
@@ -515,6 +519,10 @@ int main(void)
                   MUIA_Menuitem_Checked, MUIV_EveryTime,
                   app, 2, MUIM_Application_ReturnID,
                   AVIBE_MENU_TOGGLE_LINE_NUMBERS);
+        IDoMethod(whitespaceMenuItem, MUIM_Notify,
+                  MUIA_Menuitem_Checked, MUIV_EveryTime,
+                  app, 2, MUIM_Application_ReturnID,
+                  AVIBE_MENU_TOGGLE_WHITESPACE);
         IDoMethod(editor, MUIM_Notify, MUIA_TextEditor_ContentsChanged,
                   MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
                   AVIBE_MENU_EDITOR_CHANGED);
@@ -658,6 +666,15 @@ int main(void)
                 /* Der Zeilennummernrand ist Teil von AvibeEditor.mcc. */
                 get(lineNumbersMenuItem, MUIA_Menuitem_Checked, &checked);
                 AvibeEditorSetLineNumbers(editor, checked != FALSE);
+                break;
+            }
+
+            case AVIBE_MENU_TOGGLE_WHITESPACE:
+            {
+                ULONG checked = FALSE;
+
+                get(whitespaceMenuItem, MUIA_Menuitem_Checked, &checked);
+                AvibeEditorSetShowWhitespace(editor, checked != FALSE);
                 break;
             }
 

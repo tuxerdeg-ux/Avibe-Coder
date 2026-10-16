@@ -121,8 +121,6 @@ Object *AvibeCreateMenuStrip(void)
                 MUIA_Menuitem_Checkit, TRUE,
                 MUIA_Menuitem_Toggle, TRUE,
                 MUIA_Menuitem_Checked, FALSE,
-                /* Noch nicht umgesetzt: der Editor kann das (noch) nicht. */
-                MUIA_Menuitem_Enabled, FALSE,
                 MUIA_UserData, AVIBE_MENU_TOGGLE_WHITESPACE,
             End,
         End,

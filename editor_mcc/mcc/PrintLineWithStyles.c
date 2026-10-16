@@ -314,6 +314,99 @@ void DrawSeparator(struct InstData *data, struct RastPort *rp, LONG X, LONG Y, L
 }
 
 ///
+/// DrawWhitespace()
+/*----------------------------------------------------------------------*
+ * Overlay markers on a printed line segment: a dot for each space and  *
+ * an arrow for each TAB (MUIA_AvibeEditor_ShowWhitespace).             *
+ * "penx" is the pixel position of the first character of the segment.  *
+ *----------------------------------------------------------------------*/
+static void DrawWhitespace(struct InstData *data, struct RastPort *rp, const char *text, LONG length, LONG penx, LONG starty, LONG dleft, LONG dright)
+{
+  LONG runStart = 0;
+  LONG runX = penx;
+  LONG spaceWidth;
+  LONG tabWidth = data->TabSizePixels;
+  LONG midY;
+  LONG i;
+
+  ENTER();
+
+  spaceWidth = TextLength(rp, " ", 1);
+  if(spaceWidth < 1)
+    spaceWidth = 1;
+
+  // vertical center of the lower-case letters
+  midY = starty + rp->TxBaseline - (rp->TxHeight / 4);
+  if(midY < starty)
+    midY = starty;
+
+  SetAPen(rp, MUIPEN(data->separatorshadow));
+
+  for(i = 0; i < length; i++)
+  {
+    char c = text[i];
+
+    if(c != ' ' && c != '\t')
+      continue;
+
+    // add the width of the characters since the last marker
+    if(i > runStart)
+      runX += TextLengthNew(rp, text+runStart, i-runStart, data->TabSizePixels);
+    runStart = i+1;
+
+    // everything further right is invisible
+    if(runX >= dright)
+      break;
+
+    if(c == ' ')
+    {
+      LONG cx = runX + spaceWidth/2;
+
+      if(cx >= dleft && cx < dright)
+        RectFill(rp, cx, midY, cx, midY);
+
+      runX += spaceWidth;
+    }
+    else
+    {
+      // the arrow shaft with a small head, at least 4 pixels wide
+      LONG x1 = runX + 1;
+      LONG x2 = runX + tabWidth - 2;
+
+      if(x2 - x1 >= 3)
+      {
+        LONG y1 = midY;
+        LONG head = (x2 - x1 >= 6) ? 2 : 1;
+        LONG xs = MAX(x1, dleft);
+        LONG xe = MIN(x2, dright-1);
+
+        if(xs <= xe)
+          RectFill(rp, xs, y1, xe, y1);
+
+        // arrow head
+        if(x2 >= dleft && x2 < dright)
+        {
+          LONG k;
+
+          for(k = 1; k <= head; k++)
+          {
+            if(x2-k >= dleft)
+            {
+              RectFill(rp, x2-k, y1-k, x2-k, y1-k);
+              RectFill(rp, x2-k, y1+k, x2-k, y1+k);
+            }
+          }
+        }
+      }
+
+      runX += tabWidth;
+    }
+  }
+
+  LEAVE();
+}
+
+///
 /// PrintLine()
 LONG PrintLine(struct InstData *data, LONG x, struct line_node *line, LONG line_nr, BOOL doublebuffer)
 {
@@ -349,6 +442,8 @@ LONG PrintLine(struct InstData *data, LONG x, struct line_node *line, LONG line_
     const LONG dright = (doublebuffer) ? TWIDTH(data) : _mright(data->object);
     LONG o_width;
     LONG pen_pos;
+    LONG ws_x = 0;
+    LONG ws_length = 0;
 
     if(data->rgbMode == TRUE)
     {
@@ -561,6 +656,9 @@ LONG PrintLine(struct InstData *data, LONG x, struct line_node *line, LONG line_
               (MIN((TWIDTH(data) + data->xpos - flow + rp->TxHeight), TextLengthNew(rp, text+x, c_length, data->TabSizePixels))) + 1 :
                     TWIDTH(data) - flow;
 
+    ws_x = x;
+    ws_length = c_length;
+
     while(c_length > 0)
     {
       LONG p_length = c_length;
@@ -680,6 +778,9 @@ LONG PrintLine(struct InstData *data, LONG x, struct line_node *line, LONG line_
       }
     }
     SetSoftStyle(rp, FS_NORMAL, AskSoftStyle(rp));
+
+    if(data->showWhitespace == TRUE && ws_length > 0)
+      DrawWhitespace(data, rp, text+ws_x, ws_length, xoffset + flow, starty, dleft, dright);
 
     if(line->line.Separator != LNSF_None)
     {

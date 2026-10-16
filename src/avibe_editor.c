@@ -238,7 +238,10 @@ Object *AvibeEditorCreate(Object **editorOut)
         MUIA_TextEditor_ExportHook, &AvibeExportTextHookStatic,
         MUIA_TextEditor_WrapMode, MUIV_TextEditor_WrapMode_NoWrap,
         MUIA_TextEditor_Slider, verticalSlider,
+        /* Tabs im Text erhalten statt in Leerzeichen umzuwandeln. */
+        MUIA_TextEditor_ConvertTabs, FALSE,
         MUIA_AvibeEditor_LineNumbers, FALSE,
+        MUIA_AvibeEditor_ShowWhitespace, FALSE,
         MUIA_Weight, 100,
         TAG_DONE);
     if (editor == NULL)
@@ -267,6 +270,13 @@ void AvibeEditorSetLineNumbers(Object *editor, BOOL show)
 {
     if (editor != NULL)
         set(editor, MUIA_AvibeEditor_LineNumbers, show ? TRUE : FALSE);
+}
+
+/* Leerzeichen (Punkte) und Tabs (Pfeile) sichtbar machen oder ausblenden. */
+void AvibeEditorSetShowWhitespace(Object *editor, BOOL show)
+{
+    if (editor != NULL)
+        set(editor, MUIA_AvibeEditor_ShowWhitespace, show ? TRUE : FALSE);
 }
 
 /* Abfragen, ob der Zeilennummernrand eingeschaltet ist. */

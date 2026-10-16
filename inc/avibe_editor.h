@@ -15,6 +15,7 @@ Object *AvibeEditorCreate(Object **editorOut);
 /* Zeilennummernrand von AvibeEditor.mcc ein- oder ausschalten und abfragen. */
 void AvibeEditorSetLineNumbers(Object *editor, BOOL show);
 BOOL AvibeEditorGetLineNumbers(Object *editor);
+void AvibeEditorSetShowWhitespace(Object *editor, BOOL show);
 
 /* Exportpuffer des Dokumenttexts mit FreeVec freigeben. */
 STRPTR AvibeEditorExportText(Object *editor);

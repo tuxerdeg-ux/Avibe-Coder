@@ -479,6 +479,8 @@ struct InstData
   LONG    gutterFirst;    // visual_y of the last gutter drawing
   LONG    gutterTotal;    // totallines of the last gutter drawing
   LONG    gutterYpos;     // ypos (smooth scroll offset) of the last gutter drawing
+
+  BOOL    showWhitespace; // MUIA_AvibeEditor_ShowWhitespace
 };
 
 // The text area is the inner area of the object minus the line number gutter

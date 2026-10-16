@@ -38,8 +38,15 @@
  *   widened automatically whenever the line count needs more digits (when
  *   the object is shown, when the gutter is toggled and while typing).
  *   Defaults to 4.
+ *
+ * MUIA_AvibeEditor_ShowWhitespace -- [ISG], BOOL
+ *   Makes whitespace visible: every space is marked with a small dot, every
+ *   TAB character with a small arrow. Only the display changes, the text is
+ *   not touched. Use together with MUIA_TextEditor_ConvertTabs = FALSE to
+ *   keep real TAB characters in the text. Defaults to FALSE.
  */
 #define MUIA_AvibeEditor_LineNumbers       (TextEditor_Dummy + 0x60)
 #define MUIA_AvibeEditor_LineNumberDigits  (TextEditor_Dummy + 0x61)
+#define MUIA_AvibeEditor_ShowWhitespace    (TextEditor_Dummy + 0x62)
 
 #endif /* MUI_AVIBEEDITOR_MCC_H */
