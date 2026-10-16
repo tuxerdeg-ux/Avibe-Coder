@@ -351,3 +351,7 @@ chronologisch mit Datum festgehalten.
 - Lokal nicht gebaut (keine AmigaOS-Toolchain im Arbeitsbereich); Klammerbilanz
   und Verweise per Suche geprueft. Pegasos2-Test steht aus.
 
+## 2026-10-15 – Speichern grosser Dateien
+
+- `AvibeFileWrite` schreibt jetzt in 256-KB-Bloecken statt 4 KB (6 MB: ca. 24 statt ca. 1500 DOS-Write-Aufrufe; v.a. auf Netzlaufwerken/Samba deutlich schneller).
+- Nicht auf Hardware getestet. Hinweis: `AvibeEditor.mcc` bitte mit `make OS=os4 DEBUG=` (Release) bauen, der Standard-Build ist ein -O0-Debug-Build mit Speicher-Tracking.
