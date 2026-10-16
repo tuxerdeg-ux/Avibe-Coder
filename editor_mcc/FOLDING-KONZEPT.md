@@ -90,15 +90,18 @@ Bereich selbst wird erst beim Klick berechnet. Dadurch bleibt eine
 
 ## Risiken
 
-- Die Zeilenmathematik ist an ca. 40 Stellen mit `visual` verknuepft; ein
-  Fehler zeigt sich als verrutschte Zeilen oder Scrollleiste. Daher kleine
-  Stufen und Test nach jeder.
+- `->visual` kommt an 41 Stellen vor (EditorStuff.c 21, Navigation.c 10,
+  MixedFunctions.c 6, GetSetAttrs.c 2, BlockOperators.c 1, SetBlock.c 1). Die
+  meisten summieren nur Anzeigezeilen und laufen mit `visual = 0` unveraendert
+  richtig. Heikel sind `Navigation.c` (Cursor springt zeilenweise und darf
+  nicht in versteckten Zeilen landen) und die Zaehler in `EditorStuff.c`
+  (`+= 1` / `-= 1`). Ein Fehler zeigt sich als verrutschte Zeilen oder
+  Scrollleiste; daher kleine Stufen und Test nach jeder.
 - Wir koennen hier nicht bauen; jede Stufe wird auf dem Zielrechner getestet.
 - Im Modus mit Zeilenumbruch (`WrapMode` ungleich NoWrap) ist Folding nicht
   vorgesehen (Avibe Coder nutzt NoWrap).
 
-## Offene Punkte
+## Entschieden (16.10.2026)
 
-- Genaue Schreibweise der Marker-Kommentare.
-- Soll die schliessende `}`-Zeile sichtbar bleiben, statt mit versteckt zu
-  werden? (Standard hier: versteckt, Kopfzeile zeigt `...`.)
+- Marker: `region` / `endregion` in `/* */`, `//` oder `#`-Kommentaren.
+- Die schliessende `}`-Zeile wird mit versteckt; die Kopfzeile zeigt `...`.
