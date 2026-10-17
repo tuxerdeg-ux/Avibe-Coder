@@ -152,6 +152,7 @@ void GotoBookmark(struct InstData *data, ULONG nr)
       {
         if(actual == data->bookmarks[nr].line)
         {
+          FoldRevealLine(data, actual);
           data->actualline = actual;
           data->CPos_X = data->bookmarks[nr].x;
           if(data->CPos_X >= actual->line.Length)

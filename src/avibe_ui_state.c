@@ -8,6 +8,7 @@
 #include <proto/intuition.h>
 #include <proto/muimaster.h>
 
+#include "../editor_mcc/include/mui/AvibeEditor_mcc.h"
 #include "avibe_ui_state.h"
 
 static ULONG AvibeUiAppendNumber(char *buffer, ULONG offset, ULONG value)
@@ -89,8 +90,10 @@ void AvibeUiUpdateStatusLine(Object *status, Object *editor, BOOL changed,
     static const char modified[] = "  |  Geaendert";
     static const char saved[] = "  |  Unveraendert";
     static const char eolPrefix[] = "  |  ";
+    static const char foldedSuffix[] = " gefaltet";
     ULONG cursorX = 0;
     ULONG cursorY = 0;
+    ULONG folded = 0;
     ULONG length = 0;
     ULONG index;
     CONST_STRPTR stateText = changed ? modified : saved;
@@ -117,6 +120,17 @@ void AvibeUiUpdateStatusLine(Object *status, Object *editor, BOOL changed,
         for (index = 0; lineEnding[index] != '\0' && length < sizeof(line) - 1;
              index++)
             line[length++] = lineEnding[index];
+    }
+
+    /* Eingeklappte Bloecke (Code-Folding) anzeigen. */
+    get(editor, MUIA_AvibeEditor_FoldedBlocks, &folded);
+    if (folded != 0)
+    {
+        for (index = 0; eolPrefix[index] != '\0'; index++)
+            line[length++] = eolPrefix[index];
+        length = AvibeUiAppendNumber(line, length, folded);
+        for (index = 0; foldedSuffix[index] != '\0'; index++)
+            line[length++] = foldedSuffix[index];
     }
 
     line[length] = '\0';

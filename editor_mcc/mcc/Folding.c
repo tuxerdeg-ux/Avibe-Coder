@@ -470,14 +470,50 @@ struct line_node *FoldNextVisible(struct line_node *line)
 }
 
 ///
+/// FoldRevealLine()
+/*----------------------------------------------------------------------*
+ * Make sure the line is visible: if it is hidden by a collapsed block, *
+ * the block is expanded. Call this before the cursor or a selection is *
+ * moved to the line (search, bookmarks, set cursor position).          *
+ *----------------------------------------------------------------------*/
+BOOL FoldRevealLine(struct InstData *data, struct line_node *line)
+{
+  BOOL revealed = FALSE;
+
+  ENTER();
+
+  if(data->foldCount > 0 && line != NULL && isFlagSet(line->flags, LNF_FOLD_HIDDEN))
+  {
+    struct line_node *header = line;
+
+    // the header is the visible line in front of the hidden block
+    while(header != NULL && isFlagSet(header->flags, LNF_FOLD_HIDDEN))
+      header = GetPrevLine(header);
+
+    if(header != NULL)
+      revealed = UnfoldAt(data, header);
+
+    // fall back: should the flags ever be inconsistent, show everything
+    if(revealed == FALSE && isFlagSet(line->flags, LNF_FOLD_HIDDEN))
+    {
+      UnfoldAll(data);
+      revealed = TRUE;
+    }
+  }
+
+  RETURN(revealed);
+  return revealed;
+}
+
+///
 /// FoldEditGuard()
 /*----------------------------------------------------------------------*
  * Called before text is changed. Typing in a line far away from a      *
  * collapsed block keeps the folds. If the change could touch a hidden  *
  * block (cursor in a collapsed header, a neighbour of a collapsed      *
- * block, a selection) or if force is TRUE (paste, undo, ...), all      *
- * folds are expanded first, because the hidden lines would otherwise   *
- * get out of step with their header lines.                             *
+ * block, a selection that contains or touches one) or if force is      *
+ * TRUE (paste, undo, ...), all folds are expanded first, because the   *
+ * hidden lines would otherwise get out of step with their headers.     *
  *----------------------------------------------------------------------*/
 void FoldEditGuard(struct InstData *data, BOOL force)
 {
@@ -485,17 +521,46 @@ void FoldEditGuard(struct InstData *data, BOOL force)
 
   if(data->foldCount > 0)
   {
-    struct line_node *line = data->actualline;
-    struct line_node *prev = GetPrevLine(line);
-    struct line_node *next = GetNextLine(line);
+    struct line_node *first = data->actualline;
+    struct line_node *last = data->actualline;
+    BOOL unfold = force;
 
-    if(force == TRUE || data->blockinfo.enabled == TRUE ||
-       isFlagClear(line->flags, LNF_FOLD_HEAD | LNF_FOLD_HIDDEN) == FALSE ||
-       (prev != NULL && isFlagClear(prev->flags, LNF_FOLD_HEAD | LNF_FOLD_HIDDEN) == FALSE) ||
-       (next != NULL && isFlagClear(next->flags, LNF_FOLD_HEAD | LNF_FOLD_HIDDEN) == FALSE))
+    // with a selection the whole selected range is affected
+    if(unfold == FALSE && data->blockinfo.enabled == TRUE)
     {
-      UnfoldAll(data);
+      struct marking block;
+
+      NiceBlock(&data->blockinfo, &block);
+      first = block.startline;
+      last = block.stopline;
     }
+
+    if(unfold == FALSE)
+    {
+      struct line_node *prev = GetPrevLine(first);
+      struct line_node *next = GetNextLine(last);
+      struct line_node *line;
+
+      // neighbours of the changed range
+      if((prev != NULL && isFlagClear(prev->flags, LNF_FOLD_HEAD | LNF_FOLD_HIDDEN) == FALSE) ||
+         (next != NULL && isFlagClear(next->flags, LNF_FOLD_HEAD | LNF_FOLD_HIDDEN) == FALSE))
+      {
+        unfold = TRUE;
+      }
+
+      // the changed range itself
+      for(line = first; unfold == FALSE && line != NULL; line = GetNextLine(line))
+      {
+        if(isFlagClear(line->flags, LNF_FOLD_HEAD | LNF_FOLD_HIDDEN) == FALSE)
+          unfold = TRUE;
+
+        if(line == last)
+          break;
+      }
+    }
+
+    if(unfold == TRUE)
+      UnfoldAll(data);
   }
 
   LEAVE();

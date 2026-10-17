@@ -229,7 +229,11 @@ Betroffene Quelldateien:
   `...`, die Zeilennummern springen ueber den Block. Der Text bleibt
   unveraendert (Speichern, Suchen im Dateiinhalt usw. sehen alle Zeilen).
   Aendern in der Kopfzeile oder direkt neben einem eingeklappten Block,
-  Markieren, Einfuegen und Rueckgaengig klappen alle Bloecke wieder auf.
+  Aendern einer Auswahl, die einen Block beruehrt, Einfuegen und
+  Rueckgaengig klappen alle Bloecke wieder auf. Ein Suchtreffer in einem
+  eingeklappten Block klappt diesen auf; Cursorspruenge (Lesezeichen,
+  Cursorposition setzen) landen nie in versteckten Zeilen. Die Statuszeile
+  zeigt die echte Zeilennummer und die Zahl der Faltungen (`n gefaltet`).
   Beim Oeffnen/Neu sind alle Bloecke aufgeklappt. Einrueckungsbloecke,
   "Alles ein-/ausklappen", Suchen mit Aufklappen folgen in den naechsten
   Stufen (siehe `editor_mcc/FOLDING-KONZEPT.md`). Nicht getestet.

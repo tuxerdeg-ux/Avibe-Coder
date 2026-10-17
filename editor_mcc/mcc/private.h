@@ -638,6 +638,7 @@ void UnfoldAll(struct InstData *);
 BOOL ToggleFoldAtRow(struct InstData *, LONG);
 void FoldFixCursor(struct InstData *, struct line_node *);
 void FoldEditGuard(struct InstData *, BOOL);
+BOOL FoldRevealLine(struct InstData *, struct line_node *);
 ULONG FoldSignature(struct InstData *);
 BOOL FoldPointerOver(struct InstData *, LONG, LONG);
 void FoldUpdateEvents(struct InstData *);

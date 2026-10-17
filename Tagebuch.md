@@ -375,3 +375,11 @@ chronologisch mit Datum festgehalten.
 - Beim Scrollen mit der Maus (Scrollbalken, Mausrad) wird der Rand (Zeilennummern und Faltsymbole) jetzt nach dem Verschieben ausserhalb der Clipping-Region neu gezeichnet (`DrawGutter(data, TRUE)` in `GetSetAttrs.c`, Fall `Prop_First`). Ursache der stehenbleibenden Zeilennummern ist vermutet, nicht bestaetigt.
 - Neuer Mauszeiger ("Hand") ueber einem Faltsymbol (`SetFoldPointer()` in `Pointer.c`, `FoldPointerOver()` in `Folding.c`). Dafuer wird bei eingeschaltetem Folding das Ereignis `IDCMP_MOUSEMOVE` abonniert (`FoldUpdateEvents()`). Der Zeiger funktioniert nur, wenn das SDK `POINTERTYPE_HAND` oder `POINTERTYPE_LINK` kennt; sonst bleibt der Zeiger unveraendert.
 - Nicht gebaut/getestet.
+
+## 2026-10-17 – Code-Folding Stufe 2
+
+- Branch `folding-stufe2` (aufbauend auf `folding-stufe1`).
+- `FoldRevealLine()`: klappt den Block auf, der eine Zeile versteckt. Aufgerufen bei Suchtreffern (`SimpleMarkText()` in `Search.c`), beim Setzen der Cursorposition (`MUIA_TextEditor_CursorY`) und bei `GotoBookmark()`.
+- `FoldEditGuard()` verfeinert: Eine Auswahl klappt nur noch dann alle Bloecke auf, wenn sie selbst oder ihre Nachbarzeilen eine Kopfzeile oder versteckte Zeile enthalten (vorher: jede Auswahl). So bleibt Ersetzen nach einer Suche mit Faltungen moeglich.
+- Neues Lese-Attribut `MUIA_AvibeEditor_FoldedBlocks`; die Statuszeile zeigt `n gefaltet`, wenn Bloecke eingeklappt sind. Die Zeilennummer in der Statuszeile ist bereits die echte (nicht die sichtbare) Zeile.
+- Nicht gebaut/getestet (kein Cross-Compiler im Workspace).

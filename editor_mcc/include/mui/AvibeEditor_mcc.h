@@ -52,10 +52,14 @@
  *   show only their first line followed by "...". The text is never
  *   changed. Editing text next to a collapsed block expands the folds.
  *   Only supported with MUIV_TextEditor_WrapMode_NoWrap. Defaults to FALSE.
+ *
+ * MUIA_AvibeEditor_FoldedBlocks -- [..G], ULONG
+ *   Number of currently collapsed blocks.
  */
 #define MUIA_AvibeEditor_LineNumbers       (TextEditor_Dummy + 0x60)
 #define MUIA_AvibeEditor_LineNumberDigits  (TextEditor_Dummy + 0x61)
 #define MUIA_AvibeEditor_ShowWhitespace    (TextEditor_Dummy + 0x62)
 #define MUIA_AvibeEditor_Folding           (TextEditor_Dummy + 0x63)
+#define MUIA_AvibeEditor_FoldedBlocks      (TextEditor_Dummy + 0x64)
 
 #endif /* MUI_AVIBEEDITOR_MCC_H */
