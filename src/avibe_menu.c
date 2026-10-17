@@ -27,7 +27,6 @@ Object *AvibeCreateMenuStrip(void)
     Object *selectAllItem = NULL;
     Object *lineNumbersItem = NULL;
     Object *whitespaceItem = NULL;
-    Object *foldingItem = NULL;
     Object *searchItem = NULL;
     Object *searchNextItem = NULL;
     Object *replaceItem = NULL;
@@ -124,13 +123,6 @@ Object *AvibeCreateMenuStrip(void)
                 MUIA_Menuitem_Checked, FALSE,
                 MUIA_UserData, AVIBE_MENU_TOGGLE_WHITESPACE,
             End,
-            Child, foldingItem = MenuitemObject,
-                MUIA_Menuitem_Title, "Code-Folding",
-                MUIA_Menuitem_Checkit, TRUE,
-                MUIA_Menuitem_Toggle, TRUE,
-                MUIA_Menuitem_Checked, FALSE,
-                MUIA_UserData, AVIBE_MENU_TOGGLE_FOLDING,
-            End,
         End,
         Child, MenuObjectT("Projekt"),
             Child, MenuitemObject,
@@ -158,7 +150,7 @@ Object *AvibeCreateMenuStrip(void)
         undoItem == NULL ||
         redoItem == NULL || cutItem == NULL || copyItem == NULL ||
         pasteItem == NULL || selectAllItem == NULL ||
-        lineNumbersItem == NULL || whitespaceItem == NULL || foldingItem == NULL || searchItem == NULL ||
+        lineNumbersItem == NULL || whitespaceItem == NULL || searchItem == NULL ||
         searchNextItem == NULL || replaceItem == NULL)
         return NULL;
 

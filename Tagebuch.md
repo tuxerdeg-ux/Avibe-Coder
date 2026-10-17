@@ -383,3 +383,8 @@ chronologisch mit Datum festgehalten.
 - `FoldEditGuard()` verfeinert: Eine Auswahl klappt nur noch dann alle Bloecke auf, wenn sie selbst oder ihre Nachbarzeilen eine Kopfzeile oder versteckte Zeile enthalten (vorher: jede Auswahl). So bleibt Ersetzen nach einer Suche mit Faltungen moeglich.
 - Neues Lese-Attribut `MUIA_AvibeEditor_FoldedBlocks`; die Statuszeile zeigt `n gefaltet`, wenn Bloecke eingeklappt sind. Die Zeilennummer in der Statuszeile ist bereits die echte (nicht die sichtbare) Zeile.
 - Nicht gebaut/getestet (kein Cross-Compiler im Workspace).
+
+## 2026-10-17 – Folding immer aktiv
+
+- Der Menueeintrag `Ansicht > Code-Folding` entfaellt; der Editor wird mit `MUIA_AvibeEditor_Folding, TRUE` erzeugt. Das Attribut und `AvibeEditorSetFolding()` bleiben erhalten.
+- Rueckmeldung Stufe 2: Aufklappen bei Suchtreffern funktioniert beim Test nicht; Ursache wird noch gesucht (Quelltext sieht korrekt aus, nicht gebaut).

@@ -221,8 +221,7 @@ Betroffene Quelldateien:
 - Zeilenende: Beim Oeffnen wird LF, CRLF oder CR erkannt (bei Mischformen die
   haeufigste Art, Anzeige `(gemischt)`), in der Statuszeile angezeigt und beim
   Speichern wieder geschrieben. Neue Dokumente verwenden LF.
-- Code-Folding (Stufe 1, `MUIA_AvibeEditor_Folding`, Menue `Ansicht >
-  Code-Folding`): Im Rand erscheint neben der Zeilennummer ein Dreieck an
+- Code-Folding (Stufe 1, `MUIA_AvibeEditor_Folding`, immer aktiv, kein Menueeintrag): Im Rand erscheint neben der Zeilennummer ein Dreieck an
   Zeilen, die einen Klammerblock `{ ... }` oder einen `region`-Block
   (`// region` ... `// endregion`, auch mit `/*` oder `#`) beginnen. Klick auf
   das Dreieck klappt den Block ein; die Kopfzeile zeigt dann eine Box mit

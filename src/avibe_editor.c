@@ -242,7 +242,7 @@ Object *AvibeEditorCreate(Object **editorOut)
         MUIA_TextEditor_ConvertTabs, FALSE,
         MUIA_AvibeEditor_LineNumbers, FALSE,
         MUIA_AvibeEditor_ShowWhitespace, FALSE,
-        MUIA_AvibeEditor_Folding, FALSE,
+        MUIA_AvibeEditor_Folding, TRUE,
         MUIA_Weight, 100,
         TAG_DONE);
     if (editor == NULL)
