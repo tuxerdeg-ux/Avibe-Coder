@@ -15,7 +15,8 @@
 #include "avibe_windows.h"
 #include "avibe_editor.h"
 
-Object *AvibeCreateEditorLayout(Object **editorOut, Object **statusTextOut)
+Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
+                                Object **statusTextOut)
 {
     static STRPTR rightTabs[] =
     {
@@ -38,13 +39,15 @@ Object *AvibeCreateEditorLayout(Object **editorOut, Object **statusTextOut)
     Object *statusText = NULL;
     Object *projectTree = NULL;
     Object *projectTreeView = NULL;
-    Object *editor = NULL;
-    Object *editorLayout = NULL;
+    Object *tabsGroup = NULL;
+    Object *pageGroup = NULL;
     Object *rightPages = NULL;
     Object *bottomPages = NULL;
 
-    if (editorOut != NULL)
-        *editorOut = NULL;
+    if (tabsGroupOut != NULL)
+        *tabsGroupOut = NULL;
+    if (pageGroupOut != NULL)
+        *pageGroupOut = NULL;
     if (statusTextOut != NULL)
         *statusTextOut = NULL;
 
@@ -73,8 +76,25 @@ Object *AvibeCreateEditorLayout(Object **editorOut, Object **statusTextOut)
 
                 Child, VGroup,
                     GroupFrameT("Editor"),
-                    Child, editorLayout =
-                        AvibeEditorCreate(&editor),
+
+                    /* Reiterleiste: ein Reiter pro offenem Dokument; die
+                       Reiter werden zur Laufzeit eingefuegt. */
+                    Child, HGroup,
+                        MUIA_Group_Spacing, 0,
+                        MUIA_VertWeight, 0,
+                        Child, tabsGroup = HGroup,
+                            MUIA_Group_Spacing, 2,
+                            MUIA_HorizWeight, 0,
+                        End,
+                        Child, RectangleObject,
+                            MUIA_HorizWeight, 1000,
+                        End,
+                    End,
+
+                    /* Seitenwechsler: ein Editor pro Dokument. */
+                    Child, pageGroup = GroupObject,
+                        MUIA_Group_PageMode, TRUE,
+                    End,
                     MUIA_HorizWeight, 100,
                     MUIA_VertWeight, 75,
                 End,
@@ -174,12 +194,14 @@ Object *AvibeCreateEditorLayout(Object **editorOut, Object **statusTextOut)
     End;
 
     if (layout == NULL || projectTree == NULL || projectTreeView == NULL ||
-        editor == NULL || editorLayout == NULL || rightPages == NULL ||
+        tabsGroup == NULL || pageGroup == NULL || rightPages == NULL ||
         bottomPages == NULL || statusText == NULL)
         return NULL;
 
-    if (editorOut != NULL)
-        *editorOut = editor;
+    if (tabsGroupOut != NULL)
+        *tabsGroupOut = tabsGroup;
+    if (pageGroupOut != NULL)
+        *pageGroupOut = pageGroup;
     if (statusTextOut != NULL)
         *statusTextOut = statusText;
 

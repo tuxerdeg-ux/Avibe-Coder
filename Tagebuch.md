@@ -407,3 +407,13 @@ folding-stufe2
 - Neue Methoden `MUIM_AvibeEditor_FoldAll` (0x70) und `MUIM_AvibeEditor_UnfoldAll` (0x71); Menue `Ansicht > Alles einklappen` / `Alles ausklappen`.
 - Nicht gebaut/getestet (kein Cross-Compiler im Workspace).
 folding-stufe3
+
+## 2026-10-18 – Mehrere Dokumente (Reiter)
+
+- Branch `mehrere-dokumente`. Neues Modul `avibe_workspace.c/.h`: Dokumentliste, Reiterleiste (`tabsGroup`), Seitenwechsler (`pageGroup`, ein `AvibeEditor` pro Dokument), Oeffnen/Neu/Schliessen/Alle speichern, Reiterwechsel per Klick und Menue, Rueckfrage beim Beenden pro Dokument.
+- `avibe_document.c` arbeitet jetzt mit `struct AvibeDocument` (Pfad, Zeilenende, Editor, Reiter) statt mit globalem Zustand; `AvibeDocumentOpen/New/ConfirmQuit` entfallen (Logik im Workspace).
+- Bearbeiten-Menue (Undo, Redo, Ausschneiden, Kopieren, Einfuegen, Alles markieren) laeuft jetzt ueber die Hauptschleife und wirkt auf den Editor des aktiven Dokuments (vorher feste Notify-Verbindung an den einen Editor).
+- Dieselbe Datei wird nur einmal geoeffnet (`AvibeFileIsSame()` mit `SameLock`).
+- Sitzung merken: `ENVARC:AvibeCoder.session`.
+- Reiter-IDs: `AVIBE_ID_TAB_SELECT` (100) / `AVIBE_ID_TAB_CLOSE` (200) plus Slot (0..31).
+- Nicht gebaut und nicht getestet auf dem Zielsystem. Mit gcc und selbstgebauten Stub-Headern wurden nur `avibe_workspace.c` und `avibe_document.c` auf Syntaxfehler geprueft.

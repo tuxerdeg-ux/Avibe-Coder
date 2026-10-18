@@ -12,6 +12,9 @@ BOOL AvibeFileRead(CONST_STRPTR path, STRPTR *contents, ULONG *length,
 BOOL AvibeFileWrite(CONST_STRPTR path, CONST_STRPTR contents,
                     LONG *dosError);
 
+/* TRUE, wenn beide Pfade dieselbe Datei bezeichnen. */
+BOOL AvibeFileIsSame(CONST_STRPTR first, CONST_STRPTR second);
+
 void AvibeFileFree(APTR buffer);
 
 #endif /* AVIBE_FILE_H */

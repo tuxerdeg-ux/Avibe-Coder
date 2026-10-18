@@ -18,6 +18,10 @@ Object *AvibeCreateMenuStrip(void)
     Object *openItem = NULL;
     Object *saveItem = NULL;
     Object *saveAsItem = NULL;
+    Object *saveAllItem = NULL;
+    Object *closeItem = NULL;
+    Object *nextDocItem = NULL;
+    Object *previousDocItem = NULL;
     Object *quitItem = NULL;
     Object *undoItem = NULL;
     Object *redoItem = NULL;
@@ -54,6 +58,15 @@ Object *AvibeCreateMenuStrip(void)
                 MUIA_Menuitem_Title, "Speichern unter...",
                 MUIA_Menuitem_Shortcut, "A",
                 MUIA_UserData, AVIBE_MENU_SAVE_AS,
+            End,
+            Child, saveAllItem = MenuitemObject,
+                MUIA_Menuitem_Title, "Alle speichern",
+                MUIA_UserData, AVIBE_MENU_SAVE_ALL,
+            End,
+            Child, closeItem = MenuitemObject,
+                MUIA_Menuitem_Title, "Dokument schliessen",
+                MUIA_Menuitem_Shortcut, "W",
+                MUIA_UserData, AVIBE_MENU_CLOSE_DOCUMENT,
             End,
             Child, quitItem = MenuitemObject,
                 MUIA_Menuitem_Title, "Beenden",
@@ -134,6 +147,18 @@ Object *AvibeCreateMenuStrip(void)
                 MUIA_UserData, AVIBE_MENU_UNFOLD_ALL,
             End,
         End,
+        Child, MenuObjectT("Dokumente"),
+            Child, nextDocItem = MenuitemObject,
+                MUIA_Menuitem_Title, "Naechstes Dokument",
+                MUIA_Menuitem_Shortcut, ".",
+                MUIA_UserData, AVIBE_MENU_NEXT_DOCUMENT,
+            End,
+            Child, previousDocItem = MenuitemObject,
+                MUIA_Menuitem_Title, "Vorheriges Dokument",
+                MUIA_Menuitem_Shortcut, ",",
+                MUIA_UserData, AVIBE_MENU_PREVIOUS_DOCUMENT,
+            End,
+        End,
         Child, MenuObjectT("Projekt"),
             Child, MenuitemObject,
                 MUIA_Menuitem_Title, "Projekt oeffnen...",
@@ -160,7 +185,8 @@ Object *AvibeCreateMenuStrip(void)
         undoItem == NULL ||
         redoItem == NULL || cutItem == NULL || copyItem == NULL ||
         pasteItem == NULL || selectAllItem == NULL ||
-        lineNumbersItem == NULL || whitespaceItem == NULL || foldAllItem == NULL || unfoldAllItem == NULL || searchItem == NULL ||
+        lineNumbersItem == NULL || whitespaceItem == NULL || saveAllItem == NULL || closeItem == NULL ||
+        nextDocItem == NULL || previousDocItem == NULL || foldAllItem == NULL || unfoldAllItem == NULL || searchItem == NULL ||
         searchNextItem == NULL || replaceItem == NULL)
         return NULL;
 

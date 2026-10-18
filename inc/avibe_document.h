@@ -4,26 +4,45 @@
 #include <exec/types.h>
 #include <libraries/mui.h>
 
+/* Ein offenes Dokument: eigener Editor, eigener Reiter, eigener Pfad. */
+struct AvibeDocument
+{
+    Object *editor;      /* AvibeEditor-Objekt */
+    Object *layout;      /* Seite im Seitenwechsler: Editor und Scrollleiste */
+    Object *tabGroup;    /* Reiter: Beschriftung und Schliessknopf */
+    Object *tabButton;
+    Object *tabClose;
+    STRPTR path;         /* NULL fuer ein neues, unbenanntes Dokument */
+    ULONG eol;           /* Zeilenende der Datei (LF, CRLF, CR) */
+    BOOL eolMixed;
+    LONG slot;           /* feste Nummer 0..31 fuer die Reiter-ReturnIDs */
+    ULONG untitledNo;    /* laufende Nummer fuer "Unbenannt N" */
+    char label[96];      /* Reiterbeschriftung (Dateiname, bei Aenderung mit *) */
+};
+
 struct AvibeDocumentContext
 {
     Object *app;
     Object *parentWindow;
-    Object *editor;
 };
 
-/* Zeilenende des aktuellen Dokuments: wird beim Oeffnen erkannt, beim Speichern
+/* Zeilenende des Dokuments: wird beim Oeffnen erkannt, beim Speichern
    wieder geschrieben und in der Statuszeile angezeigt. */
-CONST_STRPTR AvibeDocumentLineEndingName(void);
+CONST_STRPTR AvibeDocumentLineEndingName(const struct AvibeDocument *doc);
+
+/* Zeilenende aus dem geladenen Text bestimmen (haeufigste Art gewinnt). */
+void AvibeDocumentDetectEol(struct AvibeDocument *doc, CONST_STRPTR text,
+                            ULONG length);
+
+/* Pfad des Dokuments setzen (der Pfad wird kopiert, NULL loescht ihn). */
+BOOL AvibeDocumentSetPath(struct AvibeDocument *doc, CONST_STRPTR path);
 
 BOOL AvibeDocumentSave(const struct AvibeDocumentContext *context,
-                       STRPTR *documentPath, BOOL forceDialog);
-BOOL AvibeDocumentConfirmReplace(const struct AvibeDocumentContext *context,
-                                 STRPTR *documentPath);
-BOOL AvibeDocumentConfirmQuit(const struct AvibeDocumentContext *context,
-                              STRPTR *documentPath);
-void AvibeDocumentOpen(const struct AvibeDocumentContext *context,
-                       STRPTR *documentPath);
-void AvibeDocumentNew(const struct AvibeDocumentContext *context,
-                      STRPTR *documentPath);
+                       struct AvibeDocument *doc, BOOL forceDialog);
+
+/* Fragt bei ungespeicherten Aenderungen nach. TRUE: das Dokument darf
+   geschlossen werden. */
+BOOL AvibeDocumentConfirmClose(const struct AvibeDocumentContext *context,
+                               struct AvibeDocument *doc);
 
 #endif /* AVIBE_DOCUMENT_H */

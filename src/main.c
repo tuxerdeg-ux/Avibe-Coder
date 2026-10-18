@@ -24,6 +24,7 @@
 #include "avibe_setup.h"
 #include "avibe_version.h"
 #include "avibe_windows.h"
+#include "avibe_workspace.h"
 
 #ifdef AVIBE_DEV
 /* Haengt die Dezimaldarstellung einer Zahl an das Debug-Protokoll an. */
@@ -266,7 +267,9 @@ int main(void)
     Object *aboutWnd = NULL;
     Object *menustrip = NULL;
     Object *layout = NULL;
-    Object *editor = NULL;
+    Object *tabsGroup = NULL;
+    Object *pageGroup = NULL;
+    Object *editor = NULL; /* Editor des aktiven Dokuments */
     Object *lineNumbersMenuItem = NULL;
     Object *whitespaceMenuItem = NULL;
     Object *statusText = NULL;
@@ -286,12 +289,11 @@ int main(void)
     Object *findButton = NULL;
     Object *replaceButton = NULL;
     Object *closeSearchButton = NULL;
-    struct AvibeDocumentContext documentContext = { 0 };
+    struct AvibeWorkspace workspace = { { NULL, NULL } };
     struct AvibeSearchState searchState = { 0 };
     ULONG sigs = 0;
     LONG pendingReturnID = 0;
     BOOL hasPendingReturnID = FALSE;
-    STRPTR documentPath = NULL;
     BOOL running = TRUE;
     int result = 20;
 
@@ -355,7 +357,7 @@ int main(void)
     }
 
     /* Editor-Grundlayout erstellen. */
-    layout = AvibeCreateEditorLayout(&editor, &statusText);
+    layout = AvibeCreateEditorLayout(&tabsGroup, &pageGroup, &statusText);
     if (layout == NULL)
     {
         AVIBE_LOG("FEHLER: Editor-Layout konnte nicht erstellt werden\n");
@@ -398,9 +400,17 @@ int main(void)
         AVIBE_LOG("FEHLER: MUI-Objekte konnten nicht erstellt werden\n");
         goto cleanup;
     }
-    documentContext.app = app;
-    documentContext.parentWindow = wnd;
-    documentContext.editor = editor;
+
+    /* Dokumente: zuletzt offene Dateien wiederherstellen, sonst ein leeres. */
+    AvibeWorkspaceInit(&workspace, app, wnd, tabsGroup, pageGroup);
+    AvibeWorkspaceRestoreSession(&workspace);
+    if (AvibeWorkspaceActiveDocument(&workspace) == NULL &&
+        !AvibeWorkspaceNew(&workspace))
+    {
+        AVIBE_LOG("FEHLER: Dokument konnte nicht angelegt werden\n");
+        goto cleanup;
+    }
+    editor = AvibeWorkspaceActiveEditor(&workspace);
     AvibeSearchInit(&searchState, app, wnd, editor, findString, replaceString,
                     caseSensitive, searchMode, backwards, wrap);
     AVIBE_LOG("MUI-Anwendung und Editor-Layout erstellt\n");
@@ -453,6 +463,14 @@ int main(void)
             menustrip, MUIM_FindUData, AVIBE_MENU_FOLD_ALL);
         Object *unfoldAllItem = (Object *)IDoMethod(
             menustrip, MUIM_FindUData, AVIBE_MENU_UNFOLD_ALL);
+        Object *closeItem = (Object *)IDoMethod(
+            menustrip, MUIM_FindUData, AVIBE_MENU_CLOSE_DOCUMENT);
+        Object *saveAllItem = (Object *)IDoMethod(
+            menustrip, MUIM_FindUData, AVIBE_MENU_SAVE_ALL);
+        Object *nextDocItem = (Object *)IDoMethod(
+            menustrip, MUIM_FindUData, AVIBE_MENU_NEXT_DOCUMENT);
+        Object *previousDocItem = (Object *)IDoMethod(
+            menustrip, MUIM_FindUData, AVIBE_MENU_PREVIOUS_DOCUMENT);
         Object *aboutItem = (Object *)IDoMethod(
             menustrip, MUIM_FindUData, AVIBE_MENU_ABOUT);
 
@@ -465,6 +483,8 @@ int main(void)
             replaceItem == NULL || lineNumbersMenuItem == NULL ||
             whitespaceMenuItem == NULL ||
             foldAllItem == NULL || unfoldAllItem == NULL ||
+            closeItem == NULL || saveAllItem == NULL ||
+            nextDocItem == NULL || previousDocItem == NULL ||
             aboutItem == NULL)
         {
             AVIBE_LOG("FEHLER: Menueeintraege nicht verfuegbar\n");
@@ -483,19 +503,33 @@ int main(void)
         IDoMethod(quitItem, MUIM_Notify, MUIA_Menuitem_Trigger, MUIV_EveryTime,
                   app, 2, MUIM_Application_ReturnID,
                   MUIV_Application_ReturnID_Quit);
+        /* Die Bearbeiten-Befehle gehen an den Editor des aktiven Dokuments;
+           sie laufen deshalb ueber die Hauptschleife. */
         IDoMethod(undoItem, MUIM_Notify, MUIA_Menuitem_Trigger, MUIV_EveryTime,
-                  editor, 2, MUIM_TextEditor_ARexxCmd, "Undo");
+                  app, 2, MUIM_Application_ReturnID, AVIBE_MENU_UNDO);
         IDoMethod(redoItem, MUIM_Notify, MUIA_Menuitem_Trigger, MUIV_EveryTime,
-                  editor, 2, MUIM_TextEditor_ARexxCmd, "Redo");
+                  app, 2, MUIM_Application_ReturnID, AVIBE_MENU_REDO);
         IDoMethod(cutItem, MUIM_Notify, MUIA_Menuitem_Trigger, MUIV_EveryTime,
-                  editor, 2, MUIM_TextEditor_ARexxCmd, "Cut");
+                  app, 2, MUIM_Application_ReturnID, AVIBE_MENU_CUT);
         IDoMethod(copyItem, MUIM_Notify, MUIA_Menuitem_Trigger, MUIV_EveryTime,
-                  editor, 2, MUIM_TextEditor_ARexxCmd, "Copy");
+                  app, 2, MUIM_Application_ReturnID, AVIBE_MENU_COPY);
         IDoMethod(pasteItem, MUIM_Notify, MUIA_Menuitem_Trigger, MUIV_EveryTime,
-                  editor, 2, MUIM_TextEditor_ARexxCmd, "Paste");
+                  app, 2, MUIM_Application_ReturnID, AVIBE_MENU_PASTE);
         IDoMethod(selectAllItem, MUIM_Notify, MUIA_Menuitem_Trigger,
-                  MUIV_EveryTime, editor, 5, MUIM_TextEditor_MarkText,
-                  0, 0, 0, MUIV_TextEditor_MarkText_All);
+                  MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
+                  AVIBE_MENU_SELECT_ALL);
+        IDoMethod(closeItem, MUIM_Notify, MUIA_Menuitem_Trigger,
+                  MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
+                  AVIBE_MENU_CLOSE_DOCUMENT);
+        IDoMethod(saveAllItem, MUIM_Notify, MUIA_Menuitem_Trigger,
+                  MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
+                  AVIBE_MENU_SAVE_ALL);
+        IDoMethod(nextDocItem, MUIM_Notify, MUIA_Menuitem_Trigger,
+                  MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
+                  AVIBE_MENU_NEXT_DOCUMENT);
+        IDoMethod(previousDocItem, MUIM_Notify, MUIA_Menuitem_Trigger,
+                  MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
+                  AVIBE_MENU_PREVIOUS_DOCUMENT);
         IDoMethod(searchItem, MUIM_Notify, MUIA_Menuitem_Trigger,
                   MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
                   AVIBE_MENU_SEARCH);
@@ -534,9 +568,6 @@ int main(void)
                   MUIA_Menuitem_Checked, MUIV_EveryTime,
                   app, 2, MUIM_Application_ReturnID,
                   AVIBE_MENU_TOGGLE_WHITESPACE);
-        IDoMethod(editor, MUIM_Notify, MUIA_TextEditor_ContentsChanged,
-                  MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
-                  AVIBE_MENU_EDITOR_CHANGED);
     }
 
     /* Fenster schliessen beendet die Anwendung. */
@@ -583,49 +614,74 @@ int main(void)
         switch (returnID)
         {
             case AVIBE_MENU_NEW:
-                AvibeSearchReset(&searchState);
-                AvibeDocumentNew(&documentContext, &documentPath);
-                AvibeUiUpdateWindowTitle(wnd, documentPath,
-                                       AvibeEditorIsChanged(editor));
-                AvibeUiUpdateStatusLine(statusText, editor,
-                                      AvibeEditorIsChanged(editor),
-                                        AvibeDocumentLineEndingName());
+                (void)AvibeWorkspaceNew(&workspace);
                 break;
 
             case AVIBE_MENU_OPEN:
-                AvibeSearchReset(&searchState);
-                AvibeDocumentOpen(&documentContext, &documentPath);
-                AvibeUiUpdateWindowTitle(wnd, documentPath,
-                                       AvibeEditorIsChanged(editor));
-                AvibeUiUpdateStatusLine(statusText, editor,
-                                      AvibeEditorIsChanged(editor),
-                                        AvibeDocumentLineEndingName());
+                AvibeWorkspaceOpen(&workspace);
                 AvibeDrainAfterDialog(app, AVIBE_MENU_OPEN, &sigs,
                                       &pendingReturnID, &hasPendingReturnID);
                 break;
 
             case AVIBE_MENU_SAVE:
-                (void)AvibeDocumentSave(&documentContext, &documentPath,
-                                        FALSE);
-                AvibeUiUpdateWindowTitle(wnd, documentPath,
-                                       AvibeEditorIsChanged(editor));
-                AvibeUiUpdateStatusLine(statusText, editor,
-                                      AvibeEditorIsChanged(editor),
-                                        AvibeDocumentLineEndingName());
+                (void)AvibeWorkspaceSave(&workspace, FALSE);
                 AvibeDrainAfterDialog(app, AVIBE_MENU_SAVE, &sigs,
                                       &pendingReturnID, &hasPendingReturnID);
                 break;
 
             case AVIBE_MENU_SAVE_AS:
-                (void)AvibeDocumentSave(&documentContext, &documentPath,
-                                        TRUE);
-                AvibeUiUpdateWindowTitle(wnd, documentPath,
-                                       AvibeEditorIsChanged(editor));
-                AvibeUiUpdateStatusLine(statusText, editor,
-                                      AvibeEditorIsChanged(editor),
-                                        AvibeDocumentLineEndingName());
+                (void)AvibeWorkspaceSave(&workspace, TRUE);
                 AvibeDrainAfterDialog(app, AVIBE_MENU_SAVE_AS, &sigs,
                                       &pendingReturnID, &hasPendingReturnID);
+                break;
+
+            case AVIBE_MENU_SAVE_ALL:
+                AvibeWorkspaceSaveAll(&workspace);
+                AvibeDrainAfterDialog(app, AVIBE_MENU_SAVE_ALL, &sigs,
+                                      &pendingReturnID, &hasPendingReturnID);
+                break;
+
+            case AVIBE_MENU_CLOSE_DOCUMENT:
+                AvibeWorkspaceCloseActive(&workspace);
+                break;
+
+            case AVIBE_MENU_NEXT_DOCUMENT:
+                AvibeWorkspaceCycle(&workspace, 1);
+                break;
+
+            case AVIBE_MENU_PREVIOUS_DOCUMENT:
+                AvibeWorkspaceCycle(&workspace, -1);
+                break;
+
+            case AVIBE_MENU_UNDO:
+                if (editor != NULL)
+                    DoMethod(editor, MUIM_TextEditor_ARexxCmd, "Undo");
+                break;
+
+            case AVIBE_MENU_REDO:
+                if (editor != NULL)
+                    DoMethod(editor, MUIM_TextEditor_ARexxCmd, "Redo");
+                break;
+
+            case AVIBE_MENU_CUT:
+                if (editor != NULL)
+                    DoMethod(editor, MUIM_TextEditor_ARexxCmd, "Cut");
+                break;
+
+            case AVIBE_MENU_COPY:
+                if (editor != NULL)
+                    DoMethod(editor, MUIM_TextEditor_ARexxCmd, "Copy");
+                break;
+
+            case AVIBE_MENU_PASTE:
+                if (editor != NULL)
+                    DoMethod(editor, MUIM_TextEditor_ARexxCmd, "Paste");
+                break;
+
+            case AVIBE_MENU_SELECT_ALL:
+                if (editor != NULL)
+                    DoMethod(editor, MUIM_TextEditor_MarkText, 0, 0, 0,
+                             MUIV_TextEditor_MarkText_All);
                 break;
 
             case AVIBE_MENU_ABOUT:
@@ -664,10 +720,6 @@ int main(void)
 
             case AVIBE_MENU_EDITOR_CHANGED:
                 AvibeSearchReset(&searchState);
-                {
-                    AvibeUiUpdateWindowTitle(wnd, documentPath,
-                                             AvibeEditorIsChanged(editor));
-                }
                 break;
 
             case AVIBE_MENU_TOGGLE_LINE_NUMBERS:
@@ -676,7 +728,7 @@ int main(void)
 
                 /* Der Zeilennummernrand ist Teil von AvibeEditor.mcc. */
                 get(lineNumbersMenuItem, MUIA_Menuitem_Checked, &checked);
-                AvibeEditorSetLineNumbers(editor, checked != FALSE);
+                AvibeWorkspaceSetLineNumbers(&workspace, checked != FALSE);
                 break;
             }
 
@@ -693,28 +745,50 @@ int main(void)
                 ULONG checked = FALSE;
 
                 get(whitespaceMenuItem, MUIA_Menuitem_Checked, &checked);
-                AvibeEditorSetShowWhitespace(editor, checked != FALSE);
+                AvibeWorkspaceSetWhitespace(&workspace, checked != FALSE);
                 break;
             }
 
             case MUIV_Application_ReturnID_Quit:
-                if (AvibeDocumentConfirmQuit(&documentContext, &documentPath))
+                if (AvibeWorkspaceConfirmQuit(&workspace))
                     running = FALSE;
                 break;
 
             default:
+                if (returnID >= AVIBE_ID_TAB_SELECT &&
+                    returnID < AVIBE_ID_TAB_SELECT + AVIBE_MAX_DOCUMENTS)
+                    AvibeWorkspaceActivateSlot(&workspace,
+                                               returnID - AVIBE_ID_TAB_SELECT);
+                else if (returnID >= AVIBE_ID_TAB_CLOSE &&
+                         returnID < AVIBE_ID_TAB_CLOSE + AVIBE_MAX_DOCUMENTS)
+                    AvibeWorkspaceCloseSlot(&workspace,
+                                            returnID - AVIBE_ID_TAB_CLOSE);
                 break;
         }
+
+        /*
+         * Aktives Dokument kann gewechselt haben (Reiter, Oeffnen, Schliessen):
+         * Editor und Suchstatus nachfuehren, Reiter und Titel abgleichen.
+         */
+        editor = AvibeWorkspaceActiveEditor(&workspace);
+        if (editor != searchState.editor)
+        {
+            searchState.editor = editor;
+            AvibeSearchReset(&searchState);
+        }
+        if (running)
+            AvibeWorkspaceRefresh(&workspace);
 
         /*
          * Statuszeile hier abgleichen: MUIA_TextEditor_CursorX und
          * CursorY loesen laut Autodoc keine Benachrichtigung aus, ein Abgleich
          * pro Schleifendurchlauf ist daher der nur verlaessliche Weg.
          */
-        if (running && statusText != NULL)
+        if (running && statusText != NULL && editor != NULL)
             AvibeUiUpdateStatusLine(statusText, editor,
                                   AvibeEditorIsChanged(editor),
-                                        AvibeDocumentLineEndingName());
+                                  AvibeDocumentLineEndingName(
+                                      AvibeWorkspaceActiveDocument(&workspace)));
 
         if (sigs != 0 && !hasPendingReturnID)
         {
@@ -722,7 +796,7 @@ int main(void)
 
             if (sigs & SIGBREAKF_CTRL_C)
             {
-                if (AvibeDocumentConfirmQuit(&documentContext, &documentPath))
+                if (AvibeWorkspaceConfirmQuit(&workspace))
                     running = FALSE;
             }
         }
@@ -730,11 +804,12 @@ int main(void)
 
 cleanup:
     AVIBE_LOG("Aufraeumen beginnt\n");
-    if (documentPath != NULL)
-        FreeVec(documentPath);
     if (app != NULL)
     {
+        if (!running)
+            AvibeWorkspaceSaveSession(&workspace);
         MUI_DisposeObject(app);
+        AvibeWorkspaceFree(&workspace);
     }
     else
     {

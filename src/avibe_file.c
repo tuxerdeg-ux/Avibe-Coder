@@ -255,6 +255,61 @@ cleanup:
     return success;
 }
 
+static LONG AvibeFileLower(LONG c)
+{
+    return (c >= 'A' && c <= 'Z') ? c + ('a' - 'A') : c;
+}
+
+/*
+ * Prueft, ob zwei Pfade dieselbe Datei meinen. Zuerst ueber die DOS-Locks
+ * (SameLock), damit auch Geraetenamen, Assigns und relative Pfade passen;
+ * ist ein Lock nicht moeglich, werden die Pfade ohne Beachtung der
+ * Gross-/Kleinschreibung verglichen.
+ */
+BOOL AvibeFileIsSame(CONST_STRPTR first, CONST_STRPTR second)
+{
+    struct AvibeDosContext context = { NULL, NULL };
+    LONG error = 0;
+    BOOL same = FALSE;
+    BOOL decided = FALSE;
+
+    if (first == NULL || second == NULL)
+        return FALSE;
+
+    if (AvibeDosOpen(&context, &error))
+    {
+        BPTR lockA = context.dos->Lock(first, SHARED_LOCK);
+        BPTR lockB = context.dos->Lock(second, SHARED_LOCK);
+
+        if (lockA != 0 && lockB != 0)
+        {
+            same = context.dos->SameLock(lockA, lockB) == LOCK_SAME;
+            decided = TRUE;
+        }
+        if (lockA != 0)
+            context.dos->UnLock(lockA);
+        if (lockB != 0)
+            context.dos->UnLock(lockB);
+        AvibeDosClose(&context);
+    }
+
+    if (!decided)
+    {
+        CONST_STRPTR a = first;
+        CONST_STRPTR b = second;
+
+        while (*a != '\0' && *b != '\0' &&
+               AvibeFileLower((LONG)*a) == AvibeFileLower((LONG)*b))
+        {
+            a++;
+            b++;
+        }
+        same = (*a == '\0' && *b == '\0');
+    }
+
+    return same;
+}
+
 void AvibeFileFree(APTR buffer)
 {
     if (buffer != NULL)

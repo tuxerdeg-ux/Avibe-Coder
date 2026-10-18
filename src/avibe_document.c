@@ -9,6 +9,8 @@
 #include <proto/intuition.h>
 #include <proto/muimaster.h>
 
+#include <string.h>
+
 #include "avibe_document.h"
 #include "avibe_editor.h"
 #include "avibe_file.h"
@@ -20,24 +22,48 @@
 #define AVIBE_EOL_CRLF 1UL
 #define AVIBE_EOL_CR 2UL
 
-static ULONG AvibeDocumentEol = AVIBE_EOL_LF;
-static BOOL AvibeDocumentEolMixed = FALSE;
-
-CONST_STRPTR AvibeDocumentLineEndingName(void)
+CONST_STRPTR AvibeDocumentLineEndingName(const struct AvibeDocument *doc)
 {
-    switch (AvibeDocumentEol)
+    ULONG eol = doc != NULL ? doc->eol : AVIBE_EOL_LF;
+    BOOL mixed = doc != NULL ? doc->eolMixed : FALSE;
+
+    switch (eol)
     {
     case AVIBE_EOL_CRLF:
-        return AvibeDocumentEolMixed ? "CRLF (gemischt)" : "CRLF";
+        return mixed ? "CRLF (gemischt)" : "CRLF";
     case AVIBE_EOL_CR:
-        return AvibeDocumentEolMixed ? "CR (gemischt)" : "CR";
+        return mixed ? "CR (gemischt)" : "CR";
     default:
-        return AvibeDocumentEolMixed ? "LF (gemischt)" : "LF";
+        return mixed ? "LF (gemischt)" : "LF";
     }
 }
 
+BOOL AvibeDocumentSetPath(struct AvibeDocument *doc, CONST_STRPTR path)
+{
+    STRPTR copy = NULL;
+
+    if (doc == NULL)
+        return FALSE;
+
+    if (path != NULL)
+    {
+        ULONG length = (ULONG)strlen(path) + 1;
+
+        copy = (STRPTR)AllocVecTags(length, AVT_Type, MEMF_PRIVATE, TAG_DONE);
+        if (copy == NULL)
+            return FALSE;
+        CopyMem((APTR)path, copy, length);
+    }
+
+    if (doc->path != NULL)
+        FreeVec(doc->path);
+    doc->path = copy;
+    return TRUE;
+}
+
 /* Zeilenende der geladenen Datei bestimmen (haeufigste Art gewinnt). */
-static void AvibeDocumentDetectEol(CONST_STRPTR text, ULONG length)
+void AvibeDocumentDetectEol(struct AvibeDocument *doc, CONST_STRPTR text,
+                            ULONG length)
 {
     ULONG counts[3] = { 0, 0, 0 };
     ULONG kinds = 0;
@@ -68,8 +94,11 @@ static void AvibeDocumentDetectEol(CONST_STRPTR text, ULONG length)
             best = i;
     }
 
-    AvibeDocumentEol = best;
-    AvibeDocumentEolMixed = kinds > 1;
+    if (doc != NULL)
+    {
+        doc->eol = best;
+        doc->eolMixed = kinds > 1;
+    }
 }
 
 /*
@@ -77,7 +106,8 @@ static void AvibeDocumentDetectEol(CONST_STRPTR text, ULONG length)
  * Rueckgabe: Zielpuffer (bei CRLF neu, der alte wird freigegeben) oder NULL
  * bei Speichermangel (dann bleibt der alte Puffer unveraendert).
  */
-static STRPTR AvibeDocumentApplyEol(STRPTR text)
+static STRPTR AvibeDocumentApplyEol(const struct AvibeDocument *doc,
+                                    STRPTR text)
 {
     ULONG length = 0;
     ULONG breaks = 0;
@@ -85,7 +115,7 @@ static STRPTR AvibeDocumentApplyEol(STRPTR text)
     STRPTR dest;
     CONST_STRPTR src;
 
-    if (AvibeDocumentEol == AVIBE_EOL_LF)
+    if (doc->eol == AVIBE_EOL_LF)
         return text;
 
     for (src = text; *src != '\0'; src++)
@@ -95,7 +125,7 @@ static STRPTR AvibeDocumentApplyEol(STRPTR text)
             breaks++;
     }
 
-    if (AvibeDocumentEol == AVIBE_EOL_CR)
+    if (doc->eol == AVIBE_EOL_CR)
     {
         STRPTR p;
         for (p = text; *p != '\0'; p++)
@@ -130,7 +160,7 @@ static BOOL AvibeDocumentChooseFile(const struct AvibeDocumentContext *context,
 }
 
 BOOL AvibeDocumentSave(const struct AvibeDocumentContext *context,
-                       STRPTR *documentPath, BOOL forceDialog)
+                       struct AvibeDocument *doc, BOOL forceDialog)
 {
     STRPTR selectedPath = NULL;
     STRPTR replacedPath = NULL;
@@ -143,17 +173,17 @@ BOOL AvibeDocumentSave(const struct AvibeDocumentContext *context,
     AvibeLogEvent("SAVE: forceDialog", (ULONG)forceDialog);
 
     if (context == NULL || context->app == NULL || context->parentWindow == NULL ||
-        context->editor == NULL || documentPath == NULL)
+        doc == NULL || doc->editor == NULL)
     {
         AVIBE_LOG("SAVE: ungueltiger Kontext\n");
         return FALSE;
     }
 
-    targetPath = *documentPath;
+    targetPath = doc->path;
     if (targetPath == NULL || forceDialog)
     {
         AVIBE_LOG("SAVE: Dateidialog oeffnet sich (blockierend)\n");
-        if (!AvibeDocumentChooseFile(context, TRUE, *documentPath, &selectedPath))
+        if (!AvibeDocumentChooseFile(context, TRUE, doc->path, &selectedPath))
         {
             AVIBE_LOG("SAVE: Dateidialog abgebrochen oder fehlgeschlagen\n");
             return FALSE;
@@ -166,7 +196,7 @@ BOOL AvibeDocumentSave(const struct AvibeDocumentContext *context,
         AVIBE_LOG("SAVE: kein Dialog, vorhandener Pfad wird verwendet\n");
 
     AVIBE_LOG("SAVE: Text wird exportiert\n");
-    text = AvibeEditorExportText(context->editor);
+    text = AvibeEditorExportText(doc->editor);
     if (text == NULL)
     {
         AVIBE_LOG("SAVE: FEHLER Text-Export lieferte NULL\n");
@@ -179,7 +209,7 @@ BOOL AvibeDocumentSave(const struct AvibeDocumentContext *context,
     }
 
     {
-        STRPTR converted = AvibeDocumentApplyEol(text);
+        STRPTR converted = AvibeDocumentApplyEol(doc, text);
 
         if (converted == NULL)
         {
@@ -212,131 +242,35 @@ BOOL AvibeDocumentSave(const struct AvibeDocumentContext *context,
 
     if (usingNewPath)
     {
-        replacedPath = *documentPath;
-        *documentPath = selectedPath;
+        replacedPath = doc->path;
+        doc->path = selectedPath;
         AVIBE_LOG("SAVE: neuer Dokumentpfad uebernommen\n");
     }
-    AvibeEditorMarkSaved(context->editor);
+    AvibeEditorMarkSaved(doc->editor);
     if (replacedPath != NULL)
         FreeVec(replacedPath);
     AVIBE_LOG("SAVE: erfolgreich abgeschlossen\n");
     return TRUE;
 }
 
-BOOL AvibeDocumentConfirmReplace(const struct AvibeDocumentContext *context,
-                                 STRPTR *documentPath)
+BOOL AvibeDocumentConfirmClose(const struct AvibeDocumentContext *context,
+                               struct AvibeDocument *doc)
 {
     LONG choice;
 
-    if (context == NULL || documentPath == NULL)
+    if (context == NULL || doc == NULL)
         return FALSE;
-    if (!AvibeEditorIsChanged(context->editor))
+    if (!AvibeEditorIsChanged(doc->editor))
         return TRUE;
 
     choice = MUI_Request(context->app, context->parentWindow, 0,
                          "Ungespeicherte Aenderungen",
                          "_Speichern|_Verwerfen|*_Abbrechen",
-                         "Das Dokument wurde geaendert.\n"
-                         "Sollen die Aenderungen gespeichert werden?");
+                         "Das Dokument \"%s\" wurde geaendert.\n"
+                         "Sollen die Aenderungen gespeichert werden?",
+                         doc->label);
     if (choice == 1)
-        return AvibeDocumentSave(context, documentPath, FALSE);
+        return AvibeDocumentSave(context, doc, FALSE);
 
     return choice == 2;
-}
-
-BOOL AvibeDocumentConfirmQuit(const struct AvibeDocumentContext *context,
-                              STRPTR *documentPath)
-{
-    LONG choice;
-
-    if (context == NULL || documentPath == NULL)
-        return FALSE;
-
-    if (AvibeEditorIsChanged(context->editor))
-    {
-        choice = MUI_Request(context->app, context->parentWindow, 0,
-                             "Ungespeicherte Aenderungen",
-                             "_Ja|_Nein|*_Abbrechen",
-                             "Das Dokument wurde geaendert.\n"
-                             "Sollen die Aenderungen gespeichert werden?");
-        if (choice == 1)
-        {
-            if (!AvibeDocumentSave(context, documentPath, FALSE))
-                return FALSE;
-        }
-        else if (choice != 2)
-            return FALSE;
-    }
-
-    choice = MUI_Request(context->app, context->parentWindow, 0,
-                         "Programm beenden", "_Beenden|*_Abbrechen",
-                         "Soll Avibe Coder beendet werden?");
-    return choice == 1;
-}
-
-void AvibeDocumentOpen(const struct AvibeDocumentContext *context,
-                       STRPTR *documentPath)
-{
-    STRPTR selectedPath = NULL;
-    STRPTR contents = NULL;
-    ULONG length = 0;
-    LONG dosError = 0;
-
-    if (context == NULL || documentPath == NULL)
-        return;
-    if (!AvibeDocumentChooseFile(context, FALSE, *documentPath, &selectedPath))
-        return;
-    if (!AvibeDocumentConfirmReplace(context, documentPath))
-    {
-        FreeVec(selectedPath);
-        return;
-    }
-    if (!AvibeFileRead(selectedPath, &contents, &length, &dosError))
-    {
-        AvibeUiShowFileError(context->app, context->parentWindow,
-                             "Die Datei konnte nicht gelesen werden.",
-                             selectedPath, dosError);
-        FreeVec(selectedPath);
-        return;
-    }
-
-    if (!AvibeEditorSetText(context->editor, contents))
-    {
-        AvibeUiShowMessage(context->app, context->parentWindow,
-                           "Datei oeffnen",
-                           "Der Dokumenttext konnte nicht in den Editor geladen werden.");
-        AvibeFileFree(contents);
-        FreeVec(selectedPath);
-        return;
-    }
-
-    AvibeDocumentDetectEol(contents, length);
-    AvibeFileFree(contents);
-    if (*documentPath != NULL)
-        FreeVec(*documentPath);
-    *documentPath = selectedPath;
-}
-
-void AvibeDocumentNew(const struct AvibeDocumentContext *context,
-                      STRPTR *documentPath)
-{
-    if (context == NULL || documentPath == NULL ||
-        !AvibeDocumentConfirmReplace(context, documentPath))
-        return;
-
-    if (!AvibeEditorSetText(context->editor, ""))
-    {
-        AvibeUiShowMessage(context->app, context->parentWindow,
-                           "Neues Dokument",
-                           "Der Editor konnte nicht geleert werden.");
-        return;
-    }
-
-    AvibeDocumentEol = AVIBE_EOL_LF;
-    AvibeDocumentEolMixed = FALSE;
-    if (*documentPath != NULL)
-    {
-        FreeVec(*documentPath);
-        *documentPath = NULL;
-    }
 }

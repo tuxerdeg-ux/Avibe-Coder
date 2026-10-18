@@ -205,6 +205,30 @@ Betroffene Quelldateien:
   Scrollen mit Cursortasten und Scrollleiste, 6-MB-Datei, Wachsen ueber 9999
   Zeilen, Laden/Neu).
 
+## Mehrere Dokumente
+
+- Beliebig viele Dokumente (hoechstens 32) sind gleichzeitig offen. Ueber dem
+  Editor sitzt eine Reiterleiste: ein Reiter pro Dokument mit Dateiname (bei
+  Aenderungen mit `*`) und einem `x` zum Schliessen. Jedes Dokument hat einen
+  eigenen `AvibeEditor`, damit Undo, Cursor, Scrollposition, Faltungen und
+  Zeilenende pro Dokument erhalten bleiben (`src/avibe_workspace.c`).
+- `Neu` und `Oeffnen...` legen einen neuen Reiter an. Ein noch unberuehrtes,
+  unbenanntes Dokument wird dabei wiederverwendet. Ist eine Datei schon offen
+  (auch ueber einen anderen Pfad, geprueft mit `SameLock`), wird nur ihr Reiter
+  aktiviert.
+- Menue `Datei`: `Alle speichern`, `Dokument schliessen` (Amiga-W; fragt bei
+  Aenderungen nach, das letzte Dokument wird durch ein leeres ersetzt).
+  Menue `Dokumente`: `Naechstes Dokument` (Amiga-.) und `Vorheriges Dokument`
+  (Amiga-,).
+- Beim Beenden fragt die Anwendung fuer jedes geaenderte Dokument nach.
+- Sitzung: Beim Beenden werden die Pfade der offenen Dokumente und der aktive
+  Reiter in `ENVARC:AvibeCoder.session` gemerkt und beim naechsten Start
+  wieder geoeffnet (nicht mehr vorhandene Dateien werden uebersprungen,
+  unbenannte Dokumente werden nicht gemerkt).
+- Zeilennummern und Leerzeichen-Anzeige (Menue `Ansicht`) gelten fuer alle
+  Dokumente. Suchen und Ersetzen arbeiten im aktiven Dokument.
+- Nicht auf dem Pegasos2 getestet.
+
 ## Ansicht, Tabs und Zeilenende
 
 - Menue `Ansicht` (zwischen `Suchen` und `Projekt`): `Zeilennummern` und

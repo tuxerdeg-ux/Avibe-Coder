@@ -13,7 +13,10 @@
 /* NULL verwendet den von MUI gewaehlten Standard-Screen. */
 #define AVIBE_WINDOW_PUBLIC_SCREEN NULL
 
-Object *AvibeCreateEditorLayout(Object **editorOut, Object **statusTextOut);
+/* Hauptlayout. tabsGroup nimmt die Dokumentreiter auf, pageGroup die
+ * Editoren der offenen Dokumente (beide werden zur Laufzeit gefuellt). */
+Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
+                                Object **statusTextOut);
 Object *AvibeCreateSearchWindow(Object **findStringOut,
                                 Object **replaceStringOut,
                                 Object **caseSensitiveOut,
