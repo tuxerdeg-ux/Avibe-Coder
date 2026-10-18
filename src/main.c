@@ -673,32 +673,44 @@ int main(void)
             case AVIBE_MENU_UNDO:
                 if (editor != NULL)
                     DoMethod(editor, MUIM_TextEditor_ARexxCmd, "Undo");
+                AvibeDrainAfterDialog(app, AVIBE_MENU_UNDO, &sigs,
+                                      &pendingReturnID, &hasPendingReturnID);
                 break;
 
             case AVIBE_MENU_REDO:
                 if (editor != NULL)
                     DoMethod(editor, MUIM_TextEditor_ARexxCmd, "Redo");
+                AvibeDrainAfterDialog(app, AVIBE_MENU_REDO, &sigs,
+                                      &pendingReturnID, &hasPendingReturnID);
                 break;
 
             case AVIBE_MENU_CUT:
                 if (editor != NULL)
                     DoMethod(editor, MUIM_TextEditor_ARexxCmd, "Cut");
+                AvibeDrainAfterDialog(app, AVIBE_MENU_CUT, &sigs,
+                                      &pendingReturnID, &hasPendingReturnID);
                 break;
 
             case AVIBE_MENU_COPY:
                 if (editor != NULL)
                     DoMethod(editor, MUIM_TextEditor_ARexxCmd, "Copy");
+                AvibeDrainAfterDialog(app, AVIBE_MENU_COPY, &sigs,
+                                      &pendingReturnID, &hasPendingReturnID);
                 break;
 
             case AVIBE_MENU_PASTE:
                 if (editor != NULL)
                     DoMethod(editor, MUIM_TextEditor_ARexxCmd, "Paste");
+                AvibeDrainAfterDialog(app, AVIBE_MENU_PASTE, &sigs,
+                                      &pendingReturnID, &hasPendingReturnID);
                 break;
 
             case AVIBE_MENU_SELECT_ALL:
                 if (editor != NULL)
                     DoMethod(editor, MUIM_TextEditor_MarkText, 0, 0, 0,
                              MUIV_TextEditor_MarkText_All);
+                AvibeDrainAfterDialog(app, AVIBE_MENU_SELECT_ALL, &sigs,
+                                      &pendingReturnID, &hasPendingReturnID);
                 break;
 
             case AVIBE_MENU_ABOUT:
@@ -721,6 +733,8 @@ int main(void)
 
             case AVIBE_MENU_SEARCH_NEXT:
                 AvibeSearchNext(&searchState);
+                AvibeDrainAfterDialog(app, AVIBE_MENU_SEARCH_NEXT, &sigs,
+                                      &pendingReturnID, &hasPendingReturnID);
                 break;
 
             case AVIBE_MENU_SEARCH_ACTION:
