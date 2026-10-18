@@ -47,9 +47,18 @@ static void AvibeWorkspaceBuildLabel(const struct AvibeDocument *doc,
 
     if (doc->path != NULL)
     {
+        ULONG limit = size - 3 < 24 ? size - 3 : 24;
+
         name = AvibeWorkspaceFileName(doc->path);
-        while (*name != '\0' && length < size - 3)
+        while (*name != '\0' && length < limit)
             out[length++] = *name++;
+        /* Lange Namen kuerzen, damit die Reiterleiste nicht ausufert. */
+        if (*name != '\0' && length >= 3)
+        {
+            out[length - 1] = '.';
+            out[length - 2] = '.';
+            out[length - 3] = '.';
+        }
     }
     else
     {
@@ -194,7 +203,23 @@ static struct AvibeDocument *AvibeWorkspaceCreate(struct AvibeWorkspace *ws)
         return NULL;
     memset(doc, 0, sizeof(*doc));
     doc->slot = slot;
-    doc->untitledNo = ++ws->untitledCounter;
+    /* Kleinste freie Nummer unter den unbenannten Dokumenten. */
+    {
+        ULONG number = 1;
+        ULONG k = 0;
+
+        while (k < ws->count)
+        {
+            if (ws->docs[k]->path == NULL && ws->docs[k]->untitledNo == number)
+            {
+                number++;
+                k = 0;
+            }
+            else
+                k++;
+        }
+        doc->untitledNo = number;
+    }
     AvibeWorkspaceBuildLabel(doc, FALSE, doc->label, sizeof(doc->label));
 
     doc->layout = AvibeEditorCreate(&doc->editor);

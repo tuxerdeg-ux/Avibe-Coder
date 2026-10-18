@@ -417,3 +417,5 @@ folding-stufe3
 - Sitzung merken: `ENVARC:AvibeCoder.session`.
 - Reiter-IDs: `AVIBE_ID_TAB_SELECT` (100) / `AVIBE_ID_TAB_CLOSE` (200) plus Slot (0..31).
 - Nicht gebaut und nicht getestet auf dem Zielsystem. Mit gcc und selbstgebauten Stub-Headern wurden nur `avibe_workspace.c` und `avibe_document.c` auf Syntaxfehler geprueft.
+
+- Rueckmeldung Test: `Neu` legte zwei Reiter an, weil Menue-Ausloeser doppelt ankommen. Neu, Dokument schliessen und Naechstes/Vorheriges verwerfen jetzt ein unmittelbares zweites Ereignis (`AvibeDrainAfterDialog`). Unbenannt-Nummern: kleinste freie Zahl statt laufendem Zaehler; Dateinamen in Reitern werden auf 24 Zeichen gekuerzt.

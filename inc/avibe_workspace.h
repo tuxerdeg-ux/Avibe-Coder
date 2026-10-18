@@ -27,7 +27,6 @@ struct AvibeWorkspace
     ULONG count;
     LONG active;
     ULONG slotsUsed;
-    ULONG untitledCounter;
     BOOL showLineNumbers;
     BOOL showWhitespace;
     struct AvibeDocument *titleDoc; /* fuer den Abgleich des Fenstertitels */

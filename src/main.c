@@ -623,6 +623,9 @@ int main(void)
         {
             case AVIBE_MENU_NEW:
                 (void)AvibeWorkspaceNew(&workspace);
+                /* Menue-Ausloeser kommen doppelt an: das zweite Neu verwerfen. */
+                AvibeDrainAfterDialog(app, AVIBE_MENU_NEW, &sigs,
+                                      &pendingReturnID, &hasPendingReturnID);
                 break;
 
             case AVIBE_MENU_OPEN:
@@ -651,14 +654,20 @@ int main(void)
 
             case AVIBE_MENU_CLOSE_DOCUMENT:
                 AvibeWorkspaceCloseActive(&workspace);
+                AvibeDrainAfterDialog(app, AVIBE_MENU_CLOSE_DOCUMENT, &sigs,
+                                      &pendingReturnID, &hasPendingReturnID);
                 break;
 
             case AVIBE_MENU_NEXT_DOCUMENT:
                 AvibeWorkspaceCycle(&workspace, 1);
+                AvibeDrainAfterDialog(app, AVIBE_MENU_NEXT_DOCUMENT, &sigs,
+                                      &pendingReturnID, &hasPendingReturnID);
                 break;
 
             case AVIBE_MENU_PREVIOUS_DOCUMENT:
                 AvibeWorkspaceCycle(&workspace, -1);
+                AvibeDrainAfterDialog(app, AVIBE_MENU_PREVIOUS_DOCUMENT, &sigs,
+                                      &pendingReturnID, &hasPendingReturnID);
                 break;
 
             case AVIBE_MENU_UNDO:
