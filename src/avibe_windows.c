@@ -14,9 +14,10 @@
 
 #include "avibe_windows.h"
 #include "avibe_editor.h"
+#include "avibe_shell.h"
 
 Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
-                                Object **statusTextOut)
+                                Object **statusTextOut, struct AvibeShell *shell)
 {
     static STRPTR rightTabs[] =
     {
@@ -43,6 +44,7 @@ Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
     Object *pageGroup = NULL;
     Object *rightPages = NULL;
     Object *bottomPages = NULL;
+    Object *shellLayout;
 
     if (tabsGroupOut != NULL)
         *tabsGroupOut = NULL;
@@ -50,6 +52,11 @@ Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
         *pageGroupOut = NULL;
     if (statusTextOut != NULL)
         *statusTextOut = NULL;
+
+    /* Shell fuer den Reiter "Terminal (Shell)". */
+    shellLayout = AvibeShellCreateLayout(shell);
+    if (shellLayout == NULL)
+        return NULL;
 
     layout = VGroup,
         Child, HGroup,
@@ -133,15 +140,7 @@ Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
                                 MUIA_Weight, 100,
                             End,
                         End,
-                        Child, VGroup,
-                            Child, TextObject,
-                                MUIA_Text_Contents,
-                                "Terminal (Shell) noch nicht aktiv",
-                            End,
-                            Child, RectangleObject,
-                                MUIA_Weight, 100,
-                            End,
-                        End,
+                        Child, shellLayout,
                         MUIA_Weight, 100,
                     End,
                     MUIA_HorizWeight, 100,

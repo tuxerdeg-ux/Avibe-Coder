@@ -268,6 +268,20 @@ Betroffene Quelldateien:
 - Nicht auf dem Pegasos2 getestet: Pfeile/Punkte beim Scrollen und mit
   Auswahl, Tabs laden/speichern, Tab-Taste, Cursorposition hinter Tabs.
 
+## Shell im Reiter "Terminal (Shell)" (Weg A)
+
+Der Reiter enthaelt eine Befehlszeile mit Ausgabefenster (`src/avibe_shell.c`, `inc/avibe_shell.h`):
+
+- Unten die Eingabezeile, darueber die Ausgabe (schreibgeschuetzter TextEditor). Return fuehrt den Befehl aus.
+- Jeder Befehl laeuft als eigener AmigaDOS-Prozess (`SystemTags`, asynchron). Seine Ausgabe geht ueber eine `PIPE:` an einen Hilfsprozess und erscheint waehrend der Laufzeit; die Oberflaeche bleibt bedienbar.
+- Startordner ist der Ordner des aktiven Dokuments. `cd <Ordner>` aendert ihn dauerhaft fuer die Shell; `cls`/`clear` leert die Ausgabe.
+- Pfeil hoch/runter blaettert im Verlauf (50 Eintraege), Ctrl-C in der Eingabezeile oder der Knopf `Abbrechen` sendet Ctrl-C an den Befehlsprozess, `Leeren` loescht die Ausgabe.
+- Es laeuft immer nur ein Befehl gleichzeitig.
+- Steuerzeichen und Escape-Folgen (Farben, Cursorsteuerung) werden aus der Ausgabe entfernt.
+- Grenzen: Programme mit Bildschirmsteuerung oder Eingabe (more, ed, Rueckfragen) funktionieren nicht, ihr Eingabekanal ist `NIL:`. Der Rueckgabewert des Befehls wird nicht angezeigt. Eine echte Terminal-Emulation (Weg B) ist spaeter moeglich.
+- Voraussetzung: `PIPE:` muss gemountet sein.
+- Status: nicht gebaut und nicht getestet (kein Cross-Compiler im Workspace).
+
 ## Version und Aboutbox
 
 - Die Programmversion steht nur in `inc/avibe_version.h`

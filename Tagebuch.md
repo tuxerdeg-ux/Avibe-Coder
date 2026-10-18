@@ -421,3 +421,13 @@ folding-stufe3
 - Rueckmeldung Test: `Neu` legte zwei Reiter an, weil Menue-Ausloeser doppelt ankommen. Neu, Dokument schliessen und Naechstes/Vorheriges verwerfen jetzt ein unmittelbares zweites Ereignis (`AvibeDrainAfterDialog`). Unbenannt-Nummern: kleinste freie Zahl statt laufendem Zaehler; Dateinamen in Reitern werden auf 24 Zeichen gekuerzt.
 - Rueckmeldung Test: Mit 9 offenen Reitern friert die Anwendung ein. Vermutung: Die Mindestbreite der Reiterleiste wuchs mit jedem Reiter ueber die Fensterbreite. Die Reiterleiste liegt jetzt in einer Scrollgroup mit horizontaler Scrollleiste (`MUIA_Scrollgroup_FreeHoriz`, AutoBars), ihre Mindestbreite haengt nicht mehr von der Zahl der Reiter ab. Ursache nicht bestaetigt.
 - Rueckmeldung Test: Einfuegen aus der Zwischenablage fuegte den Text zweimal ein, weil das Menue-Ereignis doppelt ankam (seit die Bearbeiten-Befehle ueber die Hauptschleife laufen). Rueckgaengig, Wiederholen, Ausschneiden, Kopieren, Einfuegen, Alles markieren und Weitersuchen verwerfen jetzt ein unmittelbares zweites Ereignis (`AvibeDrainAfterDialog`). Ob die Ursache das doppelte Menue-Ereignis ist, ist nicht bestaetigt.
+
+## 2026-10-18 – Shell im Reiter Terminal (Weg A)
+
+- Branch `terminal-shell`. Neues Modul `avibe_shell.c/.h`: Befehlszeile mit Live-Ausgabe im Reiter "Terminal (Shell)".
+- Ablauf: Eingabe (Unterklasse von String.mui mit Pfeil hoch/runter fuer den Verlauf und Ctrl-C) -> ReturnID `AVIBE_ID_SHELL_RUN` -> Hauptprogramm startet einen Hilfsprozess. Der Hilfsprozess oeffnet eine `PIPE:`, startet den Befehl mit `SystemTags` (asynchron, Ausgabe = Pipe, Eingabe = `NIL:`, Ordner = Ordner des aktiven Dokuments) und liest die Pipe bis zum Ende. Daten gehen ueber einen Puffer (Semaphore) und ein Signal an die Hauptschleife (`Wait()` um die Signalmaske erweitert).
+- Abbrechen: Der Befehlsprozess wird ueber `NP_Name` benannt und per `FindTask()` gefunden, dann Ctrl-C. Wird er nicht gefunden, meldet die Shell das.
+- Eingebaut: `cd`, `cls`/`clear`. Ausgabe wird von Escape-Folgen befreit und bei 5000 Zeilen gekuerzt.
+- Beim Beenden mit laufendem Befehl: Abbruch, bis zu 3 Sekunden warten, sonst gibt der Hilfsprozess den Lauf selbst frei.
+- Geaendert: `src/main.c` (Init, Layout-Parameter, Signalmaske, ReturnIDs, Aufraeumen), `src/avibe_windows.c/.h` (Layout-Parameter `shell`), Root-`Makefile` (`src/avibe_shell.c`).
+- Nicht gebaut/getestet (kein Cross-Compiler im Workspace). Unsicher: `NP_Name` bei `SystemTags` (Abbruch), `PIPE:`-Verhalten beim Oeffnen von Schreib- und Leseende im selben Prozess.

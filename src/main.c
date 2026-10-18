@@ -20,6 +20,7 @@
 #include "avibe_log.h"
 #include "avibe_menu.h"
 #include "avibe_search.h"
+#include "avibe_shell.h"
 #include "avibe_ui_state.h"
 #include "avibe_setup.h"
 #include "avibe_version.h"
@@ -291,6 +292,7 @@ int main(void)
     Object *closeSearchButton = NULL;
     struct AvibeWorkspace workspace = { 0 };
     struct AvibeSearchState searchState = { 0 };
+    struct AvibeShell shell = { 0 };
     ULONG sigs = 0;
     LONG pendingReturnID = 0;
     BOOL hasPendingReturnID = FALSE;
@@ -357,7 +359,14 @@ int main(void)
     }
 
     /* Editor-Grundlayout erstellen. */
-    layout = AvibeCreateEditorLayout(&tabsGroup, &pageGroup, &statusText);
+    if (!AvibeShellInit(&shell))
+    {
+        AVIBE_LOG("FEHLER: Shell konnte nicht vorbereitet werden\n");
+        goto cleanup;
+    }
+
+    layout = AvibeCreateEditorLayout(&tabsGroup, &pageGroup, &statusText,
+                                     &shell);
     if (layout == NULL)
     {
         AVIBE_LOG("FEHLER: Editor-Layout konnte nicht erstellt werden\n");
@@ -405,6 +414,7 @@ int main(void)
     AvibeWorkspaceInit(&workspace, app, wnd, tabsGroup, pageGroup);
     AvibeSearchInit(&searchState, app, wnd, NULL, findString, replaceString,
                     caseSensitive, searchMode, backwards, wrap);
+    AvibeShellAttach(&shell, app);
     AVIBE_LOG("MUI-Anwendung und Editor-Layout erstellt\n");
 
     /* Aboutbox ist optional: fehlt Aboutbox.mcc, startet das Programm trotzdem. */
@@ -780,6 +790,22 @@ int main(void)
                 break;
             }
 
+            case AVIBE_ID_SHELL_RUN:
+            {
+                struct AvibeDocument *doc = AvibeWorkspaceActiveDocument(&workspace);
+
+                AvibeShellRun(&shell, doc != NULL ? doc->path : NULL);
+                break;
+            }
+
+            case AVIBE_ID_SHELL_STOP:
+                AvibeShellAbort(&shell);
+                break;
+
+            case AVIBE_ID_SHELL_CLEAR:
+                AvibeShellClear(&shell);
+                break;
+
             case MUIV_Application_ReturnID_Quit:
                 if (AvibeWorkspaceConfirmQuit(&workspace))
                     running = FALSE;
@@ -821,9 +847,12 @@ int main(void)
                                   AvibeDocumentLineEndingName(
                                       AvibeWorkspaceActiveDocument(&workspace)));
 
+        /* Ausgabe laufender Shell-Befehle uebernehmen. */
+        AvibeShellPoll(&shell);
+
         if (sigs != 0 && !hasPendingReturnID)
         {
-            sigs = Wait(sigs | SIGBREAKF_CTRL_C);
+            sigs = Wait(sigs | SIGBREAKF_CTRL_C | AvibeShellSignalMask(&shell));
 
             if (sigs & SIGBREAKF_CTRL_C)
             {
@@ -854,6 +883,9 @@ cleanup:
         if (menustrip != NULL)
             MUI_DisposeObject(menustrip);
     }
+
+    /* Nach dem Freigeben der MUI-Objekte: Befehl beenden, Klasse loeschen. */
+    AvibeShellFree(&shell);
 
     if (!AvibeEditorShutdown())
     {
