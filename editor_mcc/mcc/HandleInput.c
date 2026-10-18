@@ -131,6 +131,8 @@ static void Key_DelSomething(struct InstData *data, ULONG what)
 {
   ENTER();
 
+  FoldEditGuard(data, FALSE);
+
   if(data->blockinfo.enabled == TRUE)
   {
     data->blockinfo.enabled = FALSE;
@@ -480,6 +482,8 @@ void Key_Normal(struct InstData *data, char key)
 {
   ENTER();
 
+  FoldEditGuard(data, FALSE);
+
   if(Enabled(data))
     Key_Clear(data);
   else
@@ -604,6 +608,10 @@ static BOOL ReactOnRawKey(struct InstData *data, struct IntuiMessage *imsg)
   dummy = FindKey(data, imsg->Code, imsg->Qualifier);
 
   D(DBF_INPUT, "FindKey: %ld (%lx)", dummy, imsg->Code);
+
+  // never leave the cursor in a line hidden by a collapsed block
+  if(dummy == 0 || dummy == 1)
+    FoldFixCursor(data, oldactualline);
 
   if(dummy == 1 || dummy == 0)
   {
@@ -816,6 +824,10 @@ IPTR mHandleInput(struct IClass *cl, Object *obj, struct MUIP_HandleEvent *msg)
         }
       }
 
+      // hand pointer over the fold symbols
+      if(data->folding == TRUE)
+        SetFoldPointer(data, obj, isOverObject == TRUE && FoldPointerOver(data, imsg->MouseX, imsg->MouseY));
+
       if(isOverObject == TRUE)
         ShowSelectPointer(data, obj);
       else
@@ -967,6 +979,19 @@ IPTR mHandleInput(struct IClass *cl, Object *obj, struct MUIP_HandleEvent *msg)
             // user has pressed the left mousebutton
             if(imsg->Code == IECODE_LBUTTON)
             {
+              // a click on a fold symbol in the gutter collapses or expands the block
+              if(data->folding == TRUE && data->gutter > 0 &&
+                 imsg->MouseX >= _mleft(obj) + data->gutter - FOLD_COLUMN(data) - 1 &&
+                 imsg->MouseX < _mleft(obj) + data->gutter &&
+                 imsg->MouseY >= data->ypos &&
+                 imsg->MouseY < _bottom(obj))
+              {
+                ToggleFoldAtRow(data, (imsg->MouseY - data->ypos) / data->fontheight);
+
+                RETURN(MUI_EventHandlerRC_Eat);
+                return(MUI_EventHandlerRC_Eat);
+              }
+
               if(imsg->MouseX >= _left(obj) &&
                  imsg->MouseX <= _right(obj) &&
                  imsg->MouseY >= data->ypos &&
@@ -1215,6 +1240,8 @@ void Key_Clear(struct InstData *data)
 {
   ENTER();
 
+  FoldEditGuard(data, FALSE);
+
   EraseBlock(data, 0);
 
   LEAVE();
@@ -1225,6 +1252,8 @@ void Key_Clear(struct InstData *data)
 void Key_DelLine(struct InstData *data)
 {
   ENTER();
+
+  FoldEditGuard(data, FALSE);
 
   if(data->blockinfo.enabled == TRUE)
   {
@@ -1262,6 +1291,8 @@ void Key_Cut(struct InstData *data)
 {
   ENTER();
 
+  FoldEditGuard(data, FALSE);
+
   ScrollIntoDisplay(data);
   EraseBlock(data, CUTF_CLIPBOARD);
 
@@ -1293,6 +1324,8 @@ void Key_Paste(struct InstData *data)
 
   ENTER();
 
+  FoldEditGuard(data, TRUE);
+
   if(Enabled(data))
     Key_Clear(data);
   else
@@ -1320,6 +1353,8 @@ void Key_Paste(struct InstData *data)
 void Key_Tab(struct InstData *data)
 {
   ENTER();
+
+  FoldEditGuard(data, FALSE);
 
   if(Enabled(data))
     Key_Clear(data);
@@ -1370,6 +1405,8 @@ void Key_Return(struct InstData *data)
 {
   ENTER();
 
+  FoldEditGuard(data, FALSE);
+
   if(Enabled(data))
     Key_Clear(data);
   else
@@ -1391,6 +1428,8 @@ void Key_Return(struct InstData *data)
 void Key_Backspace(struct InstData *data)
 {
   ENTER();
+
+  FoldEditGuard(data, FALSE);
 
   if(Enabled(data))
     Key_Clear(data);
@@ -1438,6 +1477,8 @@ void Key_Backspace(struct InstData *data)
 void Key_Delete(struct InstData *data)
 {
   ENTER();
+
+  FoldEditGuard(data, FALSE);
 
   if(Enabled(data))
     Key_Clear(data);

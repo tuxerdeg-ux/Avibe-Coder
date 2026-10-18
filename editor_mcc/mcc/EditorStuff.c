@@ -345,6 +345,7 @@ BOOL PasteClip(struct InstData *data, LONG x, struct line_node *actline)
               if((contents = AllocVecPooled(data->mypool, length+1)) != NULL)
               {
                 strcpy(contents, line->line.Contents);
+                importedLine->flags = 0;
                 importedLine->line.Contents = contents;
                 importedLine->line.Length = length;
                 importedLine->line.allocatedContents = length+1;

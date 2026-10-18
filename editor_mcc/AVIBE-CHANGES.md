@@ -41,6 +41,16 @@ nebeneinander installiert sein. Die Einstellungen kommen weiter aus
    (`showWhitespace`), `GetSetAttrs.c` (Get/Set, Set loest `DumpText()` aus),
    `PrintLineWithStyles.c` (`DrawWhitespace()`, aufgerufen in `PrintLine()`
    nach dem Textzeichnen).
+7. **Code-Folding** (`MUIA_AvibeEditor_Folding`, Stufe 1): neue Datei
+   `mcc/Folding.c` (Faltbereiche, `FoldAt()`, `UnfoldAt()`, `UnfoldAll()`,
+   `FoldEditGuard()`, `FoldFixCursor()`); `line_node.flags` mit
+   `LNF_FOLD_HEAD`/`LNF_FOLD_HIDDEN`; `VisualHeight()` liefert 0 fuer
+   versteckte Zeilen; `DumpText()` und `PrintLine()` ueberspringen sie;
+   Faltsymbole und echte Zeilennummern in `DrawGutter()`, Klick in
+   `HandleInput.c`, `...`-Marke `DrawFoldMarker()` in
+   `PrintLineWithStyles.c`; `GoUp()`/`GoDown()` ueberspringen versteckte
+   Zeilen; Aufklappen vor Aenderungen in den `Key_*()`-Funktionen, Undo/Redo
+   und `InsertText`.
 
 Der Code ist **noch nicht gebaut oder getestet**; die Aenderungen wurden ohne
 AmigaOS-Toolchain geschrieben.

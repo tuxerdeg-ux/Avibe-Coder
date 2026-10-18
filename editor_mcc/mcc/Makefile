@@ -196,6 +196,7 @@ COBJS = AllocBitMap.o \
         ImportHook.o \
         ImportText.o \
         Keybindings.o \
+        Folding.o \
         Methods.o \
         MixedFunctions.o \
         Navigation.o \

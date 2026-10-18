@@ -50,6 +50,8 @@ void ResetDisplay(struct InstData *data)
 {
   ENTER();
 
+  data->foldCount = 0; // all lines are new, nothing is folded
+  data->foldHidden = 0;
   data->blockinfo.enabled = FALSE;
   data->visual_y = 1;
   data->xpos = 0;
@@ -360,6 +362,10 @@ static IPTR mSetup(struct IClass *cl, Object *obj, Msg msg)
       SetupSelectPointer(data);
     }
 
+    // the pointer over the fold symbols needs mouse move events
+    if(data->folding == TRUE)
+      setFlag(data->ehnode.ehn_Events, IDCMP_MOUSEMOVE);
+
     data->ihnode.ihn_Object   = obj;
     data->ihnode.ihn_Millis   = 20;
     data->ihnode.ihn_Method   = MUIM_TextEditor_InputTrigger;
@@ -605,6 +611,7 @@ static IPTR mHide(struct IClass *cl, Object *obj, Msg msg)
 
   data->shown = FALSE;
   data->gutterValid = FALSE;
+  SetFoldPointer(data, obj, FALSE);
   HideSelectPointer(data, obj);
   if(data->SuggestWindow != NULL)
     set(data->SuggestWindow, MUIA_Window_Open, FALSE);
@@ -782,6 +789,8 @@ IPTR mInsertText(struct IClass *cl, Object *obj, struct MUIP_TextEditor_InsertTe
   IPTR result;
 
   ENTER();
+
+  FoldEditGuard(data, TRUE);
 
   switch(msg->pos)
   {

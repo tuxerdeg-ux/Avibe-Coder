@@ -462,3 +462,38 @@ void HideSelectPointer(struct InstData *data, Object *obj)
 }
 
 ///
+/// SetFoldPointer()
+/*----------------------------------------------------------------------*
+ * Show a "hand" pointer while the mouse is over a fold symbol and the  *
+ * normal text pointer otherwise. Needs a pointer type that is known to *
+ * the SDK (POINTERTYPE_HAND or POINTERTYPE_LINK); without one the      *
+ * pointer is left alone.                                               *
+ *----------------------------------------------------------------------*/
+#if defined(__amigaos4__) && defined(POINTERTYPE_HAND)
+#define AVIBE_FOLD_POINTER POINTERTYPE_HAND
+#elif defined(__amigaos4__) && defined(POINTERTYPE_LINK)
+#define AVIBE_FOLD_POINTER POINTERTYPE_LINK
+#endif
+
+void SetFoldPointer(struct InstData *data, Object *obj, BOOL over)
+{
+  ENTER();
+
+  #if defined(AVIBE_FOLD_POINTER)
+  if(over != data->foldPointer && obj != NULL && _win(obj) != NULL &&
+     LIB_VERSION_IS_AT_LEAST(IntuitionBase, 53, 407) &&
+     xget(_win(obj), MUIA_Window_Sleep) == FALSE)
+  {
+    SetWindowPointer(_window(obj), WA_PointerType, over ? AVIBE_FOLD_POINTER : POINTERTYPE_TEXT, TAG_DONE);
+    data->foldPointer = over;
+  }
+  #else
+  (void)data;
+  (void)obj;
+  (void)over;
+  #endif
+
+  LEAVE();
+}
+
+///

@@ -115,6 +115,7 @@ BOOL Init_LineNode(struct InstData *data, struct line_node *line, CONST_STRPTR t
   {
     strlcpy(ctext, text, textlength+1);
 
+    line->flags = 0;
     line->line.Contents = ctext;
     line->line.Length = textlength;
     line->line.allocatedContents = textlength+1;
@@ -310,7 +311,9 @@ ULONG VisualHeight(struct InstData *data, struct line_node *line)
 
   ENTER();
 
-  if(data->WrapMode == MUIV_TextEditor_WrapMode_NoWrap)
+  if(isFlagSet(line->flags, LNF_FOLD_HIDDEN))
+    lines = 0; // hidden by a collapsed block
+  else if(data->WrapMode == MUIV_TextEditor_WrapMode_NoWrap)
     lines = 1;
   else
   {
@@ -677,6 +680,14 @@ void DumpText(struct InstData *data, LONG visual_y, LONG line_nr, LONG lines, BO
     {
       while(line != NULL && line_nr != lines)
       {
+        // lines hidden by a collapsed block take no room
+        if(isFlagSet(line->flags, LNF_FOLD_HIDDEN))
+        {
+          line = GetNextLine(line);
+          x = 0;
+          continue;
+        }
+
         while(x < line->line.Length && line_nr != lines)
           x = x + PrintLine(data, x, line, ++line_nr, doublebuffer);
 
@@ -747,24 +758,37 @@ LONG GutterWidth(struct InstData *data)
 
   ENTER();
 
-  // line numbers are only supported in NoWrap mode, where a visual line is
-  // always a real line of the document
-  if(data->lineNumbers == TRUE && data->font != NULL && data->WrapMode == MUIV_TextEditor_WrapMode_NoWrap)
+  // line numbers and fold symbols are only supported in NoWrap mode, where a
+  // visual line is always a real line of the document
+  if((data->lineNumbers == TRUE || data->folding == TRUE) && data->font != NULL && data->WrapMode == MUIV_TextEditor_WrapMode_NoWrap)
   {
-    LONG digits = data->lnDigits < 1 ? 1 : (data->lnDigits > 9 ? 9 : (LONG)data->lnDigits);
-    LONG needed = 1;
-    LONG lines = data->totallines;
-
-    while(lines >= 10)
+    if(data->lineNumbers == TRUE)
     {
-      needed++;
-      lines /= 10;
+      LONG digits = data->lnDigits < 1 ? 1 : (data->lnDigits > 9 ? 9 : (LONG)data->lnDigits);
+      LONG needed = 1;
+      LONG lines = data->totallines;
+
+      // with collapsed blocks the numbers are the real line numbers, which
+      // can be higher than the number of visible lines
+      if(data->foldCount > 0)
+        lines = data->totallines + data->foldHidden;
+
+      while(lines >= 10)
+      {
+        needed++;
+        lines /= 10;
+      }
+
+      if(needed > digits)
+        digits = needed;
+
+      width = digits * data->font->tf_XSize + GUTTER_PAD_LEFT + GUTTER_PAD_RIGHT;
     }
+    else
+      width = GUTTER_PAD_LEFT + GUTTER_PAD_RIGHT;
 
-    if(needed > digits)
-      digits = needed;
-
-    width = digits * data->font->tf_XSize + GUTTER_PAD_LEFT + GUTTER_PAD_RIGHT;
+    if(data->folding == TRUE)
+      width += FOLD_COLUMN(data);
 
     // never take away the room for the text itself
     if(width + 20 > _mwidth(data->object))
@@ -799,6 +823,7 @@ void DrawGutter(struct InstData *data, BOOL force)
       ApplyGutter(data);
     }
     else if(force == TRUE || data->gutterValid == FALSE ||
+       (data->folding == TRUE && FoldSignature(data) != data->gutterSig) ||
        data->gutterFirst != data->visual_y ||
        data->gutterTotal != data->totallines ||
        data->gutterYpos != data->ypos)
@@ -810,6 +835,8 @@ void DrawGutter(struct InstData *data, BOOL force)
       LONG height = _mheight(obj);
       LONG rows = data->maxlines;
       LONG row;
+      struct line_node *fline = NULL;
+      LONG fnumber = 0;
       APTR cliphandle;
 
       // the last line is only partially visible if the height is not
@@ -825,41 +852,95 @@ void DrawGutter(struct InstData *data, BOOL force)
       SetDrMd(rp, JAM1);
       SetAPen(rp, _pens(obj)[MPEN_SHADOW]);
 
+      // with folding the visible rows are not simply the lines
+      // visual_y ... : walk the line list to get the real line numbers
+      if(data->folding == TRUE)
+      {
+        struct pos_info pos;
+
+        GetLine(data, data->visual_y, &pos);
+        fline = pos.line;
+        fnumber = data->foldCount > 0 ? LineNr(data, fline) : data->visual_y;
+      }
+
       for(row = 0; row < rows; row++)
       {
         LONG number = data->visual_y + row;
-        char digits[12];
-        LONG length = 0;
-        LONG value;
-        LONG textwidth;
-        LONG x;
+        LONG foldw = data->folding == TRUE ? FOLD_COLUMN(data) : 0;
+        LONG rowtop = data->ypos + row * data->fontheight;
 
-        if(number > data->totallines)
+        if(data->folding == TRUE)
+        {
+          if(fline == NULL)
+            break;
+
+          number = fnumber;
+        }
+        else if(number > data->totallines)
           break;
 
-        // convert the number, the digits come out in reverse order
-        value = number;
-        do
+        if(data->lineNumbers == TRUE)
         {
-          digits[length++] = (char)('0' + (value % 10));
-          value /= 10;
-        }
-        while(value != 0 && length < (LONG)sizeof(digits));
-
-        {
+          char digits[12];
+          LONG length = 0;
+          LONG value;
+          LONG textwidth;
+          LONG x;
           char text[12];
           LONG i;
+
+          // convert the number, the digits come out in reverse order
+          value = number;
+          do
+          {
+            digits[length++] = (char)('0' + (value % 10));
+            value /= 10;
+          }
+          while(value != 0 && length < (LONG)sizeof(digits));
 
           for(i = 0; i < length; i++)
             text[i] = digits[length - 1 - i];
 
           textwidth = TextLength(rp, text, length);
-          x = left + data->gutter - GUTTER_PAD_RIGHT - textwidth;
+          x = left + data->gutter - GUTTER_PAD_RIGHT - foldw - textwidth;
           if(x < left)
             x = left;
 
-          Move(rp, x, data->ypos + row * data->fontheight + data->font->tf_Baseline);
+          Move(rp, x, rowtop + data->font->tf_Baseline);
           Text(rp, text, length);
+        }
+
+        if(data->folding == TRUE)
+        {
+          LONG half = data->fontheight >= 12 ? 3 : 2;
+          LONG cx = left + data->gutter - 1 - foldw/2 - 1;
+          LONG cy = rowtop + data->fontheight/2;
+
+          if(isFlagSet(fline->flags, LNF_FOLD_HEAD))
+          {
+            // collapsed: triangle pointing to the right
+            LONG k;
+
+            for(k = 0; k <= half; k++)
+              RectFill(rp, cx-half/2+k, cy-(half-k), cx-half/2+k, cy+(half-k));
+          }
+          else if(IsFoldable(data, fline) == TRUE)
+          {
+            // expanded: triangle pointing down
+            LONG k;
+
+            for(k = 0; k <= half; k++)
+              RectFill(rp, cx-(half-k), cy-half/2+k, cx+(half-k), cy-half/2+k);
+          }
+
+          // next visible line: skip the lines hidden by a collapsed block
+          fline = GetNextLine(fline);
+          fnumber++;
+          while(fline != NULL && isFlagSet(fline->flags, LNF_FOLD_HIDDEN))
+          {
+            fline = GetNextLine(fline);
+            fnumber++;
+          }
         }
       }
 
@@ -870,6 +951,7 @@ void DrawGutter(struct InstData *data, BOOL force)
       MUI_RemoveClipping(muiRenderInfo(obj), cliphandle);
 
       data->gutterValid = TRUE;
+      data->gutterSig = data->folding == TRUE ? FoldSignature(data) : 0;
       data->gutterFirst = data->visual_y;
       data->gutterTotal = data->totallines;
       data->gutterYpos = data->ypos;

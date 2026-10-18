@@ -407,6 +407,48 @@ static void DrawWhitespace(struct InstData *data, struct RastPort *rp, const cha
 }
 
 ///
+/// DrawFoldMarker()
+/*----------------------------------------------------------------------*
+ * Draw a small box with "..." behind the first line of a collapsed    *
+ * block.                                                               *
+ *----------------------------------------------------------------------*/
+static void DrawFoldMarker(struct InstData *data, struct RastPort *rp, const char *text, LONG length, LONG penx, LONG starty, LONG dleft, LONG dright)
+{
+  LONG x0;
+  LONG x1;
+  LONG y0;
+  LONG y1;
+  LONG tw;
+
+  ENTER();
+
+  // the end-of-line character is not drawn
+  if(length > 0 && text[length-1] < ' ')
+    length--;
+
+  x0 = penx + TextLengthNew(rp, text, length, data->TabSizePixels) + 6;
+  tw = TextLength(rp, "...", 3);
+  x1 = x0 + tw + 5;
+  y0 = starty + 1;
+  y1 = starty + data->fontheight - 2;
+
+  if(x0 < dright && x1 > dleft && y1 > y0)
+  {
+    SetAPen(rp, MUIPEN(data->separatorshadow));
+    Move(rp, x0, y0);
+    Draw(rp, x1, y0);
+    Draw(rp, x1, y1);
+    Draw(rp, x0, y1);
+    Draw(rp, x0, y0);
+
+    Move(rp, x0+3, starty + rp->TxBaseline);
+    Text(rp, "...", 3);
+  }
+
+  LEAVE();
+}
+
+///
 /// PrintLine()
 LONG PrintLine(struct InstData *data, LONG x, struct line_node *line, LONG line_nr, BOOL doublebuffer)
 {
@@ -417,6 +459,13 @@ LONG PrintLine(struct InstData *data, LONG x, struct line_node *line, LONG line_
   ENTER();
 
   length = LineCharsWidth(data, text+x);
+
+  // hidden lines are not drawn
+  if(isFlagSet(line->flags, LNF_FOLD_HIDDEN))
+  {
+    RETURN(length);
+    return length;
+  }
 
   // fall back to non-doublebuffered drawing in case we have no layered double buffer rastport
   if(rp == NULL)
@@ -781,6 +830,9 @@ LONG PrintLine(struct InstData *data, LONG x, struct line_node *line, LONG line_
 
     if(data->showWhitespace == TRUE && ws_length > 0)
       DrawWhitespace(data, rp, text+ws_x, ws_length, xoffset + flow, starty, dleft, dright);
+
+    if(data->folding == TRUE && isFlagSet(line->flags, LNF_FOLD_HEAD) && ws_length > 0)
+      DrawFoldMarker(data, rp, text+ws_x, ws_length, xoffset + flow, starty, dleft, dright);
 
     if(line->line.Separator != LNSF_None)
     {

@@ -363,8 +363,36 @@ chronologisch mit Datum festgehalten.
 - App: `MUIA_TextEditor_ConvertTabs` ist aus, Tabs bleiben echte Tab-Zeichen (Laden, Tab-Taste, Speichern). Menuepunkt `Ansicht > Leerzeichen und Tabs anzeigen` ist aktiv.
 - Nicht gebaut und nicht getestet (kein Cross-Compiler im Workspace). Der MCC muss neu gebaut und nach `MUI:Libs/MUI/` kopiert werden (`make OS=os4 DEBUG=`).
 
+HEAD
 ## 2026-10-16 – Makefile des MCC: Release als Standard
 
 - `editor_mcc/mcc/Makefile`: Standard ist jetzt ein Release-Build (`-Os -fomit-frame-pointer`, ohne `-DDEBUG`). Der Debug-Build (`-O0 -DDEBUG` mit Speicher-Tracking) wird mit `make OS=os4 debug` gebaut (loescht vorher die Objekte); danach `make OS=os4 clean` fuer den Release-Bau.
 - `-fno-strict-aliasing` (gegen die Warnung in `PasteClip`/`ContainsLines`) und `-Wno-cast-function-type` (Hook-Casts aus SDI_hook.h) ergaenzt. Gemessen am 15.10.2026: Release mit `-Os` ca. 181 KB, Debug-Build ca. 407 KB.
 - Nicht gebaut (kein Cross-Compiler im Workspace); Dry-Run mit `make -n` geprueft.
+
+## 2026-10-17 – Code-Folding Stufe 1
+
+- Branch `folding-stufe1`: Attribut `MUIA_AvibeEditor_Folding`, Menue `Ansicht > Code-Folding`, Faltsymbole im Rand, Klick klappt Klammerbloecke und `region`-Bloecke ein/aus, Kopfzeile mit `...`-Box, echte Zeilennummern im Rand, Cursor ueberspringt versteckte Zeilen.
+- Aendern in/neben einem eingeklappten Block sowie Markieren, Einfuegen, Undo/Redo klappen alle Bloecke auf (`FoldEditGuard()`), damit versteckte Zeilen nicht aus dem Tritt geraten. Tippen weit entfernt davon laesst Faltungen stehen.
+- Noch offen (Stufe 2/3): Einrueckungsbloecke, Alles ein-/ausklappen, Suchtreffer klappt auf, Statuszeile/Cursor-Attribute bei Faltungen, feinere Regeln beim Aendern.
+- Nicht gebaut und nicht getestet (kein Cross-Compiler im Workspace). MCC neu bauen (`make OS=os4`) und nach `MUI:Libs/MUI/` kopieren, dann die App mit `make dev`.
+
+## 2026-10-17 – Folding: Mausscrollen und Mauszeiger
+
+- Beim Scrollen mit der Maus (Scrollbalken, Mausrad) wird der Rand (Zeilennummern und Faltsymbole) jetzt nach dem Verschieben ausserhalb der Clipping-Region neu gezeichnet (`DrawGutter(data, TRUE)` in `GetSetAttrs.c`, Fall `Prop_First`). Ursache der stehenbleibenden Zeilennummern ist vermutet, nicht bestaetigt.
+- Neuer Mauszeiger ("Hand") ueber einem Faltsymbol (`SetFoldPointer()` in `Pointer.c`, `FoldPointerOver()` in `Folding.c`). Dafuer wird bei eingeschaltetem Folding das Ereignis `IDCMP_MOUSEMOVE` abonniert (`FoldUpdateEvents()`). Der Zeiger funktioniert nur, wenn das SDK `POINTERTYPE_HAND` oder `POINTERTYPE_LINK` kennt; sonst bleibt der Zeiger unveraendert.
+- Nicht gebaut/getestet.
+
+## 2026-10-17 – Code-Folding Stufe 2
+
+- Branch `folding-stufe2` (aufbauend auf `folding-stufe1`).
+- `FoldRevealLine()`: klappt den Block auf, der eine Zeile versteckt. Aufgerufen bei Suchtreffern (`SimpleMarkText()` in `Search.c`), beim Setzen der Cursorposition (`MUIA_TextEditor_CursorY`) und bei `GotoBookmark()`.
+- `FoldEditGuard()` verfeinert: Eine Auswahl klappt nur noch dann alle Bloecke auf, wenn sie selbst oder ihre Nachbarzeilen eine Kopfzeile oder versteckte Zeile enthalten (vorher: jede Auswahl). So bleibt Ersetzen nach einer Suche mit Faltungen moeglich.
+- Neues Lese-Attribut `MUIA_AvibeEditor_FoldedBlocks`; die Statuszeile zeigt `n gefaltet`, wenn Bloecke eingeklappt sind. Die Zeilennummer in der Statuszeile ist bereits die echte (nicht die sichtbare) Zeile.
+- Nicht gebaut/getestet (kein Cross-Compiler im Workspace).
+
+## 2026-10-17 – Folding immer aktiv
+
+- Der Menueeintrag `Ansicht > Code-Folding` entfaellt; der Editor wird mit `MUIA_AvibeEditor_Folding, TRUE` erzeugt. Das Attribut und `AvibeEditorSetFolding()` bleiben erhalten.
+- Rueckmeldung Stufe 2: Aufklappen bei Suchtreffern funktioniert beim Test nicht; Ursache wird noch gesucht (Quelltext sieht korrekt aus, nicht gebaut).
+folding-stufe2

@@ -234,6 +234,10 @@ struct line_node
   UWORD flags;                // Different flags...
 };
 
+// flags of a line_node (code folding)
+#define LNF_FOLD_HEAD    0x0001  // first line of a collapsed block
+#define LNF_FOLD_HIDDEN  0x0002  // line is hidden by a collapsed block
+
 struct bookmark
 {
   struct line_node *line;
@@ -481,12 +485,20 @@ struct InstData
   LONG    gutterYpos;     // ypos (smooth scroll offset) of the last gutter drawing
 
   BOOL    showWhitespace; // MUIA_AvibeEditor_ShowWhitespace
+  BOOL    folding;        // MUIA_AvibeEditor_Folding
+  LONG    foldCount;      // number of collapsed blocks
+  LONG    foldHidden;     // number of lines hidden by collapsed blocks
+  ULONG   gutterSig;      // fold symbols of the last gutter drawing
+  BOOL    foldPointer;    // the "hand" pointer is shown over a fold symbol
 };
 
 // The text area is the inner area of the object minus the line number gutter
 // at its left edge. All text geometry must use these instead of _mleft() and
 // _mwidth(); the gutter itself is drawn at _mleft() with a width of data->gutter.
 #define TLEFT(data)   (_mleft((data)->object) + (data)->gutter)
+
+// width of the fold symbol column inside the gutter
+#define FOLD_COLUMN(data)  ((data)->font->tf_XSize + 4)
 #define TWIDTH(data)  (_mwidth((data)->object) - (data)->gutter)
 
 // AllocBitMap.c
@@ -617,6 +629,22 @@ void DumpText(struct InstData *, LONG, LONG, LONG, BOOL);
 LONG GutterWidth(struct InstData *);
 void DrawGutter(struct InstData *, BOOL);
 void ApplyGutter(struct InstData *);
+
+// Folding.c
+BOOL IsFoldable(struct InstData *, struct line_node *);
+BOOL FoldAt(struct InstData *, struct line_node *);
+BOOL UnfoldAt(struct InstData *, struct line_node *);
+void UnfoldAll(struct InstData *);
+BOOL ToggleFoldAtRow(struct InstData *, LONG);
+void FoldFixCursor(struct InstData *, struct line_node *);
+void FoldEditGuard(struct InstData *, BOOL);
+BOOL FoldRevealLine(struct InstData *, struct line_node *);
+ULONG FoldSignature(struct InstData *);
+BOOL FoldPointerOver(struct InstData *, LONG, LONG);
+void FoldUpdateEvents(struct InstData *);
+void SetFoldPointer(struct InstData *, Object *, BOOL);
+struct line_node *FoldPrevVisible(struct line_node *);
+struct line_node *FoldNextVisible(struct line_node *);
 void GetLine(struct InstData *, LONG, struct pos_info *);
 LONG LineToVisual(struct InstData *, struct line_node *);
 LONG CountLines(struct InstData *, struct MinList *);

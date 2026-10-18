@@ -199,6 +199,14 @@ IPTR mGet(struct IClass *cl, Object *obj, struct opGet *msg)
       ti_Data = data->showWhitespace;
       break;
 
+    case MUIA_AvibeEditor_Folding:
+      ti_Data = data->folding;
+      break;
+
+    case MUIA_AvibeEditor_FoldedBlocks:
+      ti_Data = data->foldCount > 0 ? (ULONG)data->foldCount : 0;
+      break;
+
     case MUIA_TextEditor_ReadOnly:
       ti_Data = isFlagSet(data->flags, FLG_ReadOnly);
       break;
@@ -415,6 +423,19 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
         ApplyGutter(data);
       break;
 
+      case MUIA_AvibeEditor_Folding:
+        if(data->folding != (ti_Data ? TRUE : FALSE))
+        {
+          // show all lines again before the function is switched off
+          if(ti_Data == 0)
+            UnfoldAll(data);
+
+          data->folding = ti_Data ? TRUE : FALSE;
+          FoldUpdateEvents(data);
+          ApplyGutter(data);
+        }
+      break;
+
       case MUIA_AvibeEditor_ShowWhitespace:
         if(data->showWhitespace != (ti_Data ? TRUE : FALSE))
         {
@@ -533,6 +554,10 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
           }
           MUI_RemoveClipping(muiRenderInfo(obj), cliphandle);
           InstallLayerHook(data->rport->Layer, oldhook);
+
+          // the numbers and fold symbols in the gutter belong to the lines
+          // that are visible now: redraw them outside of the clipping above
+          DrawGutter(data, TRUE);
 
           if(data->scrollaction == FALSE)
           {
@@ -1156,11 +1181,21 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
 
   if(crsr_x != INT_MAX || crsr_y != INT_MAX)
   {
+    struct line_node *target = NULL;
+
+    if(crsr_y != INT_MAX)
+    {
+      // never put the cursor into a collapsed block: expand it before the
+      // old cursor is taken away
+      target = LineNode(data, crsr_y+1);
+      FoldRevealLine(data, target);
+    }
+
     SetCursor(data, data->CPos_X, data->actualline, FALSE);
 
     if(crsr_y != INT_MAX)
     {
-      data->actualline = LineNode(data, crsr_y+1);
+      data->actualline = target;
       if(data->actualline->line.Length < data->CPos_X)
         data->CPos_X = data->actualline->line.Length-1;
     }

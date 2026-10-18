@@ -242,6 +242,7 @@ Object *AvibeEditorCreate(Object **editorOut)
         MUIA_TextEditor_ConvertTabs, FALSE,
         MUIA_AvibeEditor_LineNumbers, FALSE,
         MUIA_AvibeEditor_ShowWhitespace, FALSE,
+        MUIA_AvibeEditor_Folding, TRUE,
         MUIA_Weight, 100,
         TAG_DONE);
     if (editor == NULL)
@@ -277,6 +278,13 @@ void AvibeEditorSetShowWhitespace(Object *editor, BOOL show)
 {
     if (editor != NULL)
         set(editor, MUIA_AvibeEditor_ShowWhitespace, show ? TRUE : FALSE);
+}
+
+/* Code-Folding (Faltsymbole im Rand, Bloecke ein-/ausklappen) ein- oder ausschalten. */
+void AvibeEditorSetFolding(Object *editor, BOOL enable)
+{
+    if (editor != NULL)
+        set(editor, MUIA_AvibeEditor_Folding, enable ? TRUE : FALSE);
 }
 
 /* Abfragen, ob der Zeilennummernrand eingeschaltet ist. */

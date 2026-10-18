@@ -32,6 +32,10 @@ static void SimpleMarkText(struct InstData *data, LONG startx, struct line_node 
 {
   ENTER();
 
+  // a hit inside a collapsed block expands that block first
+  FoldRevealLine(data, startline);
+  FoldRevealLine(data, stopline);
+
   if(Enabled(data))
   {
     data->blockinfo.enabled = FALSE;

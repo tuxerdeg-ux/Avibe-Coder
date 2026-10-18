@@ -63,6 +63,8 @@ BOOL Undo(struct InstData *data)
 
   ENTER();
 
+  FoldEditGuard(data, TRUE);
+
   D(DBF_UNDO, "before maxUndoSteps=%ld nextUndoStep=%ld usedUndoSteps=%ld", data->maxUndoSteps, data->nextUndoStep, data->usedUndoSteps);
 
   // check if there is something in the undo buffer available
@@ -232,6 +234,8 @@ BOOL Redo(struct InstData *data)
   BOOL success = FALSE;
 
   ENTER();
+
+  FoldEditGuard(data, TRUE);
 
   D(DBF_UNDO, "before maxUndoSteps=%ld nextUndoStep=%ld usedUndoSteps=%ld", data->maxUndoSteps, data->nextUndoStep, data->usedUndoSteps);
 

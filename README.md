@@ -222,6 +222,21 @@ Betroffene Quelldateien:
 - Zeilenende: Beim Oeffnen wird LF, CRLF oder CR erkannt (bei Mischformen die
   haeufigste Art, Anzeige `(gemischt)`), in der Statuszeile angezeigt und beim
   Speichern wieder geschrieben. Neue Dokumente verwenden LF.
+- Code-Folding (Stufe 1, `MUIA_AvibeEditor_Folding`, immer aktiv, kein Menueeintrag): Im Rand erscheint neben der Zeilennummer ein Dreieck an
+  Zeilen, die einen Klammerblock `{ ... }` oder einen `region`-Block
+  (`// region` ... `// endregion`, auch mit `/*` oder `#`) beginnen. Klick auf
+  das Dreieck klappt den Block ein; die Kopfzeile zeigt dann eine Box mit
+  `...`, die Zeilennummern springen ueber den Block. Der Text bleibt
+  unveraendert (Speichern, Suchen im Dateiinhalt usw. sehen alle Zeilen).
+  Aendern in der Kopfzeile oder direkt neben einem eingeklappten Block,
+  Aendern einer Auswahl, die einen Block beruehrt, Einfuegen und
+  Rueckgaengig klappen alle Bloecke wieder auf. Ein Suchtreffer in einem
+  eingeklappten Block klappt diesen auf; Cursorspruenge (Lesezeichen,
+  Cursorposition setzen) landen nie in versteckten Zeilen. Die Statuszeile
+  zeigt die echte Zeilennummer und die Zahl der Faltungen (`n gefaltet`).
+  Beim Oeffnen/Neu sind alle Bloecke aufgeklappt. Einrueckungsbloecke,
+  "Alles ein-/ausklappen", Suchen mit Aufklappen folgen in den naechsten
+  Stufen (siehe `editor_mcc/FOLDING-KONZEPT.md`). Nicht getestet.
 - Nicht auf dem Pegasos2 getestet: Pfeile/Punkte beim Scrollen und mit
   Auswahl, Tabs laden/speichern, Tab-Taste, Cursorposition hinter Tabs.
 
