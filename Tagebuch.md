@@ -419,3 +419,4 @@ folding-stufe3
 - Nicht gebaut und nicht getestet auf dem Zielsystem. Mit gcc und selbstgebauten Stub-Headern wurden nur `avibe_workspace.c` und `avibe_document.c` auf Syntaxfehler geprueft.
 
 - Rueckmeldung Test: `Neu` legte zwei Reiter an, weil Menue-Ausloeser doppelt ankommen. Neu, Dokument schliessen und Naechstes/Vorheriges verwerfen jetzt ein unmittelbares zweites Ereignis (`AvibeDrainAfterDialog`). Unbenannt-Nummern: kleinste freie Zahl statt laufendem Zaehler; Dateinamen in Reitern werden auf 24 Zeichen gekuerzt.
+- Rueckmeldung Test: Mit 9 offenen Reitern friert die Anwendung ein. Vermutung: Die Mindestbreite der Reiterleiste wuchs mit jedem Reiter ueber die Fensterbreite. Die Reiterleiste liegt jetzt in einer Scrollgroup mit horizontaler Scrollleiste (`MUIA_Scrollgroup_FreeHoriz`, AutoBars), ihre Mindestbreite haengt nicht mehr von der Zahl der Reiter ab. Ursache nicht bestaetigt.
