@@ -289,7 +289,7 @@ int main(void)
     Object *findButton = NULL;
     Object *replaceButton = NULL;
     Object *closeSearchButton = NULL;
-    struct AvibeWorkspace workspace = { { NULL, NULL } };
+    struct AvibeWorkspace workspace = { 0 };
     struct AvibeSearchState searchState = { 0 };
     ULONG sigs = 0;
     LONG pendingReturnID = 0;
