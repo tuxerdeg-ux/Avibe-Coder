@@ -17,6 +17,8 @@ void AvibeEditorSetLineNumbers(Object *editor, BOOL show);
 BOOL AvibeEditorGetLineNumbers(Object *editor);
 void AvibeEditorSetShowWhitespace(Object *editor, BOOL show);
 void AvibeEditorSetFolding(Object *editor, BOOL enable);
+void AvibeEditorFoldAll(Object *editor);
+void AvibeEditorUnfoldAll(Object *editor);
 
 /* Exportpuffer des Dokumenttexts mit FreeVec freigeben. */
 STRPTR AvibeEditorExportText(Object *editor);

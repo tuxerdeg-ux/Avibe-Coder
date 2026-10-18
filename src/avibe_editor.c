@@ -287,6 +287,20 @@ void AvibeEditorSetFolding(Object *editor, BOOL enable)
         set(editor, MUIA_AvibeEditor_Folding, enable ? TRUE : FALSE);
 }
 
+/* Alle Bloecke einklappen. */
+void AvibeEditorFoldAll(Object *editor)
+{
+    if (editor != NULL)
+        DoMethod(editor, MUIM_AvibeEditor_FoldAll);
+}
+
+/* Alle eingeklappten Bloecke wieder aufklappen. */
+void AvibeEditorUnfoldAll(Object *editor)
+{
+    if (editor != NULL)
+        DoMethod(editor, MUIM_AvibeEditor_UnfoldAll);
+}
+
 /* Abfragen, ob der Zeilennummernrand eingeschaltet ist. */
 BOOL AvibeEditorGetLineNumbers(Object *editor)
 {

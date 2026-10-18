@@ -62,4 +62,13 @@
 #define MUIA_AvibeEditor_Folding           (TextEditor_Dummy + 0x63)
 #define MUIA_AvibeEditor_FoldedBlocks      (TextEditor_Dummy + 0x64)
 
+/*
+ * MUIM_AvibeEditor_FoldAll -- collapse all foldable blocks of the outermost
+ *   level (markers, braces, indentation). Needs MUIA_AvibeEditor_Folding.
+ * MUIM_AvibeEditor_UnfoldAll -- expand all collapsed blocks.
+ * Both methods take no parameters.
+ */
+#define MUIM_AvibeEditor_FoldAll           (TextEditor_Dummy + 0x70)
+#define MUIM_AvibeEditor_UnfoldAll         (TextEditor_Dummy + 0x71)
+
 #endif /* MUI_AVIBEEDITOR_MCC_H */
