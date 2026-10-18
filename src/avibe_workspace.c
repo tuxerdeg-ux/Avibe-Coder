@@ -200,6 +200,7 @@ static struct AvibeDocument *AvibeWorkspaceCreate(struct AvibeWorkspace *ws)
     doc->layout = AvibeEditorCreate(&doc->editor);
     if (doc->layout == NULL || doc->editor == NULL)
     {
+        AVIBE_LOG("DOC: FEHLER Editor konnte nicht erzeugt werden\n");
         AvibeWorkspaceDispose(doc);
         return NULL;
     }
@@ -231,6 +232,7 @@ static struct AvibeDocument *AvibeWorkspaceCreate(struct AvibeWorkspace *ws)
     {
         /* Scheitert die Gruppe, gibt MUI die uebergebenen Kinder selbst frei;
            deshalb werden tabButton und tabClose hier nicht angefasst. */
+        AVIBE_LOG("DOC: FEHLER Reiter konnte nicht erzeugt werden\n");
         doc->tabButton = NULL;
         doc->tabClose = NULL;
         AvibeWorkspaceDispose(doc);
@@ -260,6 +262,8 @@ static struct AvibeDocument *AvibeWorkspaceCreate(struct AvibeWorkspace *ws)
 
     ws->docs[ws->count++] = doc;
     ws->slotsUsed |= 1UL << slot;
+    AvibeLogEvent("DOC: Dokument eingefuegt, Anzahl", ws->count);
+    AvibeLogEvent("DOC: Slot", (ULONG)slot);
 
     AvibeWorkspaceActivateIndex(ws, (LONG)ws->count - 1);
     return doc;

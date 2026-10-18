@@ -401,17 +401,9 @@ int main(void)
         goto cleanup;
     }
 
-    /* Dokumente: zuletzt offene Dateien wiederherstellen, sonst ein leeres. */
+    /* Die Dokumente werden erst nach dem Oeffnen des Fensters angelegt. */
     AvibeWorkspaceInit(&workspace, app, wnd, tabsGroup, pageGroup);
-    AvibeWorkspaceRestoreSession(&workspace);
-    if (AvibeWorkspaceActiveDocument(&workspace) == NULL &&
-        !AvibeWorkspaceNew(&workspace))
-    {
-        AVIBE_LOG("FEHLER: Dokument konnte nicht angelegt werden\n");
-        goto cleanup;
-    }
-    editor = AvibeWorkspaceActiveEditor(&workspace);
-    AvibeSearchInit(&searchState, app, wnd, editor, findString, replaceString,
+    AvibeSearchInit(&searchState, app, wnd, NULL, findString, replaceString,
                     caseSensitive, searchMode, backwards, wrap);
     AVIBE_LOG("MUI-Anwendung und Editor-Layout erstellt\n");
 
@@ -578,6 +570,22 @@ int main(void)
         MUIV_Application_ReturnID_Quit);
 
     SetAttrs(wnd, MUIA_Window_Open, TRUE, TAG_DONE);
+
+    /*
+     * Dokumente anlegen, wenn das Fenster offen ist: Reiter und Editoren
+     * werden zur Laufzeit in die offene Oberflaeche eingefuegt. Zuletzt
+     * offene Dateien wiederherstellen, sonst ein leeres Dokument anlegen.
+     */
+    AvibeWorkspaceRestoreSession(&workspace);
+    if (AvibeWorkspaceActiveDocument(&workspace) == NULL &&
+        !AvibeWorkspaceNew(&workspace))
+    {
+        AVIBE_LOG("FEHLER: Dokument konnte nicht angelegt werden\n");
+        goto cleanup;
+    }
+    editor = AvibeWorkspaceActiveEditor(&workspace);
+    searchState.editor = editor;
+    AvibeWorkspaceRefresh(&workspace);
 
 #ifdef AVIBE_DEV
     AvibeLogMinMax("Layout Min/Def/Max nach Oeffnen: ", layout);
