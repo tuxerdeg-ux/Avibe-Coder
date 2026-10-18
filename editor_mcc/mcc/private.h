@@ -634,6 +634,8 @@ void ApplyGutter(struct InstData *);
 BOOL IsFoldable(struct InstData *, struct line_node *);
 BOOL FoldAt(struct InstData *, struct line_node *);
 BOOL UnfoldAt(struct InstData *, struct line_node *);
+IPTR FoldAll(struct InstData *);
+IPTR mUnfoldAll(struct InstData *);
 void UnfoldAll(struct InstData *);
 BOOL ToggleFoldAtRow(struct InstData *, LONG);
 void FoldFixCursor(struct InstData *, struct line_node *);

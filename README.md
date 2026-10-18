@@ -234,9 +234,13 @@ Betroffene Quelldateien:
   eingeklappten Block klappt diesen auf; Cursorspruenge (Lesezeichen,
   Cursorposition setzen) landen nie in versteckten Zeilen. Die Statuszeile
   zeigt die echte Zeilennummer und die Zahl der Faltungen (`n gefaltet`).
-  Beim Oeffnen/Neu sind alle Bloecke aufgeklappt. Einrueckungsbloecke,
-  "Alles ein-/ausklappen", Suchen mit Aufklappen folgen in den naechsten
-  Stufen (siehe `editor_mcc/FOLDING-KONZEPT.md`). Nicht getestet.
+  Beim Oeffnen/Neu sind alle Bloecke aufgeklappt. Stufe 3: Zeilen, nach
+  denen tiefer eingerueckter Text folgt (und die nicht auf `;` oder `,`
+  enden), sind ebenfalls faltbar (Tab = 8 Spalten; Prioritaet: Marker,
+  Klammern, Einrueckung). Menue `Ansicht > Alles einklappen` / `Alles
+  ausklappen` (`MUIM_AvibeEditor_FoldAll` / `..._UnfoldAll`); Alles einklappen
+  faltet die aeusserste Ebene. Siehe `editor_mcc/FOLDING-KONZEPT.md`.
+  Stufe 3 nicht getestet.
 - Nicht auf dem Pegasos2 getestet: Pfeile/Punkte beim Scrollen und mit
   Auswahl, Tabs laden/speichern, Tab-Taste, Cursorposition hinter Tabs.
 

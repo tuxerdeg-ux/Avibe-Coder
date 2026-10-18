@@ -25,7 +25,8 @@
 #define AVIBE_MENU_ABOUT 27
 #define AVIBE_MENU_SAVE_AS 28
 #define AVIBE_MENU_TOGGLE_WHITESPACE 29
-#define AVIBE_MENU_TOGGLE_FOLDING 30
+#define AVIBE_MENU_FOLD_ALL 30
+#define AVIBE_MENU_UNFOLD_ALL 31
 
 /*
  * Erstellt die MUI-Menueleiste fuer Avibe Coder.

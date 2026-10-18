@@ -27,6 +27,8 @@ Object *AvibeCreateMenuStrip(void)
     Object *selectAllItem = NULL;
     Object *lineNumbersItem = NULL;
     Object *whitespaceItem = NULL;
+    Object *foldAllItem = NULL;
+    Object *unfoldAllItem = NULL;
     Object *searchItem = NULL;
     Object *searchNextItem = NULL;
     Object *replaceItem = NULL;
@@ -123,6 +125,14 @@ Object *AvibeCreateMenuStrip(void)
                 MUIA_Menuitem_Checked, FALSE,
                 MUIA_UserData, AVIBE_MENU_TOGGLE_WHITESPACE,
             End,
+            Child, foldAllItem = MenuitemObject,
+                MUIA_Menuitem_Title, "Alles einklappen",
+                MUIA_UserData, AVIBE_MENU_FOLD_ALL,
+            End,
+            Child, unfoldAllItem = MenuitemObject,
+                MUIA_Menuitem_Title, "Alles ausklappen",
+                MUIA_UserData, AVIBE_MENU_UNFOLD_ALL,
+            End,
         End,
         Child, MenuObjectT("Projekt"),
             Child, MenuitemObject,
@@ -150,7 +160,7 @@ Object *AvibeCreateMenuStrip(void)
         undoItem == NULL ||
         redoItem == NULL || cutItem == NULL || copyItem == NULL ||
         pasteItem == NULL || selectAllItem == NULL ||
-        lineNumbersItem == NULL || whitespaceItem == NULL || searchItem == NULL ||
+        lineNumbersItem == NULL || whitespaceItem == NULL || foldAllItem == NULL || unfoldAllItem == NULL || searchItem == NULL ||
         searchNextItem == NULL || replaceItem == NULL)
         return NULL;
 

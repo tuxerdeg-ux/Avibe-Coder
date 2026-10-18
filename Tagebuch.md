@@ -395,4 +395,15 @@ HEAD
 
 - Der Menueeintrag `Ansicht > Code-Folding` entfaellt; der Editor wird mit `MUIA_AvibeEditor_Folding, TRUE` erzeugt. Das Attribut und `AvibeEditorSetFolding()` bleiben erhalten.
 - Rueckmeldung Stufe 2: Aufklappen bei Suchtreffern funktioniert beim Test nicht; Ursache wird noch gesucht (Quelltext sieht korrekt aus, nicht gebaut).
+HEAD
 folding-stufe2
+
+
+## 2026-10-18 – Code-Folding Stufe 3
+
+- Branch `folding-stufe3` (aufbauend auf `folding-stufe2`). Stufe 1 und 2 sind auf der Pegasos2 getestet; die Suchprobleme lagen vermutlich an einer alten MCC.
+- Einrueckungsbloecke: `IndentFoldable()` (Kopfzeile, wenn die naechste nicht leere Zeile tiefer eingerueckt ist; hoechstens 16 Leerzeilen Vorausschau), `FoldRange()` faellt auf Einrueckung zurueck, wenn weder Marker noch Klammerblock passen. Zeilen, die auf `;` oder `,` enden, sind keine Kopfzeilen (Fortsetzungszeilen in C).
+- `FoldBlock()` (Flags setzen ohne Neuzeichnen) aus `FoldAt()` herausgeloest; `FoldAll()` faltet die aeusserste Ebene mit einem einzigen Neuzeichnen (sonst waere es bei 100.000 Zeilen O(n*Bloecke)).
+- Neue Methoden `MUIM_AvibeEditor_FoldAll` (0x70) und `MUIM_AvibeEditor_UnfoldAll` (0x71); Menue `Ansicht > Alles einklappen` / `Alles ausklappen`.
+- Nicht gebaut/getestet (kein Cross-Compiler im Workspace).
+folding-stufe3

@@ -449,6 +449,10 @@ int main(void)
             menustrip, MUIM_FindUData, AVIBE_MENU_TOGGLE_LINE_NUMBERS);
         whitespaceMenuItem = (Object *)IDoMethod(
             menustrip, MUIM_FindUData, AVIBE_MENU_TOGGLE_WHITESPACE);
+        Object *foldAllItem = (Object *)IDoMethod(
+            menustrip, MUIM_FindUData, AVIBE_MENU_FOLD_ALL);
+        Object *unfoldAllItem = (Object *)IDoMethod(
+            menustrip, MUIM_FindUData, AVIBE_MENU_UNFOLD_ALL);
         Object *aboutItem = (Object *)IDoMethod(
             menustrip, MUIM_FindUData, AVIBE_MENU_ABOUT);
 
@@ -460,6 +464,7 @@ int main(void)
             searchItem == NULL || searchNextItem == NULL ||
             replaceItem == NULL || lineNumbersMenuItem == NULL ||
             whitespaceMenuItem == NULL ||
+            foldAllItem == NULL || unfoldAllItem == NULL ||
             aboutItem == NULL)
         {
             AVIBE_LOG("FEHLER: Menueeintraege nicht verfuegbar\n");
@@ -519,6 +524,12 @@ int main(void)
                   MUIA_Menuitem_Checked, MUIV_EveryTime,
                   app, 2, MUIM_Application_ReturnID,
                   AVIBE_MENU_TOGGLE_LINE_NUMBERS);
+        IDoMethod(foldAllItem, MUIM_Notify, MUIA_Menuitem_Trigger,
+                  MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
+                  AVIBE_MENU_FOLD_ALL);
+        IDoMethod(unfoldAllItem, MUIM_Notify, MUIA_Menuitem_Trigger,
+                  MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
+                  AVIBE_MENU_UNFOLD_ALL);
         IDoMethod(whitespaceMenuItem, MUIM_Notify,
                   MUIA_Menuitem_Checked, MUIV_EveryTime,
                   app, 2, MUIM_Application_ReturnID,
@@ -668,6 +679,14 @@ int main(void)
                 AvibeEditorSetLineNumbers(editor, checked != FALSE);
                 break;
             }
+
+            case AVIBE_MENU_FOLD_ALL:
+                AvibeEditorFoldAll(editor);
+                break;
+
+            case AVIBE_MENU_UNFOLD_ALL:
+                AvibeEditorUnfoldAll(editor);
+                break;
 
             case AVIBE_MENU_TOGGLE_WHITESPACE:
             {

@@ -117,6 +117,78 @@ static LONG BraceDepth(const char *text, LONG depth)
 }
 
 ///
+/// IndentOf()
+/*--------------------------------------------------------------------*
+ * Indentation of a line in columns (tab = 8 columns), -1 for a blank *
+ * line (only white space).                                           *
+ *--------------------------------------------------------------------*/
+static LONG IndentOf(const char *text)
+{
+  LONG col = 0;
+
+  while(*text == ' ' || *text == '\t')
+  {
+    if(*text == '\t')
+      col = (col + 8) & ~7;
+    else
+      col++;
+    text++;
+  }
+
+  if(*text == '\0' || *text == '\n' || *text == '\r')
+    col = -1;
+
+  return col;
+}
+
+///
+/// EndsLikeContinuation()
+// a line ending in ';' or ',' is a statement or list item, never a block header
+static BOOL EndsLikeContinuation(const char *text)
+{
+  const char *end = text + strlen(text);
+
+  while(end > text && (end[-1] == '\n' || end[-1] == '\r' || end[-1] == ' ' || end[-1] == '\t'))
+    end--;
+
+  return (end > text && (end[-1] == ';' || end[-1] == ',')) ? TRUE : FALSE;
+}
+
+///
+/// IndentFoldable()
+// a non blank line is a header if the next non blank line is indented deeper
+// (only a few blank lines are skipped to keep drawing fast)
+static BOOL IndentFoldable(struct line_node *line)
+{
+  BOOL result = FALSE;
+  LONG indent = IndentOf(line->line.Contents);
+
+  if(indent >= 0 && EndsLikeContinuation(line->line.Contents) == FALSE)
+  {
+    struct line_node *next = line;
+    LONG i;
+
+    for(i = 0; i < 16; i++)
+    {
+      LONG nextIndent;
+
+      next = GetNextLine(next);
+      if(next == NULL)
+        break;
+
+      nextIndent = IndentOf(next->line.Contents);
+      if(nextIndent >= 0)
+      {
+        result = (nextIndent > indent) ? TRUE : FALSE;
+        break;
+      }
+    }
+  }
+
+  return result;
+}
+
+///
 /// IsFoldable()
 /*-------------------------------------------------------------------*
  * Quick check whether a visible line starts a foldable block. The   *
@@ -134,6 +206,8 @@ BOOL IsFoldable(struct InstData *data, struct line_node *line)
       result = TRUE;
     else if(BraceDepth(line->line.Contents, 0) > 0)
       result = TRUE;
+    else
+      result = IndentFoldable(line);
   }
 
   RETURN(result);
@@ -193,8 +267,40 @@ static LONG FoldRange(struct line_node *header)
   }
 
   if(found == FALSE)
+  {
+    // no marker or brace block: use the indentation
+    LONG indent = IndentOf(header->line.Contents);
+
     count = 0;
-  else if(GetNextLine(line) == NULL)
+    line = NULL;
+
+    if(indent >= 0 && EndsLikeContinuation(header->line.Contents) == FALSE)
+    {
+      struct line_node *l;
+      LONG n = 0;
+
+      for(l = GetNextLine(header); l != NULL; l = GetNextLine(l))
+      {
+        LONG li = IndentOf(l->line.Contents);
+
+        n++;
+        if(li < 0)
+          continue; // blank lines belong to the block if more text follows
+        if(li <= indent)
+          break;
+
+        count = n;
+        line = l;
+      }
+    }
+
+    if(count > 0)
+      found = TRUE;
+  }
+
+  if(found == FALSE)
+    count = 0;
+  else if(line != NULL && GetNextLine(line) == NULL)
     count--; // keep the last line of the document visible
 
   RETURN(count);
@@ -249,6 +355,48 @@ static void FoldPrepare(struct InstData *data)
 }
 
 ///
+/// FoldBlock()
+// hide the given number of lines after the header, no redraw
+static void FoldBlock(struct InstData *data, struct line_node *header, LONG count)
+{
+  struct line_node *line = header;
+  LONG i;
+
+  ENTER();
+
+  for(i = 0; i < count; i++)
+  {
+    line = GetNextLine(line);
+
+    // folds inside the block are merged into this one
+    if(isFlagSet(line->flags, LNF_FOLD_HEAD))
+    {
+      clearFlag(line->flags, LNF_FOLD_HEAD);
+      data->foldCount--;
+    }
+    if(isFlagClear(line->flags, LNF_FOLD_HIDDEN))
+    {
+      setFlag(line->flags, LNF_FOLD_HIDDEN);
+      data->foldHidden++;
+    }
+  }
+
+  setFlag(header->flags, LNF_FOLD_HEAD);
+  data->foldCount++;
+
+  // the cursor must not stay in a hidden line
+  if(isFlagSet(data->actualline->flags, LNF_FOLD_HIDDEN))
+  {
+    data->actualline = header;
+    if(data->CPos_X > header->line.Length - 1)
+      data->CPos_X = header->line.Length - 1;
+    data->pixel_x = 0;
+  }
+
+  LEAVE();
+}
+
+///
 /// FoldAt()
 BOOL FoldAt(struct InstData *data, struct line_node *header)
 {
@@ -260,46 +408,58 @@ BOOL FoldAt(struct InstData *data, struct line_node *header)
   if(data->folding == TRUE && header != NULL && isFlagClear(header->flags, LNF_FOLD_HIDDEN | LNF_FOLD_HEAD) &&
      (count = FoldRange(header)) > 0)
   {
-    struct line_node *line = header;
-    LONG i;
-
     FoldPrepare(data);
-
-    for(i = 0; i < count; i++)
-    {
-      line = GetNextLine(line);
-
-      // folds inside the block are merged into this one
-      if(isFlagSet(line->flags, LNF_FOLD_HEAD))
-      {
-        clearFlag(line->flags, LNF_FOLD_HEAD);
-        data->foldCount--;
-      }
-      if(isFlagClear(line->flags, LNF_FOLD_HIDDEN))
-      {
-        setFlag(line->flags, LNF_FOLD_HIDDEN);
-        data->foldHidden++;
-      }
-    }
-
-    setFlag(header->flags, LNF_FOLD_HEAD);
-    data->foldCount++;
-
-    // the cursor must not stay in a hidden line
-    if(isFlagSet(data->actualline->flags, LNF_FOLD_HIDDEN))
-    {
-      data->actualline = header;
-      if(data->CPos_X > header->line.Length - 1)
-        data->CPos_X = header->line.Length - 1;
-      data->pixel_x = 0;
-    }
-
+    FoldBlock(data, header, count);
     FoldRefresh(data);
     result = TRUE;
   }
 
   RETURN(result);
   return result;
+}
+
+///
+/// FoldAll()
+/*----------------------------------------------------------------------*
+ * Collapse all blocks on the outermost level (inner blocks are merged  *
+ * into the outer one). One redraw at the end.                          *
+ *----------------------------------------------------------------------*/
+IPTR FoldAll(struct InstData *data)
+{
+  BOOL changed = FALSE;
+
+  ENTER();
+
+  if(data->folding == TRUE)
+  {
+    struct line_node *line;
+
+    FoldPrepare(data);
+
+    line = GetFirstLine(&data->linelist);
+    while(line != NULL)
+    {
+      LONG count;
+
+      if(isFlagClear(line->flags, LNF_FOLD_HIDDEN | LNF_FOLD_HEAD) && IsFoldable(data, line) == TRUE &&
+         (count = FoldRange(line)) > 0)
+      {
+        FoldBlock(data, line, count);
+        changed = TRUE;
+
+        // continue behind the block
+        while(count-- > 0)
+          line = GetNextLine(line);
+      }
+
+      line = GetNextLine(line);
+    }
+
+    FoldRefresh(data);
+  }
+
+  RETURN(changed);
+  return changed;
 }
 
 ///
@@ -360,6 +520,18 @@ void UnfoldAll(struct InstData *data)
   }
 
   LEAVE();
+}
+
+///
+/// mUnfoldAll()
+IPTR mUnfoldAll(struct InstData *data)
+{
+  ENTER();
+
+  UnfoldAll(data);
+
+  RETURN(TRUE);
+  return TRUE;
 }
 
 ///
