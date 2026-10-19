@@ -256,7 +256,6 @@ int main(void)
 {
     static STRPTR usedClasses[] =
     {
-        "TextEditor.mcc",
         "AvibeEditor.mcc",
         "NList.mcc",
         "NListview.mcc",

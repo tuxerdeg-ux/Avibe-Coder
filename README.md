@@ -297,7 +297,7 @@ Menue `Suchen > Suchen und Ersetzen...` (Shortcut F) oeffnet das Such-Fenster (`
 
 ## Start-Pruefung der Klassen
 
-`AvibeCheckClasses()` (`src/avibe_check.c`) prueft vor dem Start mit `MUI_GetClass()`, ob `AvibeEditor.mcc`, `TextEditor.mcc`, `NList.mcc`, `NListview.mcc` und `NListtree.mcc` vorhanden sind. Sind alle da, startet das Programm ohne Anzeige. Fehlt etwas, erscheint ein Fenster mit den fehlenden Klassen und dem Hinweis, was zu installieren ist; danach beendet sich das Programm. `Aboutbox.mcc` ist optional und wird nicht geprueft.
+`AvibeCheckClasses()` (`src/avibe_check.c`) prueft vor dem Start mit `MUI_GetClass()`, ob `AvibeEditor.mcc`, `NList.mcc`, `NListview.mcc` und `NListtree.mcc` vorhanden sind. Sind alle da, startet das Programm ohne Anzeige. `TextEditor.mcc` wird nicht mehr benoetigt (die Shell-Ausgabe nutzt ebenfalls `AvibeEditor.mcc`). Fehlt etwas, erscheint ein Fenster mit den fehlenden Klassen und dem Hinweis, was zu installieren ist; danach beendet sich das Programm. `Aboutbox.mcc` ist optional und wird nicht geprueft.
 - Status: nicht gebaut und nicht getestet.
 
 ## Version und Aboutbox

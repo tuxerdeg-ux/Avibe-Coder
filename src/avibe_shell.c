@@ -27,6 +27,7 @@
 
 #include "avibe_shell.h"
 #include "avibe_log.h"
+#include "../editor_mcc/include/mui/AvibeEditor_mcc.h"
 
 /* Gemeinsamer Puffer zwischen Lese-Hilfsprozess und Hauptprogramm. */
 #define AVIBE_SHELL_BUFSIZE   32768UL
@@ -471,13 +472,17 @@ Object *AvibeShellCreateLayout(struct AvibeShell *shell)
         MUIA_VertWeight, 100,
     End;
 
-    output = MUI_NewObject(MUIC_TextEditor,
+    /* AvibeEditor.mcc statt TextEditor.mcc: so wird nur eine Klasse benoetigt. */
+    output = MUI_NewObject(MUIC_AvibeEditor,
         /* Begruessung als Startinhalt: vor dem Oeffnen des Fensters darf der
            Editor noch nicht per Methode beschrieben werden. */
         MUIA_TextEditor_Contents,
         "Avibe Shell - Befehl eingeben und Return druecken.\n"
         "Pfeil hoch/runter: Verlauf, Ctrl-C: Abbrechen, cd, cls.\n",
         MUIA_TextEditor_ReadOnly, TRUE,
+        MUIA_AvibeEditor_Folding, FALSE,
+        MUIA_AvibeEditor_LineNumbers, FALSE,
+        MUIA_AvibeEditor_ShowWhitespace, FALSE,
         MUIA_TextEditor_FixedFont, TRUE,
         MUIA_TextEditor_ImportHook, MUIV_TextEditor_ImportHook_Plain,
         MUIA_TextEditor_WrapMode, MUIV_TextEditor_WrapMode_NoWrap,

@@ -463,3 +463,6 @@ folding-stufe3
 - In `dist/LIESMICH.txt` sind Kontakt und Lizenz noch Platzhalter (`<<...>>`) und vor der Verteilung zu ergaenzen.
 - Nicht gebaut/getestet. Unsicher: `MUI_GetClass`/`MUI_FreeClass` im OS4-SDK.
 
+- Rueckmeldung Build: `IPTR` ist im SDK nicht deklariert (-> `ULONG`); `MUI_GetClass`/`MUI_FreeClass` melden nur `deprecated` (Warnung lokal unterdrueckt). `TextEditor.mcc` wird nicht mehr benoetigt: die Shell-Ausgabe nutzt `AvibeEditor.mcc` (ohne Faltung und Zeilennummern), die Klasse ist aus Klassenpruefung und `usedClasses` entfernt. Die Einstellungen kommen weiterhin aus `TextEditor.mcp`, falls installiert.
+- Nicht gebaut/getestet.
+

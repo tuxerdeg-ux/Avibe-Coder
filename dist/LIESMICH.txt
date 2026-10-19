@@ -14,9 +14,11 @@ sie mit Avibe Coder bearbeitet oder per "Alle ersetzen" auf der Platte aendert
 Voraussetzungen
 ---------------
 - AmigaOS 4.1 mit MUI 5
-- MUI-Klassen: NList.mcc, NListview.mcc, NListtree.mcc, TextEditor.mcc
-  (OS4Depot: MCC_NList, MCC_NListtree, MCC_TextEditor)
-- AvibeEditor.mcc (liegt diesem Archiv bei)
+- MUI-Klassen: NList.mcc, NListview.mcc, NListtree.mcc
+  (OS4Depot: MCC_NList, MCC_NListtree)
+- AvibeEditor.mcc (liegt diesem Archiv bei). TextEditor.mcc wird nicht
+  benoetigt; ist TextEditor.mcp installiert, werden dessen Einstellungen
+  (Farben, Tasten) auch vom AvibeEditor genutzt.
 - Optional: Aboutbox.mcc (nur fuer den Menuepunkt "Ueber Avibe Coder")
 - Fuer die Shell: PIPE: muss gemountet sein (Standard bei OS4.1)
 

@@ -15,6 +15,13 @@
 #include "avibe_check.h"
 #include "avibe_log.h"
 
+/*
+ * MUI_GetClass()/MUI_FreeClass() sind im SDK als veraltet markiert, sind aber
+ * der einfachste Weg, eine Klasse nur auf Vorhandensein zu pruefen, ohne ein
+ * Objekt anzulegen. Die Warnungen werden deshalb lokal unterdrueckt.
+ */
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+
 struct AvibeRequiredClass
 {
     CONST_STRPTR name;       /* z.B. "NList.mcc" */
@@ -25,8 +32,6 @@ static const struct AvibeRequiredClass requiredClasses[] =
 {
     { "AvibeEditor.mcc",
       "liegt dem Avibe-Archiv bei: nach MUI:Libs/MUI/ kopieren" },
-    { "TextEditor.mcc",
-      "Paket MCC_TextEditor (OS4Depot) installieren" },
     { "NList.mcc",
       "Paket MCC_NList (OS4Depot) installieren" },
     { "NListview.mcc",
@@ -91,9 +96,9 @@ BOOL AvibeCheckClasses(void)
             NULL,
             NULL
         };
-        IPTR args[1];
+        ULONG args[1];
 
-        args[0] = (IPTR)message;
+        args[0] = (ULONG)(APTR)message;
         EasyRequestArgs(NULL, &request, NULL, args);
     }
     return FALSE;
