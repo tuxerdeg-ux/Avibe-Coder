@@ -447,3 +447,10 @@ folding-stufe3
 - Geaendert: `src/main.c`, `src/avibe_menu.c`, `inc/avibe_menu.h`, `src/avibe_windows.c/.h`, `src/avibe_workspace.c`, Root-`Makefile`.
 - Nicht gebaut/getestet.
 
+## 2026-10-19 – Regulaere Ausdruecke
+
+- Branch `regex-suche` (aufbauend auf `suchen-ueberall`). Neue Engine `avibe_regex.c/.h`: Uebersetzung in ein kleines Programm, Backtracking mit Heap-Stapel (keine Rekursion), Schrittgrenze gegen Endlosschleifen wie `(a*)*b`. Test `tests/regex_test.c` laeuft auf dem Entwicklungsrechner (hier bestanden, auch mit AddressSanitizer).
+- Suchfenster: Suchmodus als Auswahl `Normal` / `Regulaerer Ausdruck` / `DOS-Muster (nur Suchen)` statt der Checkbox. Treffer, Zaehlung und Ersetzen laufen ueber eine gemeinsame Funktion (`AvibeNextMatch`); Ersetzungstext mit `$1`..`$9`, `$&`, `\n \t`.
+- Ersetzen in offenen Dokumenten im Regex-Modus: ganzer Text wird neu gebaut und in einem Schritt eingesetzt (`MarkText All` + `Replace`), nicht ueber die Editor-Suche (die kennt keine Regex).
+- Nicht gebaut/getestet auf dem Zielsystem; nur die Engine ist hier getestet.
+

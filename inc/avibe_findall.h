@@ -47,7 +47,7 @@ struct AvibeFindAll
     Object *patternString;
     Object *caseCheck;
     Object *subdirCheck;
-    Object *dosCheck;
+    Object *modeRadio;           /* Normal / Regex / DOS-Muster */
     Object *backupCheck;
     Object *resultList;
     Object *summaryText;

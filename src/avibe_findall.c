@@ -25,6 +25,7 @@
 #include "avibe_editor.h"
 #include "avibe_file.h"
 #include "avibe_findall.h"
+#include "avibe_regex.h"
 #include "avibe_ui_state.h"
 #include "avibe_workspace.h"
 
@@ -42,6 +43,9 @@ struct AvibeFindRun
     ULONG nlen;
     BOOL caseSensitive;
     BOOL dosMode;
+    BOOL regexMode;
+    BOOL regexLimit;      /* Muster zu aufwendig, Lauf abgebrochen */
+    struct AvibeRegex *re;
     char dosPattern[2 * AVIBE_FINDALL_NEEDLEMAX + 32];
     char replacement[256];
     ULONG rlen;
@@ -100,54 +104,186 @@ static LONG AvibeFindBytes(const UBYTE *text, ULONG length, ULONG start,
     return -1;
 }
 
-static ULONG AvibeCountMatches(const struct AvibeFindRun *run, const UBYTE *text,
+/* Naechster Treffer ab pos: 1 gefunden (caps[0], caps[1]), sonst 0. */
+static int AvibeNextMatch(struct AvibeFindRun *run, const UBYTE *text,
+                          ULONG length, ULONG pos, LONG caps[AVIBE_REGEX_CAPS])
+{
+    if (run->regexMode)
+    {
+        int result = AvibeRegexSearch(run->re, text, length, pos, caps);
+
+        if (result < 0)
+        {
+            run->regexLimit = TRUE;
+            return 0;
+        }
+        return result;
+    }
+    else
+    {
+        LONG off = AvibeFindBytes(text, length, pos, run->needle, run->nlen,
+                                  run->caseSensitive);
+
+        if (off < 0)
+            return 0;
+        caps[0] = off;
+        caps[1] = off + (LONG)run->nlen;
+        return 1;
+    }
+}
+
+/* Nach einem Treffer weiter: leere Treffer rutschen um ein Zeichen vor. */
+static ULONG AvibeAfterMatch(const LONG caps[AVIBE_REGEX_CAPS])
+{
+    return caps[1] > caps[0] ? (ULONG)caps[1] : (ULONG)caps[1] + 1;
+}
+
+static ULONG AvibeCountMatches(struct AvibeFindRun *run, const UBYTE *text,
                                ULONG length)
 {
     ULONG count = 0;
     ULONG pos = 0;
-    LONG off;
+    LONG caps[AVIBE_REGEX_CAPS];
 
-    while ((off = AvibeFindBytes(text, length, pos, run->needle, run->nlen,
-                                 run->caseSensitive)) >= 0)
+    while (pos <= length && AvibeNextMatch(run, text, length, pos, caps))
     {
         count++;
-        pos = (ULONG)off + run->nlen;
+        pos = AvibeAfterMatch(caps);
     }
     return count;
 }
 
-/* Text mit allen Ersetzungen aufbauen (mit FreeVec freigeben). */
-static STRPTR AvibeBuildReplaced(const struct AvibeFindRun *run,
-                                 const UBYTE *text, ULONG length, ULONG count)
+/* Wachsender Ausgabepuffer fuer den ersetzten Text. */
+struct AvibeBuf
 {
-    ULONG size = length + 1;
-    STRPTR result;
-    ULONG pos = 0;
-    ULONG out = 0;
-    LONG off;
+    STRPTR data;
+    ULONG used;
+    ULONG size;
+    BOOL failed;
+};
 
-    if (run->rlen > run->nlen)
-        size += count * (run->rlen - run->nlen);
-
-    result = (STRPTR)AllocVecTags(size, AVT_Type, MEMF_PRIVATE, TAG_DONE);
-    if (result == NULL)
-        return NULL;
-
-    while ((off = AvibeFindBytes(text, length, pos, run->needle, run->nlen,
-                                 run->caseSensitive)) >= 0)
+static void AvibeBufAppend(struct AvibeBuf *buf, const char *data, ULONG n)
+{
+    if (buf->failed || n == 0)
+        return;
+    if (buf->used + n + 1 > buf->size)
     {
-        ULONG chunk = (ULONG)off - pos;
+        ULONG size = buf->size == 0 ? 4096 : buf->size;
+        STRPTR grown;
 
-        memcpy(result + out, text + pos, chunk);
-        out += chunk;
-        memcpy(result + out, run->replacement, run->rlen);
-        out += run->rlen;
-        pos = (ULONG)off + run->nlen;
+        while (size < buf->used + n + 1)
+            size *= 2;
+        grown = (STRPTR)AllocVecTags(size, AVT_Type, MEMF_PRIVATE, TAG_DONE);
+        if (grown == NULL)
+        {
+            buf->failed = TRUE;
+            return;
+        }
+        if (buf->data != NULL)
+        {
+            memcpy(grown, buf->data, buf->used);
+            FreeVec(buf->data);
+        }
+        buf->data = grown;
+        buf->size = size;
     }
-    memcpy(result + out, text + pos, length - pos);
-    out += length - pos;
-    result[out] = '\0';
-    return result;
+    memcpy(buf->data + buf->used, data, n);
+    buf->used += n;
+}
+
+/*
+ * Ersetzungstext fuer einen Treffer anhaengen. Im Regex-Modus: $0 oder $&
+ * (ganzer Treffer), $1..$9 (Gruppen), $$ ($), \n \t \r \\ ; sonst wortwoertlich.
+ */
+static void AvibeAppendReplacement(const struct AvibeFindRun *run,
+                                   const UBYTE *text, const LONG *caps,
+                                   struct AvibeBuf *buf)
+{
+    ULONG i;
+
+    if (!run->regexMode)
+    {
+        AvibeBufAppend(buf, run->replacement, run->rlen);
+        return;
+    }
+
+    for (i = 0; i < run->rlen; i++)
+    {
+        char c = run->replacement[i];
+
+        if (c == '$' && i + 1 < run->rlen)
+        {
+            char d = run->replacement[i + 1];
+
+            if (d == '$')
+            {
+                AvibeBufAppend(buf, "$", 1);
+                i++;
+                continue;
+            }
+            if (d == '&' || (d >= '0' && d <= '9'))
+            {
+                ULONG group = d == '&' ? 0 : (ULONG)(d - '0');
+
+                if (caps[2 * group] >= 0 && caps[2 * group + 1] >= 0)
+                    AvibeBufAppend(buf, (const char *)text + caps[2 * group],
+                                   (ULONG)(caps[2 * group + 1] - caps[2 * group]));
+                i++;
+                continue;
+            }
+        }
+        else if (c == '\\' && i + 1 < run->rlen)
+        {
+            char d = run->replacement[i + 1];
+            const char *out = NULL;
+
+            if (d == 'n')
+                out = "\n";
+            else if (d == 't')
+                out = "\t";
+            else if (d == 'r')
+                out = "\r";
+            else if (d == '\\')
+                out = "\\";
+            if (out != NULL)
+            {
+                AvibeBufAppend(buf, out, 1);
+                i++;
+                continue;
+            }
+        }
+        AvibeBufAppend(buf, &c, 1);
+    }
+}
+
+/* Text mit allen Ersetzungen aufbauen (mit FreeVec freigeben). */
+static STRPTR AvibeBuildReplaced(struct AvibeFindRun *run, const UBYTE *text,
+                                 ULONG length)
+{
+    struct AvibeBuf buf = { NULL, 0, 0, FALSE };
+    ULONG pos = 0;
+    ULONG copied = 0;
+    LONG caps[AVIBE_REGEX_CAPS];
+
+    while (pos <= length && AvibeNextMatch(run, text, length, pos, caps))
+    {
+        AvibeBufAppend(&buf, (const char *)text + copied,
+                       (ULONG)caps[0] - copied);
+        AvibeAppendReplacement(run, text, caps, &buf);
+        copied = (ULONG)caps[1];
+        pos = AvibeAfterMatch(caps);
+    }
+    if (run->regexLimit)
+        buf.failed = TRUE;
+    AvibeBufAppend(&buf, (const char *)text + copied, length - copied);
+    AvibeBufAppend(&buf, "", 1);          /* Abschluss-NUL */
+    if (buf.failed)
+    {
+        if (buf.data != NULL)
+            FreeVec(buf.data);
+        return NULL;
+    }
+    return buf.data;
 }
 
 /* ------------------------------------------------------------------------ */
@@ -205,12 +341,13 @@ static ULONG AvibeScanBuffer(struct AvibeFindRun *run, const UBYTE *text,
         ULONG lineStart = 0;
         LONG line = 1;
         LONG lastHitLine = 0;
-        LONG off;
+        LONG caps[AVIBE_REGEX_CAPS];
 
-        while ((off = AvibeFindBytes(text, length, pos, run->needle, run->nlen,
-                                     run->caseSensitive)) >= 0)
+        while (pos <= length && AvibeNextMatch(run, text, length, pos, caps))
         {
-            for (; scanned < (ULONG)off; scanned++)
+            ULONG off = (ULONG)caps[0];
+
+            for (; scanned < off; scanned++)
             {
                 if (text[scanned] == '\n')
                 {
@@ -222,11 +359,11 @@ static ULONG AvibeScanBuffer(struct AvibeFindRun *run, const UBYTE *text,
             if (line != lastHitLine)
             {
                 AvibeAddHit(run, slot, path, name, line,
-                            (LONG)((ULONG)off - lineStart) + 1,
+                            (LONG)(off - lineStart) + 1,
                             text + lineStart, length - lineStart);
                 lastHitLine = line;
             }
-            pos = (ULONG)off + run->nlen;
+            pos = AvibeAfterMatch(caps);
         }
     }
     else
@@ -320,16 +457,33 @@ static void AvibeProcessOpenDocument(struct AvibeFindRun *run,
                         doc->path, doc->label);
     else
     {
-        ULONG count = AvibeCountMatches(run, (const UBYTE *)text, strlen(text));
+        ULONG length = (ULONG)strlen(text);
+        ULONG count = AvibeCountMatches(run, (const UBYTE *)text, length);
 
-        FreeVec(text);
-        text = NULL;
         if (count > 0)
         {
-            ULONG done;
+            ULONG done = 0;
 
             AvibeWorkspaceActivateDocument(run->ws, doc);
-            done = AvibeReplaceInEditor(run, doc->editor, count);
+            if (run->regexMode)
+            {
+                /* Regex: neuen Text bauen und den ganzen Inhalt in einem
+                   (rueckgaengig machbaren) Schritt ersetzen. */
+                STRPTR replaced = AvibeBuildReplaced(run, (const UBYTE *)text,
+                                                     length);
+
+                if (replaced != NULL)
+                {
+                    DoMethod(doc->editor, MUIM_TextEditor_MarkText, 0, 0, 0,
+                             MUIV_TextEditor_MarkText_All);
+                    if (DoMethod(doc->editor, MUIM_TextEditor_Replace, replaced,
+                                 0))
+                        done = count;
+                    FreeVec(replaced);
+                }
+            }
+            else
+                done = AvibeReplaceInEditor(run, doc->editor, count);
             run->replaced += done;
             if (done > 0)
                 run->replacedFiles++;
@@ -380,7 +534,7 @@ static void AvibeProcessFile(struct AvibeFindRun *run, CONST_STRPTR path,
         if (count > 0)
         {
             STRPTR replaced = AvibeBuildReplaced(
-                run, (const UBYTE *)contents, length, count);
+                run, (const UBYTE *)contents, length);
             BOOL ok = replaced != NULL;
 
             if (ok && run->backup)
@@ -525,6 +679,13 @@ Object *AvibeFindAllCreateResults(struct AvibeFindAll *fa)
 
 Object *AvibeFindAllCreateWindow(struct AvibeFindAll *fa)
 {
+    static STRPTR modes[] =
+    {
+        "Normal",
+        "Regulaerer Ausdruck",
+        "DOS-Muster (nur Suchen)",
+        NULL
+    };
     static STRPTR scopes[] =
     {
         "Aktuelles Dokument",
@@ -539,7 +700,7 @@ Object *AvibeFindAllCreateWindow(struct AvibeFindAll *fa)
     Object *patternString;
     Object *caseCheck;
     Object *subdirCheck;
-    Object *dosCheck;
+    Object *modeRadio;
     Object *backupCheck;
     Object *searchButton;
     Object *replaceButton;
@@ -597,9 +758,13 @@ Object *AvibeFindAllCreateWindow(struct AvibeFindAll *fa)
                 Child, subdirCheck = CheckMark(TRUE),
                 Child, Label("Unterordner einschliessen"),
             End,
-            Child, HGroup,
-                Child, dosCheck = CheckMark(FALSE),
-                Child, Label("Suchtext ist DOS-Muster (nur Suchen)"),
+            Child, VGroup,
+                GroupFrameT("Suchmodus"),
+                Child, modeRadio = RadioObject,
+                    MUIA_Radio_Entries, modes,
+                    MUIA_Radio_Active, 0,
+                    MUIA_CycleChain, TRUE,
+                End,
             End,
             Child, HGroup,
                 Child, backupCheck = CheckMark(TRUE),
@@ -615,7 +780,7 @@ Object *AvibeFindAllCreateWindow(struct AvibeFindAll *fa)
 
     if (window == NULL || findString == NULL || replaceString == NULL ||
         scopeRadio == NULL || folderString == NULL || patternString == NULL ||
-        caseCheck == NULL || subdirCheck == NULL || dosCheck == NULL ||
+        caseCheck == NULL || subdirCheck == NULL || modeRadio == NULL ||
         backupCheck == NULL || searchButton == NULL || replaceButton == NULL ||
         closeButton == NULL)
     {
@@ -632,7 +797,7 @@ Object *AvibeFindAllCreateWindow(struct AvibeFindAll *fa)
     fa->patternString = patternString;
     fa->caseCheck = caseCheck;
     fa->subdirCheck = subdirCheck;
-    fa->dosCheck = dosCheck;
+    fa->modeRadio = modeRadio;
     fa->backupCheck = backupCheck;
 
     /* Return im Suchfeld startet die Suche. */
@@ -716,6 +881,13 @@ static void AvibeFindAllShowHits(struct AvibeFindAll *fa,
         set(fa->bottomPages, MUIA_Group_ActivePage, 1);
 }
 
+static void AvibeFindRunFree(struct AvibeFindRun *run)
+{
+    if (run->re != NULL)
+        AvibeRegexFree(run->re);
+    FreeVec(run);
+}
+
 /* Gemeinsame Vorbereitung; FALSE, wenn die Eingaben nicht reichen. */
 static BOOL AvibeFindAllPrepare(struct AvibeFindAll *fa, struct AvibeFindRun *run,
                                 struct AvibeWorkspace *ws, BOOL replaceMode,
@@ -740,7 +912,13 @@ static BOOL AvibeFindAllPrepare(struct AvibeFindAll *fa, struct AvibeFindRun *ru
     }
 
     run->caseSensitive = AvibeFindAllChecked(fa->caseCheck);
-    run->dosMode = AvibeFindAllChecked(fa->dosCheck);
+    {
+        ULONG mode = 0;
+
+        GetAttr(MUIA_Radio_Active, fa->modeRadio, &mode);
+        run->regexMode = mode == 1;
+        run->dosMode = mode == 2;
+    }
     run->backup = AvibeFindAllChecked(fa->backupCheck);
     run->replaceMode = FALSE;
 
@@ -750,6 +928,22 @@ static BOOL AvibeFindAllPrepare(struct AvibeFindAll *fa, struct AvibeFindRun *ru
                            "Ersetzen funktioniert nur mit normalem Suchtext, "
                            "nicht mit DOS-Muster.");
         return FALSE;
+    }
+
+    if (run->regexMode)
+    {
+        char error[80];
+
+        run->re = AvibeRegexCompile(run->needle, !run->caseSensitive, error,
+                                    sizeof(error));
+        if (run->re == NULL)
+        {
+            snprintf(message, sizeof(message),
+                     "Regulaerer Ausdruck ungueltig: %s", error);
+            AvibeUiShowMessage(fa->app, fa->window, "Suchen und Ersetzen",
+                               message);
+            return FALSE;
+        }
     }
 
     if (run->dosMode)
@@ -843,11 +1037,15 @@ static void AvibeFindAllSearch(struct AvibeFindAll *fa, struct AvibeWorkspace *w
         AvibeFindAllShowHits(fa, run);
         set(fa->app, MUIA_Application_Sleep, FALSE);
 
-        if (run->matches == 0)
+        if (run->regexLimit)
+            AvibeUiShowMessage(fa->app, fa->window, "Suchen und Ersetzen",
+                               "Der Ausdruck ist fuer diesen Text zu "
+                               "aufwendig; die Suche wurde abgebrochen.");
+        else if (run->matches == 0)
             AvibeUiShowMessage(fa->app, fa->window, "Suchen in Dateien",
                                "Der Suchtext wurde nicht gefunden.");
     }
-    FreeVec(run);
+    AvibeFindRunFree(run);
 }
 
 static void AvibeFindAllReplace(struct AvibeFindAll *fa,
@@ -865,7 +1063,7 @@ static void AvibeFindAllReplace(struct AvibeFindAll *fa,
 
     if (!AvibeFindAllPrepare(fa, run, ws, TRUE, &scope, folder, sizeof(folder)))
     {
-        FreeVec(run);
+        AvibeFindRunFree(run);
         return;
     }
     subdirs = AvibeFindAllChecked(fa->subdirCheck);
@@ -878,11 +1076,14 @@ static void AvibeFindAllReplace(struct AvibeFindAll *fa,
     AvibeFindAllShowHits(fa, run);
     set(fa->app, MUIA_Application_Sleep, FALSE);
 
-    if (run->matches == 0)
+    if (run->regexLimit || run->matches == 0)
     {
         AvibeUiShowMessage(fa->app, fa->window, "Alle ersetzen",
-                           "Der Suchtext wurde nicht gefunden.");
-        FreeVec(run);
+                           run->regexLimit
+                               ? "Der Ausdruck ist fuer diesen Text zu "
+                                 "aufwendig; es wurde nichts ersetzt."
+                               : "Der Suchtext wurde nicht gefunden.");
+        AvibeFindRunFree(run);
         return;
     }
 
@@ -896,7 +1097,7 @@ static void AvibeFindAllReplace(struct AvibeFindAll *fa,
                         : "\nDie Aenderungen lassen sich in den Dokumenten "
                           "rueckgaengig machen.") != 1)
     {
-        FreeVec(run);
+        AvibeFindRunFree(run);
         return;
     }
 
@@ -924,7 +1125,7 @@ static void AvibeFindAllReplace(struct AvibeFindAll *fa,
                                  : "");
         AvibeUiShowMessage(fa->app, fa->window, "Alle ersetzen", message);
     }
-    FreeVec(run);
+    AvibeFindRunFree(run);
 }
 
 static void AvibeFindAllJump(struct AvibeFindAll *fa, struct AvibeWorkspace *ws)
