@@ -454,3 +454,12 @@ folding-stufe3
 - Ersetzen in offenen Dokumenten im Regex-Modus: ganzer Text wird neu gebaut und in einem Schritt eingesetzt (`MarkText All` + `Replace`), nicht ueber die Editor-Suche (die kennt keine Regex).
 - Nicht gebaut/getestet auf dem Zielsystem; nur die Engine ist hier getestet.
 
+## 2026-10-19 – Testversion 0.2
+
+- Branch `release-0.2`. Version 0.2 (19.10.2026) in `inc/avibe_version.h`.
+- Neu: `avibe_check.c/.h` prueft beim Start die benoetigten MUI-Klassen (`MUI_GetClass`/`MUI_FreeClass`) und zeigt bei fehlenden Klassen ein Hinweisfenster; sonst keine Anzeige.
+- Neu: `make release` baut einen DEV-Build mit Log `PROGDIR:Avibe_Coder.log` und stellt Programm, `AvibeEditor.mcc`, `LIESMICH.txt` (`dist/`) und `COPYING` in `release/Avibe_Coder_0.2/` zusammen, optional als `.lha`. `release/` steht in `.gitignore`.
+- Logzeile beim Start nennt jetzt die Version.
+- In `dist/LIESMICH.txt` sind Kontakt und Lizenz noch Platzhalter (`<<...>>`) und vor der Verteilung zu ergaenzen.
+- Nicht gebaut/getestet. Unsicher: `MUI_GetClass`/`MUI_FreeClass` im OS4-SDK.
+

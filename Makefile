@@ -3,7 +3,7 @@ SDK_LIBDIR := /usr/local/amiga/ppc-amigaos/SDK/newlib/lib
 SRC := src/main.c src/avibe_menu.c src/avibe_windows.c src/avibe_editor.c \
 	src/avibe_file.c src/avibe_req.c src/avibe_setup.c src/avibe_document.c \
 	src/avibe_ui_state.c src/avibe_debounce.c \
-	src/avibe_workspace.c src/avibe_shell.c src/avibe_findall.c src/avibe_regex.c
+	src/avibe_workspace.c src/avibe_shell.c src/avibe_findall.c src/avibe_regex.c src/avibe_check.c
 TARGET := Avibe_Coder
 CFLAGS := -Wall -Wextra -O2 -Iinc
 LDFLAGS := -L$(SDK_LIBDIR) -lauto
@@ -12,7 +12,7 @@ TIMESTAMP := $(shell date +%Y%m%d_%H%M%S)
 DEV_BIN := $(TARGET)_$(TIMESTAMP)
 DEV_LOG := $(DEV_BIN).log
 
-.PHONY: dev prod clean
+.PHONY: dev prod release clean
 
 dev:
 	@printf '%s\n' "Avibe Coder DEV Build $(TIMESTAMP)" > build.log
@@ -24,6 +24,32 @@ dev:
 	@cat build.log
 	@touch "$(DEV_LOG)"
 	@printf '%s\n' "Testprogramm: $(DEV_BIN)" "Logdatei: $(DEV_LOG)"
+
+# Testversion fuer andere Anwender: DEV-Build (schreibt ein Log neben das
+# Programm) plus MCC, LIESMICH und Lizenz in einem Ordner.
+VERSION := $(shell awk '/^#define AVIBE_VERSION_MAJOR /{a=$$3} /^#define AVIBE_VERSION_MINOR /{b=$$3} END{print a"."b}' inc/avibe_version.h)
+REL_DIR := release/Avibe_Coder_$(VERSION)
+MCC_BIN := editor_mcc/mcc/bin_os4/AvibeEditor.mcc
+
+release:
+	@printf '%s\n' "Avibe Coder Release $(VERSION)" > build.log
+	@rm -rf "$(REL_DIR)"
+	@mkdir -p "$(REL_DIR)"
+	@$(CC) $(CFLAGS) -DAVIBE_DEV \
+		-DAVIBE_LOG_PATH='"PROGDIR:Avibe_Coder.log"' \
+		-o "$(REL_DIR)/$(TARGET)" $(SRC) $(LDFLAGS) >> build.log 2>&1 || \
+		{ cat build.log; exit 1; }
+	@cat build.log
+	@cp dist/LIESMICH.txt "$(REL_DIR)/LIESMICH.txt"
+	@cp editor_mcc/COPYING "$(REL_DIR)/COPYING"
+	@if [ -f "$(MCC_BIN)" ]; then cp "$(MCC_BIN)" "$(REL_DIR)/"; \
+	else echo "HINWEIS: $(MCC_BIN) fehlt: erst 'make OS=os4' in editor_mcc/mcc"; fi
+	@if command -v lha >/dev/null 2>&1; then \
+		(cd release && rm -f "Avibe_Coder_$(VERSION).lha" && \
+		 lha -ao5 "Avibe_Coder_$(VERSION).lha" "Avibe_Coder_$(VERSION)") && \
+		echo "Archiv: release/Avibe_Coder_$(VERSION).lha"; \
+	else echo "HINWEIS: lha nicht installiert, Ordner $(REL_DIR) von Hand packen"; fi
+	@printf '%s\n' "Testversion: $(REL_DIR)"
 
 prod:
 	@printf '%s\n' "Avibe Coder PROD Build" > build.log

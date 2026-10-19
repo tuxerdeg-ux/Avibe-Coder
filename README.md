@@ -17,6 +17,7 @@ AmigaOS 4.1 erfolgreich ausgefuehrt.
 - Eigene Funktionen werden in `avibe.library` implementiert.
 - `make dev` erstellt eine zeitgestempelte Testversion.
 - `make prod` erstellt die Produktionsversion in `build/`.
+- `make release` erstellt die Testversion fuer andere Anwender in `release/Avibe_Coder_<Version>/` (DEV-Build mit Log `PROGDIR:Avibe_Coder.log`, `AvibeEditor.mcc` aus `editor_mcc/mcc/bin_os4/`, `LIESMICH.txt` aus `dist/`, `COPYING`) und packt sie als `.lha`, wenn `lha` installiert ist. Vorher die MCC bauen: `cd editor_mcc/mcc && make OS=os4`.
 - Builds werden in `build.log` protokolliert.
 - Nach erfolgreichem Test werden Funktionen hier dokumentiert.
 
@@ -293,6 +294,11 @@ Menue `Suchen > Suchen und Ersetzen...` (Shortcut F) oeffnet das Such-Fenster (`
 - Regulaere Ausdruecke (`src/avibe_regex.c`, eigene Engine ohne SDK-Abhaengigkeit, zeilenorientiert): Literale, `.`, `[abc]`, `[a-z]`, `[^abc]`, `\d \D \w \W \s \S`, `\b \B`, `^` und `$` (Zeilenanfang/-ende, auch bei CRLF), Gruppen `( )` und `(?: )`, Alternative `|`, Wiederholungen `* + ? {n} {n,} {n,m}` auch traege (`*?`), Escapes `\n \t \r \xHH`. Nicht moeglich: Rueckverweise im Muster, Lookahead; `.` und negierte Klassen treffen keinen Zeilenumbruch. Im Ersetzungstext gelten im Regex-Modus `$1` bis `$9`, `$0` oder `$&` (ganzer Treffer), `$$`, `\n \t \r \\`. Ist ein Ausdruck zu aufwendig (zu viele Schritte), wird abgebrochen und nichts ersetzt. Ersetzen in offenen Dokumenten ersetzt im Regex-Modus den ganzen Text in einem Schritt (Rueckgaengig stellt den alten Text wieder her; eingeklappte Bloecke werden dabei aufgeklappt).
 - Test der Engine auf dem Entwicklungsrechner: `gcc -Wall -Wextra -Iinc -Itests/stub -o /tmp/regex_test tests/regex_test.c src/avibe_regex.c && /tmp/regex_test` (hier bestanden alle Faelle, auch mit AddressSanitizer).
 - Status: nicht gebaut und nicht getestet (kein Cross-Compiler im Workspace).
+
+## Start-Pruefung der Klassen
+
+`AvibeCheckClasses()` (`src/avibe_check.c`) prueft vor dem Start mit `MUI_GetClass()`, ob `AvibeEditor.mcc`, `TextEditor.mcc`, `NList.mcc`, `NListview.mcc` und `NListtree.mcc` vorhanden sind. Sind alle da, startet das Programm ohne Anzeige. Fehlt etwas, erscheint ein Fenster mit den fehlenden Klassen und dem Hinweis, was zu installieren ist; danach beendet sich das Programm. `Aboutbox.mcc` ist optional und wird nicht geprueft.
+- Status: nicht gebaut und nicht getestet.
 
 ## Version und Aboutbox
 

@@ -16,6 +16,7 @@
 #include <proto/intuition.h>
 #include <proto/muimaster.h>
 #include "avibe_document.h"
+#include "avibe_check.h"
 #include "avibe_editor.h"
 #include "avibe_findall.h"
 #include "avibe_log.h"
@@ -293,7 +294,7 @@ int main(void)
 #ifdef AVIBE_DEV
     (void)AvibeLogOpen();
 #endif
-    AVIBE_LOG("Avibe Coder gestartet\n");
+    AVIBE_LOG("Avibe Coder " AVIBE_VERSION_STRING " gestartet\n");
 
     /* Betriebssystem-Libraries und Interfaces initialisieren. */
     {
@@ -321,6 +322,10 @@ int main(void)
                 goto cleanup;
         }
     }
+
+    /* Alle benoetigten Klassen vorhanden? Sonst Hinweisfenster und Ende. */
+    if (!AvibeCheckClasses())
+        goto cleanup;
 
     if (!AvibeEditorInit())
     {

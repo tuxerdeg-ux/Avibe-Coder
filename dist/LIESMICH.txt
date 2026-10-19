@@ -1,0 +1,81 @@
+Avibe Coder 0.2 (Testversion)
+=============================
+
+Avibe Coder ist eine Entwicklungsumgebung fuer AmigaOS 4.1 (MUI, Texteditor
+mit Zeilennummern, Code-Folding, mehreren Dokumenten, Suchen/Ersetzen und
+einer Shell). Diese Testversion schreibt beim Start eine Logdatei, damit
+Fehler nachvollzogen werden koennen.
+
+ACHTUNG: Das ist eine fruehe Testversion. Sichert wichtige Dateien, bevor ihr
+sie mit Avibe Coder bearbeitet oder per "Alle ersetzen" auf der Platte aendert
+(dabei kann auf Wunsch eine .bak-Kopie angelegt werden).
+
+
+Voraussetzungen
+---------------
+- AmigaOS 4.1 mit MUI 5
+- MUI-Klassen: NList.mcc, NListview.mcc, NListtree.mcc, TextEditor.mcc
+  (OS4Depot: MCC_NList, MCC_NListtree, MCC_TextEditor)
+- AvibeEditor.mcc (liegt diesem Archiv bei)
+- Optional: Aboutbox.mcc (nur fuer den Menuepunkt "Ueber Avibe Coder")
+- Fuer die Shell: PIPE: muss gemountet sein (Standard bei OS4.1)
+
+Avibe Coder prueft die Klassen beim Start. Fehlt etwas, erscheint ein Fenster,
+das auflistet, was nachzuinstallieren ist.
+
+
+Installation
+------------
+1. AvibeEditor.mcc nach MUI:Libs/MUI/ kopieren.
+   (Wurde eine aeltere Version geladen: in einer Shell "Avail FLUSH".)
+2. Avibe_Coder an einen beliebigen Ort kopieren und starten.
+   Die Logdatei Avibe_Coder.log entsteht im selben Ordner wie das Programm
+   und wird bei jedem Start neu geschrieben.
+
+
+Funktionen
+----------
+- Mehrere Dokumente in Reitern; offene Dokumente werden beim Beenden gemerkt
+  (ENVARC:AvibeCoder.session).
+- Zeilennummern, Leerzeichen/Tabs sichtbar machen (Menue Ansicht),
+  Code-Folding (Klick am linken Rand, Alles ein-/ausklappen im Menue Ansicht).
+- Suchen und Ersetzen (Menue Suchen, Shortcut F): im aktuellen Dokument, in
+  allen offenen Dokumenten oder in Dateien auf der Platte; Modi Normal,
+  Regulaerer Ausdruck (mit $1..$9 im Ersetzungstext) und DOS-Muster.
+  Die Treffer erscheinen im Reiter "Ausgaben"; Doppelklick springt hin.
+- Shell im Reiter "Terminal (Shell)": Befehlszeile mit Ausgabefenster,
+  Verlauf mit Pfeil hoch/runter, Ctrl-C bricht ab, cd und cls eingebaut.
+  Programme mit Bildschirmsteuerung oder Eingabe (more, ed, Rueckfragen)
+  funktionieren dort nicht.
+
+
+Bekannte Grenzen (noch nicht fertig)
+-------------------------------------
+- Ohne Funktion (Platzhalter): Projektbaum links, die Reiter Fkt/Str/Sym,
+  "Debugging Infos", Menuepunkte "Projekt oeffnen...", "Projektassistent..."
+  und "Editor-Einstellungen...".
+- Shell: kein Rueckgabewert, Abbrechen funktioniert nur, wenn der
+  Befehlsprozess gefunden wird.
+- Regulaere Ausdruecke arbeiten zeilenweise; keine Rueckverweise im Muster.
+
+
+Fehler melden
+-------------
+Bitte moeglichst mit:
+- Was habt ihr getan, was ist passiert, was habt ihr erwartet?
+- Die Logdatei Avibe_Coder.log (aus dem Ordner des Programms).
+- AmigaOS-Version, Rechner, MUI-Version.
+
+Kontakt:  <<HIER KONTAKT EINTRAGEN>>
+
+
+Rechtliches
+-----------
+Avibe Coder (c) 2026 Christian Foltin. Testversion, alle Rechte vorbehalten.
+<<LIZENZ VOR DER VERTEILUNG PRUEFEN>>
+
+AvibeEditor.mcc ist eine abgeleitete Fassung von TextEditor.mcc
+(c) 2005-2021 TextEditor.mcc Open Source Team, veroeffentlicht unter der
+GNU Lesser General Public License (siehe COPYING). Der Quelltext der
+Fassung liegt im Projekt unter editor_mcc/:
+https://github.com/tuxerdeg-ux/Avibe-Coder

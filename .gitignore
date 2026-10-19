@@ -31,3 +31,6 @@
 editor_mcc/mcc/.obj_*/
 editor_mcc/mcc/bin_*/
 editor_mcc/mcc/Makefile.dep
+
+# Testversion (make release)
+/release/
