@@ -468,3 +468,5 @@ folding-stufe3
 
 - Rueckmeldung Build: `make dev` laeuft ohne Fehler und ohne Warnungen durch. `make release` brach ab, weil Debian-`lhasa` keine Archive erzeugen kann (`lha -ao5` unbekannt). Das Packen ist jetzt nicht mehr fatal: erst `lha`, sonst `zip`, sonst Hinweis. Nicht erneut gebaut.
 
+
+- Ueber-Fenster: Die Danksagung nannte noch `TextEditor.mcc` als eigene Zeile. Jetzt steht dort `AvibeEditor.mcc (abgeleitet von TextEditor.mcc, LGPL)`, damit niemand glaubt, die Klasse sei noetig. Nur Text, nicht gebaut.
