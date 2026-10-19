@@ -133,7 +133,7 @@ static LONG AvibeShellWorker(STRPTR args, LONG length, APTR sysbase)
         if (job->dir[0] != 0)
             lock = Lock(job->dir, SHARED_LOCK);
         if (lock != 0)
-            oldDir = CurrentDir(lock);
+            oldDir = SetCurrentDir(lock);
 
         rc = SystemTags(job->command,
                         SYS_Input, nil,
@@ -143,7 +143,7 @@ static LONG AvibeShellWorker(STRPTR args, LONG length, APTR sysbase)
                         TAG_DONE);
 
         if (lock != 0)
-            CurrentDir(oldDir);
+            SetCurrentDir(oldDir);
 
         if (rc == -1)
         {
@@ -630,27 +630,27 @@ static BOOL AvibeShellChangeDir(struct AvibeShell *shell, const char *arg)
     BPTR oldDir = 0;
     BPTR target;
     BOOL ok = FALSE;
-    struct FileInfoBlock *fib;
+    struct ExamineData *dat;
 
     if (shell->cwd[0] != 0)
         base = Lock(shell->cwd, SHARED_LOCK);
     if (base != 0)
-        oldDir = CurrentDir(base);
+        oldDir = SetCurrentDir(base);
     target = Lock(arg, SHARED_LOCK);
     if (base != 0)
     {
-        CurrentDir(oldDir);
+        SetCurrentDir(oldDir);
         UnLock(base);
     }
     if (target == 0)
         return FALSE;
 
-    fib = (struct FileInfoBlock *)AllocDosObject(DOS_FIB, NULL);
-    if (fib != NULL)
+    dat = ExamineObjectTags(EX_FileLockInput, target, TAG_DONE);
+    if (dat != NULL)
     {
-        if (Examine(target, fib) && fib->fib_DirEntryType > 0)
+        if (EXD_IS_DIRECTORY(dat))
             ok = NameFromLock(target, shell->cwd, sizeof(shell->cwd)) != 0;
-        FreeDosObject(DOS_FIB, fib);
+        FreeDosObject(DOS_EXAMINEDATA, dat);
     }
     UnLock(target);
     return ok;
@@ -794,8 +794,8 @@ void AvibeShellRun(struct AvibeShell *shell, CONST_STRPTR documentPath)
     InitSemaphore(&job->sem);
     job->owner = shell->mainTask;
     job->sigMask = AvibeShellSignalMask(shell);
-    strncpy(job->command, text, sizeof(job->command) - 1);
-    strncpy(job->dir, shell->cwd, sizeof(job->dir) - 1);
+    snprintf(job->command, sizeof(job->command), "%s", text);
+    snprintf(job->dir, sizeof(job->dir), "%s", shell->cwd);
     shell->jobCounter++;
     snprintf(job->pipe, sizeof(job->pipe), "PIPE:avibe_shell_%08lx_%lu",
              (unsigned long)shell->mainTask, (unsigned long)shell->jobCounter);

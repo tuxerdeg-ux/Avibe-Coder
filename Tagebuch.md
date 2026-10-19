@@ -431,3 +431,5 @@ folding-stufe3
 - Beim Beenden mit laufendem Befehl: Abbruch, bis zu 3 Sekunden warten, sonst gibt der Hilfsprozess den Lauf selbst frei.
 - Geaendert: `src/main.c` (Init, Layout-Parameter, Signalmaske, ReturnIDs, Aufraeumen), `src/avibe_windows.c/.h` (Layout-Parameter `shell`), Root-`Makefile` (`src/avibe_shell.c`).
 - Nicht gebaut/getestet (kein Cross-Compiler im Workspace). Unsicher: `NP_Name` bei `SystemTags` (Abbruch), `PIPE:`-Verhalten beim Oeffnen von Schreib- und Leseende im selben Prozess.
+
+- Rueckmeldung Build: `CurrentDir` und `Examine` sind im OS4-SDK nicht verfuegbar (Linkfehler). Ersetzt durch `SetCurrentDir` und `ExamineObjectTags(EX_FileLockInput)` mit `EXD_IS_DIRECTORY`; `strncpy`-Warnungen durch `snprintf` ersetzt. Nicht erneut gebaut.
