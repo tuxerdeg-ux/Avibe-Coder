@@ -15,9 +15,11 @@
 #include "avibe_windows.h"
 #include "avibe_editor.h"
 #include "avibe_shell.h"
+#include "avibe_findall.h"
 
 Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
-                                Object **statusTextOut, struct AvibeShell *shell)
+                                Object **statusTextOut, struct AvibeShell *shell,
+                                struct AvibeFindAll *findAll)
 {
     static STRPTR rightTabs[] =
     {
@@ -45,6 +47,7 @@ Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
     Object *rightPages = NULL;
     Object *bottomPages = NULL;
     Object *shellLayout;
+    Object *resultsLayout;
 
     if (tabsGroupOut != NULL)
         *tabsGroupOut = NULL;
@@ -56,6 +59,11 @@ Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
     /* Shell fuer den Reiter "Terminal (Shell)". */
     shellLayout = AvibeShellCreateLayout(shell);
     if (shellLayout == NULL)
+        return NULL;
+
+    /* Trefferliste von "Suchen in Dateien" fuer den Reiter "Ausgaben". */
+    resultsLayout = AvibeFindAllCreateResults(findAll);
+    if (resultsLayout == NULL)
         return NULL;
 
     layout = VGroup,
@@ -123,14 +131,7 @@ Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
                                 MUIA_Weight, 100,
                             End,
                         End,
-                        Child, VGroup,
-                            Child, TextObject,
-                                MUIA_Text_Contents, "Noch keine Ausgaben",
-                            End,
-                            Child, RectangleObject,
-                                MUIA_Weight, 100,
-                            End,
-                        End,
+                        Child, resultsLayout,
                         Child, VGroup,
                             Child, TextObject,
                                 MUIA_Text_Contents,
@@ -202,6 +203,8 @@ Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
         tabsGroup == NULL || pageGroup == NULL || rightPages == NULL ||
         bottomPages == NULL || statusText == NULL)
         return NULL;
+
+    findAll->bottomPages = bottomPages;
 
     if (tabsGroupOut != NULL)
         *tabsGroupOut = tabsGroup;

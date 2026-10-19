@@ -433,3 +433,13 @@ folding-stufe3
 - Nicht gebaut/getestet (kein Cross-Compiler im Workspace). Unsicher: `NP_Name` bei `SystemTags` (Abbruch), `PIPE:`-Verhalten beim Oeffnen von Schreib- und Leseende im selben Prozess.
 
 - Rueckmeldung Build: `CurrentDir` und `Examine` sind im OS4-SDK nicht verfuegbar (Linkfehler). Ersetzt durch `SetCurrentDir` und `ExamineObjectTags(EX_FileLockInput)` mit `EXD_IS_DIRECTORY`; `strncpy`-Warnungen durch `snprintf` ersetzt. Nicht erneut gebaut.
+
+## 2026-10-19 – Suchen in Dateien
+
+- Branch `suchen-ueberall`. Neues Modul `avibe_findall.c/.h`: eigenes Fenster `Suchen in Dateien` (Menue Suchen), Bereich offene Dokumente oder Dateien auf Platte (Ordner, Dateimuster, Unterordner), `Alle suchen` und `Alle ersetzen`.
+- Trefferliste (NList) im Reiter `Ausgaben`; Doppelklick springt zum Treffer (`MUIA_TextEditor_CursorY/CursorX`), Dateien auf Platte werden dabei ueber `AvibeWorkspaceOpenPath` geoeffnet. Neu: `AvibeWorkspaceActivateDocument`.
+- Ordnerdurchlauf mit `ObtainDirContextTags`/`ExamineDir`, Dateimuster mit `ParsePatternNoCase`.
+- Ersetzen: zuerst zaehlen und nachfragen. Offene Dokumente ueber `MUIM_TextEditor_Search`/`Replace` (rueckgaengig machbar, Anzahl der Schleifendurchlaeufe auf die gezaehlten Treffer begrenzt), Dateien auf Platte im Speicher ersetzt und mit `.bak`-Kopie geschrieben. DOS-Muster nur beim Suchen.
+- Geaendert: `src/main.c` (Menue, Fenster, ReturnIDs, Aufraeumen), `src/avibe_windows.c/.h` (Layout-Parameter `findAll`, Reiter `Ausgaben`), `src/avibe_menu.c`, `inc/avibe_menu.h`, Root-`Makefile`.
+- Nicht gebaut/getestet (kein Cross-Compiler im Workspace).
+

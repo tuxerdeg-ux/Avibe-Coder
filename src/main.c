@@ -17,6 +17,7 @@
 #include <proto/muimaster.h>
 #include "avibe_document.h"
 #include "avibe_editor.h"
+#include "avibe_findall.h"
 #include "avibe_log.h"
 #include "avibe_menu.h"
 #include "avibe_search.h"
@@ -293,6 +294,8 @@ int main(void)
     struct AvibeWorkspace workspace = { 0 };
     struct AvibeSearchState searchState = { 0 };
     struct AvibeShell shell = { 0 };
+    struct AvibeFindAll findAll = { 0 };
+    Object *findAllWnd = NULL;
     ULONG sigs = 0;
     LONG pendingReturnID = 0;
     BOOL hasPendingReturnID = FALSE;
@@ -365,8 +368,14 @@ int main(void)
         goto cleanup;
     }
 
+    if (!AvibeFindAllInit(&findAll))
+    {
+        AVIBE_LOG("FEHLER: Suchen in Dateien konnte nicht vorbereitet werden\n");
+        goto cleanup;
+    }
+
     layout = AvibeCreateEditorLayout(&tabsGroup, &pageGroup, &statusText,
-                                     &shell);
+                                     &shell, &findAll);
     if (layout == NULL)
     {
         AVIBE_LOG("FEHLER: Editor-Layout konnte nicht erstellt werden\n");
@@ -415,6 +424,16 @@ int main(void)
     AvibeSearchInit(&searchState, app, wnd, NULL, findString, replaceString,
                     caseSensitive, searchMode, backwards, wrap);
     AvibeShellAttach(&shell, app);
+
+    /* "Suchen in Dateien" ist ein eigenes Fenster der Anwendung. */
+    findAllWnd = AvibeFindAllCreateWindow(&findAll);
+    if (findAllWnd == NULL)
+    {
+        AVIBE_LOG("FEHLER: Fenster Suchen in Dateien nicht erstellt\n");
+        goto cleanup;
+    }
+    IDoMethod(app, OM_ADDMEMBER, findAllWnd);
+    AvibeFindAllAttach(&findAll, app);
     AVIBE_LOG("MUI-Anwendung und Editor-Layout erstellt\n");
 
     /* Aboutbox ist optional: fehlt Aboutbox.mcc, startet das Programm trotzdem. */
@@ -457,6 +476,8 @@ int main(void)
             menustrip, MUIM_FindUData, AVIBE_MENU_SEARCH_NEXT);
         Object *replaceItem = (Object *)IDoMethod(
             menustrip, MUIM_FindUData, AVIBE_MENU_REPLACE);
+        Object *findAllItem = (Object *)IDoMethod(
+            menustrip, MUIM_FindUData, AVIBE_MENU_FINDALL);
         lineNumbersMenuItem = (Object *)IDoMethod(
             menustrip, MUIM_FindUData, AVIBE_MENU_TOGGLE_LINE_NUMBERS);
         whitespaceMenuItem = (Object *)IDoMethod(
@@ -482,7 +503,8 @@ int main(void)
             redoItem == NULL || cutItem == NULL || copyItem == NULL ||
             pasteItem == NULL || selectAllItem == NULL ||
             searchItem == NULL || searchNextItem == NULL ||
-            replaceItem == NULL || lineNumbersMenuItem == NULL ||
+            replaceItem == NULL || findAllItem == NULL ||
+            lineNumbersMenuItem == NULL ||
             whitespaceMenuItem == NULL ||
             foldAllItem == NULL || unfoldAllItem == NULL ||
             closeItem == NULL || saveAllItem == NULL ||
@@ -541,6 +563,9 @@ int main(void)
         IDoMethod(replaceItem, MUIM_Notify, MUIA_Menuitem_Trigger,
                   MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
                   AVIBE_MENU_REPLACE);
+        IDoMethod(findAllItem, MUIM_Notify, MUIA_Menuitem_Trigger,
+                  MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
+                  AVIBE_MENU_FINDALL);
         IDoMethod(aboutItem, MUIM_Notify, MUIA_Menuitem_Trigger,
                   MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
                   AVIBE_MENU_ABOUT);
@@ -741,6 +766,10 @@ int main(void)
                 set(searchWnd, MUIA_Window_Open, TRUE);
                 break;
 
+            case AVIBE_MENU_FINDALL:
+                AvibeFindAllShow(&findAll, &workspace);
+                break;
+
             case AVIBE_MENU_SEARCH_NEXT:
                 AvibeSearchNext(&searchState);
                 AvibeDrainAfterDialog(app, AVIBE_MENU_SEARCH_NEXT, &sigs,
@@ -812,6 +841,8 @@ int main(void)
                 break;
 
             default:
+                if (AvibeFindAllHandle(&findAll, &workspace, returnID))
+                    break;
                 if (returnID >= AVIBE_ID_TAB_SELECT &&
                     returnID < AVIBE_ID_TAB_SELECT + AVIBE_MAX_DOCUMENTS)
                     AvibeWorkspaceActivateSlot(&workspace,
@@ -886,6 +917,7 @@ cleanup:
 
     /* Nach dem Freigeben der MUI-Objekte: Befehl beenden, Klasse loeschen. */
     AvibeShellFree(&shell);
+    AvibeFindAllFree(&findAll);
 
     if (!AvibeEditorShutdown())
     {

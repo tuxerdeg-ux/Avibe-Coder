@@ -59,6 +59,10 @@ void AvibeWorkspaceActivateSlot(struct AvibeWorkspace *ws, LONG slot);
 void AvibeWorkspaceCloseSlot(struct AvibeWorkspace *ws, LONG slot);
 void AvibeWorkspaceCloseActive(struct AvibeWorkspace *ws);
 
+/* Dokument in den Vordergrund holen (nichts passiert, wenn es nicht offen ist). */
+void AvibeWorkspaceActivateDocument(struct AvibeWorkspace *ws,
+                                    struct AvibeDocument *doc);
+
 /* Naechsten (+1) oder vorherigen (-1) Reiter in den Vordergrund holen. */
 void AvibeWorkspaceCycle(struct AvibeWorkspace *ws, LONG direction);
 

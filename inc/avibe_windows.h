@@ -4,6 +4,7 @@
 #include <libraries/mui.h>
 
 struct AvibeShell;
+struct AvibeFindAll;
 
 /* Zentrale Startkonfiguration des Hauptfensters. */
 #define AVIBE_WINDOW_TITLE "Avibe Coder"
@@ -19,7 +20,8 @@ struct AvibeShell;
  * Editoren der offenen Dokumente (beide werden zur Laufzeit gefuellt). shell liefert die Oberflaeche
  * des Reiters "Terminal (Shell)" (AvibeShellInit() vorher aufrufen). */
 Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
-                                Object **statusTextOut, struct AvibeShell *shell);
+                                Object **statusTextOut, struct AvibeShell *shell,
+                                struct AvibeFindAll *findAll);
 Object *AvibeCreateSearchWindow(Object **findStringOut,
                                 Object **replaceStringOut,
                                 Object **caseSensitiveOut,

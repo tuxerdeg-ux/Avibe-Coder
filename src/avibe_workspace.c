@@ -528,6 +528,15 @@ void AvibeWorkspaceActivateSlot(struct AvibeWorkspace *ws, LONG slot)
         AvibeWorkspaceActivateIndex(ws, index);
 }
 
+void AvibeWorkspaceActivateDocument(struct AvibeWorkspace *ws,
+                                    struct AvibeDocument *doc)
+{
+    LONG index = AvibeWorkspaceIndexOf(ws, doc);
+
+    if (index >= 0)
+        AvibeWorkspaceActivateIndex(ws, index);
+}
+
 void AvibeWorkspaceCloseSlot(struct AvibeWorkspace *ws, LONG slot)
 {
     LONG index = AvibeWorkspaceIndexOfSlot(ws, slot);
