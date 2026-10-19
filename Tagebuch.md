@@ -472,3 +472,5 @@ folding-stufe3
 - Ueber-Fenster: Die Danksagung nannte noch `TextEditor.mcc` als eigene Zeile. Jetzt steht dort `AvibeEditor.mcc (abgeleitet von TextEditor.mcc, LGPL)`, damit niemand glaubt, die Klasse sei noetig. Nur Text, nicht gebaut.
 
 - Logpfad geprueft: `make dev` schreibt `Avibe_Coder_<Zeitstempel>.log` relativ zum Startordner (Shell-Verzeichnis), `make release` nutzt `PROGDIR:Avibe_Coder.log` (Ordner des Programms, egal von wo gestartet). Das Log wird vor der Klassenpruefung geoeffnet, Fehler dort stehen also drin. Neu: das Log des vorigen Starts wird als `.log.old` aufgehoben (sonst ueberschreibt der Neustart nach einem Absturz die Ursache). Ist der Ordner schreibgeschuetzt, entsteht still kein Log (in LIESMICH vermerkt). Nicht gebaut.
+
+- Rueckmeldung Build: `DOSIFace` hat kein `DeleteFile`, sondern `Delete` (OS4-Name). Korrigiert. `Rename` war nicht bemaengelt. Nicht erneut gebaut.

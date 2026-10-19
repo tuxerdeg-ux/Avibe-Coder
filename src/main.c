@@ -72,7 +72,7 @@ int AvibeLogOpen(void)
      * auf die Ursache ueberschrieben. Fehlt das alte Log, schlaegt Rename()
      * harmlos fehl.
      */
-    (void)IDosLog->DeleteFile(AVIBE_LOG_PATH ".old");
+    (void)IDosLog->Delete(AVIBE_LOG_PATH ".old");
     (void)IDosLog->Rename(AVIBE_LOG_PATH, AVIBE_LOG_PATH ".old");
 
     AvibeLogFile = IDosLog->Open(AVIBE_LOG_PATH, MODE_NEWFILE);
