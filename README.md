@@ -17,7 +17,7 @@ AmigaOS 4.1 erfolgreich ausgefuehrt.
 - Eigene Funktionen werden in `avibe.library` implementiert.
 - `make dev` erstellt eine zeitgestempelte Testversion.
 - `make prod` erstellt die Produktionsversion in `build/`.
-- `make release` erstellt die Testversion fuer andere Anwender in `release/Avibe_Coder_<Version>/` (DEV-Build mit Log `PROGDIR:Avibe_Coder.log`, `AvibeEditor.mcc` aus `editor_mcc/mcc/bin_os4/`, `LIESMICH.txt` aus `dist/`, `COPYING`) und packt sie als `.lha`, wenn `lha` installiert ist. Vorher die MCC bauen: `cd editor_mcc/mcc && make OS=os4`.
+- `make release` erstellt die Testversion fuer andere Anwender in `release/Avibe_Coder_<Version>/` (DEV-Build mit Log `PROGDIR:Avibe_Coder.log`, `AvibeEditor.mcc` aus `editor_mcc/mcc/bin_os4/`, `LIESMICH.txt` aus `dist/`, `COPYING`) und packt sie als `.lha` (nur mit dem echten `lha`; das Debian-Paket `lhasa` kann nicht packen) oder ersatzweise als `.zip`. Vorher die MCC bauen: `cd editor_mcc/mcc && make OS=os4`.
 - Builds werden in `build.log` protokolliert.
 - Nach erfolgreichem Test werden Funktionen hier dokumentiert.
 

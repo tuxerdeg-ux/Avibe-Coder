@@ -44,11 +44,17 @@ release:
 	@cp editor_mcc/COPYING "$(REL_DIR)/COPYING"
 	@if [ -f "$(MCC_BIN)" ]; then cp "$(MCC_BIN)" "$(REL_DIR)/"; \
 	else echo "HINWEIS: $(MCC_BIN) fehlt: erst 'make OS=os4' in editor_mcc/mcc"; fi
-	@if command -v lha >/dev/null 2>&1; then \
-		(cd release && rm -f "Avibe_Coder_$(VERSION).lha" && \
-		 lha -ao5 "Avibe_Coder_$(VERSION).lha" "Avibe_Coder_$(VERSION)") && \
+	@cd release && rm -f "Avibe_Coder_$(VERSION).lha" "Avibe_Coder_$(VERSION).zip"; \
+	if command -v lha >/dev/null 2>&1 && \
+	   lha -ao5 "Avibe_Coder_$(VERSION).lha" "Avibe_Coder_$(VERSION)" >/dev/null 2>&1 && \
+	   [ -f "Avibe_Coder_$(VERSION).lha" ]; then \
 		echo "Archiv: release/Avibe_Coder_$(VERSION).lha"; \
-	else echo "HINWEIS: lha nicht installiert, Ordner $(REL_DIR) von Hand packen"; fi
+	elif command -v zip >/dev/null 2>&1 && \
+	     zip -qr "Avibe_Coder_$(VERSION).zip" "Avibe_Coder_$(VERSION)"; then \
+		echo "Archiv: release/Avibe_Coder_$(VERSION).zip (kein lha zum Packen verfuegbar)"; \
+	else \
+		echo "HINWEIS: weder lha (zum Packen) noch zip verfuegbar: Ordner $(REL_DIR) von Hand packen"; \
+	fi
 	@printf '%s\n' "Testversion: $(REL_DIR)"
 
 prod:

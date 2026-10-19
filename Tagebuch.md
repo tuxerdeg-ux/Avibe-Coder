@@ -466,3 +466,5 @@ folding-stufe3
 - Rueckmeldung Build: `IPTR` ist im SDK nicht deklariert (-> `ULONG`); `MUI_GetClass`/`MUI_FreeClass` melden nur `deprecated` (Warnung lokal unterdrueckt). `TextEditor.mcc` wird nicht mehr benoetigt: die Shell-Ausgabe nutzt `AvibeEditor.mcc` (ohne Faltung und Zeilennummern), die Klasse ist aus Klassenpruefung und `usedClasses` entfernt. Die Einstellungen kommen weiterhin aus `TextEditor.mcp`, falls installiert.
 - Nicht gebaut/getestet.
 
+- Rueckmeldung Build: `make dev` laeuft ohne Fehler und ohne Warnungen durch. `make release` brach ab, weil Debian-`lhasa` keine Archive erzeugen kann (`lha -ao5` unbekannt). Das Packen ist jetzt nicht mehr fatal: erst `lha`, sonst `zip`, sonst Hinweis. Nicht erneut gebaut.
+
