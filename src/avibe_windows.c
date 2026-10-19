@@ -255,7 +255,7 @@ Object *AvibeCreateAboutWindow(void)
      */
     static CONST_STRPTR credits =
         "\33b%a\33n\n"
-        "\tAvibeEditor.mcc (abgeleitet von TextEditor.mcc, LGPL)\n"
+        "\tAvibeEditor.mcc\n"
         "\tNList.mcc, NListview.mcc, NListtree.mcc";
 
     return AboutboxObject,
