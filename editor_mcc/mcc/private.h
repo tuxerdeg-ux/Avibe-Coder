@@ -38,10 +38,6 @@
 
 #include <limits.h>
 
-// if something in our configuration setup (keybindings, etc)
-// has changed we can increase the config version so that TextEditor
-// will popup a warning about and obsolete configuration.
-#define CONFIG_VERSION 4
 
 #define EOS       INT_MAX
 #define EOC       INT_MAX

@@ -57,8 +57,7 @@
 #define CLASSINIT
 #define CLASSEXPUNGE
 
-#define USEDCLASSESP used_mcps
-static const char *used_mcps[] = { "TextEditor.mcp", NULL };
+/* Keine eigene Prefs-Klasse: Einstellungen kommen aus den Standardwerten. */
 
 #define MIN_STACKSIZE 8192
 

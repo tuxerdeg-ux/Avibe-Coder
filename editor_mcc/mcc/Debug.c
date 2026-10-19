@@ -86,7 +86,7 @@ void SetupDebug(void)
 {
   char var[256];
 
-  _DBPRINTF("** TextEditor.mcc v" LIB_REV_STRING " startup **********************\n");
+  _DBPRINTF("** AvibeEditor.mcc v" LIB_REV_STRING " startup **********************\n");
   _DBPRINTF("Exec version: v%ld.%ld\n", ((struct Library *)SysBase)->lib_Version, ((struct Library *)SysBase)->lib_Revision);
   _DBPRINTF("Initializing runtime debugging:\n");
 

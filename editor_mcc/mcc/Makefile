@@ -167,7 +167,7 @@ WARN     = -W -Wall -Wwrite-strings -Wpointer-arith -Wsign-compare \
 OPTFLAGS = -Os -fomit-frame-pointer -fno-strict-aliasing
 DEBUG    =
 DEBUGSYM = -g -gstabs
-CFLAGS   = -I. -I../mcp -I../include $(CPU) $(WARN) $(OPTFLAGS) \
+CFLAGS   = -I. -I../include $(CPU) $(WARN) $(OPTFLAGS) \
            $(DEBUG) $(DEBUGSYM) $(USER_CFLAGS) -c
 LDFLAGS  = $(CPU) $(DEBUGSYM)
 LDLIBS   =

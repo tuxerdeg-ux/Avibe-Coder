@@ -381,3 +381,7 @@ Menue `Suchen > Suchen und Ersetzen...` (Shortcut F) oeffnet das Such-Fenster (`
   aendern.
 - Die isolierte Versions-API-Testbibliothek nicht als Produktionsbibliothek
   verwenden.
+
+## Editor ohne TextEditor.mcp (Branch `editor-eigene-config`)
+
+`AvibeEditor.mcc` liest keine Einstellungen mehr von `TextEditor.mcp`. Die Konfigurations-IDs heissen `MUICFG_AvibeEditor_*` (Werte `0xad000a50`..`0xad000a6f`, Standardwerte in `editor_mcc/mcc/avibe_config.h`); die Klasse fordert kein `TextEditor.mcp` mehr an, die Warnung ueber eine inkompatible Tastenbelegung (`CONFIG_VERSION`) entfaellt. Damit gelten die Standardwerte: Tabbreite 4, Standardfarben, System-Festbreitenschrift, Standard-Tastenbelegung. Eine eigene Einstellungsseite (`AvibeEditor.mcp` oder der Menuepunkt "Editor-Einstellungen") ist der naechste Schritt, wenn Farben, Tabbreite oder Tasten einstellbar sein sollen. Die API-Namen `MUIA_TextEditor_*` bleiben unveraendert (die App und der Quelltext nutzen sie weiter). Im Programm und in `LIESMICH.txt` wird `TextEditor.mcc` nicht mehr genannt; die LGPL-Hinweise bleiben in `LIESMICH.txt`, `COPYING`, `AVIBE-CHANGES.md` und den Quelltext-Kopfzeilen.

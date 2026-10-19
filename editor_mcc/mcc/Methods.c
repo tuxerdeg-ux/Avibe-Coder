@@ -28,7 +28,7 @@
 #include "private.h"
 #include "Debug.h"
 
-#include "TextEditor_mcp.h"
+#include "avibe_config.h"
 
 /// mBlockInfo()
 IPTR mBlockInfo(struct InstData *data, struct MUIP_TextEditor_BlockInfo *msg)
@@ -67,7 +67,7 @@ IPTR mQueryKeyAction(UNUSED struct IClass *cl, Object *obj, struct MUIP_TextEdit
 
   // now we try to retrieve the currently active
   // key bindings, or we take the default ones
-  if(!DoMethod(obj, MUIM_GetConfigItem, MUICFG_TextEditor_Keybindings, &setting) || setting == 0)
+  if(!DoMethod(obj, MUIM_GetConfigItem, MUICFG_AvibeEditor_Keybindings, &setting) || setting == 0)
     userkeys = (struct te_key *)default_keybindings;
   else
     userkeys = (struct te_key *)setting;

@@ -476,3 +476,13 @@ folding-stufe3
 - Rueckmeldung Build: `DOSIFace` hat kein `DeleteFile`, sondern `Delete` (OS4-Name). Korrigiert. `Rename` war nicht bemaengelt. Nicht erneut gebaut.
 
 - Ueber-Fenster: Der Zusatz "(abgeleitet von TextEditor.mcc, LGPL)" ist raus, dort steht nur noch `AvibeEditor.mcc`. Grund: der Editor wird weiter umgebaut und soll als eigene Klasse auftreten. Der LGPL-Hinweis und der Verweis auf die Herkunft bleiben in `dist/LIESMICH.txt` und `editor_mcc/COPYING` (Pflicht der Lizenz). Nur Text, nicht gebaut.
+
+## 2026-10-19 – Editor ohne TextEditor.mcp
+
+- Branch `editor-eigene-config` (aufbauend auf `release-0.2`, weil dort noch nicht gemergt).
+- Grund: Avibe soll `TextEditor.mcc` und `TextEditor.mcp` nicht mehr erwaehnen oder voraussetzen muessen; der Editor wird weiter umgebaut.
+- `mcp/TextEditor_mcp.h` -> `mcc/avibe_config.h`; Konfigurations-IDs `MUICFG_TextEditor_*` -> `MUICFG_AvibeEditor_*` mit neuen Werten `0xad000a50..6f` (keine Wechselwirkung mehr mit Einstellungen von `TextEditor.mcp`), Standardwerte `CFG_AvibeEditor_*_Def`.
+- `library.c`: `used_mcps` ("TextEditor.mcp") entfernt. `InitConfig.c`/`private.h`: Pruefung `ConfigVersion`/`CONFIG_VERSION` und das Requester-Fenster "TextEditor.mcc Warning" entfernt. `Debug.c`: Startmeldung nennt AvibeEditor.mcc. Makefile: `-I../mcp` entfernt.
+- Folge: ohne eigene Prefs-Seite gelten Standardwerte (Tabbreite 4, Standardfarben, Systemschrift, Standardtasten). Die Einstellungen aus `TextEditor.mcp` (Farben, Tasten) wirken nicht mehr. `LIESMICH.txt` angepasst.
+- Unveraendert: API-Namen `MUIA/MUIM/MUIV_TextEditor_*` und das Importformat fuer Clip-Daten von TextEditor.mcc; LGPL-Hinweise bleiben.
+- Nicht gebaut/getestet: bitte `make dev` und den Editor pruefen (Farben, Tabbreite, Tasten, Zeilennummern).

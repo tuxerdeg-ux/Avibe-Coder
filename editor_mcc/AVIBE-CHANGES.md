@@ -8,8 +8,8 @@ Copyright (C) 1997-2000 Allan Odgaard, Copyright (C) 2005-2021 TextEditor.mcc
 Open Source Team, Aenderungen Copyright (C) 2026 Christian Foltin.
 
 Das System-`TextEditor.mcc` wird nicht ersetzt; beide Klassen koennen
-nebeneinander installiert sein. Die Einstellungen kommen weiter aus
-`TextEditor.mcp`.
+nebeneinander installiert sein. `AvibeEditor.mcc` liest keine Einstellungen
+von `TextEditor.mcp` mehr (siehe Aenderung 8).
 
 ## Aenderungen gegenueber dem Original
 
@@ -51,6 +51,15 @@ nebeneinander installiert sein. Die Einstellungen kommen weiter aus
    `PrintLineWithStyles.c`; `GoUp()`/`GoDown()` ueberspringen versteckte
    Zeilen; Aufklappen vor Aenderungen in den `Key_*()`-Funktionen, Undo/Redo
    und `InsertText`.
+8. **Eigene Einstellungs-IDs, kein `TextEditor.mcp`:** Die Konfigurations-IDs
+   heissen jetzt `MUICFG_AvibeEditor_*` (Werte `0xad000a50`..`0xad000a6f`,
+   Standardwerte `CFG_AvibeEditor_*_Def` in `mcc/avibe_config.h`, frueher
+   `mcp/TextEditor_mcp.h`). Dadurch wirken Einstellungen von `TextEditor.mcp`
+   nicht mehr auf diese Klasse. Die Klasse fordert kein `TextEditor.mcp` mehr
+   an (`used_mcps` entfernt) und es gibt keine Warnung ueber eine
+   inkompatible Tastenbelegung mehr (`CONFIG_VERSION` entfernt). Ohne eigene
+   Prefs-Klasse gelten die Standardwerte (Tabbreite 4, Standardfarben,
+   System-Festbreitenschrift, Standard-Tastenbelegung).
 
 Der Code ist **noch nicht gebaut oder getestet**; die Aenderungen wurden ohne
 AmigaOS-Toolchain geschrieben.
