@@ -32,7 +32,9 @@ Installation
    (Wurde eine aeltere Version geladen: in einer Shell "Avail FLUSH".)
 2. Avibe_Coder an einen beliebigen Ort kopieren und starten.
    Die Logdatei Avibe_Coder.log entsteht im selben Ordner wie das Programm
-   und wird bei jedem Start neu geschrieben.
+   und wird bei jedem Start neu geschrieben; das Log des vorigen Starts
+   bleibt als Avibe_Coder.log.old erhalten. Der Ordner muss beschreibbar
+   sein (nicht von CD starten), sonst entsteht kein Log.
 
 
 Funktionen
@@ -65,7 +67,8 @@ Fehler melden
 -------------
 Bitte moeglichst mit:
 - Was habt ihr getan, was ist passiert, was habt ihr erwartet?
-- Die Logdatei Avibe_Coder.log (aus dem Ordner des Programms).
+- Die Logdatei Avibe_Coder.log (aus dem Ordner des Programms); nach einem
+  Absturz und erneutem Start bitte Avibe_Coder.log.old mitschicken.
 - AmigaOS-Version, Rechner, MUI-Version.
 
 Kontakt:  <<HIER KONTAKT EINTRAGEN>>

@@ -66,6 +66,15 @@ int AvibeLogOpen(void)
         return 0;
     }
 
+    /*
+     * Das Log des vorigen Starts bleibt als ".old" erhalten: Stuerzt das
+     * Programm ab und der Tester startet es erneut, waere sonst der Hinweis
+     * auf die Ursache ueberschrieben. Fehlt das alte Log, schlaegt Rename()
+     * harmlos fehl.
+     */
+    (void)IDosLog->DeleteFile(AVIBE_LOG_PATH ".old");
+    (void)IDosLog->Rename(AVIBE_LOG_PATH, AVIBE_LOG_PATH ".old");
+
     AvibeLogFile = IDosLog->Open(AVIBE_LOG_PATH, MODE_NEWFILE);
     if (AvibeLogFile == 0)
     {
