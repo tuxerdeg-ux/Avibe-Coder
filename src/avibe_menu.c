@@ -33,9 +33,6 @@ Object *AvibeCreateMenuStrip(void)
     Object *whitespaceItem = NULL;
     Object *foldAllItem = NULL;
     Object *unfoldAllItem = NULL;
-    Object *searchItem = NULL;
-    Object *searchNextItem = NULL;
-    Object *replaceItem = NULL;
 
     menustrip = MenustripObject,
         Child, MenuObjectT("Datei"),
@@ -107,23 +104,9 @@ Object *AvibeCreateMenuStrip(void)
             End,
         End,
         Child, MenuObjectT("Suchen"),
-            Child, searchItem = MenuitemObject,
-                MUIA_Menuitem_Title, "Suchen...",
-                MUIA_Menuitem_Shortcut, "F",
-                MUIA_UserData, AVIBE_MENU_SEARCH,
-            End,
-            Child, searchNextItem = MenuitemObject,
-                MUIA_Menuitem_Title, "Weitersuchen",
-                MUIA_Menuitem_Shortcut, "G",
-                MUIA_UserData, AVIBE_MENU_SEARCH_NEXT,
-            End,
-            Child, replaceItem = MenuitemObject,
-                MUIA_Menuitem_Title, "Ersetzen...",
-                MUIA_Menuitem_Shortcut, "H",
-                MUIA_UserData, AVIBE_MENU_REPLACE,
-            End,
             Child, MenuitemObject,
-                MUIA_Menuitem_Title, "Suchen in Dateien...",
+                MUIA_Menuitem_Title, "Suchen und Ersetzen...",
+                MUIA_Menuitem_Shortcut, "F",
                 MUIA_UserData, AVIBE_MENU_FINDALL,
             End,
         End,
@@ -190,8 +173,7 @@ Object *AvibeCreateMenuStrip(void)
         redoItem == NULL || cutItem == NULL || copyItem == NULL ||
         pasteItem == NULL || selectAllItem == NULL ||
         lineNumbersItem == NULL || whitespaceItem == NULL || saveAllItem == NULL || closeItem == NULL ||
-        nextDocItem == NULL || previousDocItem == NULL || foldAllItem == NULL || unfoldAllItem == NULL || searchItem == NULL ||
-        searchNextItem == NULL || replaceItem == NULL)
+        nextDocItem == NULL || previousDocItem == NULL || foldAllItem == NULL || unfoldAllItem == NULL)
         return NULL;
 
     return menustrip;

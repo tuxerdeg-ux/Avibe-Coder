@@ -22,15 +22,6 @@ struct AvibeFindAll;
 Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
                                 Object **statusTextOut, struct AvibeShell *shell,
                                 struct AvibeFindAll *findAll);
-Object *AvibeCreateSearchWindow(Object **findStringOut,
-                                Object **replaceStringOut,
-                                Object **caseSensitiveOut,
-                                Object **searchModeOut,
-                                Object **backwardsOut,
-                                Object **wrapOut,
-                                Object **findButtonOut,
-                                Object **replaceButtonOut,
-                                Object **closeButtonOut);
 Object *AvibeCreateEditorWindow(Object *layout);
 
 /* Aboutbox-Fenster erzeugen (noch nicht geoeffnet, noch nicht Teil einer

@@ -270,9 +270,6 @@ static struct AvibeDocument *AvibeWorkspaceCreate(struct AvibeWorkspace *ws)
     DoMethod(doc->tabClose, MUIM_Notify, MUIA_Pressed, FALSE,
              ws->app, 2, MUIM_Application_ReturnID,
              AVIBE_ID_TAB_CLOSE + slot);
-    DoMethod(doc->editor, MUIM_Notify, MUIA_TextEditor_ContentsChanged,
-             MUIV_EveryTime, ws->app, 2, MUIM_Application_ReturnID,
-             AVIBE_MENU_EDITOR_CHANGED);
 
     AvibeEditorSetLineNumbers(doc->editor, ws->showLineNumbers);
     AvibeEditorSetShowWhitespace(doc->editor, ws->showWhitespace);

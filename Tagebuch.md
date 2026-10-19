@@ -443,3 +443,7 @@ folding-stufe3
 - Geaendert: `src/main.c` (Menue, Fenster, ReturnIDs, Aufraeumen), `src/avibe_windows.c/.h` (Layout-Parameter `findAll`, Reiter `Ausgaben`), `src/avibe_menu.c`, `inc/avibe_menu.h`, Root-`Makefile`.
 - Nicht gebaut/getestet (kein Cross-Compiler im Workspace).
 
+- Rueckmeldung erster Test: lief gut. Aenderungen: (1) Der alte Suchen/Ersetzen-Dialog entfaellt samt `avibe_search.c/.h`, `Weitersuchen` und der Ereignis-ID `AVIBE_MENU_EDITOR_CHANGED`; das Menue hat nur noch `Suchen und Ersetzen...` (F). (2) Neuer Bereich `Aktuelles Dokument` (Vorgabe). (3) Ordner ueber einen Dateidialog (Popasl, nur Ordner). Return im Suchfeld startet `Alle suchen`.
+- Geaendert: `src/main.c`, `src/avibe_menu.c`, `inc/avibe_menu.h`, `src/avibe_windows.c/.h`, `src/avibe_workspace.c`, Root-`Makefile`.
+- Nicht gebaut/getestet.
+

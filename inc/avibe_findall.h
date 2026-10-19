@@ -4,8 +4,9 @@
 /*
  * Suchen und Ersetzen ueber mehrere Dokumente und Dateien.
  *
- * Eigenes Fenster (Menue Suchen > Suchen in Dateien...) mit dem Bereich
- * "Offene Dokumente" oder "Dateien auf Platte" (Ordner, Dateimuster,
+ * Das Fenster (Menue Suchen > Suchen und Ersetzen...) ersetzt den frueheren
+ * Dialog fuer das aktuelle Dokument. Bereich: "Aktuelles Dokument", "Offene
+ * Dokumente" oder "Dateien auf Platte" (Ordner per Dateidialog, Dateimuster,
  * Unterordner). Die Treffer erscheinen im Reiter "Ausgaben"; ein Doppelklick
  * springt zum Treffer. "Alle ersetzen" fragt vorher nach und meldet die Zahl
  * der Ersetzungen. Offene Dokumente werden ueber den Editor ersetzt

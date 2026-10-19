@@ -282,11 +282,11 @@ Der Reiter enthaelt eine Befehlszeile mit Ausgabefenster (`src/avibe_shell.c`, `
 - Voraussetzung: `PIPE:` muss gemountet sein.
 - Status: nicht gebaut und nicht getestet (kein Cross-Compiler im Workspace).
 
-## Suchen in Dateien
+## Suchen und Ersetzen
 
-Menue `Suchen > Suchen in Dateien...` oeffnet ein eigenes Fenster (`src/avibe_findall.c`, `inc/avibe_findall.h`). Das einfache Suchen/Ersetzen im aktuellen Dokument bleibt unveraendert.
+Menue `Suchen > Suchen und Ersetzen...` (Shortcut F) oeffnet das Such-Fenster (`src/avibe_findall.c`, `inc/avibe_findall.h`). Der fruehere einfache Dialog (`avibe_search`) und `Weitersuchen` sind entfallen.
 
-- Bereich: `Offene Dokumente` (Stand im Editor, auch ungespeichert) oder `Dateien auf Platte` (Ordner, Dateimuster wie `#?.(c|h|md|txt)`, optional Unterordner bis Tiefe 16). Der Ordner wird mit dem Ordner des aktiven Dokuments vorbelegt.
+- Bereich: `Aktuelles Dokument`, `Offene Dokumente` (Stand im Editor, auch ungespeichert) oder `Dateien auf Platte` (Ordner ueber einen Dateidialog, Dateimuster wie `#?.(c|h|md|txt)`, optional Unterordner bis Tiefe 16). Der Ordner wird mit dem Ordner des aktiven Dokuments vorbelegt.
 - `Alle suchen`: Die Treffer erscheinen im Reiter `Ausgaben` als `Datei:Zeile: Text` (eine Zeile je Trefferzeile, hoechstens 5000). Doppelklick springt zum Treffer; Dateien auf Platte werden dabei geoeffnet. Binaerdateien und Dateien ueber 8 MB werden uebersprungen. Dateien, die schon offen sind, zaehlen mit dem Stand des Editors.
 - `Alle ersetzen`: zaehlt zuerst, zeigt die Trefferliste und fragt nach (Anzahl Treffer und Dateien). Offene Dokumente werden ueber den Editor ersetzt und lassen sich rueckgaengig machen; Dateien auf Platte werden direkt geschrieben, auf Wunsch mit `.bak`-Kopie. Danach meldet ein Dialog die Zahl der Ersetzungen.
 - Optionen: Gross-/Kleinschreibung; `Suchtext ist DOS-Muster` (nur Suchen, Zeilenweise, ohne Ersetzen).

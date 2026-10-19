@@ -20,7 +20,6 @@
 #include "avibe_findall.h"
 #include "avibe_log.h"
 #include "avibe_menu.h"
-#include "avibe_search.h"
 #include "avibe_shell.h"
 #include "avibe_ui_state.h"
 #include "avibe_setup.h"
@@ -265,7 +264,6 @@ int main(void)
     };
     Object *app = NULL;
     Object *wnd = NULL;
-    Object *searchWnd = NULL;
     Object *aboutWnd = NULL;
     Object *menustrip = NULL;
     Object *layout = NULL;
@@ -282,17 +280,7 @@ int main(void)
     Object *redoItem = NULL;
     Object *cutItem = NULL;
     Object *copyItem = NULL;
-    Object *findString = NULL;
-    Object *replaceString = NULL;
-    Object *caseSensitive = NULL;
-    Object *searchMode = NULL;
-    Object *backwards = NULL;
-    Object *wrap = NULL;
-    Object *findButton = NULL;
-    Object *replaceButton = NULL;
-    Object *closeSearchButton = NULL;
     struct AvibeWorkspace workspace = { 0 };
-    struct AvibeSearchState searchState = { 0 };
     struct AvibeShell shell = { 0 };
     struct AvibeFindAll findAll = { 0 };
     Object *findAllWnd = NULL;
@@ -390,16 +378,6 @@ int main(void)
         goto cleanup;
     }
 
-    searchWnd = AvibeCreateSearchWindow(&findString, &replaceString,
-                                        &caseSensitive, &searchMode,
-                                        &backwards, &wrap, &findButton,
-                                        &replaceButton, &closeSearchButton);
-    if (searchWnd == NULL)
-    {
-        AVIBE_LOG("FEHLER: Suchen/Ersetzen-Fenster konnte nicht erstellt werden\n");
-        goto cleanup;
-    }
-
     /* MUI-Oberflaeche erstellen. */
     app = ApplicationObject,
         MUIA_Application_Title, "Avibe Coder",
@@ -410,7 +388,6 @@ int main(void)
         MUIA_Application_UsedClasses, usedClasses,
         MUIA_Application_Menustrip, menustrip,
         SubWindow, wnd,
-        SubWindow, searchWnd,
     End;
 
     if (app == NULL || wnd == NULL)
@@ -421,8 +398,6 @@ int main(void)
 
     /* Die Dokumente werden erst nach dem Oeffnen des Fensters angelegt. */
     AvibeWorkspaceInit(&workspace, app, wnd, tabsGroup, pageGroup);
-    AvibeSearchInit(&searchState, app, wnd, NULL, findString, replaceString,
-                    caseSensitive, searchMode, backwards, wrap);
     AvibeShellAttach(&shell, app);
 
     /* "Suchen in Dateien" ist ein eigenes Fenster der Anwendung. */
@@ -470,12 +445,6 @@ int main(void)
             menustrip, MUIM_FindUData, AVIBE_MENU_PASTE);
         Object *selectAllItem = (Object *)IDoMethod(
             menustrip, MUIM_FindUData, AVIBE_MENU_SELECT_ALL);
-        Object *searchItem = (Object *)IDoMethod(
-            menustrip, MUIM_FindUData, AVIBE_MENU_SEARCH);
-        Object *searchNextItem = (Object *)IDoMethod(
-            menustrip, MUIM_FindUData, AVIBE_MENU_SEARCH_NEXT);
-        Object *replaceItem = (Object *)IDoMethod(
-            menustrip, MUIM_FindUData, AVIBE_MENU_REPLACE);
         Object *findAllItem = (Object *)IDoMethod(
             menustrip, MUIM_FindUData, AVIBE_MENU_FINDALL);
         lineNumbersMenuItem = (Object *)IDoMethod(
@@ -502,8 +471,7 @@ int main(void)
             quitItem == NULL || undoItem == NULL ||
             redoItem == NULL || cutItem == NULL || copyItem == NULL ||
             pasteItem == NULL || selectAllItem == NULL ||
-            searchItem == NULL || searchNextItem == NULL ||
-            replaceItem == NULL || findAllItem == NULL ||
+            findAllItem == NULL ||
             lineNumbersMenuItem == NULL ||
             whitespaceMenuItem == NULL ||
             foldAllItem == NULL || unfoldAllItem == NULL ||
@@ -554,33 +522,12 @@ int main(void)
         IDoMethod(previousDocItem, MUIM_Notify, MUIA_Menuitem_Trigger,
                   MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
                   AVIBE_MENU_PREVIOUS_DOCUMENT);
-        IDoMethod(searchItem, MUIM_Notify, MUIA_Menuitem_Trigger,
-                  MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
-                  AVIBE_MENU_SEARCH);
-        IDoMethod(searchNextItem, MUIM_Notify, MUIA_Menuitem_Trigger,
-                  MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
-                  AVIBE_MENU_SEARCH_NEXT);
-        IDoMethod(replaceItem, MUIM_Notify, MUIA_Menuitem_Trigger,
-                  MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
-                  AVIBE_MENU_REPLACE);
         IDoMethod(findAllItem, MUIM_Notify, MUIA_Menuitem_Trigger,
                   MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
                   AVIBE_MENU_FINDALL);
         IDoMethod(aboutItem, MUIM_Notify, MUIA_Menuitem_Trigger,
                   MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
                   AVIBE_MENU_ABOUT);
-        IDoMethod(findButton, MUIM_Notify, MUIA_Pressed, FALSE,
-                  app, 2, MUIM_Application_ReturnID,
-                  AVIBE_MENU_SEARCH_ACTION);
-        IDoMethod(replaceButton, MUIM_Notify, MUIA_Pressed, FALSE,
-                  app, 2, MUIM_Application_ReturnID,
-                  AVIBE_MENU_REPLACE_ACTION);
-        IDoMethod(closeSearchButton, MUIM_Notify, MUIA_Pressed, FALSE,
-                  app, 2, MUIM_Application_ReturnID,
-                  AVIBE_MENU_CLOSE_SEARCH);
-        IDoMethod(searchWnd, MUIM_Notify, MUIA_Window_CloseRequest, TRUE,
-                  app, 2, MUIM_Application_ReturnID,
-                  AVIBE_MENU_CLOSE_SEARCH);
         IDoMethod(lineNumbersMenuItem, MUIM_Notify,
                   MUIA_Menuitem_Checked, MUIV_EveryTime,
                   app, 2, MUIM_Application_ReturnID,
@@ -619,7 +566,6 @@ int main(void)
         goto cleanup;
     }
     editor = AvibeWorkspaceActiveEditor(&workspace);
-    searchState.editor = editor;
     AvibeWorkspaceRefresh(&workspace);
 
 #ifdef AVIBE_DEV
@@ -760,36 +706,8 @@ int main(void)
                                      "installiert.");
                 break;
 
-            case AVIBE_MENU_SEARCH:
-            case AVIBE_MENU_REPLACE:
-                set(searchWnd, MUIA_Window_ActiveObject, findString);
-                set(searchWnd, MUIA_Window_Open, TRUE);
-                break;
-
             case AVIBE_MENU_FINDALL:
                 AvibeFindAllShow(&findAll, &workspace);
-                break;
-
-            case AVIBE_MENU_SEARCH_NEXT:
-                AvibeSearchNext(&searchState);
-                AvibeDrainAfterDialog(app, AVIBE_MENU_SEARCH_NEXT, &sigs,
-                                      &pendingReturnID, &hasPendingReturnID);
-                break;
-
-            case AVIBE_MENU_SEARCH_ACTION:
-                AvibeSearchAction(&searchState);
-                break;
-
-            case AVIBE_MENU_REPLACE_ACTION:
-                AvibeSearchReplace(&searchState);
-                break;
-
-            case AVIBE_MENU_CLOSE_SEARCH:
-                set(searchWnd, MUIA_Window_Open, FALSE);
-                break;
-
-            case AVIBE_MENU_EDITOR_CHANGED:
-                AvibeSearchReset(&searchState);
                 break;
 
             case AVIBE_MENU_TOGGLE_LINE_NUMBERS:
@@ -859,11 +777,6 @@ int main(void)
          * Editor und Suchstatus nachfuehren, Reiter und Titel abgleichen.
          */
         editor = AvibeWorkspaceActiveEditor(&workspace);
-        if (editor != searchState.editor)
-        {
-            searchState.editor = editor;
-            AvibeSearchReset(&searchState);
-        }
         if (running)
             AvibeWorkspaceRefresh(&workspace);
 
@@ -904,8 +817,6 @@ cleanup:
     }
     else
     {
-        if (searchWnd != NULL)
-            MUI_DisposeObject(searchWnd);
         if (wnd != NULL)
             MUI_DisposeObject(wnd);
         else if (layout != NULL)

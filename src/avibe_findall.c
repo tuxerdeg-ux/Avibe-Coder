@@ -9,6 +9,7 @@
 #include <dos/dostags.h>
 #include <intuition/intuition.h>
 #include <libraries/mui.h>
+#include <libraries/asl.h>
 #include <mui/TextEditor_mcc.h>
 #include <mui/NList_mcc.h>
 #include <mui/NListview_mcc.h>
@@ -526,6 +527,7 @@ Object *AvibeFindAllCreateWindow(struct AvibeFindAll *fa)
 {
     static STRPTR scopes[] =
     {
+        "Aktuelles Dokument",
         "Offene Dokumente",
         "Dateien auf Platte",
         NULL
@@ -545,7 +547,7 @@ Object *AvibeFindAllCreateWindow(struct AvibeFindAll *fa)
     Object *window;
 
     window = WindowObject,
-        MUIA_Window_Title, "Suchen in Dateien",
+        MUIA_Window_Title, "Suchen und Ersetzen",
         MUIA_Window_Width, 520,
         WindowContents, VGroup,
             Child, ColGroup(2),
@@ -568,10 +570,16 @@ Object *AvibeFindAllCreateWindow(struct AvibeFindAll *fa)
                     MUIA_CycleChain, TRUE,
                 End,
                 Child, Label("Ordner:"),
-                Child, folderString = StringObject,
-                    StringFrame,
-                    MUIA_String_MaxLen, AVIBE_FINDALL_PATHLEN,
-                    MUIA_CycleChain, TRUE,
+                Child, PopaslObject,
+                    MUIA_Popasl_Type, ASL_FileRequest,
+                    ASLFR_DrawersOnly, TRUE,
+                    ASLFR_TitleText, "Ordner waehlen",
+                    MUIA_Popstring_String, folderString = StringObject,
+                        StringFrame,
+                        MUIA_String_MaxLen, AVIBE_FINDALL_PATHLEN,
+                        MUIA_CycleChain, TRUE,
+                    End,
+                    MUIA_Popstring_Button, PopButton(MUII_PopDrawer),
                 End,
                 Child, Label("Dateimuster:"),
                 Child, patternString = StringObject,
@@ -627,6 +635,10 @@ Object *AvibeFindAllCreateWindow(struct AvibeFindAll *fa)
     fa->dosCheck = dosCheck;
     fa->backupCheck = backupCheck;
 
+    /* Return im Suchfeld startet die Suche. */
+    DoMethod(findString, MUIM_Notify, MUIA_String_Acknowledge, MUIV_EveryTime,
+             MUIV_Notify_Application, 2, MUIM_Application_ReturnID,
+             AVIBE_ID_FINDALL_SEARCH);
     DoMethod(searchButton, MUIM_Notify, MUIA_Pressed, FALSE, MUIV_Notify_Application,
              2, MUIM_Application_ReturnID, AVIBE_ID_FINDALL_SEARCH);
     DoMethod(replaceButton, MUIM_Notify, MUIA_Pressed, FALSE,
@@ -766,7 +778,7 @@ static BOOL AvibeFindAllPrepare(struct AvibeFindAll *fa, struct AvibeFindRun *ru
     GetAttr(MUIA_Radio_Active, fa->scopeRadio, scope);
 
     folder[0] = '\0';
-    if (*scope == 1)
+    if (*scope == 2)
     {
         AvibeFindAllString(fa->folderString, folder, folderSize);
         if (folder[0] == '\0')
@@ -794,6 +806,13 @@ static void AvibeFindAllRun(struct AvibeFindRun *run, ULONG scope,
                             CONST_STRPTR folder, BOOL subdirs)
 {
     if (scope == 0)
+    {
+        struct AvibeDocument *doc = AvibeWorkspaceActiveDocument(run->ws);
+
+        if (doc != NULL)
+            AvibeProcessOpenDocument(run, doc);
+    }
+    else if (scope == 1)
     {
         ULONG i;
 
@@ -871,8 +890,8 @@ static void AvibeFindAllReplace(struct AvibeFindAll *fa,
                     "_Ersetzen|*_Abbrechen",
                     "%lu Treffer in %lu %s durch \"%s\" ersetzen?%s",
                     (unsigned long)run->matches, (unsigned long)run->files,
-                    scope == 0 ? "Dokumenten" : "Dateien", run->replacement,
-                    scope == 1 && run->backup
+                    scope != 2 ? "Dokumenten" : "Dateien", run->replacement,
+                    scope == 2 && run->backup
                         ? "\nVon Dateien auf Platte wird eine .bak-Kopie angelegt."
                         : "\nDie Aenderungen lassen sich in den Dokumenten "
                           "rueckgaengig machen.") != 1)
