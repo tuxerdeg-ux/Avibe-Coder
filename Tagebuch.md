@@ -506,3 +506,4 @@ folding-stufe3
 
 - Editor: `MUIA_AvibeEditor_SyntaxHook`, `MUIA_AvibeEditor_SyntaxColors` und `MUIM_AvibeEditor_Colorize` (neue Datei `Syntax.c`): Farben als reine Anzeigeschicht, ohne Undo und ohne "geaendert". MCC baut (Rueckmeldung des Nutzers), Farben noch nicht getestet.
 - Bibliothek: `library/Makefile`, `avibe_files/` aufgeloest nach `library/src/`, echtes `Obtain`/`Release`, drei neue Highlight-Funktionen, Testprogramm `library/test/avibe_library_test.c`. Nicht gebaut/getestet (die Testversion vom 12.10. lag nur als Binaerdateien in `library/build-version-api/`).
+- Bibliothek: `init.c` definierte eine eigene `struct Library` (Konflikt mit der des SDK, Build-Fehler beim ersten Versuch); umbenannt in `struct AvibeLibBase`, `DeleteLibrary(&libBase->libNode)`. Nicht erneut gebaut.
