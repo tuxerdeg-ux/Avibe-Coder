@@ -70,6 +70,11 @@ void AvibeWorkspaceCycle(struct AvibeWorkspace *ws, LONG direction);
    Programm wirklich beendet werden soll. */
 BOOL AvibeWorkspaceConfirmQuit(struct AvibeWorkspace *ws);
 
+/* Dokument aus einer Absturzsicherung anlegen: Text, optional der Pfad der
+   urspruenglichen Datei; es gilt als geaendert (NULL-Pfad: unbenannt). */
+BOOL AvibeWorkspaceAddRecovered(struct AvibeWorkspace *ws, CONST_STRPTR path,
+                                CONST_STRPTR text);
+
 void AvibeWorkspaceSaveSession(struct AvibeWorkspace *ws);
 void AvibeWorkspaceRestoreSession(struct AvibeWorkspace *ws);
 

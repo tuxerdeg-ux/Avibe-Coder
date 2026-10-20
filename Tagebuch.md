@@ -495,3 +495,5 @@ folding-stufe3
 - Nicht gebaut/getestet (kein Amiga-Compiler hier). `LIESMICH.txt` ergaenzt.
 
 - Shell mit eigenen Einstellungen: neue Seite "Shell" im Einstellungsfenster (Reihenfolge Allgemein, Editor, Shell, Development). `struct AvibePrefsControls` je Seite, `AvibePrefsBuildPage()`, `AvibePrefsShellSettings()`; Datei mit Praefix `shell_`; `AvibePrefsLoad/Save` nehmen jetzt Editor- und Shell-Werte; `AvibeApplyPrefs()` setzt die Shell-Werte an der Shell-Ausgabe. Nicht gebaut/getestet.
+
+- Seite "Allgemein" im Einstellungsfenster: Sitzung merken, Fenster merken, Seite unten, Anzeige beim Start, Zeilenende neuer Dokumente, Sicherungskopie `.bak`, Leerzeichen am Zeilenende entfernen / Datei mit Zeilenumbruch abschliessen, Startordner der Dateidialoge, Beenden ohne Nachfrage, automatisches Sichern mit Wiederherstellung (`avibe_autosave.c/.h`, Takt ueber `timer.device`). Neue Dateifunktionen `AvibeFileExists/Backup/RestoreBackup/MakeDir/Delete`. Sprachauswahl (Deutsch/Englisch) bewusst ausgelassen. Nicht gebaut/getestet.

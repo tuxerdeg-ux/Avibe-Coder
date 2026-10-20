@@ -56,8 +56,22 @@ Funktionen
   und Shell sind voneinander unabhaengig. "Anwenden" gilt sofort (das Hauptfenster
   wird dabei kurz neu aufgebaut), "Speichern" schreibt zusaetzlich nach
   ENVARC:AvibeCoder.prefs, "Zuruecksetzen" stellt die Standardwerte der
-  gerade sichtbaren Seite in der Maske ein (danach "Anwenden"). Die Seiten "Allgemein" und "Development"
-  sind noch leer.
+  gerade sichtbaren Seite in der Maske ein (danach "Anwenden"). Die Seite "Development" ist noch leer.
+  Die Seite "Allgemein":
+  * Start: offene Dokumente merken und wieder oeffnen, Fensterposition und
+    -groesse merken, Seite unten beim Start, Zeilennummern / sichtbare
+    Leerzeichen / Code-Folding beim Start.
+  * Dateien: Zeilenende neuer Dokumente (LF oder CRLF), Sicherungskopie
+    "<datei>.bak" beim Speichern, Leerzeichen am Zeilenende entfernen und die
+    Datei mit einem Zeilenumbruch abschliessen (nur in der gespeicherten
+    Datei, nicht im Editor), Startordner der Dateidialoge (zuletzt benutzter
+    oder fester Ordner).
+  * Beenden und Sichern: beim Beenden alle Dokumente mit Dateinamen ohne
+    Nachfrage speichern; automatisch alle N Minuten sichern (0 = aus). Die
+    Sicherungen liegen in ENVARC:AvibeCoder.recover/ und aendern nie die
+    eigentlichen Dateien; nach einem Absturz fragt Avibe Coder beim Start,
+    ob sie wiederhergestellt werden sollen. Beim normalen Beenden werden sie
+    geloescht.
 
 
 Bekannte Grenzen (noch nicht fertig)

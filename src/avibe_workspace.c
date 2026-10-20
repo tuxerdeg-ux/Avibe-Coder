@@ -674,6 +674,29 @@ void AvibeWorkspaceSetWhitespace(struct AvibeWorkspace *ws, BOOL show)
  * Zeile der Pfad eines offenen Dokuments. Dokumente ohne Datei werden nicht
  * gemerkt.
  */
+BOOL AvibeWorkspaceAddRecovered(struct AvibeWorkspace *ws, CONST_STRPTR path,
+                                CONST_STRPTR text)
+{
+    struct AvibeDocument *doc;
+
+    /* Ein unberuehrtes, unbenanntes Dokument wird wiederverwendet. */
+    doc = AvibeWorkspaceActiveDocument(ws);
+    if (doc == NULL || !AvibeWorkspaceIsPristine(doc))
+        doc = AvibeWorkspaceCreate(ws);
+    if (doc == NULL)
+        return FALSE;
+
+    if (!AvibeEditorSetText(doc->editor, text))
+        return FALSE;
+    AvibeDocumentDetectEol(doc, text, (ULONG)strlen(text));
+    if (path != NULL && !AvibeDocumentSetPath(doc, path))
+        return FALSE;
+
+    /* Der Text weicht von der Datei ab: als geaendert kennzeichnen. */
+    set(doc->editor, MUIA_TextEditor_HasChanged, TRUE);
+    return TRUE;
+}
+
 void AvibeWorkspaceSaveSession(struct AvibeWorkspace *ws)
 {
     ULONG size = 16;

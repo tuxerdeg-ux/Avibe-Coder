@@ -401,3 +401,22 @@ Seite `Editor`: Tabbreite (2-12), Schriftart (Festbreitenschrift ueber den ASL-S
 ### Shell mit eigenen Einstellungen
 
 Die Seitenliste hat jetzt die Eintraege `Allgemein`, `Editor`, `Shell`, `Development`. Die Seite `Shell` enthaelt dieselben Felder wie `Editor` (ohne Tabbreite); ihre Werte gelten nur fuer die Shell-Ausgabe (`AvibePrefsShellSettings()`, in `avibe_shell.c` verwendet), die des Editors nur fuer die Dokumente (`AvibePrefsEditorSettings()`). In `ENVARC:AvibeCoder.prefs` stehen die Shell-Werte mit dem Praefix `shell_` (`shell_fontname=...`). Die Seiten werden von `AvibePrefsBuildPage()` aufgebaut; `Zuruecksetzen` wirkt nur auf die gerade sichtbare Seite; die Schriftdialoge haben die ReturnIDs 324 (Editor) und 325 (Shell). Nicht gebaut/getestet.
+
+## Einstellungen: Seite "Allgemein"
+
+Die Seite `Allgemein` (`struct AvibeGeneralPrefs`, `AvibePrefsGeneral()` in `src/avibe_prefs.c`) ersetzt den Platzhalter. Alle Werte stehen in `ENVARC:AvibeCoder.prefs` (Schluessel ohne Praefix, z. B. `restoresession=1`); `Anwenden` setzt sie in der laufenden Sitzung, `Speichern` schreibt die Datei.
+
+| Einstellung | Wirkung | Stelle im Code |
+| --- | --- | --- |
+| Sitzung merken | Dokumente beim Beenden merken / beim Start oeffnen | `main.c` (`restoreSession`) |
+| Fenster merken | Position und Groesse; beim Beenden in die Datei (`AvibePrefsSaveState`) | `main.c`, `avibe_prefs.c` |
+| Seite unten | Standardreiter (Info, Ausgaben, Debugging Infos, Terminal) | `main.c` (`findAll.bottomPages`) |
+| Zeilennummern, Leerzeichen, Folding beim Start | Anfangszustand der Editoren und der Menuehaken | `workspace.c`, `avibe_editor.c`, `main.c` |
+| Zeilenende neuer Dokumente | LF oder CRLF (`doc->eol`); geoeffnete Dateien behalten ihr erkanntes Zeilenende | `workspace.c` |
+| Sicherungskopie | `<datei>.bak` beim Speichern (`AvibeFileBackup`); scheitert das Schreiben, wird die alte Datei zurueckbenannt | `avibe_document.c`, `avibe_file.c` |
+| Aufraeumen | Leerzeichen/Tabs am Zeilenende entfernen, Datei mit `\n` abschliessen (nur im gespeicherten Text) | `avibe_document.c` (`AvibeDocumentNormalizeText`) |
+| Startordner der Dateidialoge | zuletzt benutzter oder fester Ordner (`AvibePrefsInitialPath`, `AvibePrefsRememberPath`, `lastdir=`) | `workspace.c`, `avibe_document.c` |
+| Beenden ohne Nachfrage | Dokumente mit Dateinamen werden gespeichert; unbenannte fragen weiter | `workspace.c` (`AvibeWorkspaceConfirmQuit`) |
+| Automatisch sichern | alle N Minuten (0 = aus) in `ENVARC:AvibeCoder.recover/` (`docN.txt`, `index.txt`) | `avibe_autosave.c` |
+
+Automatisches Sichern: `timer.device` liefert den Takt (`AvibeAutosaveInit`, Signalmaske in der `Wait()`-Schleife von `main.c`), `AvibeAutosavePoll()` schreibt die geaenderten Dokumente. Die Originaldateien werden nie angefasst. Beim normalen Beenden loescht `AvibeAutosaveClear()` die Sicherungen; findet `AvibeAutosaveRecover()` beim Start welche, fragt es und oeffnet sie als geaenderte Dokumente (`AvibeWorkspaceAddRecovered`, Zeilenende dabei LF). Nicht gebaut/getestet. Unsicher: `AllocSysObjectTags(ASOT_IOREQUEST ...)` fuer timer.device, `MUIA_Window_LeftEdge/TopEdge/Width/Height` beim Start, `CreateDir` auf `ENVARC:`.

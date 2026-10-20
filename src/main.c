@@ -20,6 +20,7 @@
 #include "avibe_editor.h"
 #include "avibe_findall.h"
 #include "avibe_prefs.h"
+#include "avibe_autosave.h"
 #include "avibe_log.h"
 #include "avibe_menu.h"
 #include "avibe_shell.h"
@@ -323,6 +324,7 @@ int main(void)
     Object *findAllWnd = NULL;
     struct AvibePrefsWindow prefsWin = { 0 };
     Object *prefsWnd = NULL;
+    struct AvibeAutosave autosave = { 0 };
     ULONG sigs = 0;
     LONG pendingReturnID = 0;
     BOOL hasPendingReturnID = FALSE;
@@ -386,6 +388,14 @@ int main(void)
 
     /* Einstellungen laden, bevor der erste Editor entsteht. */
     AvibePrefsInit(&prefsWin);
+
+    /* Takt fuer das automatische Sichern; ohne timer.device laeuft das
+       Programm ohne diese Funktion weiter. */
+    if (AvibeAutosaveInit(&autosave))
+        AvibeAutosaveSetInterval(&autosave,
+                                 AvibePrefsGeneral()->autosaveMinutes);
+    else
+        AVIBE_LOG("HINWEIS: automatisches Sichern nicht verfuegbar\n");
 
     /* Menueleiste als eigenstaendige Komponente erstellen. */
     menustrip = AvibeCreateMenuStrip();
@@ -643,6 +653,9 @@ int main(void)
      * werden zur Laufzeit in die offene Oberflaeche eingefuegt. Zuletzt
      * offene Dateien wiederherstellen, sonst ein leeres Dokument anlegen.
      */
+    /* Zuerst Sicherungen eines abgestuerzten Laufs anbieten: sie haben
+       Vorrang vor den Dateien der gemerkten Sitzung. */
+    (void)AvibeAutosaveRecover(&workspace);
     if (AvibePrefsGeneral()->restoreSession)
         AvibeWorkspaceRestoreSession(&workspace);
     if (AvibeWorkspaceActiveDocument(&workspace) == NULL &&
@@ -854,7 +867,11 @@ int main(void)
                     AvibePrefsHandle(&prefsWin, returnID);
 
                 if (prefsResult == AVIBE_PREFS_APPLY)
+                {
                     AvibeApplyPrefs(&workspace, &shell, wnd);
+                    AvibeAutosaveSetInterval(
+                        &autosave, AvibePrefsGeneral()->autosaveMinutes);
+                }
                 if (prefsResult != AVIBE_PREFS_NOT_MINE)
                 {
                     /* Die Schriftdialoge blockieren: Warteschlange abgleichen. */
@@ -901,9 +918,13 @@ int main(void)
         /* Ausgabe laufender Shell-Befehle uebernehmen. */
         AvibeShellPoll(&shell);
 
+        /* Automatisches Sichern, wenn der Takt abgelaufen ist. */
+        AvibeAutosavePoll(&autosave, &workspace);
+
         if (sigs != 0 && !hasPendingReturnID)
         {
-            sigs = Wait(sigs | SIGBREAKF_CTRL_C | AvibeShellSignalMask(&shell));
+            sigs = Wait(sigs | SIGBREAKF_CTRL_C | AvibeShellSignalMask(&shell) |
+                        AvibeAutosaveSignalMask(&autosave));
 
             if (sigs & SIGBREAKF_CTRL_C)
             {
@@ -922,6 +943,8 @@ cleanup:
             if (AvibePrefsGeneral()->restoreSession)
                 AvibeWorkspaceSaveSession(&workspace);
             AvibePrefsSaveState(&prefsWin, wnd);
+            /* Normales Beenden: keine Absturzsicherung mehr noetig. */
+            AvibeAutosaveClear();
         }
         MUI_DisposeObject(app);
         AvibeWorkspaceFree(&workspace);
@@ -940,6 +963,7 @@ cleanup:
     /* Nach dem Freigeben der MUI-Objekte: Befehl beenden, Klasse loeschen. */
     AvibeShellFree(&shell);
     AvibeFindAllFree(&findAll);
+    AvibeAutosaveFree(&autosave);
 
     if (!AvibeEditorShutdown())
     {
