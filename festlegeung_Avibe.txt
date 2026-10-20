@@ -1,0 +1,28 @@
+Festlegung für Avibe-Coder:
+1: wir arbeiten mit einem Makefile
+ - unterschied zwischen deiner developer-Version und einer Prod. Version
+ - make dev macht eine TEstversion mit log datei. Logdatei ist im gleichen order wie die testversion,logfile muss im namen einen zeitstempel haben,name der testversion = Avibe_Coder_zeitstembel
+ - make prod macht eine Produktions Version ohne logfile diese wird im ornder /mnt/samba/Amiga/Avibe_Coder/bulid gespeichert
+ - die builds sollen alle in einem build.log mit gelogt werden, das log kann immer neu geschrieben werden mit dem letzten Stand
+
+2: alle Funktionen die wir selber schreiben, werden in deiner avibe.library erstellt
+
+3: alle includes, die wir selber schreiben werden im Ornder /mnt/samba/Amiga/Avibe_Coder/inc abgelegt
+  avibe_menu.h > Menues/untermenüs
+  avibe_version.h > Versions einträge
+  avibe_setup.h >Gadget-IDs, Library-Handles, openLibraries/closeLibraries,Globale Strukturen
+  avibe_file.h > Datei-Operationen mit AmigaDOS-Funktionen
+  avibe_req.h > Requester-Hilfsfunktionen
+  avibe_utils.h Hilfsfunktionen
+  avibe_thelp.h > Dokument-Verwaltung f?r Multi-Document-Support
+  avibe_prefs.h > Editor Preferences Window
+  avibe_highlight.h > Syntax-Highlighting fuer C,AmigaShell,AREXX,... kommt alles in die avibe.library
+  avibe_plugins.h > alles für die plugins > kommt alles in die avibe.library
+  avibe_projektmanager.h > Projektmanager,Projektassistent, Verzeichnisstruktur, C-Dateien, Header-Dateien und automatisch erzeugte Makefiles.
+  avibe_toolchain.h > Lokale SDK-Erkennung, Compiler-Versionen, Build-Konfiguration, Build-Ausgaben und anklickbare Fehlermeldungen
+  avibe_windows.h alles was die einstellungen für das Window betrifft, auch Screens
+
+
+4: C code wird abgelegt in : /mnt/samba/Amiga/Avibe_Coder/src
+5: sollte etwas perfekt laufen wird es gleich in die readme.md eingetragen
+6: alle ausgeben die du machst sollen als <>bash erfolgen nicht als Text
