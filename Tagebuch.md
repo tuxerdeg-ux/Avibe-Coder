@@ -497,3 +497,9 @@ folding-stufe3
 - Shell mit eigenen Einstellungen: neue Seite "Shell" im Einstellungsfenster (Reihenfolge Allgemein, Editor, Shell, Development). `struct AvibePrefsControls` je Seite, `AvibePrefsBuildPage()`, `AvibePrefsShellSettings()`; Datei mit Praefix `shell_`; `AvibePrefsLoad/Save` nehmen jetzt Editor- und Shell-Werte; `AvibeApplyPrefs()` setzt die Shell-Werte an der Shell-Ausgabe. Nicht gebaut/getestet.
 
 - Seite "Allgemein" im Einstellungsfenster: Sitzung merken, Fenster merken, Seite unten, Anzeige beim Start, Zeilenende neuer Dokumente, Sicherungskopie `.bak`, Leerzeichen am Zeilenende entfernen / Datei mit Zeilenumbruch abschliessen, Startordner der Dateidialoge, Beenden ohne Nachfrage, automatisches Sichern mit Wiederherstellung (`avibe_autosave.c/.h`, Takt ueber `timer.device`). Neue Dateifunktionen `AvibeFileExists/Backup/RestoreBackup/MakeDir/Delete`. Sprachauswahl (Deutsch/Englisch) bewusst ausgelassen. Nicht gebaut/getestet.
+
+## 2026-10-20 – Syntax-Highlighting: Tokenizer
+
+- Branch `syntax-highlighting`. Der Tokenizer (`library/src/avibe_highlight.c`, 1631 Zeilen, C/Shell/ARexx/Make/Assembler/Lua) wurde auf dem Linux-Rechner uebersetzt (`-Wall -Wextra` ohne Warnung), an Beispieldateien geprueft und mit einem Zufallstest (200000 Zeilen je Sprache, ASan/UBSan) auf Abstuerze und ungueltige Bereiche untersucht: ohne Befund.
+- Tests unter `tests/` (wie der Regex-Test); `tests/stub/exec/types.h` um `CONST_STRPTR`, `STRPTR`, `UWORD`, `NULL` erweitert.
+- Entscheidungen: Farben sofort einstellbar (eigene Seite "Syntax"), die App setzt die Farben selbst. Offen: Aufbau der Bibliothek (die getesteten Dateien aus `version-api-test/` liegen nicht im Repository).

@@ -420,3 +420,12 @@ Die Seite `Allgemein` (`struct AvibeGeneralPrefs`, `AvibePrefsGeneral()` in `src
 | Automatisch sichern | alle N Minuten (0 = aus) in `ENVARC:AvibeCoder.recover/` (`docN.txt`, `index.txt`) | `avibe_autosave.c` |
 
 Automatisches Sichern: `timer.device` liefert den Takt (`AvibeAutosaveInit`, Signalmaske in der `Wait()`-Schleife von `main.c`), `AvibeAutosavePoll()` schreibt die geaenderten Dokumente. Die Originaldateien werden nie angefasst. Beim normalen Beenden loescht `AvibeAutosaveClear()` die Sicherungen; findet `AvibeAutosaveRecover()` beim Start welche, fragt es und oeffnet sie als geaenderte Dokumente (`AvibeWorkspaceAddRecovered`, Zeilenende dabei LF). Nicht gebaut/getestet. Unsicher: `AllocSysObjectTags(ASOT_IOREQUEST ...)` fuer timer.device, `MUIA_Window_LeftEdge/TopEdge/Width/Height` beim Start, `CreateDir` auf `ENVARC:`.
+
+## Syntax-Highlighting (Branch `syntax-highlighting`)
+
+Stand: der Tokenizer ist fertig und auf dem Entwicklungsrechner getestet; die Bibliothek, die Editor-Anbindung und die Einstellungsseite fehlen noch.
+
+- `library/src/avibe_highlight.c`, `library/include/avibe_highlight.h`: zeilenweiser Tokenizer, reines C ohne Amiga-SDK. Sprachen: C/C++, AmigaShell, ARexx, Makefile, Assembler (68k/PowerPC), Lua; Sprache nach Dateiname (`AvibeHighlightLanguageFromName`). Block-Kommentare, lange Strings und Fortsetzungszeilen laufen ueber einen Zustand von Zeile zu Zeile; aendert sich der Endzustand einer Zeile nicht, bleiben die folgenden Zeilen unveraendert (schnelles Nachfaerben).
+- Tokenarten: Schluesselwort, Typ/Register, Zahl, String, Kommentar, Praeprozessor, Funktion, Variable, Marke, Konstante (`AVIBE_TOK_*`).
+- Tests auf dem Entwicklungsrechner: `tests/highlight_test.c` (Tokenliste oder ANSI-Farben einer Datei) und `tests/highlight_fuzz.c` (Zufallsdaten unter ASan/UBSan, alle Sprachen). Aufrufe stehen in den Kopfzeilen der Dateien.
+- Geplant: Funktionen in `avibe.library` (IDL, Interface), Faerbung im Editor (die App setzt die Farben, ohne dass sie ins Undo oder in die gespeicherte Datei gelangen), Seite "Syntax" im Einstellungsfenster mit einem Farbwaehler je Tokenart.
