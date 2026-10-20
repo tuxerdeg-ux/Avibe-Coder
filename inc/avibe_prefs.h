@@ -4,9 +4,11 @@
 /*
  * Einstellungen von Avibe Coder und das Einstellungsfenster.
  *
- * Stufe 1 (Seite "Editor"): Tabbreite, Schriftart und -groesse, Text-,
- * Hintergrund- und Auswahlfarbe, Cursorbreite und Cursor-Blinken. Die Seiten
- * "Allgemein" und "Development" sind noch leer.
+ * Stufe 1 (Seiten "Editor" und "Shell"): Tabbreite (nur Editor), Schriftart
+ * und -groesse, Text-, Hintergrund- und Auswahlfarbe, Cursorbreite und
+ * Cursor-Blinken. Die Shell hat eigene Werte und ist von den Einstellungen
+ * des Editors unabhaengig. Die Seiten "Allgemein" und "Development" sind noch
+ * leer.
  *
  * Die Werte liegen in ENVARC:AvibeCoder.prefs (Textdatei, Zeilen
  * "schluessel=wert"). Sie werden dem Editor (AvibeEditor.mcc) ueber das
@@ -26,7 +28,8 @@
 #define AVIBE_ID_PREFS_SAVE   321
 #define AVIBE_ID_PREFS_RESET  322
 #define AVIBE_ID_PREFS_CLOSE  323
-#define AVIBE_ID_PREFS_FONT   324
+#define AVIBE_ID_PREFS_FONT   324   /* Schriftdialog der Seite "Editor" */
+#define AVIBE_ID_PREFS_SHELLFONT 325 /* Schriftdialog der Seite "Shell" */
 
 #define AVIBE_PREFS_FONTLEN   48
 #define AVIBE_PREFS_PENLEN    32
@@ -43,12 +46,9 @@ struct AvibePrefs
     ULONG cursorBlink;                      /* 0 = aus */
 };
 
-struct AvibePrefsWindow
+/* Bedienelemente einer Seite (tabSlider ist bei der Shell NULL). */
+struct AvibePrefsControls
 {
-    Object *app;
-    Object *window;
-    Object *pageList;
-    Object *pages;
     Object *tabSlider;
     Object *fontString;
     Object *fontSizeSlider;
@@ -57,7 +57,18 @@ struct AvibePrefsWindow
     Object *markedPen;
     Object *cursorSlider;
     Object *blinkCheck;
-    struct AvibePrefs prefs;                /* zuletzt angewendete Werte */
+};
+
+struct AvibePrefsWindow
+{
+    Object *app;
+    Object *window;
+    Object *pageList;
+    Object *pages;
+    struct AvibePrefsControls editorControls;
+    struct AvibePrefsControls shellControls;
+    struct AvibePrefs prefs;                /* Editor, zuletzt angewendet */
+    struct AvibePrefs shellPrefs;           /* Shell, zuletzt angewendet */
 };
 
 /* Ergebnis von AvibePrefsHandle(). */
@@ -72,18 +83,20 @@ void AvibePrefsDefaults(struct AvibePrefs *prefs);
 
 /* Liest die Datei; FALSE, wenn sie fehlt oder nichts Brauchbares enthaelt
    (prefs enthaelt dann die Standardwerte). Ungueltige Werte werden begrenzt. */
-BOOL AvibePrefsLoad(struct AvibePrefs *prefs);
-BOOL AvibePrefsSave(const struct AvibePrefs *prefs);
+BOOL AvibePrefsLoad(struct AvibePrefs *prefs, struct AvibePrefs *shellPrefs);
+BOOL AvibePrefsSave(const struct AvibePrefs *prefs,
+                    const struct AvibePrefs *shellPrefs);
 
 /* Wandelt die Einstellungen in die Struktur des Editors um. */
 void AvibePrefsToEditor(const struct AvibePrefs *prefs,
                         struct AvibeEditorSettings *settings);
 
 /*
- * Einstellungen, die neue Editoren erhalten (MUIA_AvibeEditor_Settings).
- * Gueltig ab AvibePrefsInit().
+ * Einstellungen, die neue Editoren bzw. die Shell-Ausgabe erhalten
+ * (MUIA_AvibeEditor_Settings). Gueltig ab AvibePrefsInit().
  */
 const struct AvibeEditorSettings *AvibePrefsEditorSettings(void);
+const struct AvibeEditorSettings *AvibePrefsShellSettings(void);
 
 /* Datei laden (oder Standardwerte) und fuer neue Editoren bereithalten. */
 void AvibePrefsInit(struct AvibePrefsWindow *pw);

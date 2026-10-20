@@ -484,7 +484,7 @@ Object *AvibeShellCreateLayout(struct AvibeShell *shell)
         MUIA_AvibeEditor_Folding, FALSE,
         MUIA_AvibeEditor_LineNumbers, FALSE,
         MUIA_AvibeEditor_ShowWhitespace, FALSE,
-        MUIA_AvibeEditor_Settings, (ULONG)AvibePrefsEditorSettings(),
+        MUIA_AvibeEditor_Settings, (ULONG)AvibePrefsShellSettings(),
         MUIA_TextEditor_FixedFont, TRUE,
         MUIA_TextEditor_ImportHook, MUIV_TextEditor_ImportHook_Plain,
         MUIA_TextEditor_WrapMode, MUIV_TextEditor_WrapMode_NoWrap,

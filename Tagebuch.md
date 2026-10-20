@@ -493,3 +493,5 @@ folding-stufe3
 - MCC: neues Attribut `MUIA_AvibeEditor_Settings` (`TextEditor_Dummy + 0x65`) und `ConfigItem()` in `InitConfig.c`: die Werte der Anwendung gehen den MUI-Einstellungen vor (Tabbreite, Cursorbreite, Blinken, Schrift, Text-/Hintergrund-/Auswahlfarbe).
 - App: `AvibeEditorCreate` und die Shell-Ausgabe uebergeben die Einstellungen; `AvibeApplyPrefs()` in `main.c` setzt sie an allen Editoren und baut das Hauptfenster durch Schliessen/Oeffnen neu auf; Menuepunkt "Einstellungen..." (`AVIBE_MENU_PREFS` 37), ReturnIDs 320-324.
 - Nicht gebaut/getestet (kein Amiga-Compiler hier). `LIESMICH.txt` ergaenzt.
+
+- Shell mit eigenen Einstellungen: neue Seite "Shell" im Einstellungsfenster (Reihenfolge Allgemein, Editor, Shell, Development). `struct AvibePrefsControls` je Seite, `AvibePrefsBuildPage()`, `AvibePrefsShellSettings()`; Datei mit Praefix `shell_`; `AvibePrefsLoad/Save` nehmen jetzt Editor- und Shell-Werte; `AvibeApplyPrefs()` setzt die Shell-Werte an der Shell-Ausgabe. Nicht gebaut/getestet.

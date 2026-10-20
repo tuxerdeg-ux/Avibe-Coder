@@ -247,6 +247,7 @@ static void AvibeApplyPrefs(struct AvibeWorkspace *ws, struct AvibeShell *shellR
                             Object *window)
 {
     const struct AvibeEditorSettings *settings = AvibePrefsEditorSettings();
+    const struct AvibeEditorSettings *shellSettings = AvibePrefsShellSettings();
     ULONG index;
 
     for (index = 0; index < ws->count; index++)
@@ -256,7 +257,7 @@ static void AvibeApplyPrefs(struct AvibeWorkspace *ws, struct AvibeShell *shellR
                 (ULONG)settings);
     }
     if (shellRef->output != NULL)
-        set(shellRef->output, MUIA_AvibeEditor_Settings, (ULONG)settings);
+        set(shellRef->output, MUIA_AvibeEditor_Settings, (ULONG)shellSettings);
 
     set(window, MUIA_Window_Open, FALSE);
     set(window, MUIA_Window_Open, TRUE);
@@ -831,9 +832,10 @@ int main(void)
                     AvibeApplyPrefs(&workspace, &shell, wnd);
                 if (prefsResult != AVIBE_PREFS_NOT_MINE)
                 {
-                    /* Der Schriftdialog blockiert: Warteschlange abgleichen. */
-                    if (returnID == AVIBE_ID_PREFS_FONT)
-                        AvibeDrainAfterDialog(app, AVIBE_ID_PREFS_FONT, &sigs,
+                    /* Die Schriftdialoge blockieren: Warteschlange abgleichen. */
+                    if (returnID == AVIBE_ID_PREFS_FONT ||
+                        returnID == AVIBE_ID_PREFS_SHELLFONT)
+                        AvibeDrainAfterDialog(app, returnID, &sigs,
                                               &pendingReturnID,
                                               &hasPendingReturnID);
                     break;

@@ -397,3 +397,7 @@ Seite `Editor`: Tabbreite (2-12), Schriftart (Festbreitenschrift ueber den ASL-S
 - `Anwenden` setzt das Attribut an allen offenen Editoren und schliesst/oeffnet das Hauptfenster (`AvibeApplyPrefs()` in `main.c`), weil der MCC die Werte beim `MUIM_Setup` liest. `Speichern` wendet ebenfalls an und schreibt die Datei. `Zuruecksetzen` aendert nur die Maske. Beim erneuten Oeffnen zeigt die Maske die zuletzt angewendeten Werte.
 - Der Schriftdialog blockiert wie der Dateidialog; die MUI-Warteschlange wird danach mit `AvibeDrainAfterDialog()` abgeglichen.
 - Nicht gebaut/getestet. Unsicher: Poppen-Farben mit `MUIA_Pendisplay_Spec` setzen/lesen, Neuaufbau durch Fenster schliessen/oeffnen (Fokus, Position), Schriftname-Format (`name/groesse` im MCC).
+
+### Shell mit eigenen Einstellungen
+
+Die Seitenliste hat jetzt die Eintraege `Allgemein`, `Editor`, `Shell`, `Development`. Die Seite `Shell` enthaelt dieselben Felder wie `Editor` (ohne Tabbreite); ihre Werte gelten nur fuer die Shell-Ausgabe (`AvibePrefsShellSettings()`, in `avibe_shell.c` verwendet), die des Editors nur fuer die Dokumente (`AvibePrefsEditorSettings()`). In `ENVARC:AvibeCoder.prefs` stehen die Shell-Werte mit dem Praefix `shell_` (`shell_fontname=...`). Die Seiten werden von `AvibePrefsBuildPage()` aufgebaut; `Zuruecksetzen` wirkt nur auf die gerade sichtbare Seite; die Schriftdialoge haben die ReturnIDs 324 (Editor) und 325 (Shell). Nicht gebaut/getestet.

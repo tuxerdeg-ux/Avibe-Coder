@@ -51,10 +51,12 @@ Funktionen
   funktionieren dort nicht.
 - Einstellungen (Menue Einstellungen): Seite "Editor" mit Tabbreite,
   Schriftart und -groesse, Text-, Hintergrund- und Auswahlfarbe,
-  Cursorbreite und Cursor-Blinken. "Anwenden" gilt sofort (das Hauptfenster
+  Cursorbreite und Cursor-Blinken. Die Seite "Shell" hat dieselben
+  Einstellungen (ohne Tabbreite) nur fuer das Shell-Ausgabefenster; Editor
+  und Shell sind voneinander unabhaengig. "Anwenden" gilt sofort (das Hauptfenster
   wird dabei kurz neu aufgebaut), "Speichern" schreibt zusaetzlich nach
-  ENVARC:AvibeCoder.prefs, "Zuruecksetzen" stellt die Standardwerte in der
-  Maske ein (danach "Anwenden"). Die Seiten "Allgemein" und "Development"
+  ENVARC:AvibeCoder.prefs, "Zuruecksetzen" stellt die Standardwerte der
+  gerade sichtbaren Seite in der Maske ein (danach "Anwenden"). Die Seiten "Allgemein" und "Development"
   sind noch leer.
 
 
