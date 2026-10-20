@@ -25,6 +25,7 @@
 #define AVIBE_MENU_NEXT_DOCUMENT 34
 #define AVIBE_MENU_PREVIOUS_DOCUMENT 35
 #define AVIBE_MENU_FINDALL 36
+#define AVIBE_MENU_PREFS 37
 
 /*
  * Erstellt die MUI-Menueleiste fuer Avibe Coder.

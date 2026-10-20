@@ -486,3 +486,10 @@ folding-stufe3
 - Folge: ohne eigene Prefs-Seite gelten Standardwerte (Tabbreite 4, Standardfarben, Systemschrift, Standardtasten). Die Einstellungen aus `TextEditor.mcp` (Farben, Tasten) wirken nicht mehr. `LIESMICH.txt` angepasst.
 - Unveraendert: API-Namen `MUIA/MUIM/MUIV_TextEditor_*` und das Importformat fuer Clip-Daten von TextEditor.mcc; LGPL-Hinweise bleiben.
 - Nicht gebaut/getestet: bitte `make dev` und den Editor pruefen (Farben, Tabbreite, Tasten, Zeilennummern).
+
+## 2026-10-20 – Einstellungsfenster Stufe 1
+
+- Branch `editor-eigene-config`. Neues Modul `avibe_prefs.c/.h`: Struktur `AvibePrefs`, Laden/Speichern (`ENVARC:AvibeCoder.prefs`), Umwandlung in `struct AvibeEditorSettings`, Fenster nach Skizze (Titel, Seitenliste Allgemein/Editor/Development, Knoepfe Anwenden/Speichern/Zuruecksetzen).
+- MCC: neues Attribut `MUIA_AvibeEditor_Settings` (`TextEditor_Dummy + 0x65`) und `ConfigItem()` in `InitConfig.c`: die Werte der Anwendung gehen den MUI-Einstellungen vor (Tabbreite, Cursorbreite, Blinken, Schrift, Text-/Hintergrund-/Auswahlfarbe).
+- App: `AvibeEditorCreate` und die Shell-Ausgabe uebergeben die Einstellungen; `AvibeApplyPrefs()` in `main.c` setzt sie an allen Editoren und baut das Hauptfenster durch Schliessen/Oeffnen neu auf; Menuepunkt "Einstellungen..." (`AVIBE_MENU_PREFS` 37), ReturnIDs 320-324.
+- Nicht gebaut/getestet (kein Amiga-Compiler hier). `LIESMICH.txt` ergaenzt.

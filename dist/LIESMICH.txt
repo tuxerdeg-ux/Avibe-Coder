@@ -49,13 +49,20 @@ Funktionen
   Verlauf mit Pfeil hoch/runter, Ctrl-C bricht ab, cd und cls eingebaut.
   Programme mit Bildschirmsteuerung oder Eingabe (more, ed, Rueckfragen)
   funktionieren dort nicht.
+- Einstellungen (Menue Einstellungen): Seite "Editor" mit Tabbreite,
+  Schriftart und -groesse, Text-, Hintergrund- und Auswahlfarbe,
+  Cursorbreite und Cursor-Blinken. "Anwenden" gilt sofort (das Hauptfenster
+  wird dabei kurz neu aufgebaut), "Speichern" schreibt zusaetzlich nach
+  ENVARC:AvibeCoder.prefs, "Zuruecksetzen" stellt die Standardwerte in der
+  Maske ein (danach "Anwenden"). Die Seiten "Allgemein" und "Development"
+  sind noch leer.
 
 
 Bekannte Grenzen (noch nicht fertig)
 -------------------------------------
 - Ohne Funktion (Platzhalter): Projektbaum links, die Reiter Fkt/Str/Sym,
-  "Debugging Infos", Menuepunkte "Projekt oeffnen...", "Projektassistent..."
-  und "Editor-Einstellungen...".
+  "Debugging Infos", Menuepunkte "Projekt oeffnen..." und
+  "Projektassistent...".
 - Shell: kein Rueckgabewert, Abbrechen funktioniert nur, wenn der
   Befehlsprozess gefunden wird.
 - Regulaere Ausdruecke arbeiten zeilenweise; keine Rueckverweise im Muster.

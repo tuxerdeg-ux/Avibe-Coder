@@ -19,6 +19,7 @@
 #include "avibe_check.h"
 #include "avibe_editor.h"
 #include "avibe_findall.h"
+#include "avibe_prefs.h"
 #include "avibe_log.h"
 #include "avibe_menu.h"
 #include "avibe_shell.h"
@@ -238,6 +239,32 @@ int __oslibversion = 0;
 int __nocommandline = 1;
 
 /*
+ * Neue Einstellungen an alle Editoren geben. Der Editor liest sie beim
+ * Einrichten (Fenster oeffnen): das Hauptfenster wird deshalb kurz geschlossen
+ * und wieder geoeffnet. Text, Cursor und Faltung bleiben dabei erhalten.
+ */
+static void AvibeApplyPrefs(struct AvibeWorkspace *ws, struct AvibeShell *shellRef,
+                            Object *window)
+{
+    const struct AvibeEditorSettings *settings = AvibePrefsEditorSettings();
+    ULONG index;
+
+    for (index = 0; index < ws->count; index++)
+    {
+        if (ws->docs[index] != NULL && ws->docs[index]->editor != NULL)
+            set(ws->docs[index]->editor, MUIA_AvibeEditor_Settings,
+                (ULONG)settings);
+    }
+    if (shellRef->output != NULL)
+        set(shellRef->output, MUIA_AvibeEditor_Settings, (ULONG)settings);
+
+    set(window, MUIA_Window_Open, FALSE);
+    set(window, MUIA_Window_Open, TRUE);
+    if (AvibeWorkspaceActiveEditor(ws) != NULL)
+        set(window, MUIA_Window_ActiveObject, AvibeWorkspaceActiveEditor(ws));
+}
+
+/*
  * Raeumt nach einem blockierenden ASL-Dateidialog die MUI-Warteschlange ab.
  * Waehrend des Dialogs (ASLFR_SleepWindow) kann MUI/Intuition eine weitere
  * ReturnID erzeugen. Ohne diesen Abgleich bleibt sie in der Hauptschleife
@@ -293,6 +320,8 @@ int main(void)
     struct AvibeShell shell = { 0 };
     struct AvibeFindAll findAll = { 0 };
     Object *findAllWnd = NULL;
+    struct AvibePrefsWindow prefsWin = { 0 };
+    Object *prefsWnd = NULL;
     ULONG sigs = 0;
     LONG pendingReturnID = 0;
     BOOL hasPendingReturnID = FALSE;
@@ -353,6 +382,9 @@ int main(void)
         goto cleanup;
     }
     AVIBE_LOG("AvibeEditor.mcc bereit\n");
+
+    /* Einstellungen laden, bevor der erste Editor entsteht. */
+    AvibePrefsInit(&prefsWin);
 
     /* Menueleiste als eigenstaendige Komponente erstellen. */
     menustrip = AvibeCreateMenuStrip();
@@ -422,6 +454,16 @@ int main(void)
     }
     IDoMethod(app, OM_ADDMEMBER, findAllWnd);
     AvibeFindAllAttach(&findAll, app);
+
+    /* Einstellungsfenster */
+    prefsWnd = AvibePrefsCreateWindow(&prefsWin);
+    if (prefsWnd == NULL)
+    {
+        AVIBE_LOG("FEHLER: Einstellungsfenster nicht erstellt\n");
+        goto cleanup;
+    }
+    IDoMethod(app, OM_ADDMEMBER, prefsWnd);
+    AvibePrefsAttach(&prefsWin, app);
     AVIBE_LOG("MUI-Anwendung und Editor-Layout erstellt\n");
 
     /* Aboutbox ist optional: fehlt Aboutbox.mcc, startet das Programm trotzdem. */
@@ -478,6 +520,8 @@ int main(void)
             menustrip, MUIM_FindUData, AVIBE_MENU_PREVIOUS_DOCUMENT);
         Object *aboutItem = (Object *)IDoMethod(
             menustrip, MUIM_FindUData, AVIBE_MENU_ABOUT);
+        Object *prefsItem = (Object *)IDoMethod(
+            menustrip, MUIM_FindUData, AVIBE_MENU_PREFS);
 
         if (newItem == NULL || openItem == NULL ||
             saveItem == NULL || saveAsItem == NULL ||
@@ -490,7 +534,7 @@ int main(void)
             foldAllItem == NULL || unfoldAllItem == NULL ||
             closeItem == NULL || saveAllItem == NULL ||
             nextDocItem == NULL || previousDocItem == NULL ||
-            aboutItem == NULL)
+            aboutItem == NULL || prefsItem == NULL)
         {
             AVIBE_LOG("FEHLER: Menueeintraege nicht verfuegbar\n");
             goto cleanup;
@@ -538,6 +582,9 @@ int main(void)
         IDoMethod(findAllItem, MUIM_Notify, MUIA_Menuitem_Trigger,
                   MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
                   AVIBE_MENU_FINDALL);
+        IDoMethod(prefsItem, MUIM_Notify, MUIA_Menuitem_Trigger,
+                  MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
+                  AVIBE_MENU_PREFS);
         IDoMethod(aboutItem, MUIM_Notify, MUIA_Menuitem_Trigger,
                   MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
                   AVIBE_MENU_ABOUT);
@@ -723,6 +770,10 @@ int main(void)
                 AvibeFindAllShow(&findAll, &workspace);
                 break;
 
+            case AVIBE_MENU_PREFS:
+                AvibePrefsShow(&prefsWin);
+                break;
+
             case AVIBE_MENU_TOGGLE_LINE_NUMBERS:
             {
                 ULONG checked = FALSE;
@@ -772,6 +823,22 @@ int main(void)
                 break;
 
             default:
+            {
+                enum AvibePrefsResult prefsResult =
+                    AvibePrefsHandle(&prefsWin, returnID);
+
+                if (prefsResult == AVIBE_PREFS_APPLY)
+                    AvibeApplyPrefs(&workspace, &shell, wnd);
+                if (prefsResult != AVIBE_PREFS_NOT_MINE)
+                {
+                    /* Der Schriftdialog blockiert: Warteschlange abgleichen. */
+                    if (returnID == AVIBE_ID_PREFS_FONT)
+                        AvibeDrainAfterDialog(app, AVIBE_ID_PREFS_FONT, &sigs,
+                                              &pendingReturnID,
+                                              &hasPendingReturnID);
+                    break;
+                }
+            }
                 if (AvibeFindAllHandle(&findAll, &workspace, returnID))
                     break;
                 if (returnID >= AVIBE_ID_TAB_SELECT &&

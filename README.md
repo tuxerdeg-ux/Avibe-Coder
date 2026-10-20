@@ -385,3 +385,15 @@ Menue `Suchen > Suchen und Ersetzen...` (Shortcut F) oeffnet das Such-Fenster (`
 ## Editor ohne TextEditor.mcp (Branch `editor-eigene-config`)
 
 `AvibeEditor.mcc` liest keine Einstellungen mehr von `TextEditor.mcp`. Die Konfigurations-IDs heissen `MUICFG_AvibeEditor_*` (Werte `0xad000a50`..`0xad000a6f`, Standardwerte in `editor_mcc/mcc/avibe_config.h`); die Klasse fordert kein `TextEditor.mcp` mehr an, die Warnung ueber eine inkompatible Tastenbelegung (`CONFIG_VERSION`) entfaellt. Damit gelten die Standardwerte: Tabbreite 4, Standardfarben, System-Festbreitenschrift, Standard-Tastenbelegung. Eine eigene Einstellungsseite (`AvibeEditor.mcp` oder der Menuepunkt "Editor-Einstellungen") ist der naechste Schritt, wenn Farben, Tabbreite oder Tasten einstellbar sein sollen. Die API-Namen `MUIA_TextEditor_*` bleiben unveraendert (die App und der Quelltext nutzen sie weiter). Im Programm und in `LIESMICH.txt` wird `TextEditor.mcc` nicht mehr genannt; die LGPL-Hinweise bleiben in `LIESMICH.txt`, `COPYING`, `AVIBE-CHANGES.md` und den Quelltext-Kopfzeilen.
+
+## Einstellungsfenster (Stufe 1)
+
+Menue `Einstellungen > Einstellungen...` (`AVIBE_MENU_PREFS`) oeffnet das Fenster `Avibe Einstellungen` (`src/avibe_prefs.c`, `inc/avibe_prefs.h`). Aufbau nach Skizze: Kopfzeile, links die Seitenliste (`Allgemein`, `Editor`, `Development`), rechts die gewaehlte Seite (`MUIA_Group_PageMode`), unten `Anwenden`, `Speichern` (links) und `Zuruecksetzen` (rechts). `Allgemein` und `Development` sind noch leer.
+
+Seite `Editor`: Tabbreite (2-12), Schriftart (Festbreitenschrift ueber den ASL-Schriftdialog, Knopf `Waehlen...`) und -groesse (4-48), Textfarbe, Hintergrund und Auswahl (`Poppen.mui`, MUI-Stiftangaben), Cursorbreite (1-6) und Cursor blinkt (alle 250 ms).
+
+- Die Werte stehen in `ENVARC:AvibeCoder.prefs` (`schluessel=wert`, ungueltige Werte werden begrenzt). Ohne Datei gelten die Standardwerte (Tabbreite 4, Systemschrift, `m5`/`m2`/`m6`, Cursorbreite 6, kein Blinken).
+- Sie gehen als `MUIA_AvibeEditor_Settings` (`struct AvibeEditorSettings`) an jeden Editor, auch an die Shell-Ausgabe. Neue Editoren erhalten sie beim Anlegen (`AvibeEditorCreate`).
+- `Anwenden` setzt das Attribut an allen offenen Editoren und schliesst/oeffnet das Hauptfenster (`AvibeApplyPrefs()` in `main.c`), weil der MCC die Werte beim `MUIM_Setup` liest. `Speichern` wendet ebenfalls an und schreibt die Datei. `Zuruecksetzen` aendert nur die Maske. Beim erneuten Oeffnen zeigt die Maske die zuletzt angewendeten Werte.
+- Der Schriftdialog blockiert wie der Dateidialog; die MUI-Warteschlange wird danach mit `AvibeDrainAfterDialog()` abgeglichen.
+- Nicht gebaut/getestet. Unsicher: Poppen-Farben mit `MUIA_Pendisplay_Spec` setzen/lesen, Neuaufbau durch Fenster schliessen/oeffnen (Fokus, Position), Schriftname-Format (`name/groesse` im MCC).

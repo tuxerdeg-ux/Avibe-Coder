@@ -436,6 +436,14 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
         }
       break;
 
+      case MUIA_AvibeEditor_Settings:
+        // takes effect when the object is set up the next time
+        if(ti_Data != 0)
+          memcpy(&data->settings, (const void *)ti_Data, sizeof(data->settings));
+        else
+          memset(&data->settings, 0, sizeof(data->settings));
+      break;
+
       case MUIA_AvibeEditor_ShowWhitespace:
         if(data->showWhitespace != (ti_Data ? TRUE : FALSE))
         {

@@ -63,6 +63,45 @@
 #define MUIA_AvibeEditor_FoldedBlocks      (TextEditor_Dummy + 0x64)
 
 /*
+ * MUIA_AvibeEditor_Settings -- [IS.], const struct AvibeEditorSettings *
+ *   Settings of this editor object (tab width, font, colors, cursor). The
+ *   structure is copied; set only those fields whose AVIBE_EDSET_#? bit is
+ *   present in "flags", all others keep the built-in defaults. The MCC reads
+ *   the values when it is set up (window opened), so after changing them at
+ *   run time close and reopen the window.
+ *   A NULL pointer removes all overrides.
+ *
+ *   tabSize      2..12            (default 4)
+ *   cursorWidth  1..6             (default 6)
+ *   blinkSpeed   0 = off, 1..20   (default off), one step = 25 ms
+ *   fixedFont    "name/size"      e.g. "topaz/8"; empty = system fixed font
+ *   textColor, backgroundColor, markedColor
+ *                MUI pen specs as delivered by Poppen.mui
+ *                (MUIA_Pendisplay_Spec), e.g. "m5" or "rRRRRRRRR,GGGGGGGG,BBBBBBBB"
+ */
+#define AVIBE_EDSET_TABSIZE      0x0001UL
+#define AVIBE_EDSET_CURSORWIDTH  0x0002UL
+#define AVIBE_EDSET_BLINKSPEED   0x0004UL
+#define AVIBE_EDSET_FONT         0x0008UL
+#define AVIBE_EDSET_TEXTCOLOR    0x0010UL
+#define AVIBE_EDSET_BACKGROUND   0x0020UL
+#define AVIBE_EDSET_MARKEDCOLOR  0x0040UL
+
+struct AvibeEditorSettings
+{
+    ULONG flags;                /* AVIBE_EDSET_#? */
+    ULONG tabSize;
+    ULONG cursorWidth;
+    ULONG blinkSpeed;
+    char fixedFont[64];
+    char textColor[32];
+    char backgroundColor[32];
+    char markedColor[32];
+};
+
+#define MUIA_AvibeEditor_Settings          (TextEditor_Dummy + 0x65)
+
+/*
  * MUIM_AvibeEditor_FoldAll -- collapse all foldable blocks of the outermost
  *   level (markers, braces, indentation). Needs MUIA_AvibeEditor_Folding.
  * MUIM_AvibeEditor_UnfoldAll -- expand all collapsed blocks.

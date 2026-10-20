@@ -15,6 +15,7 @@
 
 #include "avibe_editor.h"
 #include "avibe_log.h"
+#include "avibe_prefs.h"
 
 static struct MUI_CustomClass *AvibeTextEditorClass = NULL;
 
@@ -243,6 +244,7 @@ Object *AvibeEditorCreate(Object **editorOut)
         MUIA_AvibeEditor_LineNumbers, FALSE,
         MUIA_AvibeEditor_ShowWhitespace, FALSE,
         MUIA_AvibeEditor_Folding, TRUE,
+        MUIA_AvibeEditor_Settings, (ULONG)AvibePrefsEditorSettings(),
         MUIA_Weight, 100,
         TAG_DONE);
     if (editor == NULL)

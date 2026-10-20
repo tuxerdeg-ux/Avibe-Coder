@@ -38,15 +38,95 @@
 #include "private.h"
 #include "Debug.h"
 
+/// ConfigItem()
+// Like MUIM_GetConfigItem, but first looks at the settings handed over by the
+// application (MUIA_AvibeEditor_Settings). Returns TRUE and a pointer to the
+// value in the same format MUI uses (pen spec, string or ULONG).
+static BOOL ConfigItem(struct InstData *data, Object *obj, ULONG id, IPTR *out)
+{
+  const struct AvibeEditorSettings *ovr = &data->settings;
+
+  switch(id)
+  {
+    case MUICFG_AvibeEditor_TabSize:
+      if(isFlagSet(ovr->flags, AVIBE_EDSET_TABSIZE))
+      {
+        data->cfgValue = ovr->tabSize;
+        *out = (IPTR)&data->cfgValue;
+        return TRUE;
+      }
+    break;
+
+    case MUICFG_AvibeEditor_CursorWidth:
+      if(isFlagSet(ovr->flags, AVIBE_EDSET_CURSORWIDTH))
+      {
+        data->cfgValue = ovr->cursorWidth;
+        *out = (IPTR)&data->cfgValue;
+        return TRUE;
+      }
+    break;
+
+    case MUICFG_AvibeEditor_BlinkSpeed:
+      if(isFlagSet(ovr->flags, AVIBE_EDSET_BLINKSPEED))
+      {
+        data->cfgValue = ovr->blinkSpeed;
+        *out = (IPTR)&data->cfgValue;
+        return TRUE;
+      }
+    break;
+
+    case MUICFG_AvibeEditor_FixedFont:
+      if(isFlagSet(ovr->flags, AVIBE_EDSET_FONT))
+      {
+        *out = (IPTR)ovr->fixedFont;
+        return TRUE;
+      }
+    break;
+
+    case MUICFG_AvibeEditor_TextColor:
+      if(isFlagSet(ovr->flags, AVIBE_EDSET_TEXTCOLOR))
+      {
+        *out = (IPTR)ovr->textColor;
+        return TRUE;
+      }
+    break;
+
+    case MUICFG_AvibeEditor_MarkedColor:
+      if(isFlagSet(ovr->flags, AVIBE_EDSET_MARKEDCOLOR))
+      {
+        *out = (IPTR)ovr->markedColor;
+        return TRUE;
+      }
+    break;
+
+    case MUICFG_AvibeEditor_Background:
+      if(isFlagSet(ovr->flags, AVIBE_EDSET_BACKGROUND))
+      {
+        // the background is stored as an image spec: "2:" + pen spec
+        strlcpy(data->cfgBackground, "2:", sizeof(data->cfgBackground));
+        strlcat(data->cfgBackground, ovr->backgroundColor, sizeof(data->cfgBackground));
+        *out = (IPTR)data->cfgBackground;
+        return TRUE;
+      }
+    break;
+
+    default:
+    break;
+  }
+
+  return (BOOL)DoMethod(obj, MUIM_GetConfigItem, id, out);
+}
+
+///
 /// GetFont()
-static struct TextFont *GetFont(Object *obj, long attr, const char *def)
+static struct TextFont *GetFont(struct InstData *data, Object *obj, long attr, const char *def)
 {
   struct TextFont *font = NULL;
   char *setting;
 
   ENTER();
 
-  if(DoMethod(obj, MUIM_GetConfigItem, attr, &setting) == FALSE)
+  if(ConfigItem(data, obj, attr, (IPTR *)&setting) == FALSE)
     setting = (char *)def;
 
   if(setting != NULL && setting[0] != '\0')
@@ -87,14 +167,14 @@ static struct TextFont *GetFont(Object *obj, long attr, const char *def)
 
 ///
 /// SetCol()
-static LONG SetCol(Object *obj, long item, const void *def)
+static LONG SetCol(struct InstData *data, Object *obj, long item, const void *def)
 {
   struct MUI_PenSpec *spec;
   LONG pen;
 
   ENTER();
 
-  if(DoMethod(obj, MUIM_GetConfigItem, item, &spec))
+  if(ConfigItem(data, obj, item, (IPTR *)&spec))
     pen = MUI_ObtainPen(muiRenderInfo(obj), spec, 0L);
   else
     pen = MUI_ObtainPen(muiRenderInfo(obj), (struct MUI_PenSpec *)def, 0L);
@@ -146,7 +226,7 @@ LONG GetPenAndRGB(struct InstData *data, LONG item, CONST_APTR def, ULONG *rgb)
 
   ENTER();
 
-  if(DoMethod(data->object, MUIM_GetConfigItem, item, &spec) == FALSE)
+  if(ConfigItem(data, data->object, item, (IPTR *)&spec) == FALSE)
     spec = (struct MUI_PenSpec *)def;
 
   #if !defined(__AROS__)
@@ -201,11 +281,11 @@ void InitConfig(struct IClass *cl, Object *obj)
   data->textColor         = GetPenAndRGB(data, MUICFG_AvibeEditor_TextColor, CFG_AvibeEditor_TextColor_Def, &data->textRGB);
   data->highlightColor    = GetPenAndRGB(data, MUICFG_AvibeEditor_HighlightColor, CFG_AvibeEditor_HighlightColor_Def, &data->highlightRGB);
 
-  data->cursorcolor       = SetCol(obj, MUICFG_AvibeEditor_CursorColor,     CFG_AvibeEditor_CursorColor_Def);
-  data->markedcolor       = SetCol(obj, MUICFG_AvibeEditor_MarkedColor,     CFG_AvibeEditor_MarkedColor_Def);
-  data->separatorshine    = SetCol(obj, MUICFG_AvibeEditor_SeparatorShine,  CFG_AvibeEditor_SeparatorShine_Def);
-  data->separatorshadow   = SetCol(obj, MUICFG_AvibeEditor_SeparatorShadow, CFG_AvibeEditor_SeparatorShadow_Def);
-  data->inactivecolor     = SetCol(obj, MUICFG_AvibeEditor_InactiveColor,   CFG_AvibeEditor_InactiveColor_Def);
+  data->cursorcolor       = SetCol(data, obj, MUICFG_AvibeEditor_CursorColor,     CFG_AvibeEditor_CursorColor_Def);
+  data->markedcolor       = SetCol(data, obj, MUICFG_AvibeEditor_MarkedColor,     CFG_AvibeEditor_MarkedColor_Def);
+  data->separatorshine    = SetCol(data, obj, MUICFG_AvibeEditor_SeparatorShine,  CFG_AvibeEditor_SeparatorShine_Def);
+  data->separatorshadow   = SetCol(data, obj, MUICFG_AvibeEditor_SeparatorShadow, CFG_AvibeEditor_SeparatorShadow_Def);
+  data->inactivecolor     = SetCol(data, obj, MUICFG_AvibeEditor_InactiveColor,   CFG_AvibeEditor_InactiveColor_Def);
 
   if(isFlagClear(data->flags, FLG_OwnBackground))
   {
@@ -213,7 +293,7 @@ void InitConfig(struct IClass *cl, Object *obj)
 
     data->backgroundcolor = -1;
 
-    if(DoMethod(obj, MUIM_GetConfigItem, MUICFG_AvibeEditor_Background, &setting) && setting != 0)
+    if(ConfigItem(data, obj, MUICFG_AvibeEditor_Background, &setting) && setting != 0)
     {
       char *bg_setting = (char *)setting;
 
@@ -230,10 +310,10 @@ void InitConfig(struct IClass *cl, Object *obj)
   }
   else
   {
-    data->backgroundcolor   = SetCol(obj, MUICFG_AvibeEditor_Background, CFG_AvibeEditor_Background_Def);
+    data->backgroundcolor   = SetCol(data, obj, MUICFG_AvibeEditor_Background, CFG_AvibeEditor_Background_Def);
   }
 
-  if(DoMethod(obj, MUIM_GetConfigItem, MUICFG_AvibeEditor_TabSize, &setting))
+  if(ConfigItem(data, obj, MUICFG_AvibeEditor_TabSize, &setting))
   {
     ULONG size = MINMAX(2, *(ULONG *)setting, 12);
 
@@ -251,7 +331,7 @@ void InitConfig(struct IClass *cl, Object *obj)
     data->GlobalTabSize = CFG_AvibeEditor_TabSize_Def;
   }
 
-  if(DoMethod(obj, MUIM_GetConfigItem, MUICFG_AvibeEditor_CursorWidth, &setting))
+  if(ConfigItem(data, obj, MUICFG_AvibeEditor_CursorWidth, &setting))
     data->CursorWidth = MINMAX(1, *(long *)setting, 6);
   else
     data->CursorWidth = CFG_AvibeEditor_CursorWidth_Def;
@@ -262,8 +342,8 @@ void InitConfig(struct IClass *cl, Object *obj)
   }
   else
   {
-    data->normalfont = GetFont(obj, MUICFG_AvibeEditor_NormalFont, CFG_AvibeEditor_NormalFont_Def);
-    data->fixedfont = GetFont(obj, MUICFG_AvibeEditor_FixedFont, CFG_AvibeEditor_FixedFont_Def);
+    data->normalfont = GetFont(data, obj, MUICFG_AvibeEditor_NormalFont, CFG_AvibeEditor_NormalFont_Def);
+    data->fixedfont = GetFont(data, obj, MUICFG_AvibeEditor_FixedFont, CFG_AvibeEditor_FixedFont_Def);
 
     if(data->fixedfont != NULL && isFlagSet(data->fixedfont->tf_Flags, FPF_PROPORTIONAL))
     {
@@ -279,7 +359,7 @@ void InitConfig(struct IClass *cl, Object *obj)
       set(obj, MUIA_Font, MUIV_Font_Normal);
   }
 
-  if(DoMethod(obj, MUIM_GetConfigItem, MUICFG_AvibeEditor_BlockQual, &setting))
+  if(ConfigItem(data, obj, MUICFG_AvibeEditor_BlockQual, &setting))
     value = *(LONG *)setting;
   else
     value = CFG_AvibeEditor_BlockQual_Def;
@@ -301,7 +381,7 @@ void InitConfig(struct IClass *cl, Object *obj)
   }
 
   data->BlinkSpeed = 0;
-  if(DoMethod(obj, MUIM_GetConfigItem, MUICFG_AvibeEditor_BlinkSpeed, &setting))
+  if(ConfigItem(data, obj, MUICFG_AvibeEditor_BlinkSpeed, &setting))
     value = *(LONG *)setting;
   else
     value = CFG_AvibeEditor_BlinkSpeed_Def;
@@ -317,18 +397,18 @@ void InitConfig(struct IClass *cl, Object *obj)
   if(isFlagClear(data->flags, FLG_OwnFrame))
   {
     if(MUIMasterBase->lib_Version >= 20)
-      set(obj, MUIA_Frame, DoMethod(obj, MUIM_GetConfigItem, MUICFG_AvibeEditor_Frame, &setting) ? (STRPTR)setting : (STRPTR)CFG_AvibeEditor_Frame_Def);
+      set(obj, MUIA_Frame, ConfigItem(data, obj, MUICFG_AvibeEditor_Frame, &setting) ? (STRPTR)setting : (STRPTR)CFG_AvibeEditor_Frame_Def);
     else
       set(obj, MUIA_Frame, MUIV_Frame_String);
   }
 
-  if(DoMethod(obj, MUIM_GetConfigItem, MUICFG_AvibeEditor_TypeNSpell, &setting))
+  if(ConfigItem(data, obj, MUICFG_AvibeEditor_TypeNSpell, &setting))
     data->TypeAndSpell = *(LONG *)setting;
   else
     data->TypeAndSpell = CFG_AvibeEditor_TypeNSpell_Def;
   set(obj, MUIA_TextEditor_TypeAndSpell, data->TypeAndSpell);
 
-  if(DoMethod(obj, MUIM_GetConfigItem, MUICFG_AvibeEditor_CheckWord, &setting))
+  if(ConfigItem(data, obj, MUICFG_AvibeEditor_CheckWord, &setting))
     value = *(LONG *)setting;
   else
     value = CFG_AvibeEditor_CheckWord_Def;
@@ -362,19 +442,19 @@ void InitConfig(struct IClass *cl, Object *obj)
 
   if(data->slider != NULL)
   {
-    if(DoMethod(obj, MUIM_GetConfigItem, MUICFG_AvibeEditor_Smooth, &setting))
+    if(ConfigItem(data, obj, MUICFG_AvibeEditor_Smooth, &setting))
       value = *(LONG *)setting != 0;
     else
       value = CFG_AvibeEditor_Smooth_Def;
     set(data->slider, MUIA_Prop_DoSmooth, value);
   }
 
-  if(DoMethod(obj, MUIM_GetConfigItem, MUICFG_AvibeEditor_SelectPointer, &setting))
+  if(ConfigItem(data, obj, MUICFG_AvibeEditor_SelectPointer, &setting))
     data->selectPointer = *(LONG *)setting != 0;
   else
     data->selectPointer = CFG_AvibeEditor_SelectPointer_Def;
 
-  if(DoMethod(obj, MUIM_GetConfigItem, MUICFG_AvibeEditor_InactiveCursor, &setting))
+  if(ConfigItem(data, obj, MUICFG_AvibeEditor_InactiveCursor, &setting))
     data->inactiveCursor =  *(LONG *)setting != 0;
   else
     data->inactiveCursor = CFG_AvibeEditor_InactiveCursor_Def;
@@ -385,7 +465,7 @@ void InitConfig(struct IClass *cl, Object *obj)
     // get the saved undo size only if it was not yet set by the application
     if(data->userUndoBufferSize == FALSE)
     {
-      if(DoMethod(obj, MUIM_GetConfigItem, MUICFG_AvibeEditor_UndoSize, &setting))
+      if(ConfigItem(data, obj, MUICFG_AvibeEditor_UndoSize, &setting))
       {
         undoSteps = *(long *)setting;
 
@@ -405,17 +485,17 @@ void InitConfig(struct IClass *cl, Object *obj)
   data->LookupSpawn = CFG_AvibeEditor_LookupExeType_Def;
   strlcpy(data->LookupCmd, CFG_AvibeEditor_LookupCommand_Def, sizeof(data->LookupCmd));
   // we still handle the obsolete combined setting of exe type and command
-  if(DoMethod(obj, MUIM_GetConfigItem, MUICFG_AvibeEditor_LookupCmd, &setting))
+  if(ConfigItem(data, obj, MUICFG_AvibeEditor_LookupCmd, &setting))
   {
     data->LookupSpawn = (BOOL)*(ULONG *)setting;
     strlcpy(data->LookupCmd, (char *)setting+4, sizeof(data->LookupCmd));
   }
   // but we prefer the new separated settings
-  if(DoMethod(obj, MUIM_GetConfigItem, MUICFG_AvibeEditor_LookupExeType, &setting))
+  if(ConfigItem(data, obj, MUICFG_AvibeEditor_LookupExeType, &setting))
   {
     data->LookupSpawn = (BOOL)*(ULONG *)setting;
   }
-  if(DoMethod(obj, MUIM_GetConfigItem, MUICFG_AvibeEditor_LookupCommand, &setting))
+  if(ConfigItem(data, obj, MUICFG_AvibeEditor_LookupCommand, &setting))
   {
     strlcpy(data->LookupCmd, (char *)setting, sizeof(data->LookupCmd));
   }
@@ -423,17 +503,17 @@ void InitConfig(struct IClass *cl, Object *obj)
   data->SuggestSpawn = CFG_AvibeEditor_SuggestExeType_Def;
   strlcpy(data->SuggestCmd, CFG_AvibeEditor_SuggestCommand_Def, sizeof(data->SuggestCmd));
   // we still handle the obsolete combined setting of exe type and command
-  if(DoMethod(obj, MUIM_GetConfigItem, MUICFG_AvibeEditor_SuggestCmd, &setting))
+  if(ConfigItem(data, obj, MUICFG_AvibeEditor_SuggestCmd, &setting))
   {
     data->SuggestSpawn = (BOOL)*(ULONG *)setting;
     strlcpy(data->SuggestCmd, (char *)setting+4, sizeof(data->SuggestCmd));
   }
   // but we prefer the new separated settings
-  if(DoMethod(obj, MUIM_GetConfigItem, MUICFG_AvibeEditor_SuggestExeType, &setting))
+  if(ConfigItem(data, obj, MUICFG_AvibeEditor_SuggestExeType, &setting))
   {
     data->SuggestSpawn = (BOOL)*(ULONG *)setting;
   }
-  if(DoMethod(obj, MUIM_GetConfigItem, MUICFG_AvibeEditor_SuggestCommand, &setting))
+  if(ConfigItem(data, obj, MUICFG_AvibeEditor_SuggestCommand, &setting))
   {
     strlcpy(data->SuggestCmd, (char *)setting, sizeof(data->SuggestCmd));
   }
@@ -444,7 +524,7 @@ void InitConfig(struct IClass *cl, Object *obj)
     ULONG size;
 
     setting = 0;
-    if(loadDefaultKeys == TRUE || !DoMethod(obj, MUIM_GetConfigItem, MUICFG_AvibeEditor_Keybindings, &setting) || setting == 0)
+    if(loadDefaultKeys == TRUE || !ConfigItem(data, obj, MUICFG_AvibeEditor_Keybindings, &setting) || setting == 0)
       userkeys = (struct te_key *)default_keybindings;
     else
       userkeys = (struct te_key *)setting;

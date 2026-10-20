@@ -486,6 +486,10 @@ struct InstData
   LONG    foldHidden;     // number of lines hidden by collapsed blocks
   ULONG   gutterSig;      // fold symbols of the last gutter drawing
   BOOL    foldPointer;    // the "hand" pointer is shown over a fold symbol
+
+  struct AvibeEditorSettings settings; // MUIA_AvibeEditor_Settings (overrides the defaults)
+  ULONG   cfgValue;       // storage for numeric overrides handed out by ConfigItem()
+  char    cfgBackground[40]; // "2:" + pen spec of the background override
 };
 
 // The text area is the inner area of the object minus the line number gutter

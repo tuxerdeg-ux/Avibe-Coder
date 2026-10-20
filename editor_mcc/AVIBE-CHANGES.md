@@ -60,6 +60,13 @@ von `TextEditor.mcp` mehr (siehe Aenderung 8).
    inkompatible Tastenbelegung mehr (`CONFIG_VERSION` entfernt). Ohne eigene
    Prefs-Klasse gelten die Standardwerte (Tabbreite 4, Standardfarben,
    System-Festbreitenschrift, Standard-Tastenbelegung).
+9. **Einstellungen von der Anwendung:** Attribut `MUIA_AvibeEditor_Settings`
+   [IS.] (`struct AvibeEditorSettings`, siehe `AvibeEditor_mcc.h`): Tabbreite,
+   Cursorbreite, Blinken, Festbreitenschrift (`"name/groesse"`) sowie Text-,
+   Hintergrund- und Auswahlfarbe (MUI-Stiftangaben). `ConfigItem()` in
+   `mcc/InitConfig.c` liefert diese Werte vor den MUI-Konfigurationswerten
+   (Standardwerte bleiben, wenn ein Wert nicht gesetzt ist). Sie gelten beim
+   naechsten `MUIM_Setup`, also nach dem erneuten Oeffnen des Fensters.
 
 Der Code ist **noch nicht gebaut oder getestet**; die Aenderungen wurden ohne
 AmigaOS-Toolchain geschrieben.
