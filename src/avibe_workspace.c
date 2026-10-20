@@ -13,6 +13,7 @@
 #include <string.h>
 
 #include "avibe_document.h"
+#include "avibe_prefs.h"
 #include "avibe_editor.h"
 #include "avibe_file.h"
 #include "avibe_log.h"
@@ -203,6 +204,9 @@ static struct AvibeDocument *AvibeWorkspaceCreate(struct AvibeWorkspace *ws)
         return NULL;
     memset(doc, 0, sizeof(*doc));
     doc->slot = slot;
+    /* Zeilenende neuer Dokumente nach den Einstellungen; beim Oeffnen einer
+       Datei wird es aus dem Text erkannt. */
+    doc->eol = AvibePrefsGeneral()->newEol != 0 ? 1UL : 0UL;
     /* Kleinste freie Nummer unter den unbenannten Dokumenten. */
     {
         ULONG number = 1;
@@ -338,6 +342,8 @@ static void AvibeWorkspaceRemove(struct AvibeWorkspace *ws, LONG index)
     }
     else
         ws->active = -1;
+    ws->showLineNumbers = AvibePrefsGeneral()->startLineNumbers != 0;
+    ws->showWhitespace = AvibePrefsGeneral()->startWhitespace != 0;
 }
 
 static BOOL AvibeWorkspaceIsPristine(const struct AvibeDocument *doc)
@@ -480,11 +486,16 @@ void AvibeWorkspaceOpen(struct AvibeWorkspace *ws)
 {
     STRPTR selectedPath = NULL;
     struct AvibeDocument *doc = AvibeWorkspaceActiveDocument(ws);
+    char initialPath[AVIBE_PREFS_DIRLEN + 8];
 
+    AvibePrefsInitialPath(initialPath, sizeof(initialPath),
+                          doc != NULL ? doc->path : NULL);
     if (!AvibeRequestFile(ws->app, ws->window, FALSE,
-                          doc != NULL ? doc->path : NULL, &selectedPath))
+                          initialPath[0] != '\0' ? initialPath : NULL,
+                          &selectedPath))
         return;
 
+    AvibePrefsRememberPath(selectedPath);
     (void)AvibeWorkspaceOpenPath(ws, selectedPath, FALSE);
     FreeVec(selectedPath);
 }
@@ -574,6 +585,12 @@ BOOL AvibeWorkspaceConfirmQuit(struct AvibeWorkspace *ws)
         char name[96];
 
         if (!AvibeEditorIsChanged(doc->editor))
+            continue;
+
+        /* Einstellung: Dokumente mit Dateinamen ohne Nachfrage speichern.
+           Schlaegt das fehl oder fehlt der Name, wird wie sonst gefragt. */
+        if (AvibePrefsGeneral()->saveAllOnQuit && doc->path != NULL &&
+            AvibeDocumentSave(&ws->context, doc, FALSE))
             continue;
 
         AvibeWorkspaceActivateIndex(ws, (LONG)i);

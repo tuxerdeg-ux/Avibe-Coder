@@ -4,11 +4,14 @@
 /*
  * Einstellungen von Avibe Coder und das Einstellungsfenster.
  *
- * Stufe 1 (Seiten "Editor" und "Shell"): Tabbreite (nur Editor), Schriftart
- * und -groesse, Text-, Hintergrund- und Auswahlfarbe, Cursorbreite und
+ * Seiten "Editor" und "Shell": Tabbreite (nur Editor), Schriftart und
+ * -groesse, Text-, Hintergrund- und Auswahlfarbe, Cursorbreite und
  * Cursor-Blinken. Die Shell hat eigene Werte und ist von den Einstellungen
- * des Editors unabhaengig. Die Seiten "Allgemein" und "Development" sind noch
- * leer.
+ * des Editors unabhaengig.
+ * Seite "Allgemein": Sitzung merken, Fenster merken, Standardseite unten,
+ * Anzeige beim Start, Zeilenende neuer Dokumente, Sicherungskopie,
+ * Aufraeumen beim Speichern, Startordner des Oeffnen-Dialogs, Beenden ohne
+ * Nachfrage und automatisches Sichern. Die Seite "Development" ist noch leer.
  *
  * Die Werte liegen in ENVARC:AvibeCoder.prefs (Textdatei, Zeilen
  * "schluessel=wert"). Sie werden dem Editor (AvibeEditor.mcc) ueber das
@@ -31,6 +34,8 @@
 #define AVIBE_ID_PREFS_FONT   324   /* Schriftdialog der Seite "Editor" */
 #define AVIBE_ID_PREFS_SHELLFONT 325 /* Schriftdialog der Seite "Shell" */
 
+#define AVIBE_PREFS_DIRLEN    320
+
 #define AVIBE_PREFS_FONTLEN   48
 #define AVIBE_PREFS_PENLEN    32
 
@@ -44,6 +49,47 @@ struct AvibePrefs
     char markedColor[AVIBE_PREFS_PENLEN];
     ULONG cursorWidth;                      /* 1..6 */
     ULONG cursorBlink;                      /* 0 = aus */
+};
+
+/* Seite "Allgemein". Alle Schalter sind 0 oder 1. */
+struct AvibeGeneralPrefs
+{
+    ULONG restoreSession;     /* offene Dokumente merken und wieder oeffnen */
+    ULONG rememberWindow;     /* Position und Groesse des Hauptfensters merken */
+    ULONG bottomPage;         /* Standardseite unten (0 Info .. 3 Shell) */
+    ULONG startLineNumbers;   /* Zeilennummern beim Start */
+    ULONG startWhitespace;    /* Leerzeichen und Tabs sichtbar beim Start */
+    ULONG startFolding;       /* Code-Folding eingeschaltet */
+    ULONG newEol;             /* Zeilenende neuer Dokumente: 0 LF, 1 CRLF */
+    ULONG backupOnSave;       /* "<datei>.bak" beim Speichern */
+    ULONG trimTrailing;       /* Leerzeichen am Zeilenende beim Speichern */
+    ULONG finalNewline;       /* letzte Zeile mit Zeilenumbruch abschliessen */
+    ULONG openDirMode;        /* 0 zuletzt benutzter Ordner, 1 fester Ordner */
+    char openDir[AVIBE_PREFS_DIRLEN];
+    char lastDir[AVIBE_PREFS_DIRLEN];   /* nicht im Fenster, wird gemerkt */
+    ULONG saveAllOnQuit;      /* beim Beenden ohne Nachfrage speichern */
+    ULONG autosaveMinutes;    /* 0 = aus, sonst 1..60 */
+    LONG winLeft, winTop;     /* gemerktes Hauptfenster */
+    LONG winWidth, winHeight; /* Breite 0: nichts gemerkt */
+};
+
+/* Bedienelemente der Seite "Allgemein". */
+struct AvibeGeneralControls
+{
+    Object *restoreCheck;
+    Object *rememberCheck;
+    Object *bottomCycle;
+    Object *lineNumbersCheck;
+    Object *whitespaceCheck;
+    Object *foldingCheck;
+    Object *eolCycle;
+    Object *backupCheck;
+    Object *trimCheck;
+    Object *finalNewlineCheck;
+    Object *dirCycle;
+    Object *dirString;
+    Object *quitCheck;
+    Object *autosaveSlider;
 };
 
 /* Bedienelemente einer Seite (tabSlider ist bei der Shell NULL). */
@@ -67,6 +113,7 @@ struct AvibePrefsWindow
     Object *pages;
     struct AvibePrefsControls editorControls;
     struct AvibePrefsControls shellControls;
+    struct AvibeGeneralControls generalControls;
     struct AvibePrefs prefs;                /* Editor, zuletzt angewendet */
     struct AvibePrefs shellPrefs;           /* Shell, zuletzt angewendet */
 };
@@ -97,6 +144,26 @@ void AvibePrefsToEditor(const struct AvibePrefs *prefs,
  */
 const struct AvibeEditorSettings *AvibePrefsEditorSettings(void);
 const struct AvibeEditorSettings *AvibePrefsShellSettings(void);
+
+/* Angewendete Werte der Seite "Allgemein". */
+const struct AvibeGeneralPrefs *AvibePrefsGeneral(void);
+
+/*
+ * Pfad fuer den Oeffnen- und Speichern-Dialog: "Ordner/" nach den
+ * Einstellungen (zuletzt benutzter oder fester Ordner), sonst der Ordner von
+ * docPath. out bleibt leer, wenn nichts bekannt ist.
+ */
+void AvibePrefsInitialPath(char *out, ULONG size, CONST_STRPTR docPath);
+
+/* Ordner einer benutzten Datei merken (wird beim Beenden gesichert). */
+void AvibePrefsRememberPath(CONST_STRPTR filePath);
+
+/*
+ * Beim Beenden: Fensterposition und letzten Ordner sichern. Die Datei wird
+ * dazu gelesen und mit den gespeicherten Editor- und Shell-Werten (nicht den
+ * nur angewendeten) neu geschrieben.
+ */
+void AvibePrefsSaveState(struct AvibePrefsWindow *pw, Object *window);
 
 /* Datei laden (oder Standardwerte) und fuer neue Editoren bereithalten. */
 void AvibePrefsInit(struct AvibePrefsWindow *pw);

@@ -9,12 +9,14 @@
 #include <proto/intuition.h>
 #include <proto/muimaster.h>
 
+#include <stdio.h>
 #include <string.h>
 
 #include "avibe_document.h"
 #include "avibe_editor.h"
 #include "avibe_file.h"
 #include "avibe_log.h"
+#include "avibe_prefs.h"
 #include "avibe_req.h"
 #include "avibe_ui_state.h"
 
@@ -151,6 +153,63 @@ static STRPTR AvibeDocumentApplyEol(const struct AvibeDocument *doc,
     return result;
 }
 
+/*
+ * Text fuer die Datei aufbereiten (nach den Einstellungen): Leerzeichen und
+ * Tabs am Zeilenende entfernen, letzte Zeile mit Zeilenumbruch abschliessen.
+ * Der Text im Editor bleibt unveraendert. Rueckgabe: neuer Puffer (der alte
+ * wird freigegeben) oder der alte, wenn nichts zu tun ist oder der Speicher
+ * fehlt.
+ */
+static STRPTR AvibeDocumentNormalizeText(STRPTR text, BOOL trim, BOOL finalNewline)
+{
+    ULONG length;
+    STRPTR result;
+    STRPTR dest;
+    CONST_STRPTR src;
+
+    if (!trim && !finalNewline)
+        return text;
+
+    length = (ULONG)strlen(text);
+    result = (STRPTR)AllocVecTags(length + 2, AVT_Type, MEMF_PRIVATE, TAG_DONE);
+    if (result == NULL)
+        return text;
+
+    dest = result;
+    src = text;
+    while (*src != '\0')
+    {
+        CONST_STRPTR lineStart = src;
+        ULONG lineLength;
+
+        while (*src != '\0' && *src != '\n')
+            src++;
+        lineLength = (ULONG)(src - lineStart);
+
+        if (trim)
+        {
+            while (lineLength > 0 && (lineStart[lineLength - 1] == ' ' ||
+                                      lineStart[lineLength - 1] == '\t'))
+                lineLength--;
+        }
+        CopyMem((APTR)lineStart, dest, lineLength);
+        dest += lineLength;
+
+        if (*src == '\n')
+        {
+            *dest++ = '\n';
+            src++;
+        }
+    }
+
+    if (finalNewline && dest > result && dest[-1] != '\n')
+        *dest++ = '\n';
+    *dest = '\0';
+
+    FreeVec(text);
+    return result;
+}
+
 static BOOL AvibeDocumentChooseFile(const struct AvibeDocumentContext *context,
                                     BOOL save, CONST_STRPTR initialPath,
                                     STRPTR *selectedPath)
@@ -168,6 +227,7 @@ BOOL AvibeDocumentSave(const struct AvibeDocumentContext *context,
     STRPTR text;
     LONG dosError = 0;
     BOOL usingNewPath = FALSE;
+    BOOL backedUp = FALSE;
 
     AVIBE_LOG("SAVE: enter\n");
     AvibeLogEvent("SAVE: forceDialog", (ULONG)forceDialog);
@@ -182,8 +242,18 @@ BOOL AvibeDocumentSave(const struct AvibeDocumentContext *context,
     targetPath = doc->path;
     if (targetPath == NULL || forceDialog)
     {
+        char initialPath[AVIBE_PREFS_DIRLEN + 8];
+
+        /* Ein bekannter Dateiname hat Vorrang; sonst der eingestellte Ordner. */
+        if (doc->path != NULL)
+            snprintf(initialPath, sizeof(initialPath), "%s", doc->path);
+        else
+            AvibePrefsInitialPath(initialPath, sizeof(initialPath), NULL);
+
         AVIBE_LOG("SAVE: Dateidialog oeffnet sich (blockierend)\n");
-        if (!AvibeDocumentChooseFile(context, TRUE, doc->path, &selectedPath))
+        if (!AvibeDocumentChooseFile(context, TRUE,
+                                     initialPath[0] != '\0' ? initialPath : NULL,
+                                     &selectedPath))
         {
             AVIBE_LOG("SAVE: Dateidialog abgebrochen oder fehlgeschlagen\n");
             return FALSE;
@@ -225,9 +295,30 @@ BOOL AvibeDocumentSave(const struct AvibeDocumentContext *context,
         text = converted;
     }
 
+    {
+        const struct AvibeGeneralPrefs *general = AvibePrefsGeneral();
+
+        text = AvibeDocumentNormalizeText(text, general->trimTrailing != 0,
+                                          general->finalNewline != 0);
+    }
+
+    /* Sicherungskopie: die bisherige Datei wird zu "<datei>.bak". */
+    if (AvibePrefsGeneral()->backupOnSave)
+    {
+        if (AvibeFileExists(targetPath))
+        {
+            backedUp = AvibeFileBackup(targetPath);
+            if (!backedUp)
+                AVIBE_LOG("SAVE: Sicherungskopie nicht moeglich, es wird "
+                          "trotzdem gespeichert\n");
+        }
+    }
+
     AVIBE_LOG("SAVE: AvibeFileWrite startet\n");
     if (!AvibeFileWrite(targetPath, text, &dosError))
     {
+        if (backedUp)
+            AvibeFileRestoreBackup(targetPath);
         AvibeLogEvent("SAVE: FEHLER Schreiben, DOS-Fehler", (ULONG)dosError);
         AvibeUiShowFileError(context->app, context->parentWindow,
                              "Die Datei konnte nicht gespeichert werden.",
@@ -247,6 +338,7 @@ BOOL AvibeDocumentSave(const struct AvibeDocumentContext *context,
         AVIBE_LOG("SAVE: neuer Dokumentpfad uebernommen\n");
     }
     AvibeEditorMarkSaved(doc->editor);
+    AvibePrefsRememberPath(doc->path);
     if (replacedPath != NULL)
         FreeVec(replacedPath);
     AVIBE_LOG("SAVE: erfolgreich abgeschlossen\n");

@@ -22,6 +22,32 @@
 static struct AvibeEditorSettings AvibeCurrentEditorSettings;
 static struct AvibeEditorSettings AvibeCurrentShellSettings;
 
+/* Angewendete Werte der Seite "Allgemein". */
+static struct AvibeGeneralPrefs AvibeGeneral;
+
+static STRPTR AvibePrefsBottomPages[] =
+{
+    (STRPTR)"Info",
+    (STRPTR)"Ausgaben",
+    (STRPTR)"Debugging Infos",
+    (STRPTR)"Terminal (Shell)",
+    NULL
+};
+
+static STRPTR AvibePrefsEolNames[] =
+{
+    (STRPTR)"LF (Amiga, Unix)",
+    (STRPTR)"CRLF (Windows)",
+    NULL
+};
+
+static STRPTR AvibePrefsDirModes[] =
+{
+    (STRPTR)"zuletzt benutzten Ordner",
+    (STRPTR)"festen Ordner",
+    NULL
+};
+
 static STRPTR AvibePrefsPageNames[] =
 {
     (STRPTR)"Allgemein",
@@ -31,6 +57,7 @@ static STRPTR AvibePrefsPageNames[] =
     NULL
 };
 
+#define AVIBE_PREFS_PAGE_GENERAL 0
 #define AVIBE_PREFS_PAGE_EDITOR 1
 #define AVIBE_PREFS_PAGE_SHELL  2
 
@@ -49,6 +76,13 @@ void AvibePrefsDefaults(struct AvibePrefs *prefs)
     snprintf(prefs->markedColor, sizeof(prefs->markedColor), "m6");
     prefs->cursorWidth = 6;
     prefs->cursorBlink = 0;
+}
+
+static void AvibePrefsGeneralDefaults(struct AvibeGeneralPrefs *general)
+{
+    memset(general, 0, sizeof(*general));
+    general->restoreSession = 1;
+    general->startFolding = 1;
 }
 
 static ULONG AvibePrefsClamp(ULONG value, ULONG low, ULONG high)
@@ -136,7 +170,85 @@ static BOOL AvibePrefsParseLine(struct AvibePrefs *prefs, const char *prefix,
     return TRUE;
 }
 
-BOOL AvibePrefsLoad(struct AvibePrefs *prefs, struct AvibePrefs *shellPrefs)
+static void AvibePrefsSanitizeGeneral(struct AvibeGeneralPrefs *g)
+{
+    g->restoreSession = g->restoreSession != 0;
+    g->rememberWindow = g->rememberWindow != 0;
+    g->bottomPage = AvibePrefsClamp(g->bottomPage, 0, 3);
+    g->startLineNumbers = g->startLineNumbers != 0;
+    g->startWhitespace = g->startWhitespace != 0;
+    g->startFolding = g->startFolding != 0;
+    g->newEol = g->newEol != 0 ? 1 : 0;
+    g->backupOnSave = g->backupOnSave != 0;
+    g->trimTrailing = g->trimTrailing != 0;
+    g->finalNewline = g->finalNewline != 0;
+    g->openDirMode = g->openDirMode != 0 ? 1 : 0;
+    g->openDir[sizeof(g->openDir) - 1] = '\0';
+    g->lastDir[sizeof(g->lastDir) - 1] = '\0';
+    g->saveAllOnQuit = g->saveAllOnQuit != 0;
+    g->autosaveMinutes = AvibePrefsClamp(g->autosaveMinutes, 0, 60);
+    if (g->winWidth < 200 || g->winHeight < 150 || g->winWidth > 8000 ||
+        g->winHeight > 8000)
+        g->winWidth = g->winHeight = 0;
+    if (g->winLeft < 0)
+        g->winLeft = 0;
+    if (g->winTop < 0)
+        g->winTop = 0;
+}
+
+/* Schluessel der Seite "Allgemein"; TRUE, wenn die Zeile dazu gehoerte. */
+static BOOL AvibePrefsParseGeneral(struct AvibeGeneralPrefs *g,
+                                   const char *key, const char *value)
+{
+    ULONG number = (ULONG)strtoul(value, NULL, 10);
+
+    if (strcmp(key, "restoresession") == 0)
+        g->restoreSession = number;
+    else if (strcmp(key, "rememberwindow") == 0)
+        g->rememberWindow = number;
+    else if (strcmp(key, "bottompage") == 0)
+        g->bottomPage = number;
+    else if (strcmp(key, "startlinenumbers") == 0)
+        g->startLineNumbers = number;
+    else if (strcmp(key, "startwhitespace") == 0)
+        g->startWhitespace = number;
+    else if (strcmp(key, "startfolding") == 0)
+        g->startFolding = number;
+    else if (strcmp(key, "neweol") == 0)
+        g->newEol = number;
+    else if (strcmp(key, "backup") == 0)
+        g->backupOnSave = number;
+    else if (strcmp(key, "trimtrailing") == 0)
+        g->trimTrailing = number;
+    else if (strcmp(key, "finalnewline") == 0)
+        g->finalNewline = number;
+    else if (strcmp(key, "opendirmode") == 0)
+        g->openDirMode = number;
+    else if (strcmp(key, "opendir") == 0)
+        AvibePrefsCopyText(g->openDir, sizeof(g->openDir), value);
+    else if (strcmp(key, "lastdir") == 0)
+        AvibePrefsCopyText(g->lastDir, sizeof(g->lastDir), value);
+    else if (strcmp(key, "saveallonquit") == 0)
+        g->saveAllOnQuit = number;
+    else if (strcmp(key, "autosave") == 0)
+        g->autosaveMinutes = number;
+    else if (strcmp(key, "winleft") == 0)
+        g->winLeft = (LONG)atol(value);
+    else if (strcmp(key, "wintop") == 0)
+        g->winTop = (LONG)atol(value);
+    else if (strcmp(key, "winwidth") == 0)
+        g->winWidth = (LONG)atol(value);
+    else if (strcmp(key, "winheight") == 0)
+        g->winHeight = (LONG)atol(value);
+    else
+        return FALSE;
+
+    return TRUE;
+}
+
+static BOOL AvibePrefsReadFile(struct AvibePrefs *prefs,
+                               struct AvibePrefs *shellPrefs,
+                               struct AvibeGeneralPrefs *general)
 {
     FILE *file;
     char line[160];
@@ -144,6 +256,7 @@ BOOL AvibePrefsLoad(struct AvibePrefs *prefs, struct AvibePrefs *shellPrefs)
 
     AvibePrefsDefaults(prefs);
     AvibePrefsDefaults(shellPrefs);
+    AvibePrefsGeneralDefaults(general);
 
     file = fopen(AVIBE_PREFS_FILE, "r");
     if (file == NULL)
@@ -165,7 +278,9 @@ BOOL AvibePrefsLoad(struct AvibePrefs *prefs, struct AvibePrefs *shellPrefs)
 
         /* "shell_" zuerst pruefen: der Editor kennt keinen Schluessel mit
            diesem Praefix, die Shell-Schluessel duerfen dort nicht landen. */
-        if (AvibePrefsParseLine(shellPrefs, "shell_", line, value))
+        if (AvibePrefsParseGeneral(general, line, value))
+            found = TRUE;
+        else if (AvibePrefsParseLine(shellPrefs, "shell_", line, value))
             found = TRUE;
         else if (strncmp(line, "shell_", 6) != 0 &&
                  AvibePrefsParseLine(prefs, "", line, value))
@@ -175,7 +290,13 @@ BOOL AvibePrefsLoad(struct AvibePrefs *prefs, struct AvibePrefs *shellPrefs)
     fclose(file);
     AvibePrefsSanitize(prefs);
     AvibePrefsSanitize(shellPrefs);
+    AvibePrefsSanitizeGeneral(general);
     return found;
+}
+
+BOOL AvibePrefsLoad(struct AvibePrefs *prefs, struct AvibePrefs *shellPrefs)
+{
+    return AvibePrefsReadFile(prefs, shellPrefs, &AvibeGeneral);
 }
 
 static void AvibePrefsWriteBlock(FILE *file, const char *prefix,
@@ -193,8 +314,32 @@ static void AvibePrefsWriteBlock(FILE *file, const char *prefix,
             (unsigned long)prefs->cursorBlink);
 }
 
-BOOL AvibePrefsSave(const struct AvibePrefs *prefs,
-                    const struct AvibePrefs *shellPrefs)
+static void AvibePrefsWriteGeneral(FILE *file, const struct AvibeGeneralPrefs *g)
+{
+    fprintf(file, "restoresession=%lu\n", (unsigned long)g->restoreSession);
+    fprintf(file, "rememberwindow=%lu\n", (unsigned long)g->rememberWindow);
+    fprintf(file, "bottompage=%lu\n", (unsigned long)g->bottomPage);
+    fprintf(file, "startlinenumbers=%lu\n", (unsigned long)g->startLineNumbers);
+    fprintf(file, "startwhitespace=%lu\n", (unsigned long)g->startWhitespace);
+    fprintf(file, "startfolding=%lu\n", (unsigned long)g->startFolding);
+    fprintf(file, "neweol=%lu\n", (unsigned long)g->newEol);
+    fprintf(file, "backup=%lu\n", (unsigned long)g->backupOnSave);
+    fprintf(file, "trimtrailing=%lu\n", (unsigned long)g->trimTrailing);
+    fprintf(file, "finalnewline=%lu\n", (unsigned long)g->finalNewline);
+    fprintf(file, "opendirmode=%lu\n", (unsigned long)g->openDirMode);
+    fprintf(file, "opendir=%s\n", g->openDir);
+    fprintf(file, "lastdir=%s\n", g->lastDir);
+    fprintf(file, "saveallonquit=%lu\n", (unsigned long)g->saveAllOnQuit);
+    fprintf(file, "autosave=%lu\n", (unsigned long)g->autosaveMinutes);
+    fprintf(file, "winleft=%ld\n", (long)g->winLeft);
+    fprintf(file, "wintop=%ld\n", (long)g->winTop);
+    fprintf(file, "winwidth=%ld\n", (long)g->winWidth);
+    fprintf(file, "winheight=%ld\n", (long)g->winHeight);
+}
+
+static BOOL AvibePrefsWriteFile(const struct AvibePrefs *prefs,
+                                const struct AvibePrefs *shellPrefs,
+                                const struct AvibeGeneralPrefs *general)
 {
     FILE *file = fopen(AVIBE_PREFS_FILE, "w");
     int failed;
@@ -202,6 +347,7 @@ BOOL AvibePrefsSave(const struct AvibePrefs *prefs,
     if (file == NULL)
         return FALSE;
 
+    AvibePrefsWriteGeneral(file, general);
     AvibePrefsWriteBlock(file, "", prefs);
     AvibePrefsWriteBlock(file, "shell_", shellPrefs);
 
@@ -209,6 +355,12 @@ BOOL AvibePrefsSave(const struct AvibePrefs *prefs,
     if (fclose(file) != 0)
         failed = 1;
     return failed == 0;
+}
+
+BOOL AvibePrefsSave(const struct AvibePrefs *prefs,
+                    const struct AvibePrefs *shellPrefs)
+{
+    return AvibePrefsWriteFile(prefs, shellPrefs, &AvibeGeneral);
 }
 
 void AvibePrefsToEditor(const struct AvibePrefs *prefs,
@@ -255,6 +407,100 @@ void AvibePrefsInit(struct AvibePrefsWindow *pw)
         AVIBE_LOG("Einstellungen: keine Datei, Standardwerte\n");
     AvibePrefsToEditor(&pw->prefs, &AvibeCurrentEditorSettings);
     AvibePrefsToEditor(&pw->shellPrefs, &AvibeCurrentShellSettings);
+}
+
+const struct AvibeGeneralPrefs *AvibePrefsGeneral(void)
+{
+    return &AvibeGeneral;
+}
+
+void AvibePrefsInitialPath(char *out, ULONG size, CONST_STRPTR docPath)
+{
+    const char *dir = NULL;
+    ULONG length;
+
+    out[0] = '\0';
+    if (AvibeGeneral.openDirMode != 0 && AvibeGeneral.openDir[0] != '\0')
+        dir = AvibeGeneral.openDir;
+    else if (AvibeGeneral.openDirMode == 0 && AvibeGeneral.lastDir[0] != '\0')
+        dir = AvibeGeneral.lastDir;
+
+    if (dir == NULL)
+    {
+        /* Kein Ordner eingestellt oder gemerkt: Ordner des Dokuments. */
+        if (docPath != NULL)
+            snprintf(out, size, "%s", docPath);
+        return;
+    }
+
+    snprintf(out, size, "%s", dir);
+    length = (ULONG)strlen(out);
+    if (length > 0 && length + 1 < size && out[length - 1] != ':' &&
+        out[length - 1] != '/')
+    {
+        out[length] = '/';
+        out[length + 1] = '\0';
+    }
+}
+
+void AvibePrefsRememberPath(CONST_STRPTR filePath)
+{
+    const char *p;
+    const char *cut = NULL;
+    ULONG length;
+
+    if (filePath == NULL)
+        return;
+
+    /* Ordner = alles bis zum letzten '/' (ohne ihn) bzw. bis ':' (mit ihm). */
+    for (p = filePath; *p != '\0'; p++)
+    {
+        if (*p == '/' || *p == ':')
+            cut = p;
+    }
+    if (cut == NULL)
+        return;
+
+    length = (ULONG)(cut - filePath);
+    if (*cut == ':')
+        length++;
+    if (length == 0 || length >= sizeof(AvibeGeneral.lastDir))
+        return;
+
+    memcpy(AvibeGeneral.lastDir, filePath, length);
+    AvibeGeneral.lastDir[length] = '\0';
+}
+
+void AvibePrefsSaveState(struct AvibePrefsWindow *pw, Object *window)
+{
+    struct AvibePrefs saved;
+    struct AvibePrefs savedShell;
+    struct AvibeGeneralPrefs savedGeneral;
+    ULONG left = 0, top = 0, width = 0, height = 0;
+
+    /* Gespeicherte Werte lesen: nur Ordner und Fenster kommen aus dem Lauf. */
+    AvibePrefsReadFile(&saved, &savedShell, &savedGeneral);
+    memcpy(savedGeneral.lastDir, AvibeGeneral.lastDir,
+           sizeof(savedGeneral.lastDir));
+
+    if (AvibeGeneral.rememberWindow && window != NULL)
+    {
+        GetAttr(MUIA_Window_LeftEdge, window, &left);
+        GetAttr(MUIA_Window_TopEdge, window, &top);
+        GetAttr(MUIA_Window_Width, window, &width);
+        GetAttr(MUIA_Window_Height, window, &height);
+        if (width >= 200 && height >= 150)
+        {
+            savedGeneral.winLeft = (LONG)left;
+            savedGeneral.winTop = (LONG)top;
+            savedGeneral.winWidth = (LONG)width;
+            savedGeneral.winHeight = (LONG)height;
+        }
+    }
+
+    (void)pw;
+    if (!AvibePrefsWriteFile(&saved, &savedShell, &savedGeneral))
+        AVIBE_LOG("Einstellungen: Zustand konnte nicht gesichert werden\n");
 }
 
 /* ------------------------------------------------------------------------ */
@@ -337,6 +583,116 @@ static Object *AvibePrefsBuildPage(struct AvibePrefsControls *c, BOOL withTab,
     return page;
 }
 
+/* Seite "Allgemein". */
+static Object *AvibePrefsBuildGeneralPage(struct AvibeGeneralControls *c)
+{
+    memset(c, 0, sizeof(*c));
+
+    return HGroup,
+        GroupFrame,
+        Child, VGroup,
+            Child, VGroup,
+                GroupFrameT("Start"),
+                Child, HGroup,
+                    Child, c->restoreCheck = CheckMark(TRUE),
+                    Child, LLabel("Offene Dokumente merken und wieder oeffnen"),
+                End,
+                Child, HGroup,
+                    Child, c->rememberCheck = CheckMark(FALSE),
+                    Child, LLabel("Fensterposition und -groesse merken"),
+                End,
+                Child, HGroup,
+                    Child, Label("Seite unten:"),
+                    Child, c->bottomCycle = CycleObject,
+                        MUIA_Cycle_Entries, AvibePrefsBottomPages,
+                        MUIA_CycleChain, TRUE,
+                    End,
+                End,
+                Child, HGroup,
+                    Child, c->lineNumbersCheck = CheckMark(FALSE),
+                    Child, LLabel("Zeilennummern anzeigen"),
+                End,
+                Child, HGroup,
+                    Child, c->whitespaceCheck = CheckMark(FALSE),
+                    Child, LLabel("Leerzeichen und Tabs sichtbar machen"),
+                End,
+                Child, HGroup,
+                    Child, c->foldingCheck = CheckMark(TRUE),
+                    Child, LLabel("Code-Folding einschalten"),
+                End,
+            End,
+            Child, VGroup,
+                GroupFrameT("Beenden und Sichern"),
+                Child, HGroup,
+                    Child, c->quitCheck = CheckMark(FALSE),
+                    Child, LLabel("Beim Beenden ohne Nachfrage speichern"),
+                End,
+                Child, HGroup,
+                    Child, Label("Automatisch sichern (Minuten, 0 = aus):"),
+                    Child, c->autosaveSlider = AvibePrefsNewSlider(0, 60, 0),
+                End,
+            End,
+        End,
+        Child, VGroup,
+            Child, VGroup,
+                GroupFrameT("Dateien"),
+                Child, HGroup,
+                    Child, Label("Zeilenende neuer Dokumente:"),
+                    Child, c->eolCycle = CycleObject,
+                        MUIA_Cycle_Entries, AvibePrefsEolNames,
+                        MUIA_CycleChain, TRUE,
+                    End,
+                End,
+                Child, HGroup,
+                    Child, c->backupCheck = CheckMark(FALSE),
+                    Child, LLabel("Beim Speichern Sicherungskopie (.bak)"),
+                End,
+                Child, HGroup,
+                    Child, c->trimCheck = CheckMark(FALSE),
+                    Child, LLabel("Leerzeichen am Zeilenende entfernen"),
+                End,
+                Child, HGroup,
+                    Child, c->finalNewlineCheck = CheckMark(FALSE),
+                    Child, LLabel("Datei mit Zeilenumbruch abschliessen"),
+                End,
+            End,
+            Child, VGroup,
+                GroupFrameT("Dateidialog"),
+                Child, HGroup,
+                    Child, Label("Startet im:"),
+                    Child, c->dirCycle = CycleObject,
+                        MUIA_Cycle_Entries, AvibePrefsDirModes,
+                        MUIA_CycleChain, TRUE,
+                    End,
+                End,
+                Child, PopaslObject,
+                    MUIA_Popasl_Type, ASL_FileRequest,
+                    ASLFR_DrawersOnly, TRUE,
+                    ASLFR_TitleText, "Ordner waehlen",
+                    MUIA_Popstring_String, c->dirString = StringObject,
+                        StringFrame,
+                        MUIA_String_MaxLen, AVIBE_PREFS_DIRLEN,
+                        MUIA_CycleChain, TRUE,
+                    End,
+                    MUIA_Popstring_Button, PopButton(MUII_PopDrawer),
+                End,
+            End,
+            Child, HVSpace,
+        End,
+    End;
+}
+
+static BOOL AvibePrefsGeneralValid(const struct AvibeGeneralControls *c)
+{
+    return c->restoreCheck != NULL && c->rememberCheck != NULL &&
+           c->bottomCycle != NULL && c->lineNumbersCheck != NULL &&
+           c->whitespaceCheck != NULL && c->foldingCheck != NULL &&
+           c->eolCycle != NULL && c->backupCheck != NULL &&
+           c->trimCheck != NULL && c->finalNewlineCheck != NULL &&
+           c->dirCycle != NULL && c->dirString != NULL &&
+           c->quitCheck != NULL && c->autosaveSlider != NULL;
+}
+
 static BOOL AvibePrefsControlsValid(const struct AvibePrefsControls *c,
                                     BOOL withTab)
 {
@@ -351,6 +707,7 @@ Object *AvibePrefsCreateWindow(struct AvibePrefsWindow *pw)
     Object *window;
     Object *pageList;
     Object *pages;
+    Object *generalPage;
     Object *editorPage;
     Object *shellPage;
     Object *editorFontButton = NULL;
@@ -359,15 +716,19 @@ Object *AvibePrefsCreateWindow(struct AvibePrefsWindow *pw)
     Object *saveButton;
     Object *resetButton;
 
+    generalPage = AvibePrefsBuildGeneralPage(&pw->generalControls);
     editorPage = AvibePrefsBuildPage(&pw->editorControls, TRUE,
                                      &editorFontButton);
     shellPage = AvibePrefsBuildPage(&pw->shellControls, FALSE,
                                     &shellFontButton);
-    if (editorPage == NULL || shellPage == NULL ||
+    if (generalPage == NULL || editorPage == NULL || shellPage == NULL ||
+        !AvibePrefsGeneralValid(&pw->generalControls) ||
         !AvibePrefsControlsValid(&pw->editorControls, TRUE) ||
         !AvibePrefsControlsValid(&pw->shellControls, FALSE) ||
         editorFontButton == NULL || shellFontButton == NULL)
     {
+        if (generalPage != NULL)
+            MUI_DisposeObject(generalPage);
         if (editorPage != NULL)
             MUI_DisposeObject(editorPage);
         if (shellPage != NULL)
@@ -377,8 +738,8 @@ Object *AvibePrefsCreateWindow(struct AvibePrefsWindow *pw)
 
     window = WindowObject,
         MUIA_Window_Title, "Avibe Einstellungen",
-        MUIA_Window_Width, 640,
-        MUIA_Window_Height, 400,
+        MUIA_Window_Width, 760,
+        MUIA_Window_Height, 460,
         WindowContents, VGroup,
             /* Kopfzeile */
             Child, TextObject,
@@ -401,14 +762,7 @@ Object *AvibePrefsCreateWindow(struct AvibePrefsWindow *pw)
                 Child, pages = GroupObject,
                     MUIA_HorizWeight, 75,
                     MUIA_Group_PageMode, TRUE,
-                    Child, VGroup,
-                        GroupFrame,
-                        Child, TextObject,
-                            MUIA_Text_Contents,
-                            "Allgemeine Einstellungen folgen spaeter.",
-                        End,
-                        Child, HVSpace,
-                    End,
+                    Child, generalPage,
                     Child, editorPage,
                     Child, shellPage,
                     Child, VGroup,
@@ -446,8 +800,8 @@ Object *AvibePrefsCreateWindow(struct AvibePrefsWindow *pw)
     /* Seitenwechsel: Auswahl in der Liste schaltet die Seite um. */
     DoMethod(pageList, MUIM_Notify, MUIA_List_Active, MUIV_EveryTime,
              pages, 3, MUIM_Set, MUIA_Group_ActivePage, MUIV_TriggerValue);
-    set(pageList, MUIA_List_Active, AVIBE_PREFS_PAGE_EDITOR);
-    set(pages, MUIA_Group_ActivePage, AVIBE_PREFS_PAGE_EDITOR);
+    set(pageList, MUIA_List_Active, AVIBE_PREFS_PAGE_GENERAL);
+    set(pages, MUIA_Group_ActivePage, AVIBE_PREFS_PAGE_GENERAL);
 
     DoMethod(applyButton, MUIM_Notify, MUIA_Pressed, FALSE,
              MUIV_Notify_Application, 2, MUIM_Application_ReturnID,
@@ -473,6 +827,62 @@ Object *AvibePrefsCreateWindow(struct AvibePrefsWindow *pw)
 void AvibePrefsAttach(struct AvibePrefsWindow *pw, Object *app)
 {
     pw->app = app;
+}
+
+static void AvibePrefsGeneralToControls(const struct AvibeGeneralControls *c,
+                                        const struct AvibeGeneralPrefs *g)
+{
+    set(c->restoreCheck, MUIA_Selected, g->restoreSession != 0);
+    set(c->rememberCheck, MUIA_Selected, g->rememberWindow != 0);
+    set(c->bottomCycle, MUIA_Cycle_Active, g->bottomPage);
+    set(c->lineNumbersCheck, MUIA_Selected, g->startLineNumbers != 0);
+    set(c->whitespaceCheck, MUIA_Selected, g->startWhitespace != 0);
+    set(c->foldingCheck, MUIA_Selected, g->startFolding != 0);
+    set(c->eolCycle, MUIA_Cycle_Active, g->newEol);
+    set(c->backupCheck, MUIA_Selected, g->backupOnSave != 0);
+    set(c->trimCheck, MUIA_Selected, g->trimTrailing != 0);
+    set(c->finalNewlineCheck, MUIA_Selected, g->finalNewline != 0);
+    set(c->dirCycle, MUIA_Cycle_Active, g->openDirMode);
+    set(c->dirString, MUIA_String_Contents, g->openDir);
+    set(c->quitCheck, MUIA_Selected, g->saveAllOnQuit != 0);
+    set(c->autosaveSlider, MUIA_Numeric_Value, g->autosaveMinutes);
+}
+
+static ULONG AvibePrefsGetValue(Object *object, ULONG attribute)
+{
+    ULONG value = 0;
+
+    GetAttr(attribute, object, &value);
+    return value;
+}
+
+/* Werte der Seite "Allgemein" lesen; lastDir und Fenster bleiben unberuehrt. */
+static void AvibePrefsGeneralFromControls(const struct AvibeGeneralControls *c,
+                                          struct AvibeGeneralPrefs *g)
+{
+    ULONG dir;
+
+    g->restoreSession = AvibePrefsGetValue(c->restoreCheck, MUIA_Selected) != 0;
+    g->rememberWindow = AvibePrefsGetValue(c->rememberCheck, MUIA_Selected) != 0;
+    g->bottomPage = AvibePrefsGetValue(c->bottomCycle, MUIA_Cycle_Active);
+    g->startLineNumbers =
+        AvibePrefsGetValue(c->lineNumbersCheck, MUIA_Selected) != 0;
+    g->startWhitespace =
+        AvibePrefsGetValue(c->whitespaceCheck, MUIA_Selected) != 0;
+    g->startFolding = AvibePrefsGetValue(c->foldingCheck, MUIA_Selected) != 0;
+    g->newEol = AvibePrefsGetValue(c->eolCycle, MUIA_Cycle_Active);
+    g->backupOnSave = AvibePrefsGetValue(c->backupCheck, MUIA_Selected) != 0;
+    g->trimTrailing = AvibePrefsGetValue(c->trimCheck, MUIA_Selected) != 0;
+    g->finalNewline =
+        AvibePrefsGetValue(c->finalNewlineCheck, MUIA_Selected) != 0;
+    g->openDirMode = AvibePrefsGetValue(c->dirCycle, MUIA_Cycle_Active);
+    dir = AvibePrefsGetValue(c->dirString, MUIA_String_Contents);
+    if (dir != 0)
+        AvibePrefsCopyText(g->openDir, sizeof(g->openDir), (const char *)dir);
+    g->saveAllOnQuit = AvibePrefsGetValue(c->quitCheck, MUIA_Selected) != 0;
+    g->autosaveMinutes = AvibePrefsGetValue(c->autosaveSlider,
+                                            MUIA_Numeric_Value);
+    AvibePrefsSanitizeGeneral(g);
 }
 
 /* Bedienelemente mit Werten fuellen. */
@@ -574,6 +984,7 @@ void AvibePrefsShow(struct AvibePrefsWindow *pw)
     if (pw->window == NULL)
         return;
 
+    AvibePrefsGeneralToControls(&pw->generalControls, &AvibeGeneral);
     AvibePrefsToControls(&pw->editorControls, &pw->prefs);
     AvibePrefsToControls(&pw->shellControls, &pw->shellPrefs);
     set(pw->window, MUIA_Window_Open, TRUE);
@@ -645,6 +1056,7 @@ enum AvibePrefsResult AvibePrefsHandle(struct AvibePrefsWindow *pw,
     {
         case AVIBE_ID_PREFS_APPLY:
         case AVIBE_ID_PREFS_SAVE:
+            AvibePrefsGeneralFromControls(&pw->generalControls, &AvibeGeneral);
             AvibePrefsFromControls(&pw->editorControls, &pw->prefs);
             AvibePrefsFromControls(&pw->shellControls, &pw->shellPrefs);
             AvibePrefsToEditor(&pw->prefs, &AvibeCurrentEditorSettings);
@@ -663,7 +1075,14 @@ enum AvibePrefsResult AvibePrefsHandle(struct AvibePrefsWindow *pw,
              */
             AvibePrefsDefaults(&prefs);
             GetAttr(MUIA_Group_ActivePage, pw->pages, &page);
-            if (page == AVIBE_PREFS_PAGE_EDITOR)
+            if (page == AVIBE_PREFS_PAGE_GENERAL)
+            {
+                struct AvibeGeneralPrefs general;
+
+                AvibePrefsGeneralDefaults(&general);
+                AvibePrefsGeneralToControls(&pw->generalControls, &general);
+            }
+            else if (page == AVIBE_PREFS_PAGE_EDITOR)
                 AvibePrefsToControls(&pw->editorControls, &prefs);
             else if (page == AVIBE_PREFS_PAGE_SHELL)
                 AvibePrefsToControls(&pw->shellControls, &prefs);

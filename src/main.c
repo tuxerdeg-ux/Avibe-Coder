@@ -541,6 +541,13 @@ int main(void)
             goto cleanup;
         }
 
+        /* Anzeige beim Start nach den Einstellungen (vor den Benachrichtigungen,
+           damit das Setzen keinen Auftrag ausloest). */
+        set(lineNumbersMenuItem, MUIA_Menuitem_Checked,
+            AvibePrefsGeneral()->startLineNumbers != 0 ? TRUE : FALSE);
+        set(whitespaceMenuItem, MUIA_Menuitem_Checked,
+            AvibePrefsGeneral()->startWhitespace != 0 ? TRUE : FALSE);
+
         IDoMethod(newItem, MUIM_Notify, MUIA_Menuitem_Trigger, MUIV_EveryTime,
                   app, 2, MUIM_Application_ReturnID, AVIBE_MENU_NEW);
         IDoMethod(openItem, MUIM_Notify, MUIA_Menuitem_Trigger, MUIV_EveryTime,
@@ -612,6 +619,23 @@ int main(void)
         MUIM_Application_ReturnID,
         MUIV_Application_ReturnID_Quit);
 
+    {
+        const struct AvibeGeneralPrefs *general = AvibePrefsGeneral();
+
+        /* Gemerkte Fensterposition und Standardseite unten. */
+        if (general->rememberWindow && general->winWidth > 0 &&
+            general->winHeight > 0)
+            SetAttrs(wnd,
+                     MUIA_Window_LeftEdge, general->winLeft,
+                     MUIA_Window_TopEdge, general->winTop,
+                     MUIA_Window_Width, general->winWidth,
+                     MUIA_Window_Height, general->winHeight,
+                     TAG_DONE);
+        if (findAll.bottomPages != NULL)
+            set(findAll.bottomPages, MUIA_Group_ActivePage,
+                general->bottomPage);
+    }
+
     SetAttrs(wnd, MUIA_Window_Open, TRUE, TAG_DONE);
 
     /*
@@ -619,7 +643,8 @@ int main(void)
      * werden zur Laufzeit in die offene Oberflaeche eingefuegt. Zuletzt
      * offene Dateien wiederherstellen, sonst ein leeres Dokument anlegen.
      */
-    AvibeWorkspaceRestoreSession(&workspace);
+    if (AvibePrefsGeneral()->restoreSession)
+        AvibeWorkspaceRestoreSession(&workspace);
     if (AvibeWorkspaceActiveDocument(&workspace) == NULL &&
         !AvibeWorkspaceNew(&workspace))
     {
@@ -893,7 +918,11 @@ cleanup:
     if (app != NULL)
     {
         if (!running)
-            AvibeWorkspaceSaveSession(&workspace);
+        {
+            if (AvibePrefsGeneral()->restoreSession)
+                AvibeWorkspaceSaveSession(&workspace);
+            AvibePrefsSaveState(&prefsWin, wnd);
+        }
         MUI_DisposeObject(app);
         AvibeWorkspaceFree(&workspace);
     }

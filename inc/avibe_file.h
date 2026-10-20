@@ -15,6 +15,22 @@ BOOL AvibeFileWrite(CONST_STRPTR path, CONST_STRPTR contents,
 /* TRUE, wenn beide Pfade dieselbe Datei bezeichnen. */
 BOOL AvibeFileIsSame(CONST_STRPTR first, CONST_STRPTR second);
 
+/* TRUE, wenn die Datei oder der Ordner existiert. */
+BOOL AvibeFileExists(CONST_STRPTR path);
+
+/*
+ * Sicherungskopie anlegen: benennt die vorhandene Datei in "<pfad>.bak" um
+ * (eine alte .bak-Datei wird ersetzt). TRUE auch dann, wenn es nichts zu
+ * sichern gab. AvibeFileRestoreBackup() macht das rueckgaengig, wenn das
+ * anschliessende Schreiben scheitert.
+ */
+BOOL AvibeFileBackup(CONST_STRPTR path);
+void AvibeFileRestoreBackup(CONST_STRPTR path);
+
+/* Ordner anlegen (kein Fehler, wenn es ihn schon gibt) bzw. Datei loeschen. */
+BOOL AvibeFileMakeDir(CONST_STRPTR path);
+BOOL AvibeFileDelete(CONST_STRPTR path);
+
 void AvibeFileFree(APTR buffer);
 
 #endif /* AVIBE_FILE_H */

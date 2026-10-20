@@ -310,6 +310,122 @@ BOOL AvibeFileIsSame(CONST_STRPTR first, CONST_STRPTR second)
     return same;
 }
 
+BOOL AvibeFileExists(CONST_STRPTR path)
+{
+    struct AvibeDosContext context = { NULL, NULL };
+    BOOL exists = FALSE;
+
+    if (path != NULL && AvibeDosOpen(&context, NULL))
+    {
+        BPTR lock = context.dos->Lock(path, SHARED_LOCK);
+
+        if (lock != 0)
+        {
+            exists = TRUE;
+            context.dos->UnLock(lock);
+        }
+        AvibeDosClose(&context);
+    }
+    return exists;
+}
+
+/* "<path>.bak" in einem mit FreeVec freizugebenden Puffer. */
+static STRPTR AvibeFileBackupName(CONST_STRPTR path)
+{
+    ULONG length = (ULONG)strlen(path);
+    STRPTR name = (STRPTR)AllocVecTags(length + 5, AVT_Type, MEMF_PRIVATE,
+                                       TAG_DONE);
+
+    if (name != NULL)
+    {
+        CopyMem(path, name, length);
+        CopyMem(".bak", name + length, 5);
+    }
+    return name;
+}
+
+BOOL AvibeFileBackup(CONST_STRPTR path)
+{
+    struct AvibeDosContext context = { NULL, NULL };
+    STRPTR backup;
+    BOOL ok = FALSE;
+
+    if (path == NULL)
+        return FALSE;
+    if (!AvibeFileExists(path))
+        return TRUE;
+
+    backup = AvibeFileBackupName(path);
+    if (backup == NULL)
+        return FALSE;
+
+    if (AvibeDosOpen(&context, NULL))
+    {
+        context.dos->Delete(backup);
+        ok = context.dos->Rename(path, backup) != DOSFALSE;
+        AvibeDosClose(&context);
+    }
+    FreeVec(backup);
+    return ok;
+}
+
+void AvibeFileRestoreBackup(CONST_STRPTR path)
+{
+    struct AvibeDosContext context = { NULL, NULL };
+    STRPTR backup;
+
+    if (path == NULL)
+        return;
+    backup = AvibeFileBackupName(path);
+    if (backup == NULL)
+        return;
+
+    if (AvibeFileExists(backup) && AvibeDosOpen(&context, NULL))
+    {
+        context.dos->Delete(path);
+        context.dos->Rename(backup, path);
+        AvibeDosClose(&context);
+    }
+    FreeVec(backup);
+}
+
+BOOL AvibeFileMakeDir(CONST_STRPTR path)
+{
+    struct AvibeDosContext context = { NULL, NULL };
+    BOOL ok = FALSE;
+
+    if (path == NULL)
+        return FALSE;
+    if (AvibeFileExists(path))
+        return TRUE;
+
+    if (AvibeDosOpen(&context, NULL))
+    {
+        BPTR lock = context.dos->CreateDir(path);
+
+        if (lock != 0)
+        {
+            context.dos->UnLock(lock);
+            ok = TRUE;
+        }
+        AvibeDosClose(&context);
+    }
+    return ok;
+}
+
+BOOL AvibeFileDelete(CONST_STRPTR path)
+{
+    struct AvibeDosContext context = { NULL, NULL };
+    BOOL ok = FALSE;
+
+    if (path != NULL && AvibeDosOpen(&context, NULL))
+    {
+        ok = context.dos->Delete(path) != DOSFALSE;
+        AvibeDosClose(&context);
+    }
+    return ok;
+}
+
 void AvibeFileFree(APTR buffer)
 {
     if (buffer != NULL)
