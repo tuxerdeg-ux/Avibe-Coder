@@ -429,3 +429,11 @@ Stand: der Tokenizer ist fertig und auf dem Entwicklungsrechner getestet; die Bi
 - Tokenarten: Schluesselwort, Typ/Register, Zahl, String, Kommentar, Praeprozessor, Funktion, Variable, Marke, Konstante (`AVIBE_TOK_*`).
 - Tests auf dem Entwicklungsrechner: `tests/highlight_test.c` (Tokenliste oder ANSI-Farben einer Datei) und `tests/highlight_fuzz.c` (Zufallsdaten unter ASan/UBSan, alle Sprachen). Aufrufe stehen in den Kopfzeilen der Dateien.
 - Geplant: Funktionen in `avibe.library` (IDL, Interface), Faerbung im Editor (die App setzt die Farben, ohne dass sie ins Undo oder in die gespeicherte Datei gelangen), Seite "Syntax" im Einstellungsfenster mit einem Farbwaehler je Tokenart.
+
+### avibe.library mit Highlighting bauen
+
+Die Bibliothek wird jetzt aus dem Repository gebaut (vorher nur von Hand in `library/build-version-api/`): `make -C library` erzeugt `library/bin/avibe.library`, `make -C library test` das Testprogramm `library/bin/avibe_library_test`. Quellen: `library/src/` (`init.c` und `avibe_vectors.c` aus der idltool-Vorlage, `avibe_main.c` mit echtem `Obtain`/`Release` (Referenzzaehler; die Testversion lieferte nur 0), `avibe_version.c`, `avibe_highlight.c` (Tokenizer) und `avibe_highlight_api.c` (Interface-Funktionen)), Schnittstelle `library/include/interfaces/avibe.h`, Beschreibung `library/idl/avibe.xml`. Der Ordner `avibe_files/` mit den leeren idltool-Vorlagen entfaellt.
+
+Neue Funktionen im Interface `main` (API 1.1, Bibliothek 1.1; die Version 1.0 mit den drei Versionsfunktionen bleibt kompatibel): `HighlightLine`, `HighlightLanguageFromName`, `HighlightLanguageName` (Beschreibung in `library/include/avibe_highlight.h`). Die Datei `library/src/avibe.library_rev.h` wird von Hand gepflegt.
+
+Test auf dem Amiga: `avibe.library` nach `LIBS:` kopieren, `Avail FLUSH`, dann `avibe_library_test` starten: er zeigt Version/API, die Sprache zu Dateinamen und die Tokenliste von drei C-Zeilen (mit Kommentar ueber das Zeilenende hinweg).

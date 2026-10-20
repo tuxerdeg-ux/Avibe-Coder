@@ -503,3 +503,6 @@ folding-stufe3
 - Branch `syntax-highlighting`. Der Tokenizer (`library/src/avibe_highlight.c`, 1631 Zeilen, C/Shell/ARexx/Make/Assembler/Lua) wurde auf dem Linux-Rechner uebersetzt (`-Wall -Wextra` ohne Warnung), an Beispieldateien geprueft und mit einem Zufallstest (200000 Zeilen je Sprache, ASan/UBSan) auf Abstuerze und ungueltige Bereiche untersucht: ohne Befund.
 - Tests unter `tests/` (wie der Regex-Test); `tests/stub/exec/types.h` um `CONST_STRPTR`, `STRPTR`, `UWORD`, `NULL` erweitert.
 - Entscheidungen: Farben sofort einstellbar (eigene Seite "Syntax"), die App setzt die Farben selbst. Offen: Aufbau der Bibliothek (die getesteten Dateien aus `version-api-test/` liegen nicht im Repository).
+
+- Editor: `MUIA_AvibeEditor_SyntaxHook`, `MUIA_AvibeEditor_SyntaxColors` und `MUIM_AvibeEditor_Colorize` (neue Datei `Syntax.c`): Farben als reine Anzeigeschicht, ohne Undo und ohne "geaendert". MCC baut (Rueckmeldung des Nutzers), Farben noch nicht getestet.
+- Bibliothek: `library/Makefile`, `avibe_files/` aufgeloest nach `library/src/`, echtes `Obtain`/`Release`, drei neue Highlight-Funktionen, Testprogramm `library/test/avibe_library_test.c`. Nicht gebaut/getestet (die Testversion vom 12.10. lag nur als Binaerdateien in `library/build-version-api/`).

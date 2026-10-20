@@ -15,12 +15,18 @@
 #ifndef AVIBE_VERSION_H
 #include <avibe_version.h>
 #endif
+#ifndef AVIBE_HIGHLIGHT_H
+#include <avibe_highlight.h>
+#endif
 
 extern ULONG                VARARGS68K _avibe_Obtain(struct AvibeIFace *);
 extern ULONG                VARARGS68K _avibe_Release(struct AvibeIFace *);
 extern ULONG                VARARGS68K _avibe_GetVersion(struct AvibeIFace *);
 extern CONST_STRPTR         VARARGS68K _avibe_GetVersionString(struct AvibeIFace *);
 extern BOOL                 VARARGS68K _avibe_GetVersionInfo(struct AvibeIFace *, struct AvibeVersionInfo * info, ULONG structSize);
+extern ULONG                VARARGS68K _avibe_HighlightLine(struct AvibeIFace *, ULONG lang, CONST_STRPTR text, ULONG length, ULONG state, struct AvibeToken * tokens, ULONG maxTokens, ULONG * count);
+extern ULONG                VARARGS68K _avibe_HighlightLanguageFromName(struct AvibeIFace *, CONST_STRPTR name);
+extern CONST_STRPTR         VARARGS68K _avibe_HighlightLanguageName(struct AvibeIFace *, ULONG lang);
 
 
 STATIC CONST APTR main_vectors[] =
@@ -32,5 +38,8 @@ STATIC CONST APTR main_vectors[] =
     _avibe_GetVersion,
     _avibe_GetVersionString,
     _avibe_GetVersionInfo,
+    _avibe_HighlightLine,
+    _avibe_HighlightLanguageFromName,
+    _avibe_HighlightLanguageName,
     (APTR)-1
 };

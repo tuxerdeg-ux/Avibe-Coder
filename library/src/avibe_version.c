@@ -8,11 +8,11 @@
 #include <avibe_version.h>
 
 #define AVIBE_LIBRARY_VERSION   1
-#define AVIBE_LIBRARY_REVISION  0
+#define AVIBE_LIBRARY_REVISION  1
 #define AVIBE_INTERFACE_VERSION 1
 
 static const char avibe_VersionString[] =
-    "avibe.library 1.0\n"
+    "avibe.library 1.1\n"
     "Copyright 2026 Christian Foltin";
 
 static const char avibe_Copyright[] =
