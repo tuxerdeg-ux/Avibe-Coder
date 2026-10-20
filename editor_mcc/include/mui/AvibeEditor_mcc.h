@@ -110,4 +110,51 @@ struct AvibeEditorSettings
 #define MUIM_AvibeEditor_FoldAll           (TextEditor_Dummy + 0x70)
 #define MUIM_AvibeEditor_UnfoldAll         (TextEditor_Dummy + 0x71)
 
+/*
+ * Syntax colouring. The application supplies a hook that splits a line into
+ * coloured ranges (the tokenizer lives in avibe.library); the editor walks
+ * over all lines and stores the colours with the lines. The colours are only
+ * a display layer: they are not part of the undo buffer, do not set
+ * MUIA_TextEditor_HasChanged and are never written by the export hooks.
+ *
+ * MUIA_AvibeEditor_SyntaxHook -- [IS.], struct Hook *
+ *   Called once per line, in order, from MUIM_AvibeEditor_Colorize as
+ *   hook(hook, editor, struct AvibeSyntaxMsg *). The hook fills in
+ *   tokens/count and returns the state for the next line (see
+ *   avibe_highlight.h; the first line of the text gets state 0).
+ *   NULL removes the hook and all colours at the next Colorize.
+ *
+ * MUIA_AvibeEditor_SyntaxColors -- [IS.], const ULONG *
+ *   Table with AVIBE_SYN_TYPES entries, indexed by token type. An entry is
+ *   AVIBE_SYN_RGB(0xRRGGBB) or 0 for "normal text colour". The table is
+ *   copied.
+ *
+ * MUIM_AvibeEditor_Colorize -- (re)colour all lines. Result: TRUE if any
+ *   colour has changed (the visible lines are redrawn then).
+ */
+#define AVIBE_SYN_TYPES        16
+#define AVIBE_SYN_MAXTOKENS    256
+#define AVIBE_SYN_RGB(rgb)     (0x01000000UL | ((rgb) & 0x00FFFFFFUL))
+
+struct AvibeSyntaxToken
+{
+    ULONG start;     /* byte offset in the line */
+    ULONG length;
+    ULONG type;      /* index into the colour table */
+};
+
+struct AvibeSyntaxMsg
+{
+    CONST_STRPTR text;               /* line without line break */
+    ULONG length;
+    ULONG state;                     /* state at the start of the line */
+    struct AvibeSyntaxToken *tokens; /* buffer for the hook */
+    ULONG maxTokens;
+    ULONG count;                     /* hook: number of tokens delivered */
+};
+
+#define MUIA_AvibeEditor_SyntaxHook        (TextEditor_Dummy + 0x66)
+#define MUIA_AvibeEditor_SyntaxColors      (TextEditor_Dummy + 0x67)
+#define MUIM_AvibeEditor_Colorize          (TextEditor_Dummy + 0x72)
+
 #endif /* MUI_AVIBEEDITOR_MCC_H */

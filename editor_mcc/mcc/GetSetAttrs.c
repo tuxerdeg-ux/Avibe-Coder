@@ -444,6 +444,17 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
           memset(&data->settings, 0, sizeof(data->settings));
       break;
 
+      case MUIA_AvibeEditor_SyntaxHook:
+        data->synHook = (struct Hook *)ti_Data;
+      break;
+
+      case MUIA_AvibeEditor_SyntaxColors:
+        if(ti_Data != 0)
+          memcpy(data->synColors, (const void *)ti_Data, sizeof(data->synColors));
+        else
+          memset(data->synColors, 0, sizeof(data->synColors));
+      break;
+
       case MUIA_AvibeEditor_ShowWhitespace:
         if(data->showWhitespace != (ti_Data ? TRUE : FALSE))
         {

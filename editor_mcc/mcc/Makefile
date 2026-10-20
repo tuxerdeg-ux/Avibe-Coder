@@ -203,6 +203,7 @@ COBJS = AllocBitMap.o \
         Pointer.o \
         PrintLineWithStyles.o \
         Search.o \
+        Syntax.o \
         SetBlock.o \
         SpellChecker.o \
         StyleOperators.o \
