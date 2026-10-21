@@ -19,7 +19,8 @@ struct AvibeDocument
     LONG slot;           /* feste Nummer 0..31 fuer die Reiter-ReturnIDs */
     ULONG untitledNo;    /* laufende Nummer fuer "Unbenannt N" */
     char label[96];      /* Reiterbeschriftung (Dateiname, bei Aenderung mit *) */
-    ULONG language;      /* AVIBE_LANG_xxx der Syntaxfaerbung (aus dem Dateinamen) */
+    ULONG language;      /* AVIBE_LANG_xxx der Syntaxfaerbung (wirksame Sprache) */
+    ULONG languageChoice; /* Menuewahl: 0 = automatisch (Dateiendung), sonst Sprache + 1 */
     struct Hook syntaxHook; /* Hook fuer MUIA_AvibeEditor_SyntaxHook (h_Data: Sprache) */
     BOOL syntaxDirty;    /* Text wurde geaendert, Farben noch nicht nachgefuehrt */
 };

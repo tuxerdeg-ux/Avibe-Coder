@@ -513,3 +513,7 @@ folding-stufe3
 - Rueckmeldung des Nutzers: `avibe.library` 1.1 baut und der Test auf dem Pegasos2 lief (Version, Spracherkennung, Tokenliste, Kommentar ueber das Zeilenende).
 - App: neues Modul `avibe_syntax.c/.h` (Bibliothek oeffnen, Hook je Dokument, Nachfaerben mit 300 ms Pause), Felder `language`, `syntaxHook`, `syntaxDirty` in `AvibeDocument`, Aufrufe in `main.c` (Init, Poll, Wait-Maske, Free, `ApplyAll` bei "Anwenden"), `AvibeDocumentSetPath` richtet die Sprache ein. Seite "Syntax" im Einstellungsfenster. Bibliotheks-Header `avibe_version.h` -> `avibe_lib_version.h` (Namenskollision mit `inc/avibe_version.h`).
 - Nicht gebaut/getestet.
+
+- Rueckmeldung: `.c` wird gefaerbt, `.txt` bleibt ungefaerbt, die automatische Erkennung funktioniert.
+- AmigaShell: Befehlsliste mit der AmigaDOS-Referenz (wiki.amigaos.net) abgeglichen und auf 193 Befehle erweitert; Befehle an der Befehlsstelle (`run`, Umleitungen) als Funktion. Zwei unsortierte Listen (`shDot`, `cTypes`) korrigiert, Pruefskript `tests/check_highlight_lists.py`.
+- Menue Ansicht -> "Syntax-Sprache" (je Dokument waehlbar), Sprache in der Statuszeile. Nicht gebaut/getestet.

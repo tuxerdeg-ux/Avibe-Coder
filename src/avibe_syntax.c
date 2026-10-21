@@ -136,8 +136,15 @@ void AvibeSyntaxSetupDocument(struct AvibeDocument *doc)
     if (doc == NULL || doc->editor == NULL)
         return;
 
-    if (syn.iface != NULL && AvibePrefsSyntaxEnabled() && doc->path != NULL)
-        lang = syn.iface->HighlightLanguageFromName(doc->path);
+    if (syn.iface != NULL && AvibePrefsSyntaxEnabled())
+    {
+        if (doc->languageChoice > 0)
+            lang = doc->languageChoice - 1;        /* ausdruecklich gewaehlt */
+        else if (doc->path != NULL)
+            lang = syn.iface->HighlightLanguageFromName(doc->path);
+        if (lang >= AVIBE_LANG_COUNT)
+            lang = AVIBE_LANG_NONE;
+    }
     doc->language = lang;
     doc->syntaxDirty = FALSE;
 

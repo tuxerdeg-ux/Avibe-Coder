@@ -47,7 +47,9 @@ Funktionen
   Code-Folding (Klick am linken Rand, Alles ein-/ausklappen im Menue Ansicht).
 - Syntax-Hervorhebung nach der Dateiendung (C/C++, AmigaShell-Skripte,
   ARexx, Makefile, Assembler, Lua); die Farben sind nur eine Anzeige, der
-  Text wird unveraendert gespeichert. Die Seite "Syntax" in den
+  Text wird unveraendert gespeichert. Im Menue Ansicht -> "Syntax-Sprache"
+  laesst sich die Sprache je Dokument von Hand waehlen (die Wahl gilt, bis
+  das Dokument geschlossen wird); die Statuszeile zeigt die wirksame Sprache. Die Seite "Syntax" in den
   Einstellungen schaltet die Hervorhebung ein/aus und legt je Tokenart eine
   Farbe fest (Stifte aus der Farbpalette von MUI, z.B. "m5", werden nicht
   uebernommen: bitte RGB-Farben waehlen).

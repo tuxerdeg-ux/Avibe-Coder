@@ -20,6 +20,8 @@
 #include "avibe_editor.h"
 #include "avibe_findall.h"
 #include "avibe_prefs.h"
+#include <stdio.h>
+
 #include "avibe_autosave.h"
 #include "avibe_syntax.h"
 #include "avibe_log.h"
@@ -311,6 +313,8 @@ int main(void)
     Object *editor = NULL; /* Editor des aktiven Dokuments */
     Object *lineNumbersMenuItem = NULL;
     Object *whitespaceMenuItem = NULL;
+    Object *languageItems[AVIBE_MENU_LANG_COUNT] = { NULL };
+    ULONG shownLanguage = 0xFFFFFFFFUL;   /* zuletzt im Menue angezeigte Wahl */
     Object *statusText = NULL;
     Object *saveItem = NULL;
     Object *saveAsItem = NULL;
@@ -521,6 +525,13 @@ int main(void)
             menustrip, MUIM_FindUData, AVIBE_MENU_TOGGLE_LINE_NUMBERS);
         whitespaceMenuItem = (Object *)IDoMethod(
             menustrip, MUIM_FindUData, AVIBE_MENU_TOGGLE_WHITESPACE);
+        {
+            ULONG k;
+
+            for (k = 0; k < AVIBE_MENU_LANG_COUNT; k++)
+                languageItems[k] = (Object *)IDoMethod(
+                    menustrip, MUIM_FindUData, AVIBE_MENU_LANG_FIRST + k);
+        }
         Object *foldAllItem = (Object *)IDoMethod(
             menustrip, MUIM_FindUData, AVIBE_MENU_FOLD_ALL);
         Object *unfoldAllItem = (Object *)IDoMethod(
@@ -549,7 +560,8 @@ int main(void)
             foldAllItem == NULL || unfoldAllItem == NULL ||
             closeItem == NULL || saveAllItem == NULL ||
             nextDocItem == NULL || previousDocItem == NULL ||
-            aboutItem == NULL || prefsItem == NULL)
+            aboutItem == NULL || prefsItem == NULL ||
+            languageItems[0] == NULL || languageItems[AVIBE_MENU_LANG_COUNT - 1] == NULL)
         {
             AVIBE_LOG("FEHLER: Menueeintraege nicht verfuegbar\n");
             goto cleanup;
@@ -624,6 +636,20 @@ int main(void)
                   MUIA_Menuitem_Checked, MUIV_EveryTime,
                   app, 2, MUIM_Application_ReturnID,
                   AVIBE_MENU_TOGGLE_WHITESPACE);
+        {
+            ULONG k;
+
+            /* Sprachwahl: Trigger (nicht Checked), damit das Nachfuehren der
+               Haken beim Dokumentwechsel keinen Auftrag ausloest. */
+            for (k = 0; k < AVIBE_MENU_LANG_COUNT; k++)
+            {
+                if (languageItems[k] != NULL)
+                    IDoMethod(languageItems[k], MUIM_Notify,
+                              MUIA_Menuitem_Trigger, MUIV_EveryTime,
+                              app, 2, MUIM_Application_ReturnID,
+                              AVIBE_MENU_LANG_FIRST + k);
+            }
+        }
     }
 
     /* Fenster schliessen beendet die Anwendung. */
@@ -835,6 +861,19 @@ int main(void)
                 AvibeEditorUnfoldAll(editor);
                 break;
 
+            case AVIBE_MENU_LANG_FIRST ... AVIBE_MENU_LANG_FIRST + AVIBE_MENU_LANG_COUNT - 1:
+            {
+                struct AvibeDocument *doc = AvibeWorkspaceActiveDocument(&workspace);
+
+                if (doc != NULL)
+                {
+                    doc->languageChoice = (ULONG)(returnID - AVIBE_MENU_LANG_FIRST);
+                    AvibeSyntaxSetupDocument(doc);
+                }
+                shownLanguage = 0xFFFFFFFFUL;   /* Haken neu setzen */
+                break;
+            }
+
             case AVIBE_MENU_TOGGLE_WHITESPACE:
             {
                 ULONG checked = FALSE;
@@ -915,10 +954,18 @@ int main(void)
          * pro Schleifendurchlauf ist daher der nur verlaessliche Weg.
          */
         if (running && statusText != NULL && editor != NULL)
+        {
+            struct AvibeDocument *statusDoc = AvibeWorkspaceActiveDocument(&workspace);
+            char endAndLanguage[64];
+
+            /* "LF  |  C/C++": Zeilenende und wirksame Syntax-Sprache. */
+            snprintf(endAndLanguage, sizeof(endAndLanguage), "%s  |  %s",
+                     AvibeDocumentLineEndingName(statusDoc),
+                     AvibeSyntaxLanguageName(statusDoc));
             AvibeUiUpdateStatusLine(statusText, editor,
                                   AvibeEditorIsChanged(editor),
-                                  AvibeDocumentLineEndingName(
-                                      AvibeWorkspaceActiveDocument(&workspace)));
+                                  endAndLanguage);
+        }
 
         /* Ausgabe laufender Shell-Befehle uebernehmen. */
         AvibeShellPoll(&shell);
@@ -928,6 +975,23 @@ int main(void)
 
         /* Syntaxfarben nach Textaenderungen nachfuehren. */
         AvibeSyntaxPoll(&workspace);
+
+        /* Haken im Menue "Syntax-Sprache" folgen dem aktiven Dokument. */
+        {
+            struct AvibeDocument *langDoc = AvibeWorkspaceActiveDocument(&workspace);
+            ULONG choice = langDoc != NULL ? langDoc->languageChoice : 0;
+
+            if (languageItems[0] != NULL && choice != shownLanguage)
+            {
+                ULONG k;
+
+                for (k = 0; k < AVIBE_MENU_LANG_COUNT; k++)
+                    if (languageItems[k] != NULL)
+                        set(languageItems[k], MUIA_Menuitem_Checked,
+                            k == choice ? TRUE : FALSE);
+                shownLanguage = choice;
+            }
+        }
 
         if (sigs != 0 && !hasPendingReturnID)
         {

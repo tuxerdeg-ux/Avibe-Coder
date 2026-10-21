@@ -28,6 +28,16 @@
 #define AVIBE_MENU_PREFS 37
 
 /*
+ * Syntax-Sprache des aktiven Dokuments (Menue Ansicht): acht Eintraege mit
+ * den IDs AVIBE_MENU_LANG_FIRST .. +7. Der Index im Menue ist die "Wahl" des
+ * Dokuments: 0 = automatisch nach Dateiendung, sonst Sprache + 1
+ * (1 = Text ohne Faerbung, 2 = C/C++, 3 = AmigaShell, 4 = ARexx, 5 = Makefile,
+ * 6 = Assembler, 7 = Lua).
+ */
+#define AVIBE_MENU_LANG_FIRST 38
+#define AVIBE_MENU_LANG_COUNT 8
+
+/*
  * Erstellt die MUI-Menueleiste fuer Avibe Coder.
  * Die Rueckgabe ist ein MUI-Objekt oder NULL bei einem Fehler.
  */

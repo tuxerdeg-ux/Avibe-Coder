@@ -295,7 +295,7 @@ static const char *const cKeywords[] =
 static const char *const cTypes[] =
 {
     "APTR", "BOOL", "BPTR", "BSTR", "BYTE", "CONST_APTR", "CONST_STRPTR",
-    "DOUBLE", "FLOAT", "FILE", "IPTR", "LONG", "QUAD", "STRPTR", "TEXT",
+    "DOUBLE", "FILE", "FLOAT", "IPTR", "LONG", "QUAD", "STRPTR", "TEXT",
     "UBYTE", "ULONG", "UQUAD", "UWORD", "WORD", "_Bool", "bool", "char",
     "char16_t", "char32_t", "double", "float", "int", "int16", "int32",
     "int64", "int8", "long", "short", "signed", "uint16", "uint32", "uint64",
@@ -501,18 +501,57 @@ static ULONG LineC(struct HL *h, ULONG state)
 /* AmigaShell                                                          */
 /* ------------------------------------------------------------------ */
 
+/* Ablauf- und Bedingungswoerter (ueberall in der Zeile). */
 static const char *const shKeywords[] =
 {
-    "alias", "ask", "cd", "echo", "else", "endif", "endskip", "eq", "error",
-    "exists", "fail", "failat", "ge", "getenv", "gt", "if", "lab", "label",
-    "not", "path", "prompt", "quit", "resident", "run", "set", "setenv",
-    "skip", "stack", "unalias", "unset", "unsetenv", "val", "wait", "warn",
-    "why"
+    "back", "else", "endif", "endskip", "eq", "error", "exists", "fail", "ge",
+    "gt", "if", "lab", "label", "not", "skip", "val", "warn"
+};
+
+/*
+ * Befehle der AmigaDOS-Referenz (wiki.amigaos.net, AmigaOS Manual: AmigaDOS
+ * Command Reference) plus Systembefehle; nur an Befehlsstelle (erstes Wort einer
+ * Zeile oder nach "run") als Funktion gefaerbt.
+ */
+static const char *const shCommands[] =
+{
+    "addaudiomodes", "addbuffers", "adddatatypes", "addnetinterface",
+    "addnetroute", "alias", "applistinfo", "arp", "ask", "assign", "avail",
+    "binddrivers", "break", "buildmaptable", "cachestat", "cd",
+    "changetaskpri", "charsetconvert", "clip", "cmiboost", "conclip",
+    "configurenetinterface", "copy", "countlines", "cpu", "cut", "date",
+    "delete", "deletenetroute", "dir", "diskchange", "dismount",
+    "dumpdebugbuffer", "echo", "ed", "edit", "endcli", "endshell", "eval",
+    "execute", "failat", "fault", "fc-cache", "fc-cat", "fc-list", "fc-match",
+    "fdtool", "filenote", "filesize", "flashtool", "foreach",
+    "fs_plugin_cache", "fs_plugin_encrypt", "fs_set_flush_strategy", "ftp",
+    "get", "getenv", "getnetstatus", "group", "help", "hi", "history",
+    "iconx", "identd", "idetool", "info", "install", "ipf", "ipfstat",
+    "ipmon", "ipnat", "iprefs", "join", "kdebug", "list", "loadmondrvs",
+    "loadresource", "loadwb", "lock", "magtape", "makedir", "makelink",
+    "md5sum", "memstat", "mkntfs", "mount", "mountinfo", "move",
+    "netlogviewer", "netshutdown", "newcli", "newshell", "ntfscat", "ntfsck",
+    "ntfscluster", "ntfsfix", "ntfsinfo", "ntfslabel", "ntfsls",
+    "ntfsundelete", "ntfswipe", "nvgetvar", "nvsetvar", "openssl", "owner",
+    "path", "pathpart", "petune", "ping", "pipe", "poolstat", "popcd",
+    "prompt", "protect", "pushcd", "python", "quit", "reboot", "recorder",
+    "relabel", "reloadapplist", "removenetinterface", "remrad", "rename",
+    "requestchoice", "requestfile", "requeststring", "resident",
+    "roadshowcontrol", "run", "rx", "rxc", "rxlib", "rxset", "samplenetspeed",
+    "search", "set", "setclock", "setdate", "setdosdebug", "setenv",
+    "setfont", "setfontcharset", "setkeyboard", "setpatch", "show68loads",
+    "showapplist", "shownetstatus", "smartctl", "sort", "soundplayer",
+    "stack", "status", "swapcd", "tcc", "tco", "tcpdump", "te", "tee",
+    "traceroute", "ts", "type", "unalias", "unset", "unsetenv", "uptime",
+    "urlopen", "usbctrl", "version", "wait", "waitforport", "wbinfo", "wbrun",
+    "wbstartupctrl", "which", "why", "xad2lha", "xadlibinfo", "xadlist",
+    "xadundisk", "xadunf", "xadunfile", "xadunfilem", "xaduntar", "xbench",
+    "xdir", "xloadseg", "xpack", "xpk", "xquery", "xscan", "xtype", "xup"
 };
 
 static const char *const shDot[] =
 {
-    "bra", "def", "default", "dol", "dollar", "dot", "key", "ket", "popt"
+    "bra", "def", "default", "dol", "dollar", "dot", "ket", "key", "popt"
 };
 
 static ULONG LineShell(struct HL *h)
@@ -521,6 +560,7 @@ static ULONG LineShell(struct HL *h)
     ULONG len = h->len, i = 0;
     BOOL first = TRUE;      /* noch kein Wort in dieser Zeile */
     BOOL labelNext = FALSE;
+    BOOL cmdPos = TRUE;     /* naechstes Wort steht an Befehlsstelle */
 
     while (i < len)
     {
@@ -555,6 +595,7 @@ static ULONG LineShell(struct HL *h)
             Emit(h, i, e, AVIBE_TOK_STRING);
             i = e;
             first = FALSE;
+            cmdPos = FALSE;
             continue;
         }
 
@@ -618,12 +659,14 @@ static ULONG LineShell(struct HL *h)
             Emit(h, i, e, AVIBE_TOK_NUMBER);
             i = e;
             first = FALSE;
+            cmdPos = FALSE;
             continue;
         }
 
         if (IsIdStart(c))
         {
             ULONG e = i + 1, n;
+            BOOL atCommand = cmdPos;
 
             while (e < len && (IsIdChar(s[e]) || s[e] == '-'))
                 e++;
@@ -642,13 +685,28 @@ static ULONG LineShell(struct HL *h)
                     (n == 4 && CmpWord(s + i, 4, "skip", TRUE) == 0))
                     labelNext = TRUE;
             }
+            else if (atCommand && IN(shCommands, s + i, n, TRUE))
+                Emit(h, i, e, AVIBE_TOK_FUNCTION);
 
+            /* Nach "run" folgt der eigentliche Befehl. */
+            cmdPos = (n == 3 && CmpWord(s + i, 3, "run", TRUE) == 0);
             i = e;
             first = FALSE;
             continue;
         }
 
         first = FALSE;
+        if (c == '>' || c == '<')
+        {
+            /* Umleitung ("run >nil: befehl"): Ziel ueberspringen, die
+               Befehlsstelle bleibt erhalten. */
+            i++;
+            while (i < len && !IsSpace(s[i]))
+                i++;
+            continue;
+        }
+        if (c != '+')
+            cmdPos = FALSE;
         i++;
     }
 
