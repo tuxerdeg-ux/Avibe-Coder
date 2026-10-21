@@ -38,3 +38,4 @@ editor_mcc/mcc/Makefile.dep
 # avibe.library (make -C library)
 /library/obj/
 /library/bin/
+*.lha
