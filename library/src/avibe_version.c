@@ -5,7 +5,7 @@
 
 #include <exec/types.h>
 #include <interfaces/avibe.h>
-#include <avibe_version.h>
+#include <avibe_lib_version.h>
 
 #define AVIBE_LIBRARY_VERSION   1
 #define AVIBE_LIBRARY_REVISION  1

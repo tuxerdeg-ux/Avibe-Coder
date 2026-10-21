@@ -1,5 +1,5 @@
-#ifndef AVIBE_VERSION_H
-#define AVIBE_VERSION_H
+#ifndef AVIBE_LIB_VERSION_H
+#define AVIBE_LIB_VERSION_H
 
 #ifndef EXEC_TYPES_H
 #include <exec/types.h>
@@ -33,4 +33,4 @@ struct AvibeVersionInfo
     CONST_STRPTR avi_Copyright;
 };
 
-#endif /* AVIBE_VERSION_H */
+#endif /* AVIBE_LIB_VERSION_H */

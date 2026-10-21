@@ -507,3 +507,9 @@ folding-stufe3
 - Editor: `MUIA_AvibeEditor_SyntaxHook`, `MUIA_AvibeEditor_SyntaxColors` und `MUIM_AvibeEditor_Colorize` (neue Datei `Syntax.c`): Farben als reine Anzeigeschicht, ohne Undo und ohne "geaendert". MCC baut (Rueckmeldung des Nutzers), Farben noch nicht getestet.
 - Bibliothek: `library/Makefile`, `avibe_files/` aufgeloest nach `library/src/`, echtes `Obtain`/`Release`, drei neue Highlight-Funktionen, Testprogramm `library/test/avibe_library_test.c`. Nicht gebaut/getestet (die Testversion vom 12.10. lag nur als Binaerdateien in `library/build-version-api/`).
 - Bibliothek: `init.c` definierte eine eigene `struct Library` (Konflikt mit der des SDK, Build-Fehler beim ersten Versuch); umbenannt in `struct AvibeLibBase`, `DeleteLibrary(&libBase->libNode)`. Nicht erneut gebaut.
+
+## 2026-10-21 – Syntax-Hervorhebung in der App
+
+- Rueckmeldung des Nutzers: `avibe.library` 1.1 baut und der Test auf dem Pegasos2 lief (Version, Spracherkennung, Tokenliste, Kommentar ueber das Zeilenende).
+- App: neues Modul `avibe_syntax.c/.h` (Bibliothek oeffnen, Hook je Dokument, Nachfaerben mit 300 ms Pause), Felder `language`, `syntaxHook`, `syntaxDirty` in `AvibeDocument`, Aufrufe in `main.c` (Init, Poll, Wait-Maske, Free, `ApplyAll` bei "Anwenden"), `AvibeDocumentSetPath` richtet die Sprache ein. Seite "Syntax" im Einstellungsfenster. Bibliotheks-Header `avibe_version.h` -> `avibe_lib_version.h` (Namenskollision mit `inc/avibe_version.h`).
+- Nicht gebaut/getestet.

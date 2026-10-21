@@ -17,7 +17,7 @@
 #include <exec/exec.h>
 #include <proto/exec.h>
 #include <dos/dos.h>
-#include <avibe_version.h>
+#include <avibe_lib_version.h>
 #include <proto/avibe.h>
 #include <stdarg.h>
 

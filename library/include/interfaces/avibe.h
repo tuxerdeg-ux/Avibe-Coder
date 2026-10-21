@@ -16,8 +16,8 @@
 #include <exec/interfaces.h>
 #endif
 
-#ifndef AVIBE_VERSION_H
-#include <avibe_version.h>
+#ifndef AVIBE_LIB_VERSION_H
+#include <avibe_lib_version.h>
 #endif
 #ifndef AVIBE_HIGHLIGHT_H
 #include <avibe_highlight.h>

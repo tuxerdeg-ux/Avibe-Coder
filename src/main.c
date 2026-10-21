@@ -21,6 +21,7 @@
 #include "avibe_findall.h"
 #include "avibe_prefs.h"
 #include "avibe_autosave.h"
+#include "avibe_syntax.h"
 #include "avibe_log.h"
 #include "avibe_menu.h"
 #include "avibe_shell.h"
@@ -388,6 +389,9 @@ int main(void)
 
     /* Einstellungen laden, bevor der erste Editor entsteht. */
     AvibePrefsInit(&prefsWin);
+
+    /* avibe.library fuer die Syntaxfaerbung; ohne sie bleibt der Text ungefaerbt. */
+    AvibeSyntaxInit();
 
     /* Takt fuer das automatische Sichern; ohne timer.device laeuft das
        Programm ohne diese Funktion weiter. */
@@ -868,6 +872,7 @@ int main(void)
 
                 if (prefsResult == AVIBE_PREFS_APPLY)
                 {
+                    AvibeSyntaxApplyAll(&workspace);
                     AvibeApplyPrefs(&workspace, &shell, wnd);
                     AvibeAutosaveSetInterval(
                         &autosave, AvibePrefsGeneral()->autosaveMinutes);
@@ -921,10 +926,14 @@ int main(void)
         /* Automatisches Sichern, wenn der Takt abgelaufen ist. */
         AvibeAutosavePoll(&autosave, &workspace);
 
+        /* Syntaxfarben nach Textaenderungen nachfuehren. */
+        AvibeSyntaxPoll(&workspace);
+
         if (sigs != 0 && !hasPendingReturnID)
         {
             sigs = Wait(sigs | SIGBREAKF_CTRL_C | AvibeShellSignalMask(&shell) |
-                        AvibeAutosaveSignalMask(&autosave));
+                        AvibeAutosaveSignalMask(&autosave) |
+                        AvibeSyntaxSignalMask());
 
             if (sigs & SIGBREAKF_CTRL_C)
             {
@@ -964,6 +973,7 @@ cleanup:
     AvibeShellFree(&shell);
     AvibeFindAllFree(&findAll);
     AvibeAutosaveFree(&autosave);
+    AvibeSyntaxFree();
 
     if (!AvibeEditorShutdown())
     {

@@ -11,7 +11,7 @@
 #include <proto/exec.h>
 #include <proto/dos.h>
 #include <interfaces/avibe.h>
-#include <avibe_version.h>
+#include <avibe_lib_version.h>
 #include <avibe_highlight.h>
 
 static const char *tokenNames[AVIBE_TOK_COUNT] =

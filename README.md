@@ -437,3 +437,11 @@ Die Bibliothek wird jetzt aus dem Repository gebaut (vorher nur von Hand in `lib
 Neue Funktionen im Interface `main` (API 1.1, Bibliothek 1.1; die Version 1.0 mit den drei Versionsfunktionen bleibt kompatibel): `HighlightLine`, `HighlightLanguageFromName`, `HighlightLanguageName` (Beschreibung in `library/include/avibe_highlight.h`). Die Datei `library/src/avibe.library_rev.h` wird von Hand gepflegt.
 
 Test auf dem Amiga: `avibe.library` nach `LIBS:` kopieren, `Avail FLUSH`, dann `avibe_library_test` starten: er zeigt Version/API, die Sprache zu Dateinamen und die Tokenliste von drei C-Zeilen (mit Kommentar ueber das Zeilenende hinweg).
+
+### Syntax-Hervorhebung in der App
+
+- `src/avibe_syntax.c`/`inc/avibe_syntax.h`: oeffnet beim Start `avibe.library` (API 1.1 noetig; fehlt sie, steht ein Hinweis im Log und der Text bleibt ungefaerbt). Pro Dokument gibt es einen Hook (`doc->syntaxHook`, `doc->language`), der den Editor ueber `MUIA_AvibeEditor_SyntaxHook` aufruft und die Zeilen ueber `IAvibe->HighlightLine` zerlegen laesst. Die Sprache folgt dem Dateinamen (`AvibeDocumentSetPath`, also nach dem Oeffnen und nach "Speichern unter").
+- Nachfuehren nach dem Tippen: `AvibeSyntaxPoll()` in der Hauptschleife erkennt `MUIA_TextEditor_ContentsChanged`, wartet 300 ms Ruhe (`avibe_debounce`) und loest dann `MUIM_AvibeEditor_Colorize` aus. Ausgewertet wird immer das ganze Dokument; unveraenderte Farblisten werden nicht neu gezeichnet. Ab 8 MB Text bleibt der Rest ungefaerbt.
+- Einstellungsseite "Syntax" (zwischen "Shell" und "Development"): Schalter und je ein Farbwaehler fuer Schluesselwort, Typ/Register, Zahl, Zeichenkette, Kommentar, Praeprozessor, Funktion/Befehl, Variable, Marke/Make-Ziel und Konstante. Gespeichert in `ENVARC:AvibeCoder.prefs` als `syn_enabled` und `syn_keyword` ... `syn_constant` (MUI-Stiftangabe `rRRRRRRRR,GGGGGGGG,BBBBBBBB`; Palettenstifte wie `m5` werden als Textfarbe behandelt). Standardfarben mittlerer Helligkeit, lesbar auf hellem und dunklem Hintergrund.
+- `make release` legt `library/bin/avibe.library` mit ins Archiv, wenn es gebaut ist. `-Ilibrary/include` im Haupt-Makefile; der Header der Bibliothek heisst jetzt `avibe_lib_version.h`, damit er nicht mit `inc/avibe_version.h` kollidiert; der leere Platzhalter `inc/avibe_highlight.h` entfaellt.
+- Nicht gebaut/getestet.

@@ -3,6 +3,7 @@
 
 #include <exec/types.h>
 #include <libraries/mui.h>
+#include <utility/hooks.h>
 
 /* Ein offenes Dokument: eigener Editor, eigener Reiter, eigener Pfad. */
 struct AvibeDocument
@@ -18,6 +19,9 @@ struct AvibeDocument
     LONG slot;           /* feste Nummer 0..31 fuer die Reiter-ReturnIDs */
     ULONG untitledNo;    /* laufende Nummer fuer "Unbenannt N" */
     char label[96];      /* Reiterbeschriftung (Dateiname, bei Aenderung mit *) */
+    ULONG language;      /* AVIBE_LANG_xxx der Syntaxfaerbung (aus dem Dateinamen) */
+    struct Hook syntaxHook; /* Hook fuer MUIA_AvibeEditor_SyntaxHook (h_Data: Sprache) */
+    BOOL syntaxDirty;    /* Text wurde geaendert, Farben noch nicht nachgefuehrt */
 };
 
 struct AvibeDocumentContext

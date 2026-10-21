@@ -53,6 +53,7 @@ static STRPTR AvibePrefsPageNames[] =
     (STRPTR)"Allgemein",
     (STRPTR)"Editor",
     (STRPTR)"Shell",
+    (STRPTR)"Syntax",
     (STRPTR)"Development",
     NULL
 };
@@ -60,6 +61,35 @@ static STRPTR AvibePrefsPageNames[] =
 #define AVIBE_PREFS_PAGE_GENERAL 0
 #define AVIBE_PREFS_PAGE_EDITOR 1
 #define AVIBE_PREFS_PAGE_SHELL  2
+#define AVIBE_PREFS_PAGE_SYNTAX 3
+
+/*
+ * Tokenarten der Seite "Syntax" (Eintrag i gehoert zur Tokenart i+1, also
+ * AVIBE_TOK_KEYWORD..AVIBE_TOK_CONSTANT): Anzeigename, Schluessel in der
+ * Datei, Standardfarbe (mittlere Helligkeit: lesbar auf hellem und dunklem
+ * Hintergrund).
+ */
+static const char *const AvibeSyntaxLabels[AVIBE_SYN_COLORS] =
+{
+    "Schluesselwort", "Typ / Register", "Zahl", "Zeichenkette", "Kommentar",
+    "Praeprozessor", "Funktion / Befehl", "Variable", "Marke / Make-Ziel",
+    "Konstante"
+};
+
+static const char *const AvibeSyntaxKeys[AVIBE_SYN_COLORS] =
+{
+    "syn_keyword", "syn_type", "syn_number", "syn_string", "syn_comment",
+    "syn_preproc", "syn_function", "syn_variable", "syn_label", "syn_constant"
+};
+
+static const ULONG AvibeSyntaxDefaultRgb[AVIBE_SYN_COLORS] =
+{
+    0x3366CC, 0x1F9E8F, 0xCC6600, 0x2E8B2E, 0x808080,
+    0xAA3399, 0xB8860B, 0xCC3333, 0x9966CC, 0x0099CC
+};
+
+/* Farbtabelle fuer den Editor (wird bei jedem Abruf neu gefuellt). */
+static ULONG AvibeSyntaxTable[AVIBE_SYN_TYPES];
 
 /* ------------------------------------------------------------------------ */
 /* Werte                                                                    */
@@ -78,11 +108,32 @@ void AvibePrefsDefaults(struct AvibePrefs *prefs)
     prefs->cursorBlink = 0;
 }
 
+/* Stiftangabe "rRRRRRRRR,GGGGGGGG,BBBBBBBB" aus 0xRRGGBB. */
+static void AvibePrefsRgbToSpec(char *dest, ULONG size, ULONG rgb)
+{
+    snprintf(dest, size, "r%08lx,%08lx,%08lx",
+             (unsigned long)(((rgb >> 16) & 0xff) * 0x01010101UL),
+             (unsigned long)(((rgb >> 8) & 0xff) * 0x01010101UL),
+             (unsigned long)((rgb & 0xff) * 0x01010101UL));
+}
+
+static void AvibePrefsSyntaxDefaults(struct AvibeGeneralPrefs *general)
+{
+    ULONG i;
+
+    general->syntaxEnabled = 1;
+    for (i = 0; i < AVIBE_SYN_COLORS; i++)
+        AvibePrefsRgbToSpec(general->syntaxColors[i],
+                            sizeof(general->syntaxColors[i]),
+                            AvibeSyntaxDefaultRgb[i]);
+}
+
 static void AvibePrefsGeneralDefaults(struct AvibeGeneralPrefs *general)
 {
     memset(general, 0, sizeof(*general));
     general->restoreSession = 1;
     general->startFolding = 1;
+    AvibePrefsSyntaxDefaults(general);
 }
 
 static ULONG AvibePrefsClamp(ULONG value, ULONG low, ULONG high)
@@ -170,6 +221,19 @@ static BOOL AvibePrefsParseLine(struct AvibePrefs *prefs, const char *prefix,
     return TRUE;
 }
 
+static void AvibePrefsSanitizeSyntax(struct AvibeGeneralPrefs *g)
+{
+    struct AvibeGeneralPrefs defaults;
+    ULONG i;
+
+    memset(&defaults, 0, sizeof(defaults));
+    AvibePrefsSyntaxDefaults(&defaults);
+    g->syntaxEnabled = g->syntaxEnabled != 0;
+    for (i = 0; i < AVIBE_SYN_COLORS; i++)
+        AvibePrefsCopyPen(g->syntaxColors[i], sizeof(g->syntaxColors[i]),
+                          g->syntaxColors[i], defaults.syntaxColors[i]);
+}
+
 static void AvibePrefsSanitizeGeneral(struct AvibeGeneralPrefs *g)
 {
     g->restoreSession = g->restoreSession != 0;
@@ -194,6 +258,25 @@ static void AvibePrefsSanitizeGeneral(struct AvibeGeneralPrefs *g)
         g->winLeft = 0;
     if (g->winTop < 0)
         g->winTop = 0;
+    AvibePrefsSanitizeSyntax(g);
+}
+
+/* Farbschluessel "syn_<art>" der Seite "Syntax". */
+static BOOL AvibePrefsParseSyntaxColor(struct AvibeGeneralPrefs *g,
+                                       const char *key, const char *value)
+{
+    ULONG i;
+
+    for (i = 0; i < AVIBE_SYN_COLORS; i++)
+    {
+        if (strcmp(key, AvibeSyntaxKeys[i]) == 0)
+        {
+            AvibePrefsCopyText(g->syntaxColors[i], sizeof(g->syntaxColors[i]),
+                               value);
+            return TRUE;
+        }
+    }
+    return FALSE;
 }
 
 /* Schluessel der Seite "Allgemein"; TRUE, wenn die Zeile dazu gehoerte. */
@@ -240,6 +323,10 @@ static BOOL AvibePrefsParseGeneral(struct AvibeGeneralPrefs *g,
         g->winWidth = (LONG)atol(value);
     else if (strcmp(key, "winheight") == 0)
         g->winHeight = (LONG)atol(value);
+    else if (strcmp(key, "syn_enabled") == 0)
+        g->syntaxEnabled = number;
+    else if (AvibePrefsParseSyntaxColor(g, key, value))
+        return TRUE;
     else
         return FALSE;
 
@@ -316,6 +403,8 @@ static void AvibePrefsWriteBlock(FILE *file, const char *prefix,
 
 static void AvibePrefsWriteGeneral(FILE *file, const struct AvibeGeneralPrefs *g)
 {
+    ULONG i;
+
     fprintf(file, "restoresession=%lu\n", (unsigned long)g->restoreSession);
     fprintf(file, "rememberwindow=%lu\n", (unsigned long)g->rememberWindow);
     fprintf(file, "bottompage=%lu\n", (unsigned long)g->bottomPage);
@@ -335,6 +424,9 @@ static void AvibePrefsWriteGeneral(FILE *file, const struct AvibeGeneralPrefs *g
     fprintf(file, "wintop=%ld\n", (long)g->winTop);
     fprintf(file, "winwidth=%ld\n", (long)g->winWidth);
     fprintf(file, "winheight=%ld\n", (long)g->winHeight);
+    fprintf(file, "syn_enabled=%lu\n", (unsigned long)g->syntaxEnabled);
+    for (i = 0; i < AVIBE_SYN_COLORS; i++)
+        fprintf(file, "%s=%s\n", AvibeSyntaxKeys[i], g->syntaxColors[i]);
 }
 
 static BOOL AvibePrefsWriteFile(const struct AvibePrefs *prefs,
@@ -412,6 +504,53 @@ void AvibePrefsInit(struct AvibePrefsWindow *pw)
 const struct AvibeGeneralPrefs *AvibePrefsGeneral(void)
 {
     return &AvibeGeneral;
+}
+
+BOOL AvibePrefsSyntaxEnabled(void)
+{
+    return AvibeGeneral.syntaxEnabled != 0;
+}
+
+/* "rRRRRRRRR,GGGGGGGG,BBBBBBBB" -> 0xRRGGBB; -1 bei anderen Angaben. */
+static LONG AvibePrefsSpecToRgb(const char *spec)
+{
+    char *end;
+    unsigned long channel[3];
+    ULONG i;
+    const char *p = spec;
+
+    if (p[0] != 'r')
+        return -1;
+    p++;
+    for (i = 0; i < 3; i++)
+    {
+        channel[i] = strtoul(p, &end, 16);
+        if (end == p)
+            return -1;
+        p = (*end == ',') ? end + 1 : end;
+    }
+    return (LONG)((((channel[0] >> 24) & 0xff) << 16) |
+                  (((channel[1] >> 24) & 0xff) << 8) |
+                  ((channel[2] >> 24) & 0xff));
+}
+
+const ULONG *AvibePrefsSyntaxTable(void)
+{
+    ULONG i;
+
+    memset(AvibeSyntaxTable, 0, sizeof(AvibeSyntaxTable));
+    if (AvibeGeneral.syntaxEnabled)
+    {
+        /* Palettenstifte ("m5" usw.) bleiben bei der Textfarbe (Eintrag 0). */
+        for (i = 0; i < AVIBE_SYN_COLORS && i + 1 < AVIBE_SYN_TYPES; i++)
+        {
+            LONG rgb = AvibePrefsSpecToRgb(AvibeGeneral.syntaxColors[i]);
+
+            if (rgb >= 0)
+                AvibeSyntaxTable[i + 1] = AVIBE_SYN_RGB((ULONG)rgb);
+        }
+    }
+    return AvibeSyntaxTable;
 }
 
 void AvibePrefsInitialPath(char *out, ULONG size, CONST_STRPTR docPath)
@@ -682,6 +821,55 @@ static Object *AvibePrefsBuildGeneralPage(struct AvibeGeneralControls *c)
     End;
 }
 
+static Object *AvibePrefsBuildSyntaxPage(struct AvibeSyntaxControls *c)
+{
+    Object *colors;
+    ULONG i;
+
+    memset(c, 0, sizeof(*c));
+
+    colors = ColGroup(4),
+        GroupFrameT("Farben"),
+    End;
+    if (colors == NULL)
+        return NULL;
+
+    for (i = 0; i < AVIBE_SYN_COLORS; i++)
+    {
+        c->pens[i] = AvibePrefsNewPen((CONST_STRPTR)AvibeSyntaxLabels[i]);
+        if (c->pens[i] == NULL)
+        {
+            MUI_DisposeObject(colors);
+            return NULL;
+        }
+        DoMethod(colors, OM_ADDMEMBER,
+                 Label((CONST_STRPTR)AvibeSyntaxLabels[i]));
+        DoMethod(colors, OM_ADDMEMBER, c->pens[i]);
+    }
+
+    return VGroup,
+        GroupFrame,
+        Child, HGroup,
+            Child, c->enabledCheck = CheckMark(TRUE),
+            Child, LLabel("Syntax-Hervorhebung nach Dateiendung einschalten"),
+        End,
+        Child, colors,
+        Child, HVSpace,
+    End;
+}
+
+static BOOL AvibePrefsSyntaxValid(const struct AvibeSyntaxControls *c)
+{
+    ULONG i;
+
+    if (c->enabledCheck == NULL)
+        return FALSE;
+    for (i = 0; i < AVIBE_SYN_COLORS; i++)
+        if (c->pens[i] == NULL)
+            return FALSE;
+    return TRUE;
+}
+
 static BOOL AvibePrefsGeneralValid(const struct AvibeGeneralControls *c)
 {
     return c->restoreCheck != NULL && c->rememberCheck != NULL &&
@@ -710,6 +898,7 @@ Object *AvibePrefsCreateWindow(struct AvibePrefsWindow *pw)
     Object *generalPage;
     Object *editorPage;
     Object *shellPage;
+    Object *syntaxPage;
     Object *editorFontButton = NULL;
     Object *shellFontButton = NULL;
     Object *applyButton;
@@ -721,7 +910,10 @@ Object *AvibePrefsCreateWindow(struct AvibePrefsWindow *pw)
                                      &editorFontButton);
     shellPage = AvibePrefsBuildPage(&pw->shellControls, FALSE,
                                     &shellFontButton);
+    syntaxPage = AvibePrefsBuildSyntaxPage(&pw->syntaxControls);
     if (generalPage == NULL || editorPage == NULL || shellPage == NULL ||
+        syntaxPage == NULL ||
+        !AvibePrefsSyntaxValid(&pw->syntaxControls) ||
         !AvibePrefsGeneralValid(&pw->generalControls) ||
         !AvibePrefsControlsValid(&pw->editorControls, TRUE) ||
         !AvibePrefsControlsValid(&pw->shellControls, FALSE) ||
@@ -733,6 +925,8 @@ Object *AvibePrefsCreateWindow(struct AvibePrefsWindow *pw)
             MUI_DisposeObject(editorPage);
         if (shellPage != NULL)
             MUI_DisposeObject(shellPage);
+        if (syntaxPage != NULL)
+            MUI_DisposeObject(syntaxPage);
         return NULL;
     }
 
@@ -765,6 +959,7 @@ Object *AvibePrefsCreateWindow(struct AvibePrefsWindow *pw)
                     Child, generalPage,
                     Child, editorPage,
                     Child, shellPage,
+                    Child, syntaxPage,
                     Child, VGroup,
                         GroupFrame,
                         Child, TextObject,
@@ -848,6 +1043,21 @@ static void AvibePrefsGeneralToControls(const struct AvibeGeneralControls *c,
     set(c->autosaveSlider, MUIA_Numeric_Value, g->autosaveMinutes);
 }
 
+static void AvibePrefsSyntaxToControls(const struct AvibeSyntaxControls *c,
+                                       const struct AvibeGeneralPrefs *g)
+{
+    struct MUI_PenSpec spec;
+    ULONG i;
+
+    set(c->enabledCheck, MUIA_Selected, g->syntaxEnabled != 0);
+    for (i = 0; i < AVIBE_SYN_COLORS; i++)
+    {
+        memset(&spec, 0, sizeof(spec));
+        snprintf(spec.buf, sizeof(spec.buf), "%s", g->syntaxColors[i]);
+        set(c->pens[i], MUIA_Pendisplay_Spec, (ULONG)&spec);
+    }
+}
+
 static ULONG AvibePrefsGetValue(Object *object, ULONG attribute)
 {
     ULONG value = 0;
@@ -925,6 +1135,18 @@ static void AvibePrefsReadPen(Object *pen, char *dest, ULONG size)
     }
 }
 
+static void AvibePrefsSyntaxFromControls(const struct AvibeSyntaxControls *c,
+                                         struct AvibeGeneralPrefs *g)
+{
+    ULONG i;
+
+    g->syntaxEnabled = AvibePrefsGetValue(c->enabledCheck, MUIA_Selected) != 0;
+    for (i = 0; i < AVIBE_SYN_COLORS; i++)
+        AvibePrefsReadPen(c->pens[i], g->syntaxColors[i],
+                          sizeof(g->syntaxColors[i]));
+    AvibePrefsSanitizeSyntax(g);
+}
+
 /* Werte aus den Bedienelementen lesen. */
 static void AvibePrefsFromControls(const struct AvibePrefsControls *c,
                                    struct AvibePrefs *prefs)
@@ -987,6 +1209,7 @@ void AvibePrefsShow(struct AvibePrefsWindow *pw)
     AvibePrefsGeneralToControls(&pw->generalControls, &AvibeGeneral);
     AvibePrefsToControls(&pw->editorControls, &pw->prefs);
     AvibePrefsToControls(&pw->shellControls, &pw->shellPrefs);
+    AvibePrefsSyntaxToControls(&pw->syntaxControls, &AvibeGeneral);
     set(pw->window, MUIA_Window_Open, TRUE);
     DoMethod(pw->window, MUIM_Window_ToFront);
 }
@@ -1057,6 +1280,7 @@ enum AvibePrefsResult AvibePrefsHandle(struct AvibePrefsWindow *pw,
         case AVIBE_ID_PREFS_APPLY:
         case AVIBE_ID_PREFS_SAVE:
             AvibePrefsGeneralFromControls(&pw->generalControls, &AvibeGeneral);
+            AvibePrefsSyntaxFromControls(&pw->syntaxControls, &AvibeGeneral);
             AvibePrefsFromControls(&pw->editorControls, &pw->prefs);
             AvibePrefsFromControls(&pw->shellControls, &pw->shellPrefs);
             AvibePrefsToEditor(&pw->prefs, &AvibeCurrentEditorSettings);
@@ -1086,6 +1310,14 @@ enum AvibePrefsResult AvibePrefsHandle(struct AvibePrefsWindow *pw,
                 AvibePrefsToControls(&pw->editorControls, &prefs);
             else if (page == AVIBE_PREFS_PAGE_SHELL)
                 AvibePrefsToControls(&pw->shellControls, &prefs);
+            else if (page == AVIBE_PREFS_PAGE_SYNTAX)
+            {
+                struct AvibeGeneralPrefs general;
+
+                memset(&general, 0, sizeof(general));
+                AvibePrefsSyntaxDefaults(&general);
+                AvibePrefsSyntaxToControls(&pw->syntaxControls, &general);
+            }
             return AVIBE_PREFS_DONE;
 
         case AVIBE_ID_PREFS_FONT:
