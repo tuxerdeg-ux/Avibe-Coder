@@ -199,6 +199,9 @@ void AvibePrefsAttach(struct AvibePrefsWindow *pw, Object *app);
 /* Fenster oeffnen; die Bedienelemente zeigen die angewendeten Werte. */
 void AvibePrefsShow(struct AvibePrefsWindow *pw);
 
+/* Einstellungsfenster nach vorn holen (wenn es offen ist). */
+void AvibePrefsToFront(struct AvibePrefsWindow *pw);
+
 enum AvibePrefsResult AvibePrefsHandle(struct AvibePrefsWindow *pw,
                                        LONG returnID);
 

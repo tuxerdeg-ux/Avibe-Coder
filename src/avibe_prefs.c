@@ -903,6 +903,7 @@ Object *AvibePrefsCreateWindow(struct AvibePrefsWindow *pw)
     Object *shellFontButton = NULL;
     Object *applyButton;
     Object *saveButton;
+    Object *closeButton;
     Object *resetButton;
 
     generalPage = AvibePrefsBuildGeneralPage(&pw->generalControls);
@@ -932,7 +933,7 @@ Object *AvibePrefsCreateWindow(struct AvibePrefsWindow *pw)
 
     window = WindowObject,
         MUIA_Window_Title, "Avibe Einstellungen",
-        MUIA_Window_Width, 760,
+        MUIA_Window_Width, 860,
         MUIA_Window_Height, 460,
         WindowContents, VGroup,
             /* Kopfzeile */
@@ -946,15 +947,18 @@ Object *AvibePrefsCreateWindow(struct AvibePrefsWindow *pw)
             /* links die Seitenliste, rechts die gewaehlte Seite */
             Child, HGroup,
                 Child, ListviewObject,
-                    MUIA_HorizWeight, 25,
+                    /* Breite nach dem laengsten Eintrag: kein waagerechter
+                       Rollbalken, der Rest gehoert der Seite. */
+                    MUIA_HorizWeight, 0,
                     MUIA_Listview_List, pageList = ListObject,
                         InputListFrame,
+                        MUIA_List_AdjustWidth, TRUE,
                         MUIA_List_SourceArray, AvibePrefsPageNames,
                         MUIA_CycleChain, TRUE,
                     End,
                 End,
                 Child, pages = GroupObject,
-                    MUIA_HorizWeight, 75,
+                    MUIA_HorizWeight, 100,
                     MUIA_Group_PageMode, TRUE,
                     Child, generalPage,
                     Child, editorPage,
@@ -974,6 +978,7 @@ Object *AvibePrefsCreateWindow(struct AvibePrefsWindow *pw)
             Child, HGroup,
                 Child, applyButton = SimpleButton("Anwenden"),
                 Child, saveButton = SimpleButton("Speichern"),
+                Child, closeButton = SimpleButton("Schliessen"),
                 Child, HSpace(0),
                 Child, resetButton = SimpleButton("Zuruecksetzen"),
             End,
@@ -981,7 +986,8 @@ Object *AvibePrefsCreateWindow(struct AvibePrefsWindow *pw)
     End;
 
     if (window == NULL || pageList == NULL || pages == NULL ||
-        applyButton == NULL || saveButton == NULL || resetButton == NULL)
+        applyButton == NULL || saveButton == NULL || closeButton == NULL ||
+        resetButton == NULL)
     {
         if (window != NULL)
             MUI_DisposeObject(window);
@@ -1004,6 +1010,9 @@ Object *AvibePrefsCreateWindow(struct AvibePrefsWindow *pw)
     DoMethod(saveButton, MUIM_Notify, MUIA_Pressed, FALSE,
              MUIV_Notify_Application, 2, MUIM_Application_ReturnID,
              AVIBE_ID_PREFS_SAVE);
+    DoMethod(closeButton, MUIM_Notify, MUIA_Pressed, FALSE,
+             MUIV_Notify_Application, 2, MUIM_Application_ReturnID,
+             AVIBE_ID_PREFS_CLOSE);
     DoMethod(resetButton, MUIM_Notify, MUIA_Pressed, FALSE,
              MUIV_Notify_Application, 2, MUIM_Application_ReturnID,
              AVIBE_ID_PREFS_RESET);
@@ -1267,6 +1276,25 @@ static void AvibePrefsChooseFont(struct AvibePrefsWindow *pw,
     }
 
     MUI_FreeAslRequest(requester);
+}
+
+/*
+ * Das Hauptfenster wird beim Anwenden neu geoeffnet und kommt dabei nach
+ * vorn; das Einstellungsfenster soll oben bleiben, solange es offen ist.
+ */
+void AvibePrefsToFront(struct AvibePrefsWindow *pw)
+{
+    ULONG open = 0;
+
+    if (pw == NULL || pw->window == NULL)
+        return;
+
+    GetAttr(MUIA_Window_Open, pw->window, &open);
+    if (open)
+    {
+        DoMethod(pw->window, MUIM_Window_ToFront);
+        set(pw->window, MUIA_Window_Activate, TRUE);
+    }
 }
 
 enum AvibePrefsResult AvibePrefsHandle(struct AvibePrefsWindow *pw,

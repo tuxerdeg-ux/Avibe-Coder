@@ -519,3 +519,5 @@ folding-stufe3
 - Menue Ansicht -> "Syntax-Sprache" (je Dokument waehlbar), Sprache in der Statuszeile. Nicht gebaut/getestet.
 
 - Menue aufgeraeumt: "Suchen und Ersetzen..." nach Bearbeiten, "Naechstes/Vorheriges Dokument" nach Ansicht (zwischen "Alles ausklappen" und "Syntax-Sprache"); die Menues "Suchen" und "Dokumente" entfallen. Nur `avibe_menu.c`, nicht gebaut.
+
+- Einstellungsfenster: Seitenliste nach Inhalt breit (kein waagerechter Rollbalken), Fenster 860 Pixel, Knopf "Schliessen", `AvibePrefsToFront()` nach Anwenden/Speichern. Nicht gebaut/getestet.

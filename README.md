@@ -455,3 +455,9 @@ Test auf dem Amiga: `avibe.library` nach `LIBS:` kopieren, `Avail FLUSH`, dann `
 ### Menue aufgeraeumt
 
 Das Menue "Suchen" und das Menue "Dokumente" entfallen. "Suchen und Ersetzen..." (Shortcut F) steht jetzt im Menue Bearbeiten (nach "Alles markieren", durch eine Trennlinie abgesetzt). "Naechstes Dokument" (Shortcut .) und "Vorheriges Dokument" (Shortcut ,) stehen im Menue Ansicht zwischen "Alles ausklappen" und "Syntax-Sprache". Menue-IDs, Shortcuts und `main.c` sind unveraendert (die Eintraege werden ueber `MUIA_UserData` gefunden).
+
+### Einstellungsfenster: Breite, Schliessen, Vordergrund
+
+- Die Seitenliste links hat jetzt genau die Breite des laengsten Eintrags (`MUIA_List_AdjustWidth`, Gewicht 0), die Seite rechts bekommt den Rest; das Fenster ist mit 860 Pixeln etwas breiter.
+- Neuer Knopf "Schliessen" (zwischen "Speichern" und "Zuruecksetzen"), schliesst nur das Fenster, ohne zu speichern oder anzuwenden.
+- "Anwenden" und "Speichern" bauen das Hauptfenster neu auf (Schliessen/Oeffnen), das dabei nach vorn kommt und das Einstellungsfenster verdeckte. `AvibePrefsToFront()` holt es nach jeder Aktion wieder nach vorn und aktiviert es. Ein Klick auf das Hauptfenster bringt dieses weiterhin nach vorn (Intuition kennt kein "immer oben"); wer das ganz verhindern will, braucht ein modales Fenster, das das Hauptfenster waehrend der Einstellungen sperrt.

@@ -918,6 +918,10 @@ int main(void)
                 }
                 if (prefsResult != AVIBE_PREFS_NOT_MINE)
                 {
+                    /* Das neu geoeffnete Hauptfenster darf das
+                       Einstellungsfenster nicht verdecken. */
+                    AvibePrefsToFront(&prefsWin);
+
                     /* Die Schriftdialoge blockieren: Warteschlange abgleichen. */
                     if (returnID == AVIBE_ID_PREFS_FONT ||
                         returnID == AVIBE_ID_PREFS_SHELLFONT)
