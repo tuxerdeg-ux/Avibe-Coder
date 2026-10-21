@@ -53,7 +53,7 @@ Funktionen
   Einstellungen schaltet die Hervorhebung ein/aus und legt je Tokenart eine
   Farbe fest (Stifte aus der Farbpalette von MUI, z.B. "m5", werden nicht
   uebernommen: bitte RGB-Farben waehlen).
-- Suchen und Ersetzen (Menue Suchen, Shortcut F): im aktuellen Dokument, in
+- Suchen und Ersetzen (Menue Bearbeiten, Shortcut F): im aktuellen Dokument, in
   allen offenen Dokumenten oder in Dateien auf der Platte; Modi Normal,
   Regulaerer Ausdruck (mit $1..$9 im Ersetzungstext) und DOS-Muster.
   Die Treffer erscheinen im Reiter "Ausgaben"; Doppelklick springt hin.

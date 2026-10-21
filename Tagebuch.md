@@ -517,3 +517,5 @@ folding-stufe3
 - Rueckmeldung: `.c` wird gefaerbt, `.txt` bleibt ungefaerbt, die automatische Erkennung funktioniert.
 - AmigaShell: Befehlsliste mit der AmigaDOS-Referenz (wiki.amigaos.net) abgeglichen und auf 193 Befehle erweitert; Befehle an der Befehlsstelle (`run`, Umleitungen) als Funktion. Zwei unsortierte Listen (`shDot`, `cTypes`) korrigiert, Pruefskript `tests/check_highlight_lists.py`.
 - Menue Ansicht -> "Syntax-Sprache" (je Dokument waehlbar), Sprache in der Statuszeile. Nicht gebaut/getestet.
+
+- Menue aufgeraeumt: "Suchen und Ersetzen..." nach Bearbeiten, "Naechstes/Vorheriges Dokument" nach Ansicht (zwischen "Alles ausklappen" und "Syntax-Sprache"); die Menues "Suchen" und "Dokumente" entfallen. Nur `avibe_menu.c`, nicht gebaut.
