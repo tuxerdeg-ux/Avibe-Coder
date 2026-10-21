@@ -34,3 +34,7 @@ editor_mcc/mcc/Makefile.dep
 
 # Testversion (make release)
 /release/
+
+# avibe.library (make -C library)
+/library/obj/
+/library/bin/

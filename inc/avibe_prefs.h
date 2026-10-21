@@ -11,7 +11,9 @@
  * Seite "Allgemein": Sitzung merken, Fenster merken, Standardseite unten,
  * Anzeige beim Start, Zeilenende neuer Dokumente, Sicherungskopie,
  * Aufraeumen beim Speichern, Startordner des Oeffnen-Dialogs, Beenden ohne
- * Nachfrage und automatisches Sichern. Die Seite "Development" ist noch leer.
+ * Nachfrage und automatisches Sichern.
+ * Seite "Syntax": Syntaxfaerbung ein/aus und eine Farbe je Tokenart.
+ * Die Seite "Development" ist noch leer.
  *
  * Die Werte liegen in ENVARC:AvibeCoder.prefs (Textdatei, Zeilen
  * "schluessel=wert"). Sie werden dem Editor (AvibeEditor.mcc) ueber das
@@ -35,6 +37,9 @@
 #define AVIBE_ID_PREFS_SHELLFONT 325 /* Schriftdialog der Seite "Shell" */
 
 #define AVIBE_PREFS_DIRLEN    320
+
+/* Seite "Syntax": Farben fuer die Tokenarten 1..10 (Schluesselwort ... Konstante). */
+#define AVIBE_SYN_COLORS      10
 
 #define AVIBE_PREFS_FONTLEN   48
 #define AVIBE_PREFS_PENLEN    32
@@ -71,6 +76,8 @@ struct AvibeGeneralPrefs
     ULONG autosaveMinutes;    /* 0 = aus, sonst 1..60 */
     LONG winLeft, winTop;     /* gemerktes Hauptfenster */
     LONG winWidth, winHeight; /* Breite 0: nichts gemerkt */
+    ULONG syntaxEnabled;      /* Seite "Syntax": Faerbung eingeschaltet */
+    char syntaxColors[AVIBE_SYN_COLORS][AVIBE_PREFS_PENLEN]; /* MUI-Stiftangaben */
 };
 
 /* Bedienelemente der Seite "Allgemein". */
@@ -90,6 +97,13 @@ struct AvibeGeneralControls
     Object *dirString;
     Object *quitCheck;
     Object *autosaveSlider;
+};
+
+/* Bedienelemente der Seite "Syntax". */
+struct AvibeSyntaxControls
+{
+    Object *enabledCheck;
+    Object *pens[AVIBE_SYN_COLORS];
 };
 
 /* Bedienelemente einer Seite (tabSlider ist bei der Shell NULL). */
@@ -114,6 +128,7 @@ struct AvibePrefsWindow
     struct AvibePrefsControls editorControls;
     struct AvibePrefsControls shellControls;
     struct AvibeGeneralControls generalControls;
+    struct AvibeSyntaxControls syntaxControls;
     struct AvibePrefs prefs;                /* Editor, zuletzt angewendet */
     struct AvibePrefs shellPrefs;           /* Shell, zuletzt angewendet */
 };
@@ -145,8 +160,18 @@ void AvibePrefsToEditor(const struct AvibePrefs *prefs,
 const struct AvibeEditorSettings *AvibePrefsEditorSettings(void);
 const struct AvibeEditorSettings *AvibePrefsShellSettings(void);
 
-/* Angewendete Werte der Seite "Allgemein". */
+/* Angewendete Werte der Seite "Allgemein" (enthaelt auch die Syntaxfarben). */
 const struct AvibeGeneralPrefs *AvibePrefsGeneral(void);
+
+/* Syntaxfaerbung eingeschaltet? */
+BOOL AvibePrefsSyntaxEnabled(void);
+
+/*
+ * Farbtabelle fuer MUIA_AvibeEditor_SyntaxColors: AVIBE_SYN_TYPES Eintraege,
+ * Index = Tokenart (AVIBE_TOK_xxx), Wert AVIBE_SYN_RGB(0xRRGGBB) oder 0.
+ * Bleibt bis zum naechsten "Anwenden" gueltig.
+ */
+const ULONG *AvibePrefsSyntaxTable(void);
 
 /*
  * Pfad fuer den Oeffnen- und Speichern-Dialog: "Ordner/" nach den
@@ -173,6 +198,9 @@ void AvibePrefsAttach(struct AvibePrefsWindow *pw, Object *app);
 
 /* Fenster oeffnen; die Bedienelemente zeigen die angewendeten Werte. */
 void AvibePrefsShow(struct AvibePrefsWindow *pw);
+
+/* Einstellungsfenster nach vorn holen (wenn es offen ist). */
+void AvibePrefsToFront(struct AvibePrefsWindow *pw);
 
 enum AvibePrefsResult AvibePrefsHandle(struct AvibePrefsWindow *pw,
                                        LONG returnID);

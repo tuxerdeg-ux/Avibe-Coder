@@ -3,9 +3,10 @@ SDK_LIBDIR := /usr/local/amiga/ppc-amigaos/SDK/newlib/lib
 SRC := src/main.c src/avibe_menu.c src/avibe_windows.c src/avibe_editor.c \
 	src/avibe_file.c src/avibe_req.c src/avibe_setup.c src/avibe_document.c \
 	src/avibe_ui_state.c src/avibe_debounce.c \
-	src/avibe_workspace.c src/avibe_shell.c src/avibe_findall.c src/avibe_regex.c src/avibe_check.c src/avibe_prefs.c src/avibe_autosave.c
+	src/avibe_workspace.c src/avibe_shell.c src/avibe_findall.c src/avibe_regex.c src/avibe_check.c src/avibe_prefs.c src/avibe_autosave.c \
+	src/avibe_syntax.c
 TARGET := Avibe_Coder
-CFLAGS := -Wall -Wextra -O2 -Iinc
+CFLAGS := -Wall -Wextra -O2 -Iinc -Ilibrary/include
 LDFLAGS := -L$(SDK_LIBDIR) -lauto
 
 TIMESTAMP := $(shell date +%Y%m%d_%H%M%S)
@@ -30,6 +31,7 @@ dev:
 VERSION := $(shell awk '/^#define AVIBE_VERSION_MAJOR /{a=$$3} /^#define AVIBE_VERSION_MINOR /{b=$$3} END{print a"."b}' inc/avibe_version.h)
 REL_DIR := release/Avibe_Coder_$(VERSION)
 MCC_BIN := editor_mcc/mcc/bin_os4/AvibeEditor.mcc
+LIB_BIN := library/bin/avibe.library
 
 release:
 	@printf '%s\n' "Avibe Coder Release $(VERSION)" > build.log
@@ -44,6 +46,8 @@ release:
 	@cp editor_mcc/COPYING "$(REL_DIR)/COPYING"
 	@if [ -f "$(MCC_BIN)" ]; then cp "$(MCC_BIN)" "$(REL_DIR)/"; \
 	else echo "HINWEIS: $(MCC_BIN) fehlt: erst 'make OS=os4' in editor_mcc/mcc"; fi
+	@if [ -f "$(LIB_BIN)" ]; then cp "$(LIB_BIN)" "$(REL_DIR)/"; \
+	else echo "HINWEIS: $(LIB_BIN) fehlt: erst 'make -C library' (ohne Bibliothek keine Syntaxfaerbung)"; fi
 	@cd release && rm -f "Avibe_Coder_$(VERSION).lha" "Avibe_Coder_$(VERSION).zip"; \
 	if command -v lha >/dev/null 2>&1 && \
 	   lha -ao5 "Avibe_Coder_$(VERSION).lha" "Avibe_Coder_$(VERSION)" >/dev/null 2>&1 && \

@@ -420,3 +420,48 @@ Die Seite `Allgemein` (`struct AvibeGeneralPrefs`, `AvibePrefsGeneral()` in `src
 | Automatisch sichern | alle N Minuten (0 = aus) in `ENVARC:AvibeCoder.recover/` (`docN.txt`, `index.txt`) | `avibe_autosave.c` |
 
 Automatisches Sichern: `timer.device` liefert den Takt (`AvibeAutosaveInit`, Signalmaske in der `Wait()`-Schleife von `main.c`), `AvibeAutosavePoll()` schreibt die geaenderten Dokumente. Die Originaldateien werden nie angefasst. Beim normalen Beenden loescht `AvibeAutosaveClear()` die Sicherungen; findet `AvibeAutosaveRecover()` beim Start welche, fragt es und oeffnet sie als geaenderte Dokumente (`AvibeWorkspaceAddRecovered`, Zeilenende dabei LF). Nicht gebaut/getestet. Unsicher: `AllocSysObjectTags(ASOT_IOREQUEST ...)` fuer timer.device, `MUIA_Window_LeftEdge/TopEdge/Width/Height` beim Start, `CreateDir` auf `ENVARC:`.
+
+## Syntax-Highlighting (Branch `syntax-highlighting`)
+
+Stand: der Tokenizer ist fertig und auf dem Entwicklungsrechner getestet; die Bibliothek, die Editor-Anbindung und die Einstellungsseite fehlen noch.
+
+- `library/src/avibe_highlight.c`, `library/include/avibe_highlight.h`: zeilenweiser Tokenizer, reines C ohne Amiga-SDK. Sprachen: C/C++, AmigaShell, ARexx, Makefile, Assembler (68k/PowerPC), Lua; Sprache nach Dateiname (`AvibeHighlightLanguageFromName`). Block-Kommentare, lange Strings und Fortsetzungszeilen laufen ueber einen Zustand von Zeile zu Zeile; aendert sich der Endzustand einer Zeile nicht, bleiben die folgenden Zeilen unveraendert (schnelles Nachfaerben).
+- Tokenarten: Schluesselwort, Typ/Register, Zahl, String, Kommentar, Praeprozessor, Funktion, Variable, Marke, Konstante (`AVIBE_TOK_*`).
+- Tests auf dem Entwicklungsrechner: `tests/highlight_test.c` (Tokenliste oder ANSI-Farben einer Datei) und `tests/highlight_fuzz.c` (Zufallsdaten unter ASan/UBSan, alle Sprachen). Aufrufe stehen in den Kopfzeilen der Dateien.
+- Geplant: Funktionen in `avibe.library` (IDL, Interface), Faerbung im Editor (die App setzt die Farben, ohne dass sie ins Undo oder in die gespeicherte Datei gelangen), Seite "Syntax" im Einstellungsfenster mit einem Farbwaehler je Tokenart.
+
+### avibe.library mit Highlighting bauen
+
+Die Bibliothek wird jetzt aus dem Repository gebaut (vorher nur von Hand in `library/build-version-api/`): `make -C library` erzeugt `library/bin/avibe.library`, `make -C library test` das Testprogramm `library/bin/avibe_library_test`. Quellen: `library/src/` (`init.c` und `avibe_vectors.c` aus der idltool-Vorlage, `avibe_main.c` mit echtem `Obtain`/`Release` (Referenzzaehler; die Testversion lieferte nur 0), `avibe_version.c`, `avibe_highlight.c` (Tokenizer) und `avibe_highlight_api.c` (Interface-Funktionen)), Schnittstelle `library/include/interfaces/avibe.h`, Beschreibung `library/idl/avibe.xml`. Der Ordner `avibe_files/` mit den leeren idltool-Vorlagen entfaellt.
+
+Neue Funktionen im Interface `main` (API 1.1, Bibliothek 1.1; die Version 1.0 mit den drei Versionsfunktionen bleibt kompatibel): `HighlightLine`, `HighlightLanguageFromName`, `HighlightLanguageName` (Beschreibung in `library/include/avibe_highlight.h`). Die Datei `library/src/avibe.library_rev.h` wird von Hand gepflegt.
+
+Test auf dem Amiga: `avibe.library` nach `LIBS:` kopieren, `Avail FLUSH`, dann `avibe_library_test` starten: er zeigt Version/API, die Sprache zu Dateinamen und die Tokenliste von drei C-Zeilen (mit Kommentar ueber das Zeilenende hinweg).
+
+### Syntax-Hervorhebung in der App
+
+- `src/avibe_syntax.c`/`inc/avibe_syntax.h`: oeffnet beim Start `avibe.library` (API 1.1 noetig; fehlt sie, steht ein Hinweis im Log und der Text bleibt ungefaerbt). Pro Dokument gibt es einen Hook (`doc->syntaxHook`, `doc->language`), der den Editor ueber `MUIA_AvibeEditor_SyntaxHook` aufruft und die Zeilen ueber `IAvibe->HighlightLine` zerlegen laesst. Die Sprache folgt dem Dateinamen (`AvibeDocumentSetPath`, also nach dem Oeffnen und nach "Speichern unter").
+- Nachfuehren nach dem Tippen: `AvibeSyntaxPoll()` in der Hauptschleife erkennt `MUIA_TextEditor_ContentsChanged`, wartet 300 ms Ruhe (`avibe_debounce`) und loest dann `MUIM_AvibeEditor_Colorize` aus. Ausgewertet wird immer das ganze Dokument; unveraenderte Farblisten werden nicht neu gezeichnet. Ab 8 MB Text bleibt der Rest ungefaerbt.
+- Einstellungsseite "Syntax" (zwischen "Shell" und "Development"): Schalter und je ein Farbwaehler fuer Schluesselwort, Typ/Register, Zahl, Zeichenkette, Kommentar, Praeprozessor, Funktion/Befehl, Variable, Marke/Make-Ziel und Konstante. Gespeichert in `ENVARC:AvibeCoder.prefs` als `syn_enabled` und `syn_keyword` ... `syn_constant` (MUI-Stiftangabe `rRRRRRRRR,GGGGGGGG,BBBBBBBB`; Palettenstifte wie `m5` werden als Textfarbe behandelt). Standardfarben mittlerer Helligkeit, lesbar auf hellem und dunklem Hintergrund.
+- `make release` legt `library/bin/avibe.library` mit ins Archiv, wenn es gebaut ist. `-Ilibrary/include` im Haupt-Makefile; der Header der Bibliothek heisst jetzt `avibe_lib_version.h`, damit er nicht mit `inc/avibe_version.h` kollidiert; der leere Platzhalter `inc/avibe_highlight.h` entfaellt.
+- Nicht gebaut/getestet.
+
+### Syntax-Sprache waehlen, AmigaShell-Befehle
+
+- Menue Ansicht -> "Syntax-Sprache": Automatisch (nach Dateiendung), Text (keine Faerbung), C/C++, AmigaShell, ARexx, Makefile, Assembler, Lua. Die Wahl gilt je Dokument (`doc->languageChoice`: 0 automatisch, sonst Sprache + 1; wird nicht in der Sitzung gespeichert). Die Haken im Menue folgen dem aktiven Dokument (Hauptschleife), das Auswaehlen ruft `AvibeSyntaxSetupDocument()`. Menue-IDs 38..45 (`AVIBE_MENU_LANG_FIRST`). Die Statuszeile zeigt nach dem Zeilenende die wirksame Sprache ("LF  |  C/C++").
+- AmigaShell: die Befehlsliste (`shCommands`, 193 Eintraege) stammt aus der AmigaDOS-Befehlsreferenz im AmigaOS-Wiki (alle Befehle plus Systembefehle wie `setpatch`); Befehle werden nur an der Befehlsstelle (erstes Wort einer Zeile oder nach `run`, Umleitungen wie `>nil:` werden uebersprungen) als Funktion gefaerbt. Ablauf-/Bedingungswoerter (`if`, `else`, `endif`, `skip`, `lab`, `not`, `eq`, `gt`, `ge`, `exists`, `val`, `warn`, `error`, `fail`, `back`) bleiben Schluesselwoerter.
+- Fehler gefunden und behoben: in `shDot` stand `key` vor `ket` und in `cTypes` `FLOAT` vor `FILE`; die Listen werden binaer durchsucht und muessen sortiert sein, die Eintraege wurden vorher nie gefunden. `python3 tests/check_highlight_lists.py` prueft das jetzt fuer alle Listen.
+
+### Menue aufgeraeumt
+
+Das Menue "Suchen" und das Menue "Dokumente" entfallen. "Suchen und Ersetzen..." (Shortcut F) steht jetzt im Menue Bearbeiten (nach "Alles markieren", durch eine Trennlinie abgesetzt). "Naechstes Dokument" (Shortcut .) und "Vorheriges Dokument" (Shortcut ,) stehen im Menue Ansicht zwischen "Alles ausklappen" und "Syntax-Sprache". Menue-IDs, Shortcuts und `main.c` sind unveraendert (die Eintraege werden ueber `MUIA_UserData` gefunden).
+
+### Einstellungsfenster: Breite, Schliessen, Vordergrund
+
+- Die Seitenliste links hat jetzt genau die Breite des laengsten Eintrags (`MUIA_List_AdjustWidth`, Gewicht 0), die Seite rechts bekommt den Rest; das Fenster ist mit 860 Pixeln etwas breiter.
+- Neuer Knopf "Schliessen" (zwischen "Speichern" und "Zuruecksetzen"), schliesst nur das Fenster, ohne zu speichern oder anzuwenden.
+- "Anwenden" und "Speichern" bauen das Hauptfenster neu auf (Schliessen/Oeffnen), das dabei nach vorn kommt und das Einstellungsfenster verdeckte. `AvibePrefsToFront()` holt es nach jeder Aktion wieder nach vorn und aktiviert es. Ein Klick auf das Hauptfenster bringt dieses weiterhin nach vorn (Intuition kennt kein "immer oben"); wer das ganz verhindern will, braucht ein modales Fenster, das das Hauptfenster waehrend der Einstellungen sperrt.
+
+## Version 0.3
+
+Aktuelle Programmversion 0.3 (`AVIBE_VERSION_MAJOR/MINOR` in `inc/avibe_version.h`): Syntax-Hervorhebung mit `avibe.library` 1.1, Einstellungsfenster (Allgemein, Editor, Shell, Syntax), eigener Editor ohne `TextEditor.mcp`, Sicherungen und automatisches Sichern, aufgeraeumte Menues. `make release` erzeugt `release/Avibe_Coder_0.3` mit Programm, `AvibeEditor.mcc`, `avibe.library`, `LIESMICH.txt` und `COPYING`.

@@ -1,0 +1,1689 @@
+/*
+ * avibe.library - Syntax-Highlighting: Tokenizer
+ * Copyright 2026 Christian Foltin
+ *
+ * Reines C ohne Abhaengigkeit vom Amiga-SDK (ausser exec/types.h), damit
+ * der Kern auch auf einem Linux-Rechner getestet werden kann
+ * (library/test/Makefile). Schnittstelle: avibe_highlight.h.
+ */
+
+#include <exec/types.h>
+#include "avibe_highlight.h"
+
+/* ------------------------------------------------------------------ */
+/* Zustand                                                             */
+/* ------------------------------------------------------------------ */
+
+/* Bits 0..7: Art, Bits 8..15: Zusatzwert (Tiefe, Ebene, Rezeptzeile). */
+#define ST_NONE        0   /* normal */
+#define ST_BLOCK       1   /* in Blockkommentar (arg: Tiefe bzw. Lua-Ebene) */
+#define ST_LINECOMMENT 2   /* Zeilenkommentar mit Backslash am Ende */
+#define ST_STRDQ       3   /* "..." ueber Zeilenende hinaus */
+#define ST_STRSQ       4   /* '...' ueber Zeilenende hinaus */
+#define ST_LONGSTR     5   /* Lua [[ ... ]] (arg: Ebene) */
+#define ST_CONT        6   /* Fortsetzungszeile (arg 1: Make-Rezept) */
+
+#define ST_MODE(s)     ((s) & 0xFFUL)
+#define ST_ARG(s)      (((s) >> 8) & 0xFFUL)
+#define ST_MAKE(m, a)  ((ULONG)(m) | ((ULONG)(a) << 8))
+
+/* ------------------------------------------------------------------ */
+/* Hilfen                                                              */
+/* ------------------------------------------------------------------ */
+
+struct HL
+{
+    const UBYTE *s;
+    ULONG len;
+    struct AvibeToken *tok;
+    ULONG max;
+    ULONG n;
+};
+
+static void Emit(struct HL *h, ULONG a, ULONG b, ULONG type)
+{
+    struct AvibeToken *t;
+
+    if (type == AVIBE_TOK_NORMAL || b <= a || h->tok == NULL)
+        return;
+
+    if (h->n > 0)
+    {
+        t = &h->tok[h->n - 1];
+        if (t->type == type && t->start + t->length == a)
+        {
+            t->length += b - a;
+            return;
+        }
+    }
+
+    if (h->n >= h->max)
+        return;
+
+    t = &h->tok[h->n++];
+    t->start = a;
+    t->length = b - a;
+    t->type = type;
+}
+
+static BOOL IsIdStart(UBYTE c)
+{
+    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '_' ||
+           c >= 0x80;
+}
+
+static BOOL IsDigit(UBYTE c)
+{
+    return c >= '0' && c <= '9';
+}
+
+static BOOL IsIdChar(UBYTE c)
+{
+    return IsIdStart(c) || IsDigit(c);
+}
+
+static BOOL IsHex(UBYTE c)
+{
+    return IsDigit(c) || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
+}
+
+static BOOL IsSpace(UBYTE c)
+{
+    return c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == '\f' ||
+           c == '\v';
+}
+
+static UBYTE Lower(UBYTE c)
+{
+    return (c >= 'A' && c <= 'Z') ? (UBYTE)(c + 32) : c;
+}
+
+/* Naechstes Zeichen nach Leerraum ab i (0, wenn Zeilenende). */
+static UBYTE NextNonSpace(const struct HL *h, ULONG i)
+{
+    while (i < h->len && (h->s[i] == ' ' || h->s[i] == '\t'))
+        i++;
+    return i < h->len ? h->s[i] : 0;
+}
+
+/*
+ * Vergleich eines Wortes (w, n) mit einem Listeneintrag. Die Listen sind
+ * aufsteigend nach strcmp sortiert und bei noCase kleingeschrieben.
+ */
+static int CmpWord(const UBYTE *w, ULONG n, const char *e, BOOL noCase)
+{
+    ULONG i;
+
+    for (i = 0; i < n; i++)
+    {
+        UBYTE a = noCase ? Lower(w[i]) : w[i];
+        UBYTE b = (UBYTE)e[i];
+
+        if (b == 0)
+            return 1;       /* Wort laenger als Eintrag */
+        if (a != b)
+            return a < b ? -1 : 1;
+    }
+
+    return e[n] == 0 ? 0 : -1;
+}
+
+static BOOL InList(const char *const *list, ULONG count, const UBYTE *w,
+                   ULONG n, BOOL noCase)
+{
+    LONG lo = 0, hi = (LONG)count - 1;
+
+    while (lo <= hi)
+    {
+        LONG mid = (lo + hi) / 2;
+        int c = CmpWord(w, n, list[mid], noCase);
+
+        if (c == 0)
+            return TRUE;
+        if (c < 0)
+            hi = mid - 1;
+        else
+            lo = mid + 1;
+    }
+
+    return FALSE;
+}
+
+#define LISTSIZE(a) ((ULONG)(sizeof(a) / sizeof((a)[0])))
+#define IN(list, w, n, nc) InList(list, LISTSIZE(list), w, n, nc)
+
+/* Alles Grossbuchstaben/Ziffern/_ mit mindestens einem Buchstaben. */
+static BOOL IsAllCaps(const UBYTE *w, ULONG n)
+{
+    ULONG i;
+    BOOL letter = FALSE;
+
+    if (n < 2 || IsDigit(w[0]))
+        return FALSE;
+
+    for (i = 0; i < n; i++)
+    {
+        if (w[i] >= 'A' && w[i] <= 'Z')
+            letter = TRUE;
+        else if (!IsDigit(w[i]) && w[i] != '_')
+            return FALSE;
+    }
+
+    return letter;
+}
+
+/* Die Zeile ohne angehaengtes CR/LF. */
+static ULONG TrimEol(const UBYTE *s, ULONG len)
+{
+    while (len > 0 && (s[len - 1] == '\n' || s[len - 1] == '\r'))
+        len--;
+    return len;
+}
+
+/*
+ * String ab i (hinter dem Anfangszeichen oder in einer Fortsetzung) bis zum
+ * schliessenden q. esc: Zeichen, das das naechste Zeichen schuetzt (0: keins).
+ * dbl: verdoppeltes q ist ein Zeichen im String (ARexx, Pascal).
+ * *cont wird TRUE, wenn die Zeile mit esc endet (Fortsetzung); sonst endet
+ * ein nicht geschlossener String am Zeilenende. Rueckgabe: Index hinter dem
+ * Ende.
+ */
+static ULONG ScanQuoted(const struct HL *h, ULONG i, UBYTE q, UBYTE esc,
+                        BOOL dbl, BOOL *cont)
+{
+    const UBYTE *s = h->s;
+    ULONG len = h->len;
+
+    *cont = FALSE;
+
+    while (i < len)
+    {
+        UBYTE c = s[i];
+
+        if (esc != 0 && c == esc)
+        {
+            if (i + 1 >= len)
+            {
+                *cont = TRUE;
+                return len;
+            }
+            i += 2;
+            continue;
+        }
+
+        if (c == q)
+        {
+            if (dbl && i + 1 < len && s[i + 1] == q)
+            {
+                i += 2;
+                continue;
+            }
+            return i + 1;
+        }
+
+        i++;
+    }
+
+    return len;
+}
+
+/* Sucht "*" "/" ab i; Rueckgabe Index hinter dem Ende oder len+1 (nicht gefunden). */
+static ULONG FindStarSlash(const struct HL *h, ULONG i)
+{
+    while (i + 1 < h->len)
+    {
+        if (h->s[i] == '*' && h->s[i + 1] == '/')
+            return i + 2;
+        i++;
+    }
+
+    return h->len + 1;
+}
+
+/* Zahl (C-aehnlich): Ziffern, Buchstaben, '.', Exponent mit Vorzeichen. */
+static ULONG ScanNumber(const struct HL *h, ULONG i, BOOL allowQuote)
+{
+    const UBYTE *s = h->s;
+    ULONG len = h->len, j = i;
+    BOOL hex = (s[j] == '0' && j + 1 < len && (s[j + 1] == 'x' || s[j + 1] == 'X'));
+
+    while (j < len)
+    {
+        UBYTE ch = s[j];
+
+        if (ch == '.')
+        {
+            if (j + 1 < len && s[j + 1] == '.')
+                break;      /* ".." ist kein Teil der Zahl (Lua) */
+            j++;
+        }
+        else if (IsIdChar(ch))
+        {
+            if (((!hex && (ch == 'e' || ch == 'E')) ||
+                 (hex && (ch == 'p' || ch == 'P'))) &&
+                j + 1 < len && (s[j + 1] == '+' || s[j + 1] == '-'))
+                j++;
+            j++;
+        }
+        else if (allowQuote && ch == '\'' && j + 1 < len && IsHex(s[j + 1]))
+            j++;
+        else
+            break;
+    }
+
+    return j;
+}
+
+/* ------------------------------------------------------------------ */
+/* C / C++                                                             */
+/* ------------------------------------------------------------------ */
+
+static const char *const cKeywords[] =
+{
+    "alignas", "alignof", "and", "asm", "auto", "break", "case", "catch",
+    "class", "const", "const_cast", "constexpr", "continue", "decltype",
+    "default", "delete", "do", "dynamic_cast", "else", "enum", "explicit",
+    "export", "extern", "final", "for", "friend", "goto", "if", "inline",
+    "mutable", "namespace", "new", "noexcept", "not", "operator", "or",
+    "override", "private", "protected", "public", "register",
+    "reinterpret_cast", "restrict", "return", "sizeof", "static",
+    "static_assert", "static_cast", "struct", "switch", "template", "this",
+    "thread_local", "throw", "try", "typedef", "typeid", "typename", "union",
+    "using", "virtual", "volatile", "while"
+};
+
+static const char *const cTypes[] =
+{
+    "APTR", "BOOL", "BPTR", "BSTR", "BYTE", "CONST_APTR", "CONST_STRPTR",
+    "DOUBLE", "FILE", "FLOAT", "IPTR", "LONG", "QUAD", "STRPTR", "TEXT",
+    "UBYTE", "ULONG", "UQUAD", "UWORD", "WORD", "_Bool", "bool", "char",
+    "char16_t", "char32_t", "double", "float", "int", "int16", "int32",
+    "int64", "int8", "long", "short", "signed", "uint16", "uint32", "uint64",
+    "uint8", "unsigned", "void", "wchar_t"
+};
+
+static const char *const cConstants[] =
+{
+    "FALSE", "NULL", "TRUE", "false", "nullptr", "true"
+};
+
+static const char *const cPreproc[] =
+{
+    "define", "elif", "else", "endif", "error", "if", "ifdef", "ifndef",
+    "import", "include", "include_next", "line", "pragma", "undef", "warning"
+};
+
+static ULONG LineC(struct HL *h, ULONG state)
+{
+    const UBYTE *s = h->s;
+    ULONG len = h->len, i = 0, mode = ST_MODE(state);
+    BOOL seen = FALSE;      /* schon ein Zeichen ausser Leerraum gesehen */
+    BOOL tagNext = FALSE;   /* Name hinter struct/union/enum/class */
+
+    if (mode == ST_BLOCK)
+    {
+        ULONG e = FindStarSlash(h, 0);
+
+        if (e > len)
+        {
+            Emit(h, 0, len, AVIBE_TOK_COMMENT);
+            return ST_MAKE(ST_BLOCK, 0);
+        }
+        Emit(h, 0, e, AVIBE_TOK_COMMENT);
+        i = e;
+        seen = TRUE;
+    }
+    else if (mode == ST_LINECOMMENT)
+    {
+        Emit(h, 0, len, AVIBE_TOK_COMMENT);
+        return (len > 0 && s[len - 1] == '\\') ? ST_MAKE(ST_LINECOMMENT, 0) : 0;
+    }
+    else if (mode == ST_STRDQ || mode == ST_STRSQ)
+    {
+        BOOL cont;
+        UBYTE q = (mode == ST_STRDQ) ? '"' : '\'';
+
+        i = ScanQuoted(h, 0, q, '\\', FALSE, &cont);
+        Emit(h, 0, i, AVIBE_TOK_STRING);
+        if (cont)
+            return ST_MAKE(mode, 0);
+        seen = TRUE;
+    }
+    else if (mode == ST_CONT)
+        seen = TRUE;        /* '#' ist hier kein Praeprozessor-Anfang */
+
+    while (i < len)
+    {
+        UBYTE c = s[i];
+
+        if (IsSpace(c))
+        {
+            i++;
+            continue;
+        }
+
+        if (c == '/' && i + 1 < len && s[i + 1] == '*')
+        {
+            ULONG e = FindStarSlash(h, i + 2);
+
+            if (e > len)
+            {
+                Emit(h, i, len, AVIBE_TOK_COMMENT);
+                return ST_MAKE(ST_BLOCK, 0);
+            }
+            Emit(h, i, e, AVIBE_TOK_COMMENT);
+            i = e;
+            seen = TRUE;
+            continue;
+        }
+
+        if (c == '/' && i + 1 < len && s[i + 1] == '/')
+        {
+            Emit(h, i, len, AVIBE_TOK_COMMENT);
+            return (s[len - 1] == '\\') ? ST_MAKE(ST_LINECOMMENT, 0) : 0;
+        }
+
+        if (c == '#' && !seen)
+        {
+            ULONG j = i + 1, w;
+
+            while (j < len && (s[j] == ' ' || s[j] == '\t'))
+                j++;
+            w = j;
+            while (j < len && IsIdChar(s[j]))
+                j++;
+
+            if (j > w && IN(cPreproc, s + w, j - w, FALSE))
+            {
+                Emit(h, i, j, AVIBE_TOK_PREPROC);
+                if ((j - w == 7 && CmpWord(s + w, 7, "include", FALSE) == 0) ||
+                    (j - w == 6 && CmpWord(s + w, 6, "import", FALSE) == 0) ||
+                    (j - w == 12 && CmpWord(s + w, 12, "include_next", FALSE) == 0))
+                {
+                    ULONG k = j;
+
+                    while (k < len && (s[k] == ' ' || s[k] == '\t'))
+                        k++;
+                    if (k < len && s[k] == '<')
+                    {
+                        ULONG e = k + 1;
+
+                        while (e < len && s[e] != '>')
+                            e++;
+                        if (e < len)
+                        {
+                            Emit(h, k, e + 1, AVIBE_TOK_STRING);
+                            j = e + 1;
+                        }
+                    }
+                }
+            }
+            else
+                Emit(h, i, j, AVIBE_TOK_PREPROC);
+
+            i = j;
+            seen = TRUE;
+            continue;
+        }
+
+        seen = TRUE;
+
+        if (c == '"' || c == '\'')
+        {
+            BOOL cont;
+            ULONG e = ScanQuoted(h, i + 1, c, '\\', FALSE, &cont);
+
+            Emit(h, i, e, AVIBE_TOK_STRING);
+            i = e;
+            if (cont)
+                return ST_MAKE(c == '"' ? ST_STRDQ : ST_STRSQ, 0);
+            continue;
+        }
+
+        if (IsDigit(c) || (c == '.' && i + 1 < len && IsDigit(s[i + 1])))
+        {
+            ULONG e = ScanNumber(h, i, TRUE);
+
+            Emit(h, i, e, AVIBE_TOK_NUMBER);
+            i = e;
+            continue;
+        }
+
+        if (IsIdStart(c))
+        {
+            ULONG e = i + 1, n;
+            ULONG type = AVIBE_TOK_NORMAL;
+            BOOL wasTag = tagNext;
+
+            while (e < len && IsIdChar(s[e]))
+                e++;
+            n = e - i;
+            tagNext = FALSE;
+
+            if (wasTag)
+                type = AVIBE_TOK_TYPE;
+            else if (IN(cKeywords, s + i, n, FALSE))
+            {
+                type = AVIBE_TOK_KEYWORD;
+                if ((n == 6 && CmpWord(s + i, 6, "struct", FALSE) == 0) ||
+                    (n == 5 && CmpWord(s + i, 5, "union", FALSE) == 0) ||
+                    (n == 5 && CmpWord(s + i, 5, "class", FALSE) == 0))
+                    tagNext = TRUE;
+            }
+            else if (n == 4 && CmpWord(s + i, 4, "enum", FALSE) == 0)
+            {
+                type = AVIBE_TOK_KEYWORD;
+                tagNext = TRUE;
+            }
+            else if (IN(cTypes, s + i, n, FALSE) ||
+                     (n > 2 && s[e - 2] == '_' && s[e - 1] == 't'))
+                type = AVIBE_TOK_TYPE;
+            else if (IN(cConstants, s + i, n, FALSE))
+                type = AVIBE_TOK_CONSTANT;
+            else if (IsAllCaps(s + i, n))
+                type = (NextNonSpace(h, e) == '(') ? AVIBE_TOK_FUNCTION
+                                                   : AVIBE_TOK_CONSTANT;
+            else if (NextNonSpace(h, e) == '(')
+                type = AVIBE_TOK_FUNCTION;
+
+            Emit(h, i, e, type);
+            i = e;
+            continue;
+        }
+
+        i++;
+    }
+
+    return (len > 0 && s[len - 1] == '\\') ? ST_MAKE(ST_CONT, 0) : 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* AmigaShell                                                          */
+/* ------------------------------------------------------------------ */
+
+/* Ablauf- und Bedingungswoerter (ueberall in der Zeile). */
+static const char *const shKeywords[] =
+{
+    "back", "else", "endif", "endskip", "eq", "error", "exists", "fail", "ge",
+    "gt", "if", "lab", "label", "not", "skip", "val", "warn"
+};
+
+/*
+ * Befehle der AmigaDOS-Referenz (wiki.amigaos.net, AmigaOS Manual: AmigaDOS
+ * Command Reference) plus Systembefehle; nur an Befehlsstelle (erstes Wort einer
+ * Zeile oder nach "run") als Funktion gefaerbt.
+ */
+static const char *const shCommands[] =
+{
+    "addaudiomodes", "addbuffers", "adddatatypes", "addnetinterface",
+    "addnetroute", "alias", "applistinfo", "arp", "ask", "assign", "avail",
+    "binddrivers", "break", "buildmaptable", "cachestat", "cd",
+    "changetaskpri", "charsetconvert", "clip", "cmiboost", "conclip",
+    "configurenetinterface", "copy", "countlines", "cpu", "cut", "date",
+    "delete", "deletenetroute", "dir", "diskchange", "dismount",
+    "dumpdebugbuffer", "echo", "ed", "edit", "endcli", "endshell", "eval",
+    "execute", "failat", "fault", "fc-cache", "fc-cat", "fc-list", "fc-match",
+    "fdtool", "filenote", "filesize", "flashtool", "foreach",
+    "fs_plugin_cache", "fs_plugin_encrypt", "fs_set_flush_strategy", "ftp",
+    "get", "getenv", "getnetstatus", "group", "help", "hi", "history",
+    "iconx", "identd", "idetool", "info", "install", "ipf", "ipfstat",
+    "ipmon", "ipnat", "iprefs", "join", "kdebug", "list", "loadmondrvs",
+    "loadresource", "loadwb", "lock", "magtape", "makedir", "makelink",
+    "md5sum", "memstat", "mkntfs", "mount", "mountinfo", "move",
+    "netlogviewer", "netshutdown", "newcli", "newshell", "ntfscat", "ntfsck",
+    "ntfscluster", "ntfsfix", "ntfsinfo", "ntfslabel", "ntfsls",
+    "ntfsundelete", "ntfswipe", "nvgetvar", "nvsetvar", "openssl", "owner",
+    "path", "pathpart", "petune", "ping", "pipe", "poolstat", "popcd",
+    "prompt", "protect", "pushcd", "python", "quit", "reboot", "recorder",
+    "relabel", "reloadapplist", "removenetinterface", "remrad", "rename",
+    "requestchoice", "requestfile", "requeststring", "resident",
+    "roadshowcontrol", "run", "rx", "rxc", "rxlib", "rxset", "samplenetspeed",
+    "search", "set", "setclock", "setdate", "setdosdebug", "setenv",
+    "setfont", "setfontcharset", "setkeyboard", "setpatch", "show68loads",
+    "showapplist", "shownetstatus", "smartctl", "sort", "soundplayer",
+    "stack", "status", "swapcd", "tcc", "tco", "tcpdump", "te", "tee",
+    "traceroute", "ts", "type", "unalias", "unset", "unsetenv", "uptime",
+    "urlopen", "usbctrl", "version", "wait", "waitforport", "wbinfo", "wbrun",
+    "wbstartupctrl", "which", "why", "xad2lha", "xadlibinfo", "xadlist",
+    "xadundisk", "xadunf", "xadunfile", "xadunfilem", "xaduntar", "xbench",
+    "xdir", "xloadseg", "xpack", "xpk", "xquery", "xscan", "xtype", "xup"
+};
+
+static const char *const shDot[] =
+{
+    "bra", "def", "default", "dol", "dollar", "dot", "ket", "key", "popt"
+};
+
+static ULONG LineShell(struct HL *h)
+{
+    const UBYTE *s = h->s;
+    ULONG len = h->len, i = 0;
+    BOOL first = TRUE;      /* noch kein Wort in dieser Zeile */
+    BOOL labelNext = FALSE;
+    BOOL cmdPos = TRUE;     /* naechstes Wort steht an Befehlsstelle */
+
+    while (i < len)
+    {
+        UBYTE c = s[i];
+
+        if (IsSpace(c))
+        {
+            i++;
+            continue;
+        }
+
+        if (c == ';')
+        {
+            Emit(h, i, len, AVIBE_TOK_COMMENT);
+            return 0;
+        }
+
+        if (c == '"')
+        {
+            ULONG e = i + 1;
+
+            while (e < len && s[e] != '"')
+            {
+                if (s[e] == '*' && e + 1 < len)
+                    e++;
+                e++;
+            }
+            if (e < len)
+                e++;
+            if (e > len)
+                e = len;
+            Emit(h, i, e, AVIBE_TOK_STRING);
+            i = e;
+            first = FALSE;
+            cmdPos = FALSE;
+            continue;
+        }
+
+        if (c == '.' && first)
+        {
+            ULONG e = i + 1;
+
+            while (e < len && IsIdChar(s[e]))
+                e++;
+            if (e > i + 1 && IN(shDot, s + i + 1, e - i - 1, TRUE))
+            {
+                Emit(h, i, e, AVIBE_TOK_PREPROC);
+                i = e;
+                first = FALSE;
+                continue;
+            }
+        }
+
+        if (c == '$')
+        {
+            ULONG e = i + 1;
+
+            if (e < len && s[e] == '$')
+                e++;
+            else
+                while (e < len && IsIdChar(s[e]))
+                    e++;
+            if (e > i + 1)
+            {
+                Emit(h, i, e, AVIBE_TOK_VARIABLE);
+                i = e;
+                first = FALSE;
+                continue;
+            }
+        }
+
+        if (c == '<')
+        {
+            ULONG e = i + 1;
+
+            if (e < len && IsIdStart(s[e]))
+            {
+                while (e < len && (IsIdChar(s[e]) || s[e] == '$'))
+                    e++;
+                if (e < len && s[e] == '>')
+                {
+                    Emit(h, i, e + 1, AVIBE_TOK_VARIABLE);
+                    i = e + 1;
+                    first = FALSE;
+                    continue;
+                }
+            }
+        }
+
+        if (IsDigit(c))
+        {
+            ULONG e = i;
+
+            while (e < len && IsIdChar(s[e]))
+                e++;
+            Emit(h, i, e, AVIBE_TOK_NUMBER);
+            i = e;
+            first = FALSE;
+            cmdPos = FALSE;
+            continue;
+        }
+
+        if (IsIdStart(c))
+        {
+            ULONG e = i + 1, n;
+            BOOL atCommand = cmdPos;
+
+            while (e < len && (IsIdChar(s[e]) || s[e] == '-'))
+                e++;
+            n = e - i;
+
+            if (labelNext)
+            {
+                Emit(h, i, e, AVIBE_TOK_LABEL);
+                labelNext = FALSE;
+            }
+            else if (IN(shKeywords, s + i, n, TRUE))
+            {
+                Emit(h, i, e, AVIBE_TOK_KEYWORD);
+                if ((n == 3 && CmpWord(s + i, 3, "lab", TRUE) == 0) ||
+                    (n == 5 && CmpWord(s + i, 5, "label", TRUE) == 0) ||
+                    (n == 4 && CmpWord(s + i, 4, "skip", TRUE) == 0))
+                    labelNext = TRUE;
+            }
+            else if (atCommand && IN(shCommands, s + i, n, TRUE))
+                Emit(h, i, e, AVIBE_TOK_FUNCTION);
+
+            /* Nach "run" folgt der eigentliche Befehl. */
+            cmdPos = (n == 3 && CmpWord(s + i, 3, "run", TRUE) == 0);
+            i = e;
+            first = FALSE;
+            continue;
+        }
+
+        first = FALSE;
+        if (c == '>' || c == '<')
+        {
+            /* Umleitung ("run >nil: befehl"): Ziel ueberspringen, die
+               Befehlsstelle bleibt erhalten. */
+            i++;
+            while (i < len && !IsSpace(s[i]))
+                i++;
+            continue;
+        }
+        if (c != '+')
+            cmdPos = FALSE;
+        i++;
+    }
+
+    return 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* ARexx                                                               */
+/* ------------------------------------------------------------------ */
+
+static const char *const rxKeywords[] =
+{
+    "address", "arg", "break", "by", "call", "do", "drop", "else", "end",
+    "exit", "expose", "for", "forever", "if", "interpret", "iterate",
+    "leave", "nop", "numeric", "options", "otherwise", "parse", "procedure",
+    "pull", "push", "queue", "return", "say", "select", "signal", "then",
+    "to", "trace", "until", "upper", "value", "var", "when", "while", "with"
+};
+
+static const char *const rxVariables[] =
+{
+    "rc", "result", "sigl"
+};
+
+static BOOL IsRexxSym(UBYTE c)
+{
+    return IsIdChar(c) || c == '.' || c == '!' || c == '?' || c == '$' ||
+           c == '@' || c == '#';
+}
+
+static ULONG LineRexx(struct HL *h, ULONG state)
+{
+    const UBYTE *s = h->s;
+    ULONG len = h->len, i = 0, depth = 0;
+    BOOL first = TRUE;
+
+    if (ST_MODE(state) == ST_BLOCK)
+        depth = ST_ARG(state);
+
+    for (;;)
+    {
+        /* Innerhalb eines Kommentars (auch verschachtelt). */
+        if (depth > 0)
+        {
+            ULONG a = i;
+
+            while (i < len && depth > 0)
+            {
+                if (s[i] == '/' && i + 1 < len && s[i + 1] == '*')
+                {
+                    depth++;
+                    i += 2;
+                }
+                else if (s[i] == '*' && i + 1 < len && s[i + 1] == '/')
+                {
+                    depth--;
+                    i += 2;
+                }
+                else
+                    i++;
+            }
+
+            Emit(h, a, i, AVIBE_TOK_COMMENT);
+            if (depth > 0)
+                return ST_MAKE(ST_BLOCK, depth > 255 ? 255 : depth);
+            first = FALSE;
+        }
+
+        if (i >= len)
+            break;
+
+        {
+            UBYTE c = s[i];
+
+            if (IsSpace(c))
+            {
+                i++;
+                continue;
+            }
+
+            if (c == '/' && i + 1 < len && s[i + 1] == '*')
+            {
+                depth = 1;
+                i += 2;
+                Emit(h, i - 2, i, AVIBE_TOK_COMMENT);
+                continue;
+            }
+
+            if (c == '"' || c == '\'')
+            {
+                BOOL cont;
+                ULONG e = ScanQuoted(h, i + 1, c, 0, TRUE, &cont);
+
+                if (e < len && (s[e] == 'x' || s[e] == 'X' || s[e] == 'b' ||
+                                s[e] == 'B' || s[e] == 'c' || s[e] == 'C') &&
+                    (e + 1 >= len || !IsRexxSym(s[e + 1])))
+                    e++;
+                Emit(h, i, e, AVIBE_TOK_STRING);
+                i = e;
+                first = FALSE;
+                continue;
+            }
+
+            if (IsDigit(c) || (c == '.' && i + 1 < len && IsDigit(s[i + 1])))
+            {
+                ULONG e = i;
+
+                while (e < len && (IsDigit(s[e]) || s[e] == '.'))
+                    e++;
+                if (e < len && (s[e] == 'e' || s[e] == 'E'))
+                {
+                    ULONG k = e + 1;
+
+                    if (k < len && (s[k] == '+' || s[k] == '-'))
+                        k++;
+                    if (k < len && IsDigit(s[k]))
+                    {
+                        while (k < len && IsDigit(s[k]))
+                            k++;
+                        e = k;
+                    }
+                }
+                Emit(h, i, e, AVIBE_TOK_NUMBER);
+                i = e;
+                first = FALSE;
+                continue;
+            }
+
+            if (IsIdStart(c) || c == '!' || c == '?')
+            {
+                ULONG e = i + 1, n;
+                BOOL dotted = FALSE;
+                ULONG k;
+
+                while (e < len && IsRexxSym(s[e]))
+                {
+                    if (s[e] == '.')
+                        dotted = TRUE;
+                    e++;
+                }
+                n = e - i;
+
+                k = e;
+                while (k < len && (s[k] == ' ' || s[k] == '\t'))
+                    k++;
+
+                if (first && k < len && s[k] == ':' &&
+                    !(k + 1 < len && (s[k + 1] == ':' || s[k + 1] == '=')))
+                    Emit(h, i, e, AVIBE_TOK_LABEL);
+                else if (e < len && s[e] == '(')
+                    Emit(h, i, e, AVIBE_TOK_FUNCTION);
+                else if (!dotted && IN(rxKeywords, s + i, n, TRUE))
+                    Emit(h, i, e, AVIBE_TOK_KEYWORD);
+                else if (!dotted && IN(rxVariables, s + i, n, TRUE))
+                    Emit(h, i, e, AVIBE_TOK_VARIABLE);
+
+                i = e;
+                first = FALSE;
+                continue;
+            }
+
+            first = FALSE;
+            i++;
+        }
+    }
+
+    return 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Makefile                                                            */
+/* ------------------------------------------------------------------ */
+
+static const char *const mkDirectives[] =
+{
+    "-include", "define", "else", "endef", "endif", "export", "ifdef",
+    "ifeq", "ifndef", "ifneq", "include", "override", "private", "sinclude",
+    "undefine", "unexport", "vpath"
+};
+
+static const char *const mkSpecial[] =
+{
+    ".DEFAULT", ".DELETE_ON_ERROR", ".INTERMEDIATE", ".NOTPARALLEL",
+    ".ONESHELL", ".PHONY", ".PRECIOUS", ".SECONDARY", ".SECONDEXPANSION",
+    ".SILENT", ".SUFFIXES"
+};
+
+static BOOL IsMakeNameChar(UBYTE c)
+{
+    return IsIdChar(c) || c == '.' || c == '-' || c == '/' || c == '%' ||
+           c == '+';
+}
+
+/* $(NAME, ${NAME, $X ab i; Rueckgabe: Index hinter dem Eintrag. */
+static ULONG MakeVarRef(struct HL *h, ULONG i)
+{
+    const UBYTE *s = h->s;
+    ULONG len = h->len, e;
+
+    if (i + 1 >= len)
+        return i + 1;
+
+    if (s[i + 1] == '(' || s[i + 1] == '{')
+    {
+        UBYTE close = (s[i + 1] == '(') ? ')' : '}';
+
+        e = i + 2;
+        while (e < len && IsMakeNameChar(s[e]))
+            e++;
+        if (e < len && s[e] == close)
+            e++;
+    }
+    else
+        e = i + 2;
+
+    Emit(h, i, e, AVIBE_TOK_VARIABLE);
+    return e;
+}
+
+static ULONG LineMake(struct HL *h, ULONG state)
+{
+    const UBYTE *s = h->s;
+    ULONG len = h->len, i = 0, mode = ST_MODE(state);
+    BOOL cont = (mode == ST_CONT);
+    BOOL recipe;
+
+    if (mode == ST_LINECOMMENT)
+    {
+        Emit(h, 0, len, AVIBE_TOK_COMMENT);
+        return (len > 0 && s[len - 1] == '\\') ? ST_MAKE(ST_LINECOMMENT, 0) : 0;
+    }
+
+    recipe = (cont && ST_ARG(state) == 1) || (!cont && len > 0 && s[0] == '\t');
+
+    if (!cont && !recipe)
+    {
+        ULONG w, e;
+
+        while (i < len && (s[i] == ' ' || s[i] == '\t'))
+            i++;
+
+        if (i < len && s[i] == '#')
+        {
+            Emit(h, i, len, AVIBE_TOK_COMMENT);
+            return (s[len - 1] == '\\') ? ST_MAKE(ST_LINECOMMENT, 0) : 0;
+        }
+
+        w = i;
+        e = i;
+        while (e < len && (IsMakeNameChar(s[e]) || (e == i && s[e] == '-')))
+            e++;
+
+        if (e > w && (IN(mkDirectives, s + w, e - w, FALSE) ||
+                      IN(mkSpecial, s + w, e - w, FALSE)))
+        {
+            Emit(h, w, e, AVIBE_TOK_KEYWORD);
+            i = e;
+        }
+        else if (e > w)
+        {
+            /* Zuweisung "NAME =", ":=", "::=", "?=", "+=", "!=". */
+            ULONG k = e;
+
+            while (k < len && (s[k] == ' ' || s[k] == '\t'))
+                k++;
+            if (k < len &&
+                (s[k] == '=' ||
+                 ((s[k] == ':' || s[k] == '?' || s[k] == '+' || s[k] == '!') &&
+                  k + 1 < len && (s[k + 1] == '=' ||
+                  (s[k] == ':' && s[k + 1] == ':' && k + 2 < len && s[k + 2] == '=')))))
+            {
+                Emit(h, w, e, AVIBE_TOK_VARIABLE);
+                i = e;
+            }
+            else
+            {
+                /* Ziel: Text bis zum ersten ':' (nicht ":=") ausserhalb von $(). */
+                ULONG p = w, depth = 0;
+
+                while (p < len)
+                {
+                    if (s[p] == '$' && p + 1 < len && (s[p + 1] == '(' || s[p + 1] == '{'))
+                    {
+                        depth++;
+                        p += 2;
+                        continue;
+                    }
+                    if (depth > 0 && (s[p] == ')' || s[p] == '}'))
+                    {
+                        depth--;
+                        p++;
+                        continue;
+                    }
+                    if (depth == 0 && (s[p] == '#' || s[p] == '='))
+                    {
+                        p = len;
+                        break;
+                    }
+                    if (depth == 0 && s[p] == ':' &&
+                        !(p + 1 < len && s[p + 1] == '='))
+                        break;
+                    p++;
+                }
+
+                if (p < len && s[p] == ':')
+                {
+                    /* Ziele (ohne Variablenverweise) als Marke einfaerben. */
+                    ULONG q = w;
+
+                    while (q < p)
+                    {
+                        if (s[q] == '$' && q + 1 < p)
+                            q = MakeVarRef(h, q);
+                        else
+                        {
+                            ULONG r = q;
+
+                            while (r < p && s[r] != '$' && !IsSpace(s[r]))
+                                r++;
+                            if (r == q)
+                                r++;
+                            Emit(h, q, r, AVIBE_TOK_LABEL);
+                            q = r;
+                        }
+                    }
+                    i = p;
+                }
+            }
+        }
+    }
+
+    while (i < len)
+    {
+        UBYTE c = s[i];
+
+        if (c == '$')
+        {
+            if (i + 1 < len && s[i + 1] == '$')
+            {
+                Emit(h, i, i + 2, AVIBE_TOK_VARIABLE);
+                i += 2;
+            }
+            else
+                i = MakeVarRef(h, i);
+            continue;
+        }
+
+        if (c == '#' && (i == 0 || IsSpace(s[i - 1]) || !recipe))
+        {
+            Emit(h, i, len, AVIBE_TOK_COMMENT);
+            return (s[len - 1] == '\\') ? ST_MAKE(ST_LINECOMMENT, 0) : 0;
+        }
+
+        if (recipe && (c == '"' || c == '\''))
+        {
+            BOOL cc;
+            ULONG e = ScanQuoted(h, i + 1, c, c == '"' ? '\\' : 0, FALSE, &cc);
+
+            Emit(h, i, e, AVIBE_TOK_STRING);
+            i = e;
+            continue;
+        }
+
+        if (c == '\\' && i + 1 >= len)
+            return ST_MAKE(ST_CONT, recipe ? 1 : 0);
+
+        i++;
+    }
+
+    return 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Assembler (68k, PowerPC)                                            */
+/* ------------------------------------------------------------------ */
+
+static const char *const asDirectives[] =
+{
+    "align", "bss", "cnop", "code", "data", "dc", "dcb", "ds", "else", "end",
+    "endc", "endif", "endm", "endr", "equ", "even", "fail", "if", "ifc",
+    "ifd", "ifeq", "ifge", "ifgt", "ifle", "iflt", "ifnc", "ifnd", "ifne",
+    "incbin", "include", "list", "macro", "nolist", "opt", "org", "public",
+    "rept", "rs", "rsreset", "rsset", "section", "set", "text", "xdef",
+    "xref"
+};
+
+static BOOL IsRegister(const UBYTE *w, ULONG n)
+{
+    static const char *const names[] =
+    {
+        "ccr", "ctr", "lr", "pc", "sp", "sr", "usp", "xer"
+    };
+    UBYTE a;
+
+    if (n < 2)
+        return FALSE;
+
+    if (IN(names, w, n, TRUE))
+        return TRUE;
+
+    a = Lower(w[0]);
+
+    if ((a == 'd' || a == 'a') && n == 2 && w[1] >= '0' && w[1] <= '7')
+        return TRUE;
+
+    if ((a == 'r' || a == 'f' || a == 'v') && n >= 2 && n <= 3)
+    {
+        ULONG v = 0, k;
+
+        for (k = 1; k < n; k++)
+        {
+            if (!IsDigit(w[k]))
+                break;
+            v = v * 10 + (ULONG)(w[k] - '0');
+        }
+        if (k == n && v <= 31)
+            return TRUE;
+    }
+
+    if (n == 3 && a == 'f' && Lower(w[1]) == 'p' && w[2] >= '0' && w[2] <= '7')
+        return TRUE;
+
+    if (n == 3 && a == 'c' && Lower(w[1]) == 'r' && w[2] >= '0' && w[2] <= '7')
+        return TRUE;
+
+    return FALSE;
+}
+
+static ULONG LineAsm(struct HL *h, ULONG state)
+{
+    const UBYTE *s = h->s;
+    ULONG len = h->len, i = 0;
+    BOOL expectOp = TRUE;
+
+    if (ST_MODE(state) == ST_BLOCK)
+    {
+        ULONG e = FindStarSlash(h, 0);
+
+        if (e > len)
+        {
+            Emit(h, 0, len, AVIBE_TOK_COMMENT);
+            return ST_MAKE(ST_BLOCK, 0);
+        }
+        Emit(h, 0, e, AVIBE_TOK_COMMENT);
+        i = e;
+        expectOp = FALSE;
+    }
+    else if (len > 0)
+    {
+        ULONG c0 = s[0];
+
+        if (c0 == '*' || c0 == ';')
+        {
+            Emit(h, 0, len, AVIBE_TOK_COMMENT);
+            return 0;
+        }
+
+        if (c0 == '#')
+        {
+            /* "#include" usw. oder Kommentar. */
+            ULONG j = 1, w;
+
+            while (j < len && (s[j] == ' ' || s[j] == '\t'))
+                j++;
+            w = j;
+            while (j < len && IsIdChar(s[j]))
+                j++;
+            if (j > w && IN(cPreproc, s + w, j - w, FALSE))
+            {
+                Emit(h, 0, j, AVIBE_TOK_PREPROC);
+                i = j;
+                expectOp = FALSE;
+            }
+            else
+            {
+                Emit(h, 0, len, AVIBE_TOK_COMMENT);
+                return 0;
+            }
+        }
+        else if (IsIdStart((UBYTE)c0) || c0 == '.' || IsDigit((UBYTE)c0) || c0 == '@')
+        {
+            /* Marke in Spalte 0 (mit oder ohne ':'). */
+            ULONG e = 1;
+
+            while (e < len && (IsIdChar(s[e]) || s[e] == '.' || s[e] == '$' ||
+                               s[e] == '@'))
+                e++;
+
+            if (e < len && s[e] == ':')
+            {
+                Emit(h, 0, e + 1, AVIBE_TOK_LABEL);
+                i = e + 1;
+                if (i < len && s[i] == ':')
+                    i++;
+            }
+            else if (c0 == '.' || e >= len || IsSpace(s[e]))
+            {
+                if (c0 != '.' && !IsDigit((UBYTE)c0))
+                {
+                    Emit(h, 0, e, AVIBE_TOK_LABEL);
+                    i = e;
+                }
+                /* ".text" usw. in Spalte 0 ist eine Direktive: unten. */
+            }
+        }
+    }
+
+    while (i < len)
+    {
+        UBYTE c = s[i];
+
+        if (IsSpace(c))
+        {
+            i++;
+            continue;
+        }
+
+        if (c == ';' || (c == '/' && i + 1 < len && s[i + 1] == '/'))
+        {
+            Emit(h, i, len, AVIBE_TOK_COMMENT);
+            return 0;
+        }
+
+        if (c == '/' && i + 1 < len && s[i + 1] == '*')
+        {
+            ULONG e = FindStarSlash(h, i + 2);
+
+            if (e > len)
+            {
+                Emit(h, i, len, AVIBE_TOK_COMMENT);
+                return ST_MAKE(ST_BLOCK, 0);
+            }
+            Emit(h, i, e, AVIBE_TOK_COMMENT);
+            i = e;
+            continue;
+        }
+
+        if (c == '"' || c == '\'')
+        {
+            BOOL cc;
+            ULONG e = ScanQuoted(h, i + 1, c, '\\', FALSE, &cc);
+
+            Emit(h, i, e, AVIBE_TOK_STRING);
+            i = e;
+            expectOp = FALSE;
+            continue;
+        }
+
+        if (c == '$' && i + 1 < len && IsHex(s[i + 1]))
+        {
+            ULONG e = i + 1;
+
+            while (e < len && IsHex(s[e]))
+                e++;
+            Emit(h, i, e, AVIBE_TOK_NUMBER);
+            i = e;
+            expectOp = FALSE;
+            continue;
+        }
+
+        if (c == '%' && i + 1 < len && (s[i + 1] == '0' || s[i + 1] == '1'))
+        {
+            ULONG e = i + 1;
+
+            while (e < len && (s[e] == '0' || s[e] == '1'))
+                e++;
+            Emit(h, i, e, AVIBE_TOK_NUMBER);
+            i = e;
+            expectOp = FALSE;
+            continue;
+        }
+
+        if (IsDigit(c))
+        {
+            ULONG e = ScanNumber(h, i, FALSE);
+
+            /* "1:" ist eine lokale Marke, "1b"/"1f" ein Verweis. */
+            Emit(h, i, e, AVIBE_TOK_NUMBER);
+            i = e;
+            expectOp = FALSE;
+            continue;
+        }
+
+        if (IsIdStart(c) || (c == '.' && i + 1 < len && IsIdStart(s[i + 1])))
+        {
+            ULONG e = i + 1, n, base;
+
+            while (e < len && (IsIdChar(s[e]) || s[e] == '.' || s[e] == '$'))
+                e++;
+            n = e - i;
+
+            if (expectOp)
+            {
+                /* Mnemonic oder Direktive (ohne Groessenendung ".l" usw.). */
+                base = i;
+                while (base < e && (base == i || s[base] != '.'))
+                    base++;
+
+                if (c == '.' || IN(asDirectives, s + i, base - i, TRUE))
+                    Emit(h, i, e, AVIBE_TOK_KEYWORD);
+                else
+                    Emit(h, i, e, AVIBE_TOK_FUNCTION);
+                expectOp = FALSE;
+            }
+            else if (IsRegister(s + i, n))
+                Emit(h, i, e, AVIBE_TOK_TYPE);
+
+            i = e;
+            continue;
+        }
+
+        expectOp = FALSE;
+        i++;
+    }
+
+    return 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Lua                                                                 */
+/* ------------------------------------------------------------------ */
+
+static const char *const luaKeywords[] =
+{
+    "and", "break", "do", "else", "elseif", "end", "for", "function", "goto",
+    "if", "in", "local", "not", "or", "repeat", "return", "then", "until",
+    "while"
+};
+
+static const char *const luaConstants[] =
+{
+    "false", "nil", "true"
+};
+
+static const char *const luaLibs[] =
+{
+    "_ENV", "_G", "coroutine", "debug", "io", "math", "os", "package",
+    "self", "string", "table", "utf8"
+};
+
+/*
+ * Lange Klammer ab i ("[" "="* "["): Rueckgabe Ebene oder -1, *after = Index
+ * hinter der oeffnenden Klammer.
+ */
+static LONG LuaOpenBracket(const struct HL *h, ULONG i, ULONG *after)
+{
+    ULONG j = i + 1, level = 0;
+
+    if (i >= h->len || h->s[i] != '[')
+        return -1;
+
+    while (j < h->len && h->s[j] == '=')
+    {
+        level++;
+        j++;
+    }
+
+    if (j < h->len && h->s[j] == '[')
+    {
+        *after = j + 1;
+        return (LONG)level;
+    }
+
+    return -1;
+}
+
+/* Sucht "]" "="*level "]" ab i; Rueckgabe Index dahinter oder len+1. */
+static ULONG LuaFindClose(const struct HL *h, ULONG i, ULONG level)
+{
+    const UBYTE *s = h->s;
+    ULONG len = h->len;
+
+    while (i < len)
+    {
+        if (s[i] == ']')
+        {
+            ULONG j = i + 1, l = 0;
+
+            while (j < len && s[j] == '=')
+            {
+                l++;
+                j++;
+            }
+            if (l == level && j < len && s[j] == ']')
+                return j + 1;
+        }
+        i++;
+    }
+
+    return len + 1;
+}
+
+static ULONG LineLua(struct HL *h, ULONG state)
+{
+    const UBYTE *s = h->s;
+    ULONG len = h->len, i = 0, mode = ST_MODE(state);
+    BOOL afterFunc = FALSE;
+
+    if (mode == ST_BLOCK || mode == ST_LONGSTR)
+    {
+        ULONG type = (mode == ST_BLOCK) ? AVIBE_TOK_COMMENT : AVIBE_TOK_STRING;
+        ULONG e = LuaFindClose(h, 0, ST_ARG(state));
+
+        if (e > len)
+        {
+            Emit(h, 0, len, type);
+            return state;
+        }
+        Emit(h, 0, e, type);
+        i = e;
+    }
+    else if (mode == ST_STRDQ || mode == ST_STRSQ)
+    {
+        BOOL cont;
+        UBYTE q = (mode == ST_STRDQ) ? '"' : '\'';
+
+        i = ScanQuoted(h, 0, q, '\\', FALSE, &cont);
+        Emit(h, 0, i, AVIBE_TOK_STRING);
+        if (cont)
+            return ST_MAKE(mode, 0);
+    }
+
+    while (i < len)
+    {
+        UBYTE c = s[i];
+
+        if (IsSpace(c))
+        {
+            i++;
+            continue;
+        }
+
+        if (c == '-' && i + 1 < len && s[i + 1] == '-')
+        {
+            ULONG after;
+            LONG level = LuaOpenBracket(h, i + 2, &after);
+
+            if (level >= 0)
+            {
+                ULONG e = LuaFindClose(h, after, (ULONG)level);
+
+                if (e > len)
+                {
+                    Emit(h, i, len, AVIBE_TOK_COMMENT);
+                    return ST_MAKE(ST_BLOCK, level);
+                }
+                Emit(h, i, e, AVIBE_TOK_COMMENT);
+                i = e;
+                continue;
+            }
+
+            Emit(h, i, len, AVIBE_TOK_COMMENT);
+            return 0;
+        }
+
+        if (c == '[')
+        {
+            ULONG after;
+            LONG level = LuaOpenBracket(h, i, &after);
+
+            if (level >= 0)
+            {
+                ULONG e = LuaFindClose(h, after, (ULONG)level);
+
+                if (e > len)
+                {
+                    Emit(h, i, len, AVIBE_TOK_STRING);
+                    return ST_MAKE(ST_LONGSTR, level);
+                }
+                Emit(h, i, e, AVIBE_TOK_STRING);
+                i = e;
+                continue;
+            }
+        }
+
+        if (c == '"' || c == '\'')
+        {
+            BOOL cont;
+            ULONG e = ScanQuoted(h, i + 1, c, '\\', FALSE, &cont);
+
+            Emit(h, i, e, AVIBE_TOK_STRING);
+            i = e;
+            if (cont)
+                return ST_MAKE(c == '"' ? ST_STRDQ : ST_STRSQ, 0);
+            continue;
+        }
+
+        if (c == ':' && i + 1 < len && s[i + 1] == ':')
+        {
+            ULONG e = i + 2;
+
+            while (e < len && IsIdChar(s[e]))
+                e++;
+            if (e > i + 2 && e + 1 < len + 0 && s[e] == ':' && e + 1 < len &&
+                s[e + 1] == ':')
+            {
+                Emit(h, i, e + 2, AVIBE_TOK_LABEL);
+                i = e + 2;
+                continue;
+            }
+            i += 2;
+            continue;
+        }
+
+        if (IsDigit(c) || (c == '.' && i + 1 < len && IsDigit(s[i + 1])))
+        {
+            ULONG e = ScanNumber(h, i, FALSE);
+
+            Emit(h, i, e, AVIBE_TOK_NUMBER);
+            i = e;
+            continue;
+        }
+
+        if (IsIdStart(c))
+        {
+            ULONG e = i + 1, n;
+            ULONG type = AVIBE_TOK_NORMAL;
+            BOOL wasFunc = afterFunc;
+
+            while (e < len && IsIdChar(s[e]))
+                e++;
+            n = e - i;
+            afterFunc = FALSE;
+
+            if (wasFunc)
+            {
+                type = AVIBE_TOK_FUNCTION;
+                if (e < len && (s[e] == '.' || s[e] == ':'))
+                    afterFunc = TRUE;
+            }
+            else if (IN(luaKeywords, s + i, n, FALSE))
+            {
+                type = AVIBE_TOK_KEYWORD;
+                if (n == 8)
+                    afterFunc = (CmpWord(s + i, 8, "function", FALSE) == 0);
+            }
+            else if (IN(luaConstants, s + i, n, FALSE))
+                type = AVIBE_TOK_CONSTANT;
+            else if (IN(luaLibs, s + i, n, FALSE))
+                type = AVIBE_TOK_TYPE;
+            else if (NextNonSpace(h, e) == '(' ||
+                     (e < len && (s[e] == '"' || s[e] == '\'' || s[e] == '{')))
+                type = AVIBE_TOK_FUNCTION;
+
+            Emit(h, i, e, type);
+            i = e;
+            continue;
+        }
+
+        i++;
+    }
+
+    return 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* Oeffentliche Funktionen                                             */
+/* ------------------------------------------------------------------ */
+
+ULONG AvibeHighlightLine(ULONG lang, CONST_STRPTR text, ULONG length,
+                         ULONG state, struct AvibeToken *tokens,
+                         ULONG maxTokens, ULONG *count)
+{
+    struct HL h;
+    ULONG result = 0;
+
+    h.s = (const UBYTE *)text;
+    h.len = (text != NULL) ? TrimEol(h.s, length) : 0;
+    h.tok = tokens;
+    h.max = (tokens != NULL) ? maxTokens : 0;
+    h.n = 0;
+
+    switch (lang)
+    {
+        case AVIBE_LANG_C:      result = LineC(&h, state); break;
+        case AVIBE_LANG_SHELL:  result = LineShell(&h); break;
+        case AVIBE_LANG_REXX:   result = LineRexx(&h, state); break;
+        case AVIBE_LANG_MAKE:   result = LineMake(&h, state); break;
+        case AVIBE_LANG_ASM:    result = LineAsm(&h, state); break;
+        case AVIBE_LANG_LUA:    result = LineLua(&h, state); break;
+        default:                result = 0; break;
+    }
+
+    if (count != NULL)
+        *count = h.n;
+
+    return result;
+}
+
+CONST_STRPTR AvibeHighlightLanguageName(ULONG lang)
+{
+    switch (lang)
+    {
+        case AVIBE_LANG_C:      return "C/C++";
+        case AVIBE_LANG_SHELL:  return "AmigaShell";
+        case AVIBE_LANG_REXX:   return "ARexx";
+        case AVIBE_LANG_MAKE:   return "Makefile";
+        case AVIBE_LANG_ASM:    return "Assembler";
+        case AVIBE_LANG_LUA:    return "Lua";
+        default:                return "Text";
+    }
+}
+
+/* Vergleich ohne Beachtung der Gross-/Kleinschreibung (ASCII). */
+static BOOL SameNoCase(const char *a, const char *b)
+{
+    while (*a != 0 && *b != 0)
+    {
+        if (Lower((UBYTE)*a) != Lower((UBYTE)*b))
+            return FALSE;
+        a++;
+        b++;
+    }
+
+    return *a == 0 && *b == 0;
+}
+
+ULONG AvibeHighlightLanguageFromName(CONST_STRPTR name)
+{
+    static const struct { const char *ext; ULONG lang; } exts[] =
+    {
+        { "c", AVIBE_LANG_C },       { "h", AVIBE_LANG_C },
+        { "cc", AVIBE_LANG_C },      { "cpp", AVIBE_LANG_C },
+        { "cxx", AVIBE_LANG_C },     { "c++", AVIBE_LANG_C },
+        { "hh", AVIBE_LANG_C },      { "hpp", AVIBE_LANG_C },
+        { "hxx", AVIBE_LANG_C },     { "inl", AVIBE_LANG_C },
+        { "script", AVIBE_LANG_SHELL }, { "scr", AVIBE_LANG_SHELL },
+        { "rexx", AVIBE_LANG_REXX }, { "rx", AVIBE_LANG_REXX },
+        { "mk", AVIBE_LANG_MAKE },   { "make", AVIBE_LANG_MAKE },
+        { "mak", AVIBE_LANG_MAKE },
+        { "s", AVIBE_LANG_ASM },     { "asm", AVIBE_LANG_ASM },
+        { "i", AVIBE_LANG_ASM },
+        { "lua", AVIBE_LANG_LUA }
+    };
+    static const struct { const char *name; ULONG lang; } names[] =
+    {
+        { "makefile", AVIBE_LANG_MAKE }, { "gnumakefile", AVIBE_LANG_MAKE },
+        { "smakefile", AVIBE_LANG_MAKE }, { "dmakefile", AVIBE_LANG_MAKE },
+        { "user-startup", AVIBE_LANG_SHELL },
+        { "startup-sequence", AVIBE_LANG_SHELL },
+        { "shell-startup", AVIBE_LANG_SHELL }
+    };
+    const char *base, *p, *dot = NULL;
+    ULONG k;
+    char ext[8];
+
+    if (name == NULL)
+        return AVIBE_LANG_NONE;
+
+    base = name;
+    for (p = name; *p != 0; p++)
+        if (*p == '/' || *p == ':')
+            base = p + 1;
+
+    for (k = 0; k < LISTSIZE(names); k++)
+        if (SameNoCase(base, names[k].name))
+            return names[k].lang;
+
+    for (p = base; *p != 0; p++)
+        if (*p == '.')
+            dot = p;
+
+    if (dot == NULL || dot == base)
+        return AVIBE_LANG_NONE;
+
+    dot++;
+    for (k = 0; dot[k] != 0; k++)
+    {
+        if (k + 1 >= sizeof(ext))
+            return AVIBE_LANG_NONE;
+        ext[k] = (char)Lower((UBYTE)dot[k]);
+    }
+    ext[k] = 0;
+
+    for (k = 0; k < LISTSIZE(exts); k++)
+        if (SameNoCase(ext, exts[k].ext))
+            return exts[k].lang;
+
+    return AVIBE_LANG_NONE;
+}

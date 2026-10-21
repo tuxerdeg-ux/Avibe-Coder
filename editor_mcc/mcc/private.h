@@ -487,6 +487,9 @@ struct InstData
   ULONG   gutterSig;      // fold symbols of the last gutter drawing
   BOOL    foldPointer;    // the "hand" pointer is shown over a fold symbol
 
+  struct Hook *synHook;           // MUIA_AvibeEditor_SyntaxHook
+  ULONG   synColors[AVIBE_SYN_TYPES]; // MUIA_AvibeEditor_SyntaxColors (copy)
+
   struct AvibeEditorSettings settings; // MUIA_AvibeEditor_Settings (overrides the defaults)
   ULONG   cfgValue;       // storage for numeric overrides handed out by ConfigItem()
   char    cfgBackground[40]; // "2:" + pen spec of the background override
@@ -629,6 +632,9 @@ void DumpText(struct InstData *, LONG, LONG, LONG, BOOL);
 LONG GutterWidth(struct InstData *);
 void DrawGutter(struct InstData *, BOOL);
 void ApplyGutter(struct InstData *);
+
+// Syntax.c
+IPTR Colorize(struct InstData *);
 
 // Folding.c
 BOOL IsFoldable(struct InstData *, struct line_node *);

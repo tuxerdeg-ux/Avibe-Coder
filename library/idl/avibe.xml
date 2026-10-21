@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="iso-8859-1"?>
 <!DOCTYPE library SYSTEM "/home/christian/AmigaOS41/sdk54/Dokumentation/base/Include/interfaces/library.dtd">
 <library name="avibe" basename="AvibeBase" openname="avibe.library">
-  <include>avibe_version.h</include>
+  <include>avibe_lib_version.h</include>
+  <include>avibe_highlight.h</include>
   <interface name="main" version="1.0" struct="AvibeIFace" prefix="_avibe_" global="IAvibe">
     <method name="Obtain" result="ULONG"/>
     <method name="Release" result="ULONG"/>
@@ -12,6 +13,21 @@
     <method name="GetVersionInfo" result="BOOL">
       <arg name="info" type="struct AvibeVersionInfo *"/>
       <arg name="structSize" type="ULONG"/>
+    </method>
+    <method name="HighlightLine" result="ULONG">
+      <arg name="lang" type="ULONG"/>
+      <arg name="text" type="CONST_STRPTR"/>
+      <arg name="length" type="ULONG"/>
+      <arg name="state" type="ULONG"/>
+      <arg name="tokens" type="struct AvibeToken *"/>
+      <arg name="maxTokens" type="ULONG"/>
+      <arg name="count" type="ULONG *"/>
+    </method>
+    <method name="HighlightLanguageFromName" result="ULONG">
+      <arg name="name" type="CONST_STRPTR"/>
+    </method>
+    <method name="HighlightLanguageName" result="CONST_STRPTR">
+      <arg name="lang" type="ULONG"/>
     </method>
   </interface>
 </library>

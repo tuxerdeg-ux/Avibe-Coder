@@ -18,6 +18,7 @@
 #include "avibe_log.h"
 #include "avibe_prefs.h"
 #include "avibe_req.h"
+#include "avibe_syntax.h"
 #include "avibe_ui_state.h"
 
 #define AVIBE_EOL_LF 0UL
@@ -60,6 +61,9 @@ BOOL AvibeDocumentSetPath(struct AvibeDocument *doc, CONST_STRPTR path)
     if (doc->path != NULL)
         FreeVec(doc->path);
     doc->path = copy;
+
+    /* Der Dateiname bestimmt die Sprache der Syntaxfaerbung. */
+    AvibeSyntaxSetupDocument(doc);
     return TRUE;
 }
 
@@ -336,6 +340,8 @@ BOOL AvibeDocumentSave(const struct AvibeDocumentContext *context,
         replacedPath = doc->path;
         doc->path = selectedPath;
         AVIBE_LOG("SAVE: neuer Dokumentpfad uebernommen\n");
+        /* Neuer Dateiname: andere Sprache der Syntaxfaerbung moeglich. */
+        AvibeSyntaxSetupDocument(doc);
     }
     AvibeEditorMarkSaved(doc->editor);
     AvibePrefsRememberPath(doc->path);

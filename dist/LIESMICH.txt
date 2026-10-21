@@ -1,4 +1,4 @@
-Avibe Coder 0.2 (Testversion)
+Avibe Coder 0.3 (Testversion)
 =============================
 
 Avibe Coder ist eine Entwicklungsumgebung fuer AmigaOS 4.1 (MUI, Texteditor
@@ -11,12 +11,26 @@ sie mit Avibe Coder bearbeitet oder per "Alle ersetzen" auf der Platte aendert
 (dabei kann auf Wunsch eine .bak-Kopie angelegt werden).
 
 
+Neu in 0.3
+----------
+- Syntax-Hervorhebung (C/C++, AmigaShell, ARexx, Makefile, Assembler, Lua) mit
+  neuer Bibliothek avibe.library; Sprache automatisch oder im Menue Ansicht
+  waehlbar.
+- Einstellungsfenster (Menue Einstellungen) mit den Seiten Allgemein, Editor,
+  Shell und Syntax; der Editor braucht TextEditor.mcp nicht mehr.
+- Sicherungskopien (.bak), Aufraeumen beim Speichern, Fenster merken und
+  automatisches Sichern mit Wiederherstellung nach einem Absturz.
+- Menues neu geordnet: "Suchen und Ersetzen" unter Bearbeiten, Dokumentwechsel
+  unter Ansicht.
+
 Voraussetzungen
 ---------------
 - AmigaOS 4.1 mit MUI 5
 - MUI-Klassen: NList.mcc, NListview.mcc, NListtree.mcc
   (OS4Depot: MCC_NList, MCC_NListtree)
 - AvibeEditor.mcc (liegt diesem Archiv bei)
+- avibe.library (liegt bei; optional: ohne sie funktioniert alles, nur der
+  Text wird nicht farbig hervorgehoben)
 - Optional: Aboutbox.mcc (nur fuer den Menuepunkt "Ueber Avibe Coder")
 - Fuer die Shell: PIPE: muss gemountet sein (Standard bei OS4.1)
 
@@ -28,7 +42,9 @@ Installation
 ------------
 1. AvibeEditor.mcc nach MUI:Libs/MUI/ kopieren.
    (Wurde eine aeltere Version geladen: in einer Shell "Avail FLUSH".)
-2. Avibe_Coder an einen beliebigen Ort kopieren und starten.
+2. avibe.library nach LIBS: kopieren (ebenfalls "Avail FLUSH", wenn eine
+   aeltere Version geladen war).
+3. Avibe_Coder an einen beliebigen Ort kopieren und starten.
    Die Logdatei Avibe_Coder.log entsteht im selben Ordner wie das Programm
    und wird bei jedem Start neu geschrieben; das Log des vorigen Starts
    bleibt als Avibe_Coder.log.old erhalten. Der Ordner muss beschreibbar
@@ -41,7 +57,15 @@ Funktionen
   (ENVARC:AvibeCoder.session).
 - Zeilennummern, Leerzeichen/Tabs sichtbar machen (Menue Ansicht),
   Code-Folding (Klick am linken Rand, Alles ein-/ausklappen im Menue Ansicht).
-- Suchen und Ersetzen (Menue Suchen, Shortcut F): im aktuellen Dokument, in
+- Syntax-Hervorhebung nach der Dateiendung (C/C++, AmigaShell-Skripte,
+  ARexx, Makefile, Assembler, Lua); die Farben sind nur eine Anzeige, der
+  Text wird unveraendert gespeichert. Im Menue Ansicht -> "Syntax-Sprache"
+  laesst sich die Sprache je Dokument von Hand waehlen (die Wahl gilt, bis
+  das Dokument geschlossen wird); die Statuszeile zeigt die wirksame Sprache. Die Seite "Syntax" in den
+  Einstellungen schaltet die Hervorhebung ein/aus und legt je Tokenart eine
+  Farbe fest (Stifte aus der Farbpalette von MUI, z.B. "m5", werden nicht
+  uebernommen: bitte RGB-Farben waehlen).
+- Suchen und Ersetzen (Menue Bearbeiten, Shortcut F): im aktuellen Dokument, in
   allen offenen Dokumenten oder in Dateien auf der Platte; Modi Normal,
   Regulaerer Ausdruck (mit $1..$9 im Ersetzungstext) und DOS-Muster.
   Die Treffer erscheinen im Reiter "Ausgaben"; Doppelklick springt hin.

@@ -17,7 +17,7 @@
 #include <exec/exec.h>
 #include <proto/exec.h>
 #include <dos/dos.h>
-#include <avibe_version.h>
+#include <avibe_lib_version.h>
 #include <proto/avibe.h>
 #include <stdarg.h>
 
@@ -29,7 +29,7 @@ __attribute__((used))
 #endif
 verstag[] = VERSTAG;
 
-struct Library
+struct AvibeLibBase
 {
     struct Library libNode;
     BPTR segList;
@@ -59,7 +59,7 @@ int32 _start(void)
 /* Open the library */
 STATIC struct Library *libOpen(struct LibraryManagerInterface *Self, ULONG version)
 {
-    struct Library *libBase = (struct Library *)Self->Data.LibBase;
+    struct AvibeLibBase *libBase = (struct AvibeLibBase *)Self->Data.LibBase;
 
     if (version > VERSION)
     {
@@ -80,12 +80,12 @@ STATIC struct Library *libOpen(struct LibraryManagerInterface *Self, ULONG versi
 /* Close the library */
 STATIC APTR libClose(struct LibraryManagerInterface *Self)
 {
-    struct Library *libBase = (struct Library *)Self->Data.LibBase;
+    struct AvibeLibBase *libBase = (struct AvibeLibBase *)Self->Data.LibBase;
     /* Make sure to undo what open did */
 
 
     /* Make the close count */
-    ((struct Library *)libBase)->lib_OpenCnt--;
+    libBase->libNode.lib_OpenCnt--;
 
     return 0;
 }
@@ -98,14 +98,14 @@ STATIC APTR libExpunge(struct LibraryManagerInterface *Self)
     struct ExecIFace *IExec
         = (struct ExecIFace *)(*(struct ExecBase **)4)->MainInterface;
     APTR result = (APTR)0;
-    struct Library *libBase = (struct Library *)Self->Data.LibBase;
+    struct AvibeLibBase *libBase = (struct AvibeLibBase *)Self->Data.LibBase;
     if (libBase->libNode.lib_OpenCnt == 0)
     {
 	     result = (APTR)libBase->segList;
         /* Undo what the init code did */
 
         IExec->Remove((struct Node *)libBase);
-        IExec->DeleteLibrary((struct Library *)libBase);
+        IExec->DeleteLibrary(&libBase->libNode);
     }
     else
     {
@@ -118,7 +118,7 @@ STATIC APTR libExpunge(struct LibraryManagerInterface *Self)
 /* The ROMTAG Init Function */
 STATIC struct Library *libInit(struct Library *LibraryBase, APTR seglist, struct Interface *exec)
 {
-    struct Library *libBase = (struct Library *)LibraryBase;
+    struct AvibeLibBase *libBase = (struct AvibeLibBase *)LibraryBase;
     struct ExecIFace *IExec
 #ifdef __GNUC__
         __attribute__((unused))
@@ -208,7 +208,7 @@ STATIC CONST CONST_APTR libInterfaces[] =
 
 STATIC CONST struct TagItem libCreateTags[] =
 {
-    { CLT_DataSize,    sizeof(struct Library) },
+    { CLT_DataSize,    sizeof(struct AvibeLibBase) },
     { CLT_InitFunc,    (Tag)libInit },
     { CLT_Interfaces,  (Tag)libInterfaces},
     /* Uncomment the following line if you have a 68k jump table */
