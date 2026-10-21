@@ -11,6 +11,11 @@
 
 #include "avibe_menu.h"
 
+/* Trennlinie im Menue (steht sonst in libraries/gadtools.h). */
+#ifndef NM_BARLABEL
+#define NM_BARLABEL ((STRPTR)-1)
+#endif
+
 Object *AvibeCreateMenuStrip(void)
 {
     Object *menustrip = NULL;
