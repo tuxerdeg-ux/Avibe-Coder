@@ -521,3 +521,7 @@ folding-stufe3
 - Menue aufgeraeumt: "Suchen und Ersetzen..." nach Bearbeiten, "Naechstes/Vorheriges Dokument" nach Ansicht (zwischen "Alles ausklappen" und "Syntax-Sprache"); die Menues "Suchen" und "Dokumente" entfallen. Nur `avibe_menu.c`, nicht gebaut.
 
 - Einstellungsfenster: Seitenliste nach Inhalt breit (kein waagerechter Rollbalken), Fenster 860 Pixel, Knopf "Schliessen", `AvibePrefsToFront()` nach Anwenden/Speichern. Nicht gebaut/getestet.
+
+## 2026-10-21 – Version 0.3
+
+- `inc/avibe_version.h`: 0.3, Datum 21.10.2026 (einzige Stelle fuer die Version; `$VER`, Aboutbox und `make release` folgen). `dist/LIESMICH.txt`: Titel und Abschnitt "Neu in 0.3". Die Bibliothek hat ihre eigene Version (avibe.library 1.1) und bleibt unveraendert.

@@ -461,3 +461,7 @@ Das Menue "Suchen" und das Menue "Dokumente" entfallen. "Suchen und Ersetzen..."
 - Die Seitenliste links hat jetzt genau die Breite des laengsten Eintrags (`MUIA_List_AdjustWidth`, Gewicht 0), die Seite rechts bekommt den Rest; das Fenster ist mit 860 Pixeln etwas breiter.
 - Neuer Knopf "Schliessen" (zwischen "Speichern" und "Zuruecksetzen"), schliesst nur das Fenster, ohne zu speichern oder anzuwenden.
 - "Anwenden" und "Speichern" bauen das Hauptfenster neu auf (Schliessen/Oeffnen), das dabei nach vorn kommt und das Einstellungsfenster verdeckte. `AvibePrefsToFront()` holt es nach jeder Aktion wieder nach vorn und aktiviert es. Ein Klick auf das Hauptfenster bringt dieses weiterhin nach vorn (Intuition kennt kein "immer oben"); wer das ganz verhindern will, braucht ein modales Fenster, das das Hauptfenster waehrend der Einstellungen sperrt.
+
+## Version 0.3
+
+Aktuelle Programmversion 0.3 (`AVIBE_VERSION_MAJOR/MINOR` in `inc/avibe_version.h`): Syntax-Hervorhebung mit `avibe.library` 1.1, Einstellungsfenster (Allgemein, Editor, Shell, Syntax), eigener Editor ohne `TextEditor.mcp`, Sicherungen und automatisches Sichern, aufgeraeumte Menues. `make release` erzeugt `release/Avibe_Coder_0.3` mit Programm, `AvibeEditor.mcc`, `avibe.library`, `LIESMICH.txt` und `COPYING`.
