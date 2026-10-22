@@ -3,6 +3,7 @@
 <library name="avibe" basename="AvibeBase" openname="avibe.library">
   <include>avibe_lib_version.h</include>
   <include>avibe_highlight.h</include>
+  <include>avibe_symbols.h</include>
   <interface name="main" version="1.0" struct="AvibeIFace" prefix="_avibe_" global="IAvibe">
     <method name="Obtain" result="ULONG"/>
     <method name="Release" result="ULONG"/>
@@ -28,6 +29,14 @@
     </method>
     <method name="HighlightLanguageName" result="CONST_STRPTR">
       <arg name="lang" type="ULONG"/>
+    </method>
+    <method name="ScanSymbols" result="ULONG">
+      <arg name="lang" type="ULONG"/>
+      <arg name="text" type="CONST_STRPTR"/>
+      <arg name="length" type="ULONG"/>
+      <arg name="out" type="struct AvibeSymbol *"/>
+      <arg name="max" type="ULONG"/>
+      <arg name="count" type="ULONG *"/>
     </method>
   </interface>
 </library>

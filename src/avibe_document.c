@@ -21,6 +21,16 @@
 #include "avibe_syntax.h"
 #include "avibe_ui_state.h"
 
+static ULONG avibeRevisionCounter = 0;
+
+ULONG AvibeDocumentNextRevision(void)
+{
+    avibeRevisionCounter++;
+    if (avibeRevisionCounter == 0)
+        avibeRevisionCounter = 1;
+    return avibeRevisionCounter;
+}
+
 #define AVIBE_EOL_LF 0UL
 #define AVIBE_EOL_CRLF 1UL
 #define AVIBE_EOL_CR 2UL

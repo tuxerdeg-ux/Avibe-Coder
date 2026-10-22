@@ -13,6 +13,7 @@
 
 #include <interfaces/avibe.h>
 #include <avibe_highlight.h>
+#include <avibe_symbols.h>
 #include <mui/TextEditor_mcc.h>
 #include "../editor_mcc/include/mui/AvibeEditor_mcc.h"
 
@@ -33,6 +34,7 @@ static struct
     struct AvibeDebounce debounce;
     BOOL debounceOpen;
     BOOL pending;
+    ULONG apiMinor;         /* API-Unterversion der geoeffneten Bibliothek */
 } syn;
 
 /*
@@ -94,8 +96,12 @@ BOOL AvibeSyntaxInit(void)
         return FALSE;
     }
 
+    syn.apiMinor = info.avi_APIMinor;
     AvibeLogEvent("SYNTAX: avibe.library geoeffnet, Revision",
                   info.avi_LibraryRevision);
+    if (syn.apiMinor < 2)
+        AVIBE_LOG("SYNTAX: avibe.library ohne Symbolsuche (API 1.2 noetig), "
+                  "Listen Fkt/Str/Sym bleiben leer\n");
     syn.debounceOpen = AvibeDebounceOpen(&syn.debounce);
     if (!syn.debounceOpen)
         AVIBE_LOG("SYNTAX: Zeitgeber fehlt, Farben ohne Pause nachgefuehrt\n");
@@ -120,6 +126,21 @@ void AvibeSyntaxFree(void)
 BOOL AvibeSyntaxAvailable(void)
 {
     return syn.iface != NULL;
+}
+
+BOOL AvibeSyntaxSymbolsAvailable(void)
+{
+    return syn.iface != NULL && syn.apiMinor >= 2;
+}
+
+ULONG AvibeSyntaxScanSymbols(ULONG lang, CONST_STRPTR text, ULONG length,
+                             struct AvibeSymbol *out, ULONG max, ULONG *count)
+{
+    if (count != NULL)
+        *count = 0;
+    if (!AvibeSyntaxSymbolsAvailable())
+        return 0;
+    return syn.iface->ScanSymbols(lang, text, length, out, max, count);
 }
 
 CONST_STRPTR AvibeSyntaxLanguageName(const struct AvibeDocument *doc)
@@ -201,6 +222,7 @@ void AvibeSyntaxPoll(struct AvibeWorkspace *ws)
             SetAttrs(doc->editor, MUIA_NoNotify, TRUE,
                      MUIA_TextEditor_ContentsChanged, FALSE, TAG_DONE);
             doc->syntaxDirty = TRUE;
+            doc->textRevision = AvibeDocumentNextRevision();
             if (syn.debounceOpen)
                 AvibeDebounceRestart(&syn.debounce, AVIBE_SYNTAX_DELAY_US);
             syn.pending = TRUE;

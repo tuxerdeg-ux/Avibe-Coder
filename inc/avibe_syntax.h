@@ -15,6 +15,7 @@
 
 struct AvibeDocument;
 struct AvibeWorkspace;
+struct AvibeSymbol;
 
 /* avibe.library oeffnen; FALSE, wenn es nicht benutzbar ist (nicht schlimm). */
 BOOL AvibeSyntaxInit(void);
@@ -35,6 +36,13 @@ void AvibeSyntaxPoll(struct AvibeWorkspace *ws);
 
 /* Signalmaske der Wartezeit (fuer Wait()). */
 ULONG AvibeSyntaxSignalMask(void);
+
+/* Symbolsuche der Bibliothek (API 1.2). Ohne Bibliothek oder mit zu alter
+   Bibliothek ist Available FALSE und Scan liefert 0. Beschreibung der
+   Parameter: library/include/avibe_symbols.h (AvibeScanSymbols). */
+BOOL AvibeSyntaxSymbolsAvailable(void);
+ULONG AvibeSyntaxScanSymbols(ULONG lang, CONST_STRPTR text, ULONG length,
+                             struct AvibeSymbol *out, ULONG max, ULONG *count);
 
 /* Anzeigename der Sprache des Dokuments ("C/C++", "Text", ...). */
 CONST_STRPTR AvibeSyntaxLanguageName(const struct AvibeDocument *doc);

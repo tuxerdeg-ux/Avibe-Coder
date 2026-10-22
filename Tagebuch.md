@@ -525,3 +525,9 @@ folding-stufe3
 ## 2026-10-21 – Version 0.3
 
 - `inc/avibe_version.h`: 0.3, Datum 21.10.2026 (einzige Stelle fuer die Version; `$VER`, Aboutbox und `make release` folgen). `dist/LIESMICH.txt`: Titel und Abschnitt "Neu in 0.3". Die Bibliothek hat ihre eigene Version (avibe.library 1.1) und bleibt unveraendert.
+
+## 2026-10-22 – Listen Fkt, Str und Sym
+
+- Branch `symbol-listen`. Bibliothek 1.2 / API 1.2: `ScanSymbols` (`library/src/avibe_symbols.c`) liefert Funktionen, Zeichenketten und Symbole je Sprache. Test auf dem Linux-Rechner: `tests/symbols_test.c` (alle Sprachen und Grenzfaelle), Abgleich der Funktionslisten mit einer Mustersuche ueber mehrere Quelldateien des Projekts (gleiche Treffer), Zufallstest mit ASan/UBSan ohne Befund. Dabei gefunden und behoben: `extern "C"` lieferte "C" als Zeichenkette; Makrofunktionen wie `DISPATCHER(Name)` wurden unter dem Makronamen gelistet; Reihenfolge Symbol/Zeichenkette in einer Zeile.
+- App: neues Modul `avibe_symlist.c/.h` (drei Listen im rechten Seitenbereich, Doppelklick springt, Nachfuehren mit Pause), `doc->textRevision`, `AvibeSyntaxScanSymbols()` / `AvibeSyntaxSymbolsAvailable()`, `AvibeCreateEditorLayout()` bekommt die Listen. Nicht auf dem Amiga gebaut/getestet.
+- Bibliothekstest `avibe_library_test` zeigt zusaetzlich eine Symbolsuche ueber ein C-Beispiel.

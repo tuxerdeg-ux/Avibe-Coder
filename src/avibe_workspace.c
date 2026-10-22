@@ -203,6 +203,7 @@ static struct AvibeDocument *AvibeWorkspaceCreate(struct AvibeWorkspace *ws)
     if (doc == NULL)
         return NULL;
     memset(doc, 0, sizeof(*doc));
+    doc->textRevision = AvibeDocumentNextRevision();
     doc->slot = slot;
     /* Zeilenende neuer Dokumente nach den Einstellungen; beim Oeffnen einer
        Datei wird es aus dem Text erkannt. */

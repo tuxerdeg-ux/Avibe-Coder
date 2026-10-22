@@ -1,5 +1,5 @@
 /*
- * avibe.library - Laufzeittest auf dem Amiga (Version und Highlighting)
+ * avibe.library - Laufzeittest auf dem Amiga (Version, Highlighting, Symbole)
  * Copyright 2026 Christian Foltin
  *
  * Bauen: make -C library test   (Ergebnis: library/bin/avibe_library_test)
@@ -13,6 +13,7 @@
 #include <interfaces/avibe.h>
 #include <avibe_lib_version.h>
 #include <avibe_highlight.h>
+#include <avibe_symbols.h>
 
 static const char *tokenNames[AVIBE_TOK_COUNT] =
 {
@@ -51,7 +52,7 @@ int main(void)
     ULONG lang;
     ULONG state;
 
-    IDOS->Printf("avibe.library Test (Version und Highlighting)\n");
+    IDOS->Printf("avibe.library Test (Version, Highlighting, Symbole)\n");
 
     lib = IExec->OpenLibrary("avibe.library", 1);
     if (lib == NULL)
@@ -91,6 +92,31 @@ int main(void)
     state = ShowLine(iface, lang, state, "#include <exec/types.h>");
     state = ShowLine(iface, lang, state, "static int x = 0x1F; /* Kommentar");
     state = ShowLine(iface, lang, state, "noch Kommentar */ char *s = \"Text\";");
+
+    if (info.avi_APIMajor == 1 && info.avi_APIMinor >= 2)
+    {
+        static const char source[] =
+            "#define MAX 5\n"
+            "struct Node { int x; };\n"
+            "static int add(int a, int b)\n"
+            "{\n"
+            "    printf(\"Summe\");\n"
+            "    return a + b;\n"
+            "}\n";
+        struct AvibeSymbol symbols[16];
+        static const char *kinds[] = { "?", "Funktion", "String", "Symbol" };
+        ULONG found = 0, total, i;
+
+        total = iface->ScanSymbols(AVIBE_LANG_C, source, sizeof(source) - 1,
+                                   symbols, 16, &found);
+        IDOS->Printf("Symbolsuche: %lu Fundstellen (erwartet 4)\n", total);
+        for (i = 0; i < found; i++)
+            IDOS->Printf("  Zeile %-3lu %-9s %s\n", symbols[i].line,
+                         kinds[symbols[i].kind <= AVIBE_SYM_SYMBOL ? symbols[i].kind : 0],
+                         symbols[i].name);
+    }
+    else
+        IDOS->Printf("Symbolsuche: nicht vorhanden (Bibliothek aelter als API 1.2)\n");
 
     IExec->DropInterface((struct Interface *)iface);
     IExec->CloseLibrary(lib);

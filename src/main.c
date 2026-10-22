@@ -19,6 +19,7 @@
 #include "avibe_check.h"
 #include "avibe_editor.h"
 #include "avibe_findall.h"
+#include "avibe_symlist.h"
 #include "avibe_prefs.h"
 #include <stdio.h>
 
@@ -326,6 +327,7 @@ int main(void)
     struct AvibeWorkspace workspace = { 0 };
     struct AvibeShell shell = { 0 };
     struct AvibeFindAll findAll = { 0 };
+    struct AvibeSymList symList = { { NULL } };
     Object *findAllWnd = NULL;
     struct AvibePrefsWindow prefsWin = { 0 };
     Object *prefsWnd = NULL;
@@ -426,8 +428,14 @@ int main(void)
         goto cleanup;
     }
 
+    if (!AvibeSymListInit(&symList) || !AvibeSymListCreateViews(&symList))
+    {
+        AVIBE_LOG("FEHLER: Listen Fkt/Str/Sym konnten nicht erstellt werden\n");
+        goto cleanup;
+    }
+
     layout = AvibeCreateEditorLayout(&tabsGroup, &pageGroup, &statusText,
-                                     &shell, &findAll);
+                                     &shell, &findAll, &symList);
     if (layout == NULL)
     {
         AVIBE_LOG("FEHLER: Editor-Layout konnte nicht erstellt werden\n");
@@ -473,6 +481,7 @@ int main(void)
     }
     IDoMethod(app, OM_ADDMEMBER, findAllWnd);
     AvibeFindAllAttach(&findAll, app);
+    AvibeSymListAttach(&symList, app);
 
     /* Einstellungsfenster */
     prefsWnd = AvibePrefsCreateWindow(&prefsWin);
@@ -933,6 +942,8 @@ int main(void)
             }
                 if (AvibeFindAllHandle(&findAll, &workspace, returnID))
                     break;
+                if (AvibeSymListHandle(&symList, &workspace, returnID))
+                    break;
                 if (returnID >= AVIBE_ID_TAB_SELECT &&
                     returnID < AVIBE_ID_TAB_SELECT + AVIBE_MAX_DOCUMENTS)
                     AvibeWorkspaceActivateSlot(&workspace,
@@ -980,6 +991,9 @@ int main(void)
         /* Syntaxfarben nach Textaenderungen nachfuehren. */
         AvibeSyntaxPoll(&workspace);
 
+        /* Listen Fkt/Str/Sym nachfuehren. */
+        AvibeSymListPoll(&symList, &workspace);
+
         /* Haken im Menue "Syntax-Sprache" folgen dem aktiven Dokument. */
         {
             struct AvibeDocument *langDoc = AvibeWorkspaceActiveDocument(&workspace);
@@ -1001,7 +1015,8 @@ int main(void)
         {
             sigs = Wait(sigs | SIGBREAKF_CTRL_C | AvibeShellSignalMask(&shell) |
                         AvibeAutosaveSignalMask(&autosave) |
-                        AvibeSyntaxSignalMask());
+                        AvibeSyntaxSignalMask() |
+                        AvibeSymListSignalMask(&symList));
 
             if (sigs & SIGBREAKF_CTRL_C)
             {
@@ -1040,6 +1055,7 @@ cleanup:
     /* Nach dem Freigeben der MUI-Objekte: Befehl beenden, Klasse loeschen. */
     AvibeShellFree(&shell);
     AvibeFindAllFree(&findAll);
+    AvibeSymListFree(&symList);
     AvibeAutosaveFree(&autosave);
     AvibeSyntaxFree();
 

@@ -14,7 +14,7 @@ OBJDIR  := obj
 BINDIR  := bin
 
 LIB_SRC := src/init.c src/avibe_main.c src/avibe_version.c \
-	src/avibe_highlight.c src/avibe_highlight_api.c
+	src/avibe_highlight.c src/avibe_symbols.c src/avibe_highlight_api.c
 LIB_OBJ := $(LIB_SRC:src/%.c=$(OBJDIR)/%.o)
 
 all: $(BINDIR)/avibe.library

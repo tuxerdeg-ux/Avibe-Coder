@@ -22,6 +22,9 @@
 #ifndef AVIBE_HIGHLIGHT_H
 #include <avibe_highlight.h>
 #endif
+#ifndef AVIBE_SYMBOLS_H
+#include <avibe_symbols.h>
+#endif
 
 struct AvibeIFace
 {
@@ -37,6 +40,7 @@ struct AvibeIFace
 	ULONG APICALL (*HighlightLine)(struct AvibeIFace *Self, ULONG lang, CONST_STRPTR text, ULONG length, ULONG state, struct AvibeToken * tokens, ULONG maxTokens, ULONG * count);
 	ULONG APICALL (*HighlightLanguageFromName)(struct AvibeIFace *Self, CONST_STRPTR name);
 	CONST_STRPTR APICALL (*HighlightLanguageName)(struct AvibeIFace *Self, ULONG lang);
+	ULONG APICALL (*ScanSymbols)(struct AvibeIFace *Self, ULONG lang, CONST_STRPTR text, ULONG length, struct AvibeSymbol * out, ULONG max, ULONG * count);
 };
 
 #endif /* AVIBE_INTERFACE_DEF_H */

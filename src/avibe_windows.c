@@ -16,10 +16,12 @@
 #include "avibe_editor.h"
 #include "avibe_shell.h"
 #include "avibe_findall.h"
+#include "avibe_symlist.h"
 
 Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
                                 Object **statusTextOut, struct AvibeShell *shell,
-                                struct AvibeFindAll *findAll)
+                                struct AvibeFindAll *findAll,
+                                struct AvibeSymList *symList)
 {
     static STRPTR rightTabs[] =
     {
@@ -156,35 +158,12 @@ Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
             Child, VGroup,
                 GroupFrameT("Informationen"),
                 Child, rightPages = RegisterGroup(rightTabs),
-                    Child, VGroup,
-                        Child, TextObject,
-                            MUIA_Text_Contents,
-                            "Funktionen",
-                        End,
-                        Child, RectangleObject,
-                            MUIA_Weight, 100,
-                        End,
-                    End,
-                    Child, VGroup,
-                        Child, TextObject,
-                            MUIA_Text_Contents,
-                            "Strings",
-                        End,
-                        Child, RectangleObject,
-                            MUIA_Weight, 100,
-                        End,
-                    End,
-                    Child, VGroup,
-                        Child, TextObject,
-                            MUIA_Text_Contents,
-                            "Symbole",
-                        End,
-                        Child, RectangleObject,
-                            MUIA_Weight, 100,
-                        End,
-                    End,
+                    Child, symList->views[0],
+                    Child, symList->views[1],
+                    Child, symList->views[2],
                     MUIA_Weight, 100,
                 End,
+                Child, symList->summaryText,
                 MUIA_Weight, 15,
                 MUIA_VertWeight, 100,
             End,

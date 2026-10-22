@@ -10,7 +10,7 @@
  * All version numbers are independent.
  */
 #define AVIBE_API_MAJOR 1
-#define AVIBE_API_MINOR 1
+#define AVIBE_API_MINOR 2
 #define AVIBE_ABI_VERSION 1
 
 struct AvibeVersionInfo

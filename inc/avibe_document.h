@@ -23,6 +23,7 @@ struct AvibeDocument
     ULONG languageChoice; /* Menuewahl: 0 = automatisch (Dateiendung), sonst Sprache + 1 */
     struct Hook syntaxHook; /* Hook fuer MUIA_AvibeEditor_SyntaxHook (h_Data: Sprache) */
     BOOL syntaxDirty;    /* Text wurde geaendert, Farben noch nicht nachgefuehrt */
+    ULONG textRevision;  /* aendert sich bei jeder Textaenderung (nur fuer Dokumente mit Syntaxsprache), global eindeutig */
 };
 
 struct AvibeDocumentContext
@@ -30,6 +31,9 @@ struct AvibeDocumentContext
     Object *app;
     Object *parentWindow;
 };
+
+/* Naechste globale Revisionsnummer (nie 0, nie zweimal vergeben). */
+ULONG AvibeDocumentNextRevision(void);
 
 /* Zeilenende des Dokuments: wird beim Oeffnen erkannt, beim Speichern
    wieder geschrieben und in der Statuszeile angezeigt. */

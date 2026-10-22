@@ -11,6 +11,14 @@ sie mit Avibe Coder bearbeitet oder per "Alle ersetzen" auf der Platte aendert
 (dabei kann auf Wunsch eine .bak-Kopie angelegt werden).
 
 
+Neu seit 0.3 (in Arbeit)
+------------------------
+- Die Reiter Fkt, Str und Sym im rechten Seitenbereich zeigen jetzt Listen des
+  aktiven Dokuments: Funktionen, Zeichenketten und Symbole (Makros, struct,
+  enum, typedef; bei Makefile Variablen). Doppelklick springt zur Stelle.
+  Dafuer wird die neue avibe.library 1.2 gebraucht (liegt bei).
+
+
 Neu in 0.3
 ----------
 - Syntax-Hervorhebung (C/C++, AmigaShell, ARexx, Makefile, Assembler, Lua) mit
@@ -29,8 +37,8 @@ Voraussetzungen
 - MUI-Klassen: NList.mcc, NListview.mcc, NListtree.mcc
   (OS4Depot: MCC_NList, MCC_NListtree)
 - AvibeEditor.mcc (liegt diesem Archiv bei)
-- avibe.library (liegt bei; optional: ohne sie funktioniert alles, nur der
-  Text wird nicht farbig hervorgehoben)
+- avibe.library 1.2 (liegt bei; optional: ohne sie funktioniert alles, nur der
+  Text wird nicht farbig hervorgehoben und die Listen Fkt/Str/Sym bleiben leer)
 - Optional: Aboutbox.mcc (nur fuer den Menuepunkt "Ueber Avibe Coder")
 - Fuer die Shell: PIPE: muss gemountet sein (Standard bei OS4.1)
 
@@ -100,7 +108,7 @@ Funktionen
 
 Bekannte Grenzen (noch nicht fertig)
 -------------------------------------
-- Ohne Funktion (Platzhalter): Projektbaum links, die Reiter Fkt/Str/Sym,
+- Ohne Funktion (Platzhalter): Projektbaum links,
   "Debugging Infos", Menuepunkte "Projekt oeffnen..." und
   "Projektassistent...".
 - Shell: kein Rueckgabewert, Abbrechen funktioniert nur, wenn der

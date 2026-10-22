@@ -4,7 +4,7 @@ SRC := src/main.c src/avibe_menu.c src/avibe_windows.c src/avibe_editor.c \
 	src/avibe_file.c src/avibe_req.c src/avibe_setup.c src/avibe_document.c \
 	src/avibe_ui_state.c src/avibe_debounce.c \
 	src/avibe_workspace.c src/avibe_shell.c src/avibe_findall.c src/avibe_regex.c src/avibe_check.c src/avibe_prefs.c src/avibe_autosave.c \
-	src/avibe_syntax.c
+	src/avibe_syntax.c src/avibe_symlist.c
 TARGET := Avibe_Coder
 CFLAGS := -Wall -Wextra -O2 -Iinc -Ilibrary/include
 LDFLAGS := -L$(SDK_LIBDIR) -lauto
