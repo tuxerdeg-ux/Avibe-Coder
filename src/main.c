@@ -327,7 +327,7 @@ int main(void)
     struct AvibeWorkspace workspace = { 0 };
     struct AvibeShell shell = { 0 };
     struct AvibeFindAll findAll = { 0 };
-    struct AvibeSymList symList = { { NULL } };
+    struct AvibeSymList symList = { 0 };
     Object *findAllWnd = NULL;
     struct AvibePrefsWindow prefsWin = { 0 };
     Object *prefsWnd = NULL;
