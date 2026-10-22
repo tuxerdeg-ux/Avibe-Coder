@@ -9,7 +9,10 @@
 # Entwicklungsrechner mit tests/highlight_test.c getestet (siehe README).
 
 CC      := ppc-amigaos-gcc
-CFLAGS  := -O2 -Wall -Iinclude -Isrc
+# -fno-tree-loop-distribute-patterns: die Bibliothek hat kein libc; ohne diesen
+# Schalter macht der Compiler aus Kopier-/Nullschleifen Aufrufe von memcpy und
+# memset, und der Linker zieht dann libc.a mit (undefined reference to INewlib).
+CFLAGS  := -O2 -Wall -fno-tree-loop-distribute-patterns -Iinclude -Isrc
 OBJDIR  := obj
 BINDIR  := bin
 
