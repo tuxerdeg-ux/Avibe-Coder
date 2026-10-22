@@ -1,4 +1,4 @@
-Avibe Coder 0.3 (Testversion)
+Avibe Coder 0.4 (Testversion)
 =============================
 
 Avibe Coder ist eine Entwicklungsumgebung fuer AmigaOS 4.1 (MUI, Texteditor
@@ -11,12 +11,13 @@ sie mit Avibe Coder bearbeitet oder per "Alle ersetzen" auf der Platte aendert
 (dabei kann auf Wunsch eine .bak-Kopie angelegt werden).
 
 
-Neu seit 0.3 (in Arbeit)
-------------------------
+Neu in 0.4
+----------
 - Die Reiter Fkt, Str und Sym im rechten Seitenbereich zeigen jetzt Listen des
   aktiven Dokuments: Funktionen, Zeichenketten und Symbole (Makros, struct,
   enum, typedef; bei Makefile Variablen). Doppelklick springt zur Stelle.
-  Dafuer wird die neue avibe.library 1.2 gebraucht (liegt bei).
+  Dafuer wird die neue avibe.library 1.2 gebraucht (liegt bei; bitte die alte
+  in LIBS: ersetzen und "Avail FLUSH" ausfuehren).
 
 
 Neu in 0.3

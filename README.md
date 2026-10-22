@@ -472,6 +472,10 @@ Die drei Reiter im rechten Seitenbereich (vorher Platzhalter) sind Listen (`NLis
 - Tests auf dem Entwicklungsrechner: `tests/symbols_test.c` (eingebaute Pruefungen fuer alle Sprachen, Grenzfaelle und lange Namen; mit Dateinamen als Argument gibt es die Fundliste einer Datei aus; Aufruf steht im Kopf der Datei) und ein Zufallstest mit ASan/UBSan ohne Befund.
 - Nicht gebaut/getestet auf dem Amiga (Bibliothek und App); die Oberflaeche wurde nur auf Syntaxfehler geprueft.
 
-## Version 0.3
+## Version 0.4
 
-Aktuelle Programmversion 0.3 (`AVIBE_VERSION_MAJOR/MINOR` in `inc/avibe_version.h`): Syntax-Hervorhebung mit `avibe.library` 1.1, Einstellungsfenster (Allgemein, Editor, Shell, Syntax), eigener Editor ohne `TextEditor.mcp`, Sicherungen und automatisches Sichern, aufgeraeumte Menues. `make release` erzeugt `release/Avibe_Coder_0.3` mit Programm, `AvibeEditor.mcc`, `avibe.library`, `LIESMICH.txt` und `COPYING`.
+Aktuelle Programmversion 0.4 (`AVIBE_VERSION_MAJOR/MINOR` in `inc/avibe_version.h`, Datum 22.10.2026): neu sind die Listen Fkt, Str und Sym (`avibe.library` 1.2, `ScanSymbols`); sonst wie 0.3. `make release` erzeugt `release/Avibe_Coder_0.4` mit Programm, `AvibeEditor.mcc`, `avibe.library`, `LIESMICH.txt` und `COPYING`.
+
+### Version 0.3 (Stand davor)
+
+Programmversion 0.3: Syntax-Hervorhebung mit `avibe.library` 1.1, Einstellungsfenster (Allgemein, Editor, Shell, Syntax), eigener Editor ohne `TextEditor.mcp`, Sicherungen und automatisches Sichern, aufgeraeumte Menues.

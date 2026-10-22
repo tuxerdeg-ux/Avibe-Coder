@@ -532,3 +532,7 @@ folding-stufe3
 - App: neues Modul `avibe_symlist.c/.h` (drei Listen im rechten Seitenbereich, Doppelklick springt, Nachfuehren mit Pause), `doc->textRevision`, `AvibeSyntaxScanSymbols()` / `AvibeSyntaxSymbolsAvailable()`, `AvibeCreateEditorLayout()` bekommt die Listen. Nicht auf dem Amiga gebaut/getestet.
 - Bibliothekstest `avibe_library_test` zeigt zusaetzlich eine Symbolsuche ueber ein C-Beispiel.
 - Linkfehler auf dem Zielrechner (`undefined reference to INewlib`): Der Compiler machte aus einer Nullschleife und `Copy()` in `avibe_symbols.c` Aufrufe von `memset`/`memcpy`, wodurch `libc.a` eingebunden wurde. `library/Makefile` uebersetzt jetzt mit `-fno-tree-loop-distribute-patterns`. Pruefung: `ppc-amigaos-nm -u library/obj/avibe_symbols.o` darf nur `AvibeHighlightLine` zeigen.
+
+## 2026-10-22 – Version 0.4
+
+- Rueckmeldung des Nutzers: Listen Fkt/Str/Sym laufen auf dem Pegasos2, Branch `symbol-listen` in `main` gemerged. Programmversion auf 0.4 (`inc/avibe_version.h`, 22.10.2026), `dist/LIESMICH.txt` ("Neu in 0.4", Hinweis, die alte avibe.library zu ersetzen). avibe.library bleibt 1.2.
