@@ -29,6 +29,12 @@
 #include "avibe_ui_state.h"
 #include "avibe_workspace.h"
 
+/*
+ * MUIV_NListtree_Insert_PrevNode_Tail ist im Header als ((IPTR)-1) definiert;
+ * IPTR kennt dieses SDK nicht. Der Wert ist -1 (ans Ende der Liste).
+ */
+#define AVIBE_NLISTTREE_PREV_TAIL ((ULONG)-1)
+
 /* Eintrag beim Einlesen eines Ordners. */
 struct AvibeItem
 {
@@ -100,8 +106,7 @@ static APTR InsertNode(struct AvibeProject *project, CONST_STRPTR name,
                        ULONG user, APTR parent, ULONG flags)
 {
     return (APTR)DoMethod(project->tree, MUIM_NListtree_Insert, name, user,
-                          (ULONG)parent, MUIV_NListtree_Insert_PrevNode_Tail,
-                          flags);
+                          (ULONG)parent, AVIBE_NLISTTREE_PREV_TAIL, flags);
 }
 
 /*
