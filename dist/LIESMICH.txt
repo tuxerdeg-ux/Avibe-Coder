@@ -19,6 +19,11 @@ Neu seit 0.4 (in Arbeit)
   vergisst ihn, "Projektbaum aktualisieren" liest neu ein).
 - Einstellungsseite "Development": Projektordner, Projektname und Make-Befehl.
   Name und Make-Befehl stehen in der Datei Avibe.project im Projektordner.
+- Menue Projekt > "Neues Projekt...": Projektassistent. Legt einen Ordner mit
+  src/, inc/, Avibe.project, Beispielquelle und einem erzeugten Makefile an.
+  Vorlagen: leer, C-Programm (Shell), MUI-Anwendung, Bibliothek (statisch).
+  Das Makefile (Compiler gcc) wird aus src/*.c erzeugt und bei "Projektbaum
+  aktualisieren" neu geschrieben; eigene Regeln gehoeren in Makefile.user.
 
 
 Neu in 0.4
@@ -119,8 +124,8 @@ Funktionen
 
 Bekannte Grenzen (noch nicht fertig)
 -------------------------------------
-- Ohne Funktion (Platzhalter): "Debugging Infos" und der Menuepunkt
-  "Projektassistent...". Der Make-Befehl wird noch nicht ausgefuehrt.
+- Ohne Funktion (Platzhalter): "Debugging Infos". Der Make-Befehl wird noch
+  nicht ausgefuehrt (kein Bauen aus Avibe Coder; make in der Shell geht).
 - Projektbaum: zeigt bis zu 4000 Eintraege, hoechstens 8 Ordnerebenen tief;
   Aenderungen auf der Platte erscheinen erst nach "Projektbaum aktualisieren".
 - Shell: kein Rueckgabewert, Abbrechen funktioniert nur, wenn der

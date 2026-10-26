@@ -33,6 +33,7 @@
 #include "avibe_ui_state.h"
 #include "avibe_setup.h"
 #include "avibe_version.h"
+#include "avibe_wizard.h"
 #include "avibe_windows.h"
 #include "avibe_workspace.h"
 
@@ -333,6 +334,8 @@ int main(void)
     struct AvibeProject project = { 0 };
     Object *findAllWnd = NULL;
     struct AvibePrefsWindow prefsWin = { 0 };
+    struct AvibeWizard wizard;
+    Object *wizardWnd = NULL;
     Object *prefsWnd = NULL;
     struct AvibeAutosave autosave = { 0 };
     ULONG sigs = 0;
@@ -398,6 +401,7 @@ int main(void)
 
     /* Einstellungen laden, bevor der erste Editor entsteht. */
     AvibePrefsInit(&prefsWin);
+    AvibeWizardInit(&wizard);
 
     /* avibe.library fuer die Syntaxfaerbung; ohne sie bleibt der Text ungefaerbt. */
     AvibeSyntaxInit();
@@ -497,6 +501,16 @@ int main(void)
     }
     IDoMethod(app, OM_ADDMEMBER, prefsWnd);
     AvibePrefsAttach(&prefsWin, app);
+
+    /* Projektassistent */
+    wizardWnd = AvibeWizardCreateWindow(&wizard);
+    if (wizardWnd == NULL)
+    {
+        AVIBE_LOG("FEHLER: Projektassistent nicht erstellt\n");
+        goto cleanup;
+    }
+    IDoMethod(app, OM_ADDMEMBER, wizardWnd);
+    AvibeWizardAttach(&wizard, app);
     AVIBE_LOG("MUI-Anwendung und Editor-Layout erstellt\n");
 
     /* Aboutbox ist optional: fehlt Aboutbox.mcc, startet das Programm trotzdem. */
@@ -568,6 +582,8 @@ int main(void)
             menustrip, MUIM_FindUData, AVIBE_MENU_PROJECT_CLOSE);
         Object *projectRefreshItem = (Object *)IDoMethod(
             menustrip, MUIM_FindUData, AVIBE_MENU_PROJECT_REFRESH);
+        Object *projectWizardItem = (Object *)IDoMethod(
+            menustrip, MUIM_FindUData, AVIBE_MENU_PROJECT_WIZARD);
 
         if (newItem == NULL || openItem == NULL ||
             saveItem == NULL || saveAsItem == NULL ||
@@ -582,7 +598,7 @@ int main(void)
             nextDocItem == NULL || previousDocItem == NULL ||
             aboutItem == NULL || prefsItem == NULL ||
             projectOpenItem == NULL || projectCloseItem == NULL ||
-            projectRefreshItem == NULL ||
+            projectRefreshItem == NULL || projectWizardItem == NULL ||
             languageItems[0] == NULL || languageItems[AVIBE_MENU_LANG_COUNT - 1] == NULL)
         {
             AVIBE_LOG("FEHLER: Menueeintraege nicht verfuegbar\n");
@@ -650,6 +666,9 @@ int main(void)
         IDoMethod(projectRefreshItem, MUIM_Notify, MUIA_Menuitem_Trigger,
                   MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
                   AVIBE_MENU_PROJECT_REFRESH);
+        IDoMethod(projectWizardItem, MUIM_Notify, MUIA_Menuitem_Trigger,
+                  MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
+                  AVIBE_MENU_PROJECT_WIZARD);
         IDoMethod(aboutItem, MUIM_Notify, MUIA_Menuitem_Trigger,
                   MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
                   AVIBE_MENU_ABOUT);
@@ -916,7 +935,55 @@ int main(void)
                 AvibePrefsRefreshDevelopment(&prefsWin);
                 break;
 
+            case AVIBE_MENU_PROJECT_WIZARD:
+            {
+                char parent[AVIBE_PROJECT_PATHLEN];
+                ULONG length;
+
+                /* Vorschlag: Ordner ueber dem aktuellen Projekt. */
+                parent[0] = '\0';
+                if (project.dir[0] != '\0')
+                {
+                    snprintf(parent, sizeof(parent), "%s", project.dir);
+                    length = (ULONG)strlen(parent);
+                    while (length > 0 && parent[length - 1] != '/' &&
+                           parent[length - 1] != ':')
+                        length--;
+                    if (length > 1 && parent[length - 1] == '/')
+                        length--;
+                    parent[length] = '\0';
+                }
+                AvibeWizardShow(&wizard, parent);
+                break;
+            }
+
+            case AVIBE_ID_WIZARD_CREATE:
+            case AVIBE_ID_WIZARD_CANCEL:
+            {
+                char created[AVIBE_PROJECT_PATHLEN];
+
+                AvibeWizardHandle(&wizard, returnID, created, sizeof(created));
+                if (created[0] != '\0')
+                {
+                    if (AvibeProjectOpen(&project, created))
+                    {
+                        AvibePrefsSetProjectDir(project.dir);
+                        AvibePrefsSetProjectInfo(project.info.name,
+                                                 project.info.make);
+                        AvibePrefsRefreshDevelopment(&prefsWin);
+                    }
+                    else
+                        AvibeUiShowMessage(app, wnd, "Neues Projekt",
+                                           "Das neue Projekt kann nicht "
+                                           "geoeffnet werden.");
+                }
+                break;
+            }
+
             case AVIBE_MENU_PROJECT_REFRESH:
+                /* Vom Assistenten angelegte Projekte: Makefile aus den Quelldateien in src/. */
+                if (project.dir[0] != '\0' && project.info.type[0] != '\0')
+                    AvibeProjectWriteMakefile(project.dir, &project.info);
                 if (project.dir[0] != '\0' && !AvibeProjectRefresh(&project))
                     AvibeUiShowMessage(app, wnd, "Projektbaum",
                                        "Der Projektordner kann nicht mehr "

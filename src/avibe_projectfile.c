@@ -76,6 +76,17 @@ void AvibeProjectInfoParse(struct AvibeProjectInfo *info, const char *text,
                 AvibeProjectCleanText(info->name, sizeof(info->name), value);
             else if (KeyIs(text + pos, eq - pos, "make"))
                 AvibeProjectCleanText(info->make, sizeof(info->make), value);
+            else if (KeyIs(text + pos, eq - pos, "type"))
+                AvibeProjectCleanText(info->type, sizeof(info->type), value);
+            else if (KeyIs(text + pos, eq - pos, "target"))
+                AvibeProjectCleanText(info->target, sizeof(info->target),
+                                      value);
+            else if (KeyIs(text + pos, eq - pos, "cflags"))
+                AvibeProjectCleanText(info->cflags, sizeof(info->cflags),
+                                      value);
+            else if (KeyIs(text + pos, eq - pos, "ldflags"))
+                AvibeProjectCleanText(info->ldflags, sizeof(info->ldflags),
+                                      value);
         }
 
         pos = end + 1;
@@ -86,18 +97,41 @@ ULONG AvibeProjectInfoFormat(const struct AvibeProjectInfo *info, char *out,
                              ULONG size)
 {
     ULONG used = 0;
-    const char *parts[4];
     ULONG i;
+    const char *parts[12];
+    ULONG count = 0;
 
     if (size == 0)
         return 0;
 
-    parts[0] = "name=";
-    parts[1] = info->name;
-    parts[2] = "\nmake=";
-    parts[3] = info->make;
+    parts[count++] = "name=";
+    parts[count++] = info->name;
+    parts[count++] = "\nmake=";
+    parts[count++] = info->make;
 
-    for (i = 0; i < 4; i++)
+    /* Die Zusatzschluessel nur schreiben, wenn sie gesetzt sind. */
+    if (info->type[0] != '\0')
+    {
+        parts[count++] = "\ntype=";
+        parts[count++] = info->type;
+    }
+    if (info->target[0] != '\0')
+    {
+        parts[count++] = "\ntarget=";
+        parts[count++] = info->target;
+    }
+    if (info->cflags[0] != '\0')
+    {
+        parts[count++] = "\ncflags=";
+        parts[count++] = info->cflags;
+    }
+    if (info->ldflags[0] != '\0')
+    {
+        parts[count++] = "\nldflags=";
+        parts[count++] = info->ldflags;
+    }
+
+    for (i = 0; i < count; i++)
     {
         ULONG n = (ULONG)strlen(parts[i]);
 

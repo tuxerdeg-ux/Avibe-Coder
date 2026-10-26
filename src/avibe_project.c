@@ -8,7 +8,6 @@
 #include <dos/dosextens.h>
 #include <dos/dostags.h>
 #include <dos/exall.h>
-#include <dos/var.h>
 #include <intuition/intuition.h>
 #include <libraries/mui.h>
 #include <libraries/asl.h>
@@ -27,6 +26,7 @@
 #include "avibe_file.h"
 #include "avibe_log.h"
 #include "avibe_project.h"
+#include "avibe_projectgen.h"
 #include "avibe_ui_state.h"
 #include "avibe_workspace.h"
 
@@ -114,67 +114,16 @@ static char *CopyString(const char *text)
 }
 
 /*
- * Diagnosemodus: Amiga-Variable AVIBE_TREEMODE (Shell: SetEnv AVIBE_TREEMODE 1)
- *   0 = Standard
- *   1 = Wurzel ohne TNF_OPEN, danach per MUIM_NListtree_Open oeffnen
- *   2 = Kinder mit ListNode LastInserted (-3) statt Elternzeiger
- *   3 = alle Kinder ohne TNF_LIST (flach, Ordner wie Dateien)
- *   4 = PrevNode Head (0) statt Tail
- *   5 = Ordner-Kinder ohne TNF_LIST nur beim ersten Eintrag
+ * Knoten in den Baum einfuegen (user 0 = kein Eintrag). Der String-
+ * Konstruktor/-Destruktor des Baums behandelt User als Zeiger (Totalabsturz
+ * beim Einfuegen und Beenden), deshalb bekommt der Baum immer 0; der Knoten
+ * wird ueber project->nodes dem Eintrag zugeordnet.
  */
-static ULONG treeMode = 0;
-
-static void ReadTreeMode(void)
-{
-    char value[16];
-
-    treeMode = 0;
-    if (GetVar("AVIBE_TREEMODE", value, sizeof(value), GVF_GLOBAL_ONLY) > 0)
-        treeMode = (ULONG)atoi(value);
-    AvibeLogEvent("PROJEKT: Diagnosemodus", treeMode);
-}
-
-/* Knoten in den Baum einfuegen; user 0 = kein Eintrag (Wurzel, Hinweis). */
 static APTR InsertNode(struct AvibeProject *project, CONST_STRPTR name,
-                       ULONG user, APTR parent, ULONG flags)
+                       APTR parent, ULONG flags)
 {
-    ULONG listNode = (ULONG)parent;
-    ULONG prevNode = AVIBE_NLISTTREE_PREV_TAIL;
-    APTR result;
-
-    if (parent != NULL)
-    {
-        if (treeMode == 2)
-            listNode = (ULONG)-3;
-        if (treeMode == 3)
-            flags &= ~TNF_LIST;
-        if (treeMode == 4)
-            prevNode = 0;
-    }
-
-    /* Alle Parameter vor dem Aufruf protokollieren. */
-#ifdef AVIBE_DEV
-    {
-        char line[160];
-
-        snprintf(line, sizeof(line),
-                 "PROJEKT: INSERT name=%s user=%lu list=%lu prev=%lu flags=%lu\n",
-                 name, (unsigned long)user, (unsigned long)listNode,
-                 (unsigned long)prevNode, (unsigned long)flags);
-        AvibeLog(line, (ULONG)strlen(line));
-    }
-#endif
-
-    /*
-     * Der String-Konstruktor/-Destruktor des Baums behandelt User als
-     * Zeiger (Totalabsturz beim Einfuegen und Beenden). Deshalb immer 0;
-     * der Eintrag wird ueber project->nodes zugeordnet.
-     */
-    (void)user;
-    result = (APTR)DoMethod(project->tree, MUIM_NListtree_Insert, name, 0,
-                            listNode, prevNode, flags);
-    AvibeLogEvent("PROJEKT: INSERT fertig, Knoten", (ULONG)result);
-    return result;
+    return (APTR)DoMethod(project->tree, MUIM_NListtree_Insert, name, 0,
+                          (ULONG)parent, AVIBE_NLISTTREE_PREV_TAIL, flags);
 }
 
 /*
@@ -289,7 +238,7 @@ static BOOL ScanFolder(struct AvibeProject *project, CONST_STRPTR folder,
                      items[i].name);
         else
             snprintf(shown, sizeof(shown), "%s", items[i].name);
-        node = InsertNode(project, shown, user, parent,
+        node = InsertNode(project, shown, parent,
                           items[i].isDir ? TNF_LIST : 0);
         AvibeLogEvent("PROJEKT: Insert nach, Knoten", (ULONG)node);
         if (node == NULL)
@@ -366,17 +315,14 @@ static BOOL BuildTree(struct AvibeProject *project)
         AvibeProjectFolderName(title, sizeof(title), project->dir);
 
     AVIBE_LOG("PROJEKT: Wurzel einfuegen\n");
-    ReadTreeMode();
-    root = InsertNode(project, title, 0, NULL,
-                      treeMode == 1 ? TNF_LIST : (TNF_LIST | TNF_OPEN));
+    root = InsertNode(project, title, NULL,
+                      TNF_LIST | TNF_OPEN);
     AvibeLogEvent("PROJEKT: Wurzel eingefuegt, Knoten", (ULONG)root);
     if (root != NULL)
     {
         ScanFolder(project, project->dir, root, 1);
-        if (treeMode == 1)
-            DoMethod(project->tree, MUIM_NListtree_Open, 0, root, 0);
         if (project->truncated)
-            InsertNode(project, "... (Liste gekuerzt)", 0, root, 0);
+            InsertNode(project, "... (Liste gekuerzt)", root, 0);
     }
 
     AvibeLogEvent("PROJEKT: Baum fertig, Eintraege", project->count);
@@ -468,13 +414,13 @@ BOOL AvibeProjectSetInfo(struct AvibeProject *project, CONST_STRPTR name,
 {
     struct AvibeProjectInfo wanted;
     char path[AVIBE_PROJECT_PATHLEN];
-    char text[AVIBE_PROJECT_NAMELEN + AVIBE_PROJECT_MAKELEN + 32];
+    char text[AVIBE_PROJECT_INFOTEXT];
     LONG dosError = 0;
 
     if (project->dir[0] == '\0')
         return TRUE;
 
-    memset(&wanted, 0, sizeof(wanted));
+    wanted = project->info;     /* type, target, cflags, ldflags bleiben */
     AvibeProjectCleanText(wanted.name, sizeof(wanted.name), name);
     AvibeProjectCleanText(wanted.make, sizeof(wanted.make), make);
 
@@ -500,6 +446,105 @@ BOOL AvibeProjectSetInfo(struct AvibeProject *project, CONST_STRPTR name,
     /* Der Name steht an der Wurzel des Baums. */
     AvibeProjectRefresh(project);
     return TRUE;
+}
+
+/*
+ * Makefile aus den Quelldateien in <dir>/src neu schreiben (nur fuer vom
+ * Assistenten angelegte Projekte). Ein fehlendes oder von diesem Assistenten
+ * erzeugtes Makefile wird geschrieben; ein von Hand gepflegtes bleibt, wie es
+ * ist (TRUE, nichts getan).
+ */
+#define AVIBE_MAKE_MAX_SOURCES  200
+#define AVIBE_MAKE_SOURCELEN    72      /* "src/" + Dateiname */
+#define AVIBE_MAKE_TEXTLEN      32768
+
+static int CompareSourceNames(const void *first, const void *second)
+{
+    return strcmp((const char *)first, (const char *)second);
+}
+
+BOOL AvibeProjectWriteMakefile(CONST_STRPTR dir,
+                               const struct AvibeProjectInfo *info)
+{
+    char path[AVIBE_PROJECT_PATHLEN];
+    char srcDir[AVIBE_PROJECT_PATHLEN];
+    char (*names)[AVIBE_MAKE_SOURCELEN];
+    const char **list;
+    char *text;
+    APTR context;
+    struct ExamineData *data;
+    ULONG count = 0, length, i;
+    BOOL ok = FALSE;
+    LONG dosError = 0;
+
+    if (!AvibeProjectJoinPath(path, sizeof(path), dir, AVIBE_GEN_MAKEFILE) ||
+        !AvibeProjectJoinPath(srcDir, sizeof(srcDir), dir, "src"))
+        return FALSE;
+
+    if (AvibeFileExists(path))
+    {
+        STRPTR old = NULL;
+        ULONG oldLength = 0;
+        BOOL ours = FALSE;
+
+        if (AvibeFileRead(path, &old, &oldLength, &dosError))
+        {
+            ours = AvibeGenIsGeneratedMakefile(old, oldLength);
+            AvibeFileFree(old);
+        }
+        if (!ours)
+            return TRUE;        /* von Hand gepflegt: nicht anfassen */
+    }
+
+    names = (char (*)[AVIBE_MAKE_SOURCELEN])AllocVecTags(
+        AVIBE_MAKE_MAX_SOURCES * AVIBE_MAKE_SOURCELEN,
+        AVT_Type, MEMF_PRIVATE, AVT_ClearWithValue, 0, TAG_DONE);
+    list = (const char **)AllocVecTags(
+        AVIBE_MAKE_MAX_SOURCES * sizeof(char *),
+        AVT_Type, MEMF_PRIVATE, AVT_ClearWithValue, 0, TAG_DONE);
+    text = (char *)AllocVecTags(AVIBE_MAKE_TEXTLEN, AVT_Type, MEMF_PRIVATE,
+                                TAG_DONE);
+    if (names == NULL || list == NULL || text == NULL)
+        goto done;
+
+    context = ObtainDirContextTags(EX_StringNameInput, srcDir,
+                                   EX_DataFields, EXF_NAME | EXF_TYPE,
+                                   TAG_DONE);
+    if (context != NULL)
+    {
+        while ((data = ExamineDir(context)) != NULL &&
+               count < AVIBE_MAKE_MAX_SOURCES)
+        {
+            ULONG nameLength = (ULONG)strlen(data->Name);
+
+            if (!EXD_IS_FILE(data) || nameLength < 3 || nameLength > 60 ||
+                strcmp(data->Name + nameLength - 2, ".c") != 0)
+                continue;
+            snprintf(names[count], AVIBE_MAKE_SOURCELEN, "src/%s",
+                     data->Name);
+            count++;
+        }
+        ReleaseDirContext(context);
+    }
+
+    if (count > 1)
+        qsort(names, count, AVIBE_MAKE_SOURCELEN, CompareSourceNames);
+    for (i = 0; i < count; i++)
+        list[i] = names[i];
+
+    length = AvibeGenMakefile(info, list, count, text, AVIBE_MAKE_TEXTLEN);
+    if (length == 0)
+        goto done;
+    ok = AvibeFileWrite(path, text, &dosError);
+
+done:
+    if (text != NULL)
+        FreeVec(text);
+    if (list != NULL)
+        FreeVec(list);
+    if (names != NULL)
+        FreeVec(names);
+    return ok;
 }
 
 BOOL AvibeProjectHandle(struct AvibeProject *project, struct AvibeWorkspace *ws,

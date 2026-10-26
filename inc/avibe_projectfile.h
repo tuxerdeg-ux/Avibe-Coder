@@ -8,7 +8,10 @@
  * Eine Projektdatei heisst "Avibe.project" und liegt im Projektordner. Sie ist
  * eine Textdatei mit Zeilen "schluessel=wert":
  *   name=Anzeigename des Projekts
- *   make=Befehl zum Bauen (z. B. "make dev"); wird spaeter vom Build benutzt
+ *   make=Befehl zum Bauen (z. B. "make"); wird spaeter vom Build benutzt
+ *   type=leer|shell|mui|lib   Vorlage des Projektassistenten
+ *   target=Name des Programms (bzw. der Bibliothek) fuer das erzeugte Makefile
+ *   cflags=zusaetzliche Compiler-Optionen, ldflags=zusaetzliche Linker-Optionen
  * Unbekannte Zeilen werden beim Lesen ignoriert.
  */
 
@@ -17,12 +20,22 @@
 #define AVIBE_PROJECT_FILE      "Avibe.project"
 #define AVIBE_PROJECT_NAMELEN   64
 #define AVIBE_PROJECT_MAKELEN   160
+#define AVIBE_PROJECT_TYPELEN   16
+#define AVIBE_PROJECT_TARGETLEN 64
+#define AVIBE_PROJECT_FLAGSLEN  160
 
 struct AvibeProjectInfo
 {
     char name[AVIBE_PROJECT_NAMELEN];
     char make[AVIBE_PROJECT_MAKELEN];
+    char type[AVIBE_PROJECT_TYPELEN];       /* leer = kein Assistentenprojekt */
+    char target[AVIBE_PROJECT_TARGETLEN];
+    char cflags[AVIBE_PROJECT_FLAGSLEN];
+    char ldflags[AVIBE_PROJECT_FLAGSLEN];
 };
+
+/* Groesse eines Puffers, der jede Projektdatei sicher aufnimmt. */
+#define AVIBE_PROJECT_INFOTEXT  1024
 
 /* Eine Zeile Text: Steuerzeichen entfernen, auf size-1 Zeichen kuerzen. */
 void AvibeProjectCleanText(char *dest, ULONG size, const char *source);

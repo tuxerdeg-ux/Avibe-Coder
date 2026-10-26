@@ -79,4 +79,8 @@ BOOL AvibeProjectChooseFolder(Object *app, Object *window, CONST_STRPTR initial,
 
 void AvibeProjectFree(struct AvibeProject *project);
 
+/* Makefile aus src/ neu schreiben (siehe avibe_project.c). */
+BOOL AvibeProjectWriteMakefile(CONST_STRPTR dir,
+                               const struct AvibeProjectInfo *info);
+
 #endif /* AVIBE_PROJECT_H */

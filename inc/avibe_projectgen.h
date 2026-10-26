@@ -1,0 +1,64 @@
+#ifndef AVIBE_PROJECTGEN_H
+#define AVIBE_PROJECTGEN_H
+
+/*
+ * Erzeugt die Dateiinhalte des Projektassistenten (ohne Amiga-Aufrufe, deshalb
+ * auf dem Entwicklungsrechner testbar: tests/projectgen_test.c).
+ *
+ * Vorlagen:
+ *   leer   nur Avibe.project, src/ und inc/
+ *   shell  C-Programm fuer die Shell (src/main.c)
+ *   mui    MUI-Anwendung mit einem Fenster (src/main.c)
+ *   lib    statische Bibliothek (src/<ziel>.c, inc/<ziel>.h, lib<ziel>.a)
+ *
+ * Das Makefile wird aus den Quelldateien in src/ erzeugt. Es beginnt mit der
+ * Kennzeile AVIBE_GEN_MARKER; nur Makefiles mit dieser Zeile werden vom
+ * Assistenten neu geschrieben, ein von Hand gepflegtes bleibt unberuehrt.
+ */
+
+#include <exec/types.h>
+#include "avibe_projectfile.h"
+
+#define AVIBE_TEMPLATE_EMPTY    0
+#define AVIBE_TEMPLATE_SHELL    1
+#define AVIBE_TEMPLATE_MUI      2
+#define AVIBE_TEMPLATE_LIB      3
+#define AVIBE_TEMPLATE_COUNT    4
+
+#define AVIBE_GEN_MARKER "AUTOMATISCH ERZEUGT"
+#define AVIBE_GEN_MAKEFILE "Makefile"
+#define AVIBE_GEN_MAKEFILE_USER "Makefile.user"
+
+/* Anzeigenamen fuer die Auswahl im Assistenten (NULL-terminiert). */
+extern const char *const AvibeTemplateNames[AVIBE_TEMPLATE_COUNT + 1];
+
+/* Schluessel fuer Avibe.project ("leer", "shell", "mui", "lib") und zurueck
+   (unbekannt -> -1). */
+const char *AvibeTemplateKey(ULONG type);
+LONG AvibeTemplateFromKey(const char *key);
+
+/* Aus einem Projektnamen einen sicheren Zielnamen machen (Buchstaben, Ziffern
+   und '_'; Leerzeichen und '-' werden '_'; nie leer, nie mit Ziffer am
+   Anfang). */
+void AvibeGenTargetName(char *out, ULONG size, const char *name);
+
+/* Makefile aus der Liste der Quelldateien (relativ, z. B. "src/main.c")
+   erzeugen. Rueckgabe: Laenge ohne Endnull, 0 wenn out zu klein ist. */
+ULONG AvibeGenMakefile(const struct AvibeProjectInfo *info,
+                       const char *const *sources, ULONG count, char *out,
+                       ULONG size);
+
+/* TRUE, wenn der Text ein vom Assistenten erzeugtes Makefile ist. */
+BOOL AvibeGenIsGeneratedMakefile(const char *text, ULONG length);
+
+/* Quelldateien einer Vorlage (ohne Makefile und Avibe.project). Rueckgabe der
+   Anzahl; Pfad und Inhalt der Datei index (0-basiert) holt AvibeGenSource. */
+ULONG AvibeGenSourceCount(ULONG type);
+
+/* Pfad (relativ zum Projektordner) und Inhalt einer Vorlagendatei. Rueckgabe:
+   Laenge des Inhalts, 0 bei Fehler oder zu kleinem Puffer. */
+ULONG AvibeGenSource(ULONG type, ULONG index, const char *name,
+                     const char *target, char *path, ULONG pathSize,
+                     char *out, ULONG size);
+
+#endif /* AVIBE_PROJECTGEN_H */
