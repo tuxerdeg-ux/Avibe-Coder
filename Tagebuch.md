@@ -544,3 +544,4 @@ folding-stufe3
 - Rueckmeldung: `make dev` stoppte in `avibe_project.c`: `MUIV_NListtree_Insert_PrevNode_Tail` braucht `IPTR`, das dieses SDK nicht kennt; ersetzt durch den Wert `(ULONG)-1`.
 - Rueckmeldung: das Programm friert beim Oeffnen eines Projektordners ein (Ursache noch offen). Protokollzeilen im DEV-Log (`PROJEKT: ...`) zeigen jetzt, wie weit das Einlesen kommt; je Ordner werden hoechstens 2000 Eintraege gelesen. Gefunden dabei: die Doppelklick-Benachrichtigung war falsch eingerichtet (Modus `MUIV_NListtree_DoubleClick_All` gehoert in die Objekterzeugung, die Benachrichtigung lauscht auf `MUIV_EveryTime`); korrigiert.
 - Log des Nutzers: Das Einlesen kommt bis "Eintraege gelesen (8)" und haengt dann (Sortieren oder Einfuegen in den Baum). Weitere Protokollzeilen vor und nach jedem Einfuegen eingebaut.
+- 26.10.2026: Haenger beim ersten Kindknoten-Insert; Versuch ohne MUIA_NList_Quiet beim Aufbau.

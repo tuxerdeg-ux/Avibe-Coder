@@ -277,7 +277,8 @@ static BOOL BuildTree(struct AvibeProject *project)
         return FALSE;
     }
 
-    set(project->tree, MUIA_NList_Quiet, TRUE);
+    /* Kein Quiet beim Aufbau: NListtree haengt damit beim Einfuegen von
+       Kindknoten (Diagnose c6b7c0d). */
     DoMethod(project->tree, MUIM_NListtree_Clear, 0, 0);
 
     if (project->info.name[0] != '\0')
@@ -295,7 +296,6 @@ static BOOL BuildTree(struct AvibeProject *project)
             InsertNode(project, "... (Liste gekuerzt)", 0, root, 0);
     }
 
-    set(project->tree, MUIA_NList_Quiet, FALSE);
     AvibeLogEvent("PROJEKT: Baum fertig, Eintraege", project->count);
     return root != NULL;
 }
