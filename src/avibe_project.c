@@ -182,6 +182,7 @@ static BOOL ScanFolder(struct AvibeProject *project, CONST_STRPTR folder,
 
     if (count > 1)
         qsort(items, count, sizeof(items[0]), CompareItems);
+    AVIBE_LOG("PROJEKT: sortiert\n");
 
     for (i = 0; i < count; i++)
     {
@@ -212,8 +213,11 @@ static BOOL ScanFolder(struct AvibeProject *project, CONST_STRPTR folder,
         project->count++;
         user = project->count;      /* Eintrag + 1 */
 
+        AvibeLogEvent("PROJEKT: Insert vor, Eintrag", i);
+        AvibeLogEvent("PROJEKT: Insert vor, ist Ordner", (ULONG)items[i].isDir);
         node = InsertNode(project, items[i].name, user, parent,
                           items[i].isDir ? TNF_LIST : 0);
+        AvibeLogEvent("PROJEKT: Insert nach, Knoten", (ULONG)node);
         if (node == NULL)
             break;
 
@@ -281,7 +285,9 @@ static BOOL BuildTree(struct AvibeProject *project)
     else
         AvibeProjectFolderName(title, sizeof(title), project->dir);
 
+    AVIBE_LOG("PROJEKT: Wurzel einfuegen\n");
     root = InsertNode(project, title, 0, NULL, TNF_LIST | TNF_OPEN);
+    AvibeLogEvent("PROJEKT: Wurzel eingefuegt, Knoten", (ULONG)root);
     if (root != NULL)
     {
         ScanFolder(project, project->dir, root, 1);
