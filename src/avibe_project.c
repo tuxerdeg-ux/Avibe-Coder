@@ -8,6 +8,7 @@
 #include <dos/dosextens.h>
 #include <dos/dostags.h>
 #include <dos/exall.h>
+#include <dos/var.h>
 #include <intuition/intuition.h>
 #include <libraries/mui.h>
 #include <libraries/asl.h>
@@ -101,12 +102,62 @@ static char *CopyString(const char *text)
     return copy;
 }
 
+/*
+ * Diagnosemodus: Amiga-Variable AVIBE_TREEMODE (Shell: SetEnv AVIBE_TREEMODE 1)
+ *   0 = Standard
+ *   1 = Wurzel ohne TNF_OPEN, danach per MUIM_NListtree_Open oeffnen
+ *   2 = Kinder mit ListNode LastInserted (-3) statt Elternzeiger
+ *   3 = alle Kinder ohne TNF_LIST (flach, Ordner wie Dateien)
+ *   4 = PrevNode Head (0) statt Tail
+ *   5 = Ordner-Kinder ohne TNF_LIST nur beim ersten Eintrag
+ */
+static ULONG treeMode = 0;
+
+static void ReadTreeMode(void)
+{
+    char value[16];
+
+    treeMode = 0;
+    if (GetVar("AVIBE_TREEMODE", value, sizeof(value), GVF_GLOBAL_ONLY) > 0)
+        treeMode = (ULONG)atoi(value);
+    AvibeLogEvent("PROJEKT: Diagnosemodus", treeMode);
+}
+
 /* Knoten in den Baum einfuegen; user 0 = kein Eintrag (Wurzel, Hinweis). */
 static APTR InsertNode(struct AvibeProject *project, CONST_STRPTR name,
                        ULONG user, APTR parent, ULONG flags)
 {
-    return (APTR)DoMethod(project->tree, MUIM_NListtree_Insert, name, user,
-                          (ULONG)parent, AVIBE_NLISTTREE_PREV_TAIL, flags);
+    ULONG listNode = (ULONG)parent;
+    ULONG prevNode = AVIBE_NLISTTREE_PREV_TAIL;
+    APTR result;
+
+    if (parent != NULL)
+    {
+        if (treeMode == 2)
+            listNode = (ULONG)-3;
+        if (treeMode == 3)
+            flags &= ~TNF_LIST;
+        if (treeMode == 4)
+            prevNode = 0;
+    }
+
+    /* Alle Parameter vor dem Aufruf protokollieren. */
+#ifdef AVIBE_DEV
+    {
+        char line[160];
+
+        snprintf(line, sizeof(line),
+                 "PROJEKT: INSERT name=%s user=%lu list=%lu prev=%lu flags=%lu\n",
+                 name, (unsigned long)user, (unsigned long)listNode,
+                 (unsigned long)prevNode, (unsigned long)flags);
+        AvibeLog(line, (ULONG)strlen(line));
+    }
+#endif
+
+    result = (APTR)DoMethod(project->tree, MUIM_NListtree_Insert, name, user,
+                            listNode, prevNode, flags);
+    AvibeLogEvent("PROJEKT: INSERT fertig, Knoten", (ULONG)result);
+    return result;
 }
 
 /*
@@ -287,11 +338,15 @@ static BOOL BuildTree(struct AvibeProject *project)
         AvibeProjectFolderName(title, sizeof(title), project->dir);
 
     AVIBE_LOG("PROJEKT: Wurzel einfuegen\n");
-    root = InsertNode(project, title, 0, NULL, TNF_LIST | TNF_OPEN);
+    ReadTreeMode();
+    root = InsertNode(project, title, 0, NULL,
+                      treeMode == 1 ? TNF_LIST : (TNF_LIST | TNF_OPEN));
     AvibeLogEvent("PROJEKT: Wurzel eingefuegt, Knoten", (ULONG)root);
     if (root != NULL)
     {
         ScanFolder(project, project->dir, root, 1);
+        if (treeMode == 1)
+            DoMethod(project->tree, MUIM_NListtree_Open, 0, root, 0);
         if (project->truncated)
             InsertNode(project, "... (Liste gekuerzt)", 0, root, 0);
     }

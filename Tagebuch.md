@@ -546,3 +546,4 @@ folding-stufe3
 - Log des Nutzers: Das Einlesen kommt bis "Eintraege gelesen (8)" und haengt dann (Sortieren oder Einfuegen in den Baum). Weitere Protokollzeilen vor und nach jedem Einfuegen eingebaut.
 - 26.10.2026: Haenger beim ersten Kindknoten-Insert; Versuch ohne MUIA_NList_Quiet beim Aufbau.
 - 26.10.2026: Haenger weiter beim ersten Ordner-Kind; EmptyNodes auf TRUE (leere Ordner bleiben sichtbar).
+- 26.10.2026: Haenger beim ersten Kind-Insert bleibt (auch mit EmptyNodes TRUE). Diagnosemodus: Variable AVIBE_TREEMODE (0..4) schaltet Insert-Varianten um; jeder Insert wird mit allen Parametern protokolliert.
