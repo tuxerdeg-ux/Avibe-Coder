@@ -20,8 +20,10 @@
 #include "avibe_editor.h"
 #include "avibe_findall.h"
 #include "avibe_symlist.h"
+#include "avibe_project.h"
 #include "avibe_prefs.h"
 #include <stdio.h>
+#include <string.h>
 
 #include "avibe_autosave.h"
 #include "avibe_syntax.h"
@@ -328,6 +330,7 @@ int main(void)
     struct AvibeShell shell = { 0 };
     struct AvibeFindAll findAll = { 0 };
     struct AvibeSymList symList = { 0 };
+    struct AvibeProject project = { 0 };
     Object *findAllWnd = NULL;
     struct AvibePrefsWindow prefsWin = { 0 };
     Object *prefsWnd = NULL;
@@ -434,8 +437,9 @@ int main(void)
         goto cleanup;
     }
 
+    AvibeProjectInit(&project);
     layout = AvibeCreateEditorLayout(&tabsGroup, &pageGroup, &statusText,
-                                     &shell, &findAll, &symList);
+                                     &shell, &findAll, &symList, &project);
     if (layout == NULL)
     {
         AVIBE_LOG("FEHLER: Editor-Layout konnte nicht erstellt werden\n");
@@ -482,6 +486,7 @@ int main(void)
     IDoMethod(app, OM_ADDMEMBER, findAllWnd);
     AvibeFindAllAttach(&findAll, app);
     AvibeSymListAttach(&symList, app);
+    AvibeProjectAttach(&project, app);
 
     /* Einstellungsfenster */
     prefsWnd = AvibePrefsCreateWindow(&prefsWin);
@@ -557,6 +562,12 @@ int main(void)
             menustrip, MUIM_FindUData, AVIBE_MENU_ABOUT);
         Object *prefsItem = (Object *)IDoMethod(
             menustrip, MUIM_FindUData, AVIBE_MENU_PREFS);
+        Object *projectOpenItem = (Object *)IDoMethod(
+            menustrip, MUIM_FindUData, AVIBE_MENU_PROJECT_OPEN);
+        Object *projectCloseItem = (Object *)IDoMethod(
+            menustrip, MUIM_FindUData, AVIBE_MENU_PROJECT_CLOSE);
+        Object *projectRefreshItem = (Object *)IDoMethod(
+            menustrip, MUIM_FindUData, AVIBE_MENU_PROJECT_REFRESH);
 
         if (newItem == NULL || openItem == NULL ||
             saveItem == NULL || saveAsItem == NULL ||
@@ -570,6 +581,8 @@ int main(void)
             closeItem == NULL || saveAllItem == NULL ||
             nextDocItem == NULL || previousDocItem == NULL ||
             aboutItem == NULL || prefsItem == NULL ||
+            projectOpenItem == NULL || projectCloseItem == NULL ||
+            projectRefreshItem == NULL ||
             languageItems[0] == NULL || languageItems[AVIBE_MENU_LANG_COUNT - 1] == NULL)
         {
             AVIBE_LOG("FEHLER: Menueeintraege nicht verfuegbar\n");
@@ -628,6 +641,15 @@ int main(void)
         IDoMethod(prefsItem, MUIM_Notify, MUIA_Menuitem_Trigger,
                   MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
                   AVIBE_MENU_PREFS);
+        IDoMethod(projectOpenItem, MUIM_Notify, MUIA_Menuitem_Trigger,
+                  MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
+                  AVIBE_MENU_PROJECT_OPEN);
+        IDoMethod(projectCloseItem, MUIM_Notify, MUIA_Menuitem_Trigger,
+                  MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
+                  AVIBE_MENU_PROJECT_CLOSE);
+        IDoMethod(projectRefreshItem, MUIM_Notify, MUIA_Menuitem_Trigger,
+                  MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
+                  AVIBE_MENU_PROJECT_REFRESH);
         IDoMethod(aboutItem, MUIM_Notify, MUIA_Menuitem_Trigger,
                   MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
                   AVIBE_MENU_ABOUT);
@@ -705,6 +727,15 @@ int main(void)
     }
     editor = AvibeWorkspaceActiveEditor(&workspace);
     AvibeWorkspaceRefresh(&workspace);
+
+    /* Zuletzt benutzten Projektordner wieder oeffnen. */
+    if (AvibePrefsProjectDir()[0] != '\0')
+    {
+        if (AvibeProjectOpen(&project, AvibePrefsProjectDir()))
+            AvibePrefsSetProjectInfo(project.info.name, project.info.make);
+        else
+            AVIBE_LOG("PROJEKT: letzter Projektordner nicht lesbar\n");
+    }
 
 #ifdef AVIBE_DEV
     AvibeLogMinMax("Layout Min/Def/Max nach Oeffnen: ", layout);
@@ -852,6 +883,46 @@ int main(void)
                 AvibePrefsShow(&prefsWin);
                 break;
 
+            case AVIBE_MENU_PROJECT_OPEN:
+            {
+                char chosen[AVIBE_PROJECT_PATHLEN];
+
+                if (AvibeProjectChooseFolder(app, wnd,
+                                             project.dir[0] != '\0'
+                                                 ? project.dir
+                                                 : AvibePrefsProjectDir(),
+                                             chosen, sizeof(chosen)))
+                {
+                    if (AvibeProjectOpen(&project, chosen))
+                    {
+                        AvibePrefsSetProjectDir(project.dir);
+                        AvibePrefsSetProjectInfo(project.info.name,
+                                                 project.info.make);
+                        AvibePrefsRefreshDevelopment(&prefsWin);
+                    }
+                    else
+                        AvibeUiShowMessage(app, wnd, "Projekt oeffnen",
+                                           "Der Ordner kann nicht gelesen werden.");
+                }
+                AvibeDrainAfterDialog(app, AVIBE_MENU_PROJECT_OPEN, &sigs,
+                                      &pendingReturnID, &hasPendingReturnID);
+                break;
+            }
+
+            case AVIBE_MENU_PROJECT_CLOSE:
+                AvibeProjectClose(&project);
+                AvibePrefsSetProjectDir("");
+                AvibePrefsSetProjectInfo("", "");
+                AvibePrefsRefreshDevelopment(&prefsWin);
+                break;
+
+            case AVIBE_MENU_PROJECT_REFRESH:
+                if (project.dir[0] != '\0' && !AvibeProjectRefresh(&project))
+                    AvibeUiShowMessage(app, wnd, "Projektbaum",
+                                       "Der Projektordner kann nicht mehr "
+                                       "gelesen werden.");
+                break;
+
             case AVIBE_MENU_TOGGLE_LINE_NUMBERS:
             {
                 ULONG checked = FALSE;
@@ -920,6 +991,37 @@ int main(void)
 
                 if (prefsResult == AVIBE_PREFS_APPLY)
                 {
+                    char devName[AVIBE_PROJECT_NAMELEN];
+                    char devMake[AVIBE_PROJECT_MAKELEN];
+
+                    /* Projekt: anderer Ordner oeffnen, leerer Ordner schliesst,
+                       sonst Name und Make-Befehl in die Projektdatei. */
+                    AvibePrefsDevelopmentInfo(&prefsWin, devName, sizeof(devName),
+                                              devMake, sizeof(devMake));
+                    if (AvibePrefsProjectDir()[0] == '\0')
+                    {
+                        if (project.dir[0] != '\0')
+                            AvibeProjectClose(&project);
+                    }
+                    else if (strcmp(AvibePrefsProjectDir(), project.dir) != 0)
+                    {
+                        if (!AvibeProjectOpen(&project, AvibePrefsProjectDir()))
+                        {
+                            AvibeUiShowMessage(app, prefsWnd, "Projektordner",
+                                               "Der Projektordner kann nicht "
+                                               "gelesen werden.");
+                            AvibePrefsSetProjectDir(project.dir);
+                        }
+                    }
+                    else if (!AvibeProjectSetInfo(&project, devName, devMake))
+                        AvibeUiShowMessage(app, prefsWnd, "Projektdatei",
+                                           "Avibe.project konnte nicht "
+                                           "geschrieben werden.");
+                    AvibePrefsSetProjectDir(project.dir);
+                    AvibePrefsSetProjectInfo(project.info.name,
+                                             project.info.make);
+                    AvibePrefsRefreshDevelopment(&prefsWin);
+
                     AvibeSyntaxApplyAll(&workspace);
                     AvibeApplyPrefs(&workspace, &shell, wnd);
                     AvibeAutosaveSetInterval(
@@ -943,6 +1045,8 @@ int main(void)
                 if (AvibeFindAllHandle(&findAll, &workspace, returnID))
                     break;
                 if (AvibeSymListHandle(&symList, &workspace, returnID))
+                    break;
+                if (AvibeProjectHandle(&project, &workspace, returnID))
                     break;
                 if (returnID >= AVIBE_ID_TAB_SELECT &&
                     returnID < AVIBE_ID_TAB_SELECT + AVIBE_MAX_DOCUMENTS)
@@ -1056,6 +1160,7 @@ cleanup:
     AvibeShellFree(&shell);
     AvibeFindAllFree(&findAll);
     AvibeSymListFree(&symList);
+    AvibeProjectFree(&project);
     AvibeAutosaveFree(&autosave);
     AvibeSyntaxFree();
 

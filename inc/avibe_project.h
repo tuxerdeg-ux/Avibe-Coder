@@ -1,0 +1,80 @@
+#ifndef AVIBE_PROJECT_H
+#define AVIBE_PROJECT_H
+
+/*
+ * Projektbaum (linke Seitenleiste) und Projektordner.
+ *
+ * Ein Projekt ist ein Ordner auf der Platte. Der Baum zeigt seine
+ * Unterordner und Dateien (Ordner zuerst, dann alphabetisch; "*.info" bleibt
+ * ausgeblendet). Ein Doppelklick auf eine Datei oeffnet sie im Editor. Im
+ * Ordner kann eine Projektdatei "Avibe.project" liegen (Name und
+ * Make-Befehl, siehe avibe_projectfile.h); der Name steht dann an der Wurzel
+ * des Baums, sonst der Ordnername.
+ *
+ * Der zuletzt benutzte Projektordner steht in ENVARC:AvibeCoder.prefs
+ * (Schluessel projectdir) und wird beim Start wieder geoeffnet. Gesetzt wird
+ * er ueber das Menue Projekt oder die Einstellungsseite "Development".
+ */
+
+#include <exec/types.h>
+#include <libraries/mui.h>
+
+#include "avibe_projectfile.h"
+
+struct AvibeWorkspace;
+
+#define AVIBE_ID_PROJECT_JUMP     340   /* Doppelklick im Baum */
+#define AVIBE_PROJECT_PATHLEN     320
+#define AVIBE_PROJECT_MAX_ENTRIES 4000UL
+#define AVIBE_PROJECT_MAX_DEPTH   8
+
+struct AvibeProject
+{
+    Object *tree;                       /* NListtree */
+    Object *treeView;                   /* NListview darum */
+    Object *app;
+
+    char dir[AVIBE_PROJECT_PATHLEN];    /* leer = kein Projekt */
+    struct AvibeProjectInfo info;       /* aus der Projektdatei */
+    BOOL haveFile;                      /* Projektdatei gefunden */
+
+    char **paths;                       /* Eintrag n gehoert zum Knoten mit User n+1 */
+    BOOL *isDir;
+    ULONG count;
+    BOOL truncated;                     /* mehr Eintraege, als der Baum zeigt */
+};
+
+/* tree und treeView stammen aus dem Layout (AvibeCreateEditorLayout). */
+void AvibeProjectInit(struct AvibeProject *project);
+
+/* Doppelklick-Benachrichtigung einrichten. */
+void AvibeProjectAttach(struct AvibeProject *project, Object *app);
+
+/* Ordner als Projekt oeffnen (Projektdatei lesen, Baum aufbauen). FALSE,
+   wenn der Ordner nicht gelesen werden kann; ein bisheriges Projekt bleibt
+   dann unveraendert. */
+BOOL AvibeProjectOpen(struct AvibeProject *project, CONST_STRPTR dir);
+
+/* Baum neu einlesen (gleicher Ordner, Projektdatei neu lesen). */
+BOOL AvibeProjectRefresh(struct AvibeProject *project);
+
+/* Projekt schliessen: Baum leeren, Ordner vergessen. */
+void AvibeProjectClose(struct AvibeProject *project);
+
+/* Name und Make-Befehl aendern und in die Projektdatei schreiben (nur wenn
+   sich etwas aendert; ohne Projekt passiert nichts). FALSE bei einem
+   Schreibfehler. */
+BOOL AvibeProjectSetInfo(struct AvibeProject *project, CONST_STRPTR name,
+                         CONST_STRPTR make);
+
+/* Doppelklick bearbeiten; TRUE, wenn returnID zum Baum gehoerte. */
+BOOL AvibeProjectHandle(struct AvibeProject *project, struct AvibeWorkspace *ws,
+                        LONG returnID);
+
+/* Ordnerauswahl (Dateidialog nur fuer Ordner); FALSE bei Abbruch. */
+BOOL AvibeProjectChooseFolder(Object *app, Object *window, CONST_STRPTR initial,
+                              char *out, ULONG size);
+
+void AvibeProjectFree(struct AvibeProject *project);
+
+#endif /* AVIBE_PROJECT_H */

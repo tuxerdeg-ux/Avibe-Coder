@@ -536,3 +536,8 @@ folding-stufe3
 ## 2026-10-22 – Version 0.4
 
 - Rueckmeldung des Nutzers: Listen Fkt/Str/Sym laufen auf dem Pegasos2, Branch `symbol-listen` in `main` gemerged. Programmversion auf 0.4 (`inc/avibe_version.h`, 22.10.2026), `dist/LIESMICH.txt` ("Neu in 0.4", Hinweis, die alte avibe.library zu ersetzen). avibe.library bleibt 1.2.
+
+## 2026-10-26 – Projektbaum
+
+- Branch `projektbaum`. Entscheidung des Nutzers: Ordner auf der Platte als Projekt, zusaetzlich eine kleine Projektdatei im Ordner; der Ordner wird ueber das Menue und ueber die Seite "Development" gesetzt.
+- Neu: `avibe_project.c/.h` (Baum), `avibe_projectfile.c/.h` (reine Hilfsfunktionen, getestet mit `tests/projectfile_test.c`), Seite "Development", drei Menuepunkte unter Projekt, `projectdir` in den Einstellungen, Layout liefert den Baum (`AvibeCreateEditorLayout` bekommt `project`). Nicht auf dem Amiga gebaut; die NListtree-Aufrufe konnten hier nicht geprueft werden (kein Header).

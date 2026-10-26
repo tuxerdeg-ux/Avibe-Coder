@@ -1,0 +1,106 @@
+/* Test der reinen Projekt-Hilfsfunktionen auf dem Entwicklungsrechner:
+ *   gcc -Wall -Wextra -Itests/stub -Iinc -o /tmp/pf tests/projectfile_test.c src/avibe_projectfile.c && /tmp/pf */
+#include <stdio.h>
+#include <string.h>
+#include <exec/types.h>
+#include "avibe_projectfile.h"
+
+static int failures = 0;
+
+#define CHECK(cond) do { if (!(cond)) { failures++; printf("FEHLER Zeile %d: %s\n", __LINE__, #cond); } } while (0)
+
+int main(void)
+{
+    struct AvibeProjectInfo info;
+    char buf[256];
+    const char *t;
+
+    t = "name=Mein Projekt\nmake=make dev\nunbekannt=1\n";
+    AvibeProjectInfoParse(&info, t, (ULONG)strlen(t));
+    CHECK(strcmp(info.name, "Mein Projekt") == 0);
+    CHECK(strcmp(info.make, "make dev") == 0);
+
+    t = "name = x\r\nmake=a=b  \r\n";   /* Leerzeichen vor '=' gehoert zum Schluessel */
+    AvibeProjectInfoParse(&info, t, (ULONG)strlen(t));
+    CHECK(info.name[0] == '\0');
+    CHECK(strcmp(info.make, "a=b") == 0);
+
+    AvibeProjectInfoParse(&info, "", 0);
+    CHECK(info.name[0] == '\0' && info.make[0] == '\0');
+    AvibeProjectInfoParse(&info, NULL, 0);
+    CHECK(info.name[0] == '\0');
+
+    t = "make=ohne Zeilenende";
+    AvibeProjectInfoParse(&info, t, (ULONG)strlen(t));
+    CHECK(strcmp(info.make, "ohne Zeilenende") == 0);
+
+    /* lange Werte werden gekuerzt, nie ueber das Feld hinaus */
+    {
+        char longText[1000];
+        memset(longText, 'x', sizeof longText);
+        memcpy(longText, "name=", 5);
+        longText[999] = '\0';
+        AvibeProjectInfoParse(&info, longText, (ULONG)strlen(longText));
+        CHECK(strlen(info.name) == AVIBE_PROJECT_NAMELEN - 1);
+    }
+
+    /* Schreiben und wieder lesen */
+    strcpy(info.name, "Test");
+    strcpy(info.make, "make -j4");
+    CHECK(AvibeProjectInfoFormat(&info, buf, sizeof buf) == strlen(buf));
+    CHECK(strcmp(buf, "name=Test\nmake=make -j4\n") == 0);
+    {
+        struct AvibeProjectInfo back;
+        AvibeProjectInfoParse(&back, buf, (ULONG)strlen(buf));
+        CHECK(strcmp(back.name, "Test") == 0 && strcmp(back.make, "make -j4") == 0);
+    }
+    {
+        char small[8];
+        ULONG n = AvibeProjectInfoFormat(&info, small, sizeof small);
+        CHECK(n < sizeof small && strlen(small) == n);
+    }
+
+    /* Sortierung */
+    CHECK(AvibeProjectNameCompare("src", TRUE, "Makefile", FALSE) < 0);
+    CHECK(AvibeProjectNameCompare("Makefile", FALSE, "src", TRUE) > 0);
+    CHECK(AvibeProjectNameCompare("alpha", FALSE, "Beta", FALSE) < 0);
+    CHECK(AvibeProjectNameCompare("Beta", FALSE, "alpha", FALSE) > 0);
+    CHECK(AvibeProjectNameCompare("a", FALSE, "ab", FALSE) < 0);
+    CHECK(AvibeProjectNameCompare("ab", FALSE, "a", FALSE) > 0);
+    CHECK(AvibeProjectNameCompare("x", FALSE, "x", FALSE) == 0);
+
+    /* Namen, die nicht gezeigt werden */
+    CHECK(AvibeProjectSkipName("Avibe.info"));
+    CHECK(AvibeProjectSkipName("src.INFO"));
+    CHECK(!AvibeProjectSkipName("info"));
+    CHECK(!AvibeProjectSkipName("main.c"));
+    CHECK(AvibeProjectSkipName(".info"));   /* genau ".info" ist ein Icon */
+
+    /* Pfade */
+    CHECK(AvibeProjectJoinPath(buf, sizeof buf, "Work:Code", "main.c") && strcmp(buf, "Work:Code/main.c") == 0);
+    CHECK(AvibeProjectJoinPath(buf, sizeof buf, "Work:", "main.c") && strcmp(buf, "Work:main.c") == 0);
+    CHECK(AvibeProjectJoinPath(buf, sizeof buf, "Work:Code/", "x") && strcmp(buf, "Work:Code/x") == 0);
+    CHECK(AvibeProjectJoinPath(buf, sizeof buf, "", "x") && strcmp(buf, "x") == 0);
+    {
+        char tiny[8];
+        CHECK(!AvibeProjectJoinPath(tiny, sizeof tiny, "Work:Code", "main.c"));
+    }
+
+    AvibeProjectFolderName(buf, sizeof buf, "Work:Code/Avibe");
+    CHECK(strcmp(buf, "Avibe") == 0);
+    AvibeProjectFolderName(buf, sizeof buf, "Work:Code/Avibe/");
+    CHECK(strcmp(buf, "Avibe") == 0);
+    AvibeProjectFolderName(buf, sizeof buf, "Work:");
+    CHECK(strcmp(buf, "Work") == 0);
+    AvibeProjectFolderName(buf, sizeof buf, "Projekt");
+    CHECK(strcmp(buf, "Projekt") == 0);
+    {
+        char tiny[4];
+        AvibeProjectFolderName(tiny, sizeof tiny, "Work:Langername");
+        CHECK(strlen(tiny) == 3);
+    }
+
+    if (failures == 0)
+        printf("Alle Pruefungen bestanden.\n");
+    return failures != 0;
+}

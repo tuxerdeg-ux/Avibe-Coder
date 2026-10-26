@@ -472,6 +472,17 @@ Die drei Reiter im rechten Seitenbereich (vorher Platzhalter) sind Listen (`NLis
 - Tests auf dem Entwicklungsrechner: `tests/symbols_test.c` (eingebaute Pruefungen fuer alle Sprachen, Grenzfaelle und lange Namen; mit Dateinamen als Argument gibt es die Fundliste einer Datei aus; Aufruf steht im Kopf der Datei) und ein Zufallstest mit ASan/UBSan ohne Befund.
 - Nicht gebaut/getestet auf dem Amiga (Bibliothek und App); die Oberflaeche wurde nur auf Syntaxfehler geprueft.
 
+### Projektbaum und Seite "Development"
+
+Der linke Seitenbereich (vorher Platzhalter) ist jetzt der Projektbaum. Ein Projekt ist ein Ordner auf der Platte; zusaetzlich kann im Ordner eine Projektdatei `Avibe.project` liegen.
+
+- **Anzeige:** Wurzel ist der Projektname (aus `Avibe.project`, sonst der Ordnername), darunter Unterordner und Dateien: Ordner zuerst, dann alphabetisch ohne Beachtung der Gross-/Kleinschreibung; `*.info` (Icons) und Links werden nicht gezeigt. Hoechstens 4000 Eintraege und 8 Ebenen (danach steht "... (Liste gekuerzt)"). Doppelklick auf eine Datei oeffnet sie im Editor (`AvibeWorkspaceOpenPath`, wie bei der Trefferliste); Ordner oeffnet/schliesst der Baum selbst (Ordner sind anfangs zugeklappt).
+- **Menue Projekt:** "Projekt oeffnen..." (Ordnerdialog, Menue-ID 46), "Projekt schliessen" (47), "Projektbaum aktualisieren" (48); "Projektassistent..." bleibt Platzhalter. Der Projektordner steht in `ENVARC:AvibeCoder.prefs` (`projectdir`, wird beim Beenden gesichert wie der letzte Dateiordner) und wird beim Start wieder geoeffnet.
+- **Seite "Development":** Projektordner (Ordnerwahl), Projektname, Make-Befehl. "Anwenden": ein anderer Ordner wird geoeffnet (Name und Befehl kommen dann aus dessen `Avibe.project`), ein leerer Ordner schliesst das Projekt, sonst werden Name und Befehl in `Avibe.project` geschrieben (nur bei Aenderung). "Zuruecksetzen" leert die drei Felder.
+- **Projektdatei:** Textdatei mit `name=...` und `make=...` (weitere Zeilen werden ignoriert). Der Make-Befehl wird noch nicht ausgefuehrt; er ist fuer den spaeteren Build vorgesehen.
+- **Technik:** `src/avibe_project.c`/`inc/avibe_project.h` (Ordner lesen mit `ObtainDirContext`/`ExamineDir`, Baum fuellen mit `MUIM_NListtree_Insert`, Knoten tragen den Index in `project->paths` als `tn_User`; Namen kopiert der Baum selbst, `MUIV_NListtree_ConstructHook_String`). Die reinen Teile (Projektdatei lesen/schreiben, Sortierung, Pfade zusammensetzen, Ausblendregel) stehen in `src/avibe_projectfile.c` und sind auf dem Linux-Rechner getestet: `tests/projectfile_test.c` (Aufruf im Kopf der Datei).
+- Nicht gebaut/getestet auf dem Amiga. Die NListtree-Aufrufe (`MUIM_NListtree_Insert`, `_Clear`, `MUIA_NListtree_Active`, `MUIA_NListtree_DoubleClick`) konnten hier mangels Header nicht einmal auf Syntax geprueft werden; bei einem Uebersetzungsfehler bitte die Meldung schicken.
+
 ## Version 0.4
 
 Aktuelle Programmversion 0.4 (`AVIBE_VERSION_MAJOR/MINOR` in `inc/avibe_version.h`, Datum 22.10.2026): neu sind die Listen Fkt, Str und Sym (`avibe.library` 1.2, `ScanSymbols`); sonst wie 0.3. `make release` erzeugt `release/Avibe_Coder_0.4` mit Programm, `AvibeEditor.mcc`, `avibe.library`, `LIESMICH.txt` und `COPYING`.

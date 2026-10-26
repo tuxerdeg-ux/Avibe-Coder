@@ -13,7 +13,8 @@
  * Aufraeumen beim Speichern, Startordner des Oeffnen-Dialogs, Beenden ohne
  * Nachfrage und automatisches Sichern.
  * Seite "Syntax": Syntaxfaerbung ein/aus und eine Farbe je Tokenart.
- * Die Seite "Development" ist noch leer.
+ * Seite "Development": Projektordner (Projektbaum), Projektname und
+ * Make-Befehl (die beiden stehen in der Projektdatei Avibe.project im Ordner).
  *
  * Die Werte liegen in ENVARC:AvibeCoder.prefs (Textdatei, Zeilen
  * "schluessel=wert"). Sie werden dem Editor (AvibeEditor.mcc) ueber das
@@ -26,6 +27,7 @@
 #include <libraries/mui.h>
 
 #include "../editor_mcc/include/mui/AvibeEditor_mcc.h"
+#include "avibe_projectfile.h"
 
 #define AVIBE_PREFS_FILE "ENVARC:AvibeCoder.prefs"
 
@@ -76,6 +78,7 @@ struct AvibeGeneralPrefs
     ULONG autosaveMinutes;    /* 0 = aus, sonst 1..60 */
     LONG winLeft, winTop;     /* gemerktes Hauptfenster */
     LONG winWidth, winHeight; /* Breite 0: nichts gemerkt */
+    char projectDir[AVIBE_PREFS_DIRLEN];  /* Projektordner (leer = keins) */
     ULONG syntaxEnabled;      /* Seite "Syntax": Faerbung eingeschaltet */
     char syntaxColors[AVIBE_SYN_COLORS][AVIBE_PREFS_PENLEN]; /* MUI-Stiftangaben */
 };
@@ -106,6 +109,14 @@ struct AvibeSyntaxControls
     Object *pens[AVIBE_SYN_COLORS];
 };
 
+/* Bedienelemente der Seite "Development". */
+struct AvibeDevControls
+{
+    Object *projectString;
+    Object *nameString;
+    Object *makeString;
+};
+
 /* Bedienelemente einer Seite (tabSlider ist bei der Shell NULL). */
 struct AvibePrefsControls
 {
@@ -129,6 +140,7 @@ struct AvibePrefsWindow
     struct AvibePrefsControls shellControls;
     struct AvibeGeneralControls generalControls;
     struct AvibeSyntaxControls syntaxControls;
+    struct AvibeDevControls devControls;
     struct AvibePrefs prefs;                /* Editor, zuletzt angewendet */
     struct AvibePrefs shellPrefs;           /* Shell, zuletzt angewendet */
 };
@@ -163,6 +175,21 @@ const struct AvibeEditorSettings *AvibePrefsShellSettings(void);
 /* Angewendete Werte der Seite "Allgemein" (enthaelt auch die Syntaxfarben). */
 const struct AvibeGeneralPrefs *AvibePrefsGeneral(void);
 
+/*
+ * Projektordner: der angewendete Wert (leer = kein Projekt). Er wird beim
+ * Beenden zusammen mit dem letzten Dateiordner gesichert.
+ */
+const char *AvibePrefsProjectDir(void);
+void AvibePrefsSetProjectDir(CONST_STRPTR dir);
+
+/* Name und Make-Befehl des Projekts, wie sie die Seite "Development" zeigt
+   (nach jedem Oeffnen eines Projekts setzen). */
+void AvibePrefsSetProjectInfo(CONST_STRPTR name, CONST_STRPTR make);
+
+/* Name und Make-Befehl aus den Feldern der Seite "Development". */
+void AvibePrefsDevelopmentInfo(const struct AvibePrefsWindow *pw, char *name,
+                               ULONG nameSize, char *make, ULONG makeSize);
+
 /* Syntaxfaerbung eingeschaltet? */
 BOOL AvibePrefsSyntaxEnabled(void);
 
@@ -195,6 +222,10 @@ void AvibePrefsInit(struct AvibePrefsWindow *pw);
 
 Object *AvibePrefsCreateWindow(struct AvibePrefsWindow *pw);
 void AvibePrefsAttach(struct AvibePrefsWindow *pw, Object *app);
+
+/* Felder der Seite "Development" auf den angewendeten Projektordner und die
+   gesetzten Projektangaben bringen (wenn das Projekt per Menue wechselt). */
+void AvibePrefsRefreshDevelopment(struct AvibePrefsWindow *pw);
 
 /* Fenster oeffnen; die Bedienelemente zeigen die angewendeten Werte. */
 void AvibePrefsShow(struct AvibePrefsWindow *pw);

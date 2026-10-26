@@ -15,6 +15,7 @@
 #include <string.h>
 
 #include "avibe_log.h"
+#include "avibe_projectfile.h"
 #include "avibe_prefs.h"
 #include "avibe_ui_state.h"
 
@@ -24,6 +25,10 @@ static struct AvibeEditorSettings AvibeCurrentShellSettings;
 
 /* Angewendete Werte der Seite "Allgemein". */
 static struct AvibeGeneralPrefs AvibeGeneral;
+
+/* Name und Make-Befehl des geoeffneten Projekts (fuer die Seite "Development"). */
+static char AvibeProjectName[AVIBE_PROJECT_NAMELEN];
+static char AvibeProjectMake[AVIBE_PROJECT_MAKELEN];
 
 static STRPTR AvibePrefsBottomPages[] =
 {
@@ -62,6 +67,7 @@ static STRPTR AvibePrefsPageNames[] =
 #define AVIBE_PREFS_PAGE_EDITOR 1
 #define AVIBE_PREFS_PAGE_SHELL  2
 #define AVIBE_PREFS_PAGE_SYNTAX 3
+#define AVIBE_PREFS_PAGE_DEVELOPMENT 4
 
 /*
  * Tokenarten der Seite "Syntax" (Eintrag i gehoert zur Tokenart i+1, also
@@ -249,6 +255,7 @@ static void AvibePrefsSanitizeGeneral(struct AvibeGeneralPrefs *g)
     g->openDirMode = g->openDirMode != 0 ? 1 : 0;
     g->openDir[sizeof(g->openDir) - 1] = '\0';
     g->lastDir[sizeof(g->lastDir) - 1] = '\0';
+    g->projectDir[sizeof(g->projectDir) - 1] = '\0';
     g->saveAllOnQuit = g->saveAllOnQuit != 0;
     g->autosaveMinutes = AvibePrefsClamp(g->autosaveMinutes, 0, 60);
     if (g->winWidth < 200 || g->winHeight < 150 || g->winWidth > 8000 ||
@@ -311,6 +318,8 @@ static BOOL AvibePrefsParseGeneral(struct AvibeGeneralPrefs *g,
         AvibePrefsCopyText(g->openDir, sizeof(g->openDir), value);
     else if (strcmp(key, "lastdir") == 0)
         AvibePrefsCopyText(g->lastDir, sizeof(g->lastDir), value);
+    else if (strcmp(key, "projectdir") == 0)
+        AvibePrefsCopyText(g->projectDir, sizeof(g->projectDir), value);
     else if (strcmp(key, "saveallonquit") == 0)
         g->saveAllOnQuit = number;
     else if (strcmp(key, "autosave") == 0)
@@ -418,6 +427,7 @@ static void AvibePrefsWriteGeneral(FILE *file, const struct AvibeGeneralPrefs *g
     fprintf(file, "opendirmode=%lu\n", (unsigned long)g->openDirMode);
     fprintf(file, "opendir=%s\n", g->openDir);
     fprintf(file, "lastdir=%s\n", g->lastDir);
+    fprintf(file, "projectdir=%s\n", g->projectDir);
     fprintf(file, "saveallonquit=%lu\n", (unsigned long)g->saveAllOnQuit);
     fprintf(file, "autosave=%lu\n", (unsigned long)g->autosaveMinutes);
     fprintf(file, "winleft=%ld\n", (long)g->winLeft);
@@ -504,6 +514,25 @@ void AvibePrefsInit(struct AvibePrefsWindow *pw)
 const struct AvibeGeneralPrefs *AvibePrefsGeneral(void)
 {
     return &AvibeGeneral;
+}
+
+const char *AvibePrefsProjectDir(void)
+{
+    return AvibeGeneral.projectDir;
+}
+
+void AvibePrefsSetProjectDir(CONST_STRPTR dir)
+{
+    AvibePrefsCopyText(AvibeGeneral.projectDir, sizeof(AvibeGeneral.projectDir),
+                       dir != NULL ? dir : "");
+}
+
+void AvibePrefsSetProjectInfo(CONST_STRPTR name, CONST_STRPTR make)
+{
+    AvibeProjectCleanText(AvibeProjectName, sizeof(AvibeProjectName),
+                          name != NULL ? name : "");
+    AvibeProjectCleanText(AvibeProjectMake, sizeof(AvibeProjectMake),
+                          make != NULL ? make : "");
 }
 
 BOOL AvibePrefsSyntaxEnabled(void)
@@ -621,6 +650,8 @@ void AvibePrefsSaveState(struct AvibePrefsWindow *pw, Object *window)
     AvibePrefsReadFile(&saved, &savedShell, &savedGeneral);
     memcpy(savedGeneral.lastDir, AvibeGeneral.lastDir,
            sizeof(savedGeneral.lastDir));
+    memcpy(savedGeneral.projectDir, AvibeGeneral.projectDir,
+           sizeof(savedGeneral.projectDir));
 
     if (AvibeGeneral.rememberWindow && window != NULL)
     {
@@ -821,6 +852,52 @@ static Object *AvibePrefsBuildGeneralPage(struct AvibeGeneralControls *c)
     End;
 }
 
+/* Seite "Development": Projektordner, Name und Make-Befehl. */
+static Object *AvibePrefsBuildDevPage(struct AvibeDevControls *c)
+{
+    memset(c, 0, sizeof(*c));
+
+    return VGroup,
+        GroupFrame,
+        Child, VGroup,
+            GroupFrameT("Projekt"),
+            Child, ColGroup(2),
+                Child, Label("Projektordner:"),
+                Child, PopaslObject,
+                    MUIA_Popasl_Type, ASL_FileRequest,
+                    ASLFR_DrawersOnly, TRUE,
+                    ASLFR_TitleText, "Projektordner waehlen",
+                    MUIA_Popstring_String, c->projectString = StringObject,
+                        StringFrame,
+                        MUIA_String_MaxLen, AVIBE_PREFS_DIRLEN,
+                        MUIA_CycleChain, TRUE,
+                    End,
+                    MUIA_Popstring_Button, PopButton(MUII_PopDrawer),
+                End,
+                Child, Label("Projektname:"),
+                Child, c->nameString = StringObject,
+                    StringFrame,
+                    MUIA_String_MaxLen, AVIBE_PROJECT_NAMELEN,
+                    MUIA_CycleChain, TRUE,
+                End,
+                Child, Label("Make-Befehl:"),
+                Child, c->makeString = StringObject,
+                    StringFrame,
+                    MUIA_String_MaxLen, AVIBE_PROJECT_MAKELEN,
+                    MUIA_CycleChain, TRUE,
+                End,
+            End,
+            Child, TextObject,
+                MUIA_Text_Contents,
+                "Der Projektbaum zeigt den Projektordner. Name und Make-Befehl\n"
+                "stehen in der Datei Avibe.project in diesem Ordner.\n"
+                "Ein leerer Projektordner schliesst das Projekt.",
+            End,
+        End,
+        Child, HVSpace,
+    End;
+}
+
 static Object *AvibePrefsBuildSyntaxPage(struct AvibeSyntaxControls *c)
 {
     Object *colors;
@@ -899,6 +976,7 @@ Object *AvibePrefsCreateWindow(struct AvibePrefsWindow *pw)
     Object *editorPage;
     Object *shellPage;
     Object *syntaxPage;
+    Object *devPage;
     Object *editorFontButton = NULL;
     Object *shellFontButton = NULL;
     Object *applyButton;
@@ -912,8 +990,12 @@ Object *AvibePrefsCreateWindow(struct AvibePrefsWindow *pw)
     shellPage = AvibePrefsBuildPage(&pw->shellControls, FALSE,
                                     &shellFontButton);
     syntaxPage = AvibePrefsBuildSyntaxPage(&pw->syntaxControls);
+    devPage = AvibePrefsBuildDevPage(&pw->devControls);
     if (generalPage == NULL || editorPage == NULL || shellPage == NULL ||
-        syntaxPage == NULL ||
+        syntaxPage == NULL || devPage == NULL ||
+        pw->devControls.projectString == NULL ||
+        pw->devControls.nameString == NULL ||
+        pw->devControls.makeString == NULL ||
         !AvibePrefsSyntaxValid(&pw->syntaxControls) ||
         !AvibePrefsGeneralValid(&pw->generalControls) ||
         !AvibePrefsControlsValid(&pw->editorControls, TRUE) ||
@@ -928,6 +1010,8 @@ Object *AvibePrefsCreateWindow(struct AvibePrefsWindow *pw)
             MUI_DisposeObject(shellPage);
         if (syntaxPage != NULL)
             MUI_DisposeObject(syntaxPage);
+        if (devPage != NULL)
+            MUI_DisposeObject(devPage);
         return NULL;
     }
 
@@ -964,14 +1048,7 @@ Object *AvibePrefsCreateWindow(struct AvibePrefsWindow *pw)
                     Child, editorPage,
                     Child, shellPage,
                     Child, syntaxPage,
-                    Child, VGroup,
-                        GroupFrame,
-                        Child, TextObject,
-                            MUIA_Text_Contents,
-                            "Einstellungen fuer die Entwicklung folgen spaeter.",
-                        End,
-                        Child, HVSpace,
-                    End,
+                    Child, devPage,
                 End,
             End,
             /* Knopfleiste */
@@ -1067,6 +1144,14 @@ static void AvibePrefsSyntaxToControls(const struct AvibeSyntaxControls *c,
     }
 }
 
+static void AvibePrefsDevToControls(const struct AvibeDevControls *c,
+                                    const struct AvibeGeneralPrefs *g)
+{
+    set(c->projectString, MUIA_String_Contents, g->projectDir);
+    set(c->nameString, MUIA_String_Contents, AvibeProjectName);
+    set(c->makeString, MUIA_String_Contents, AvibeProjectMake);
+}
+
 static ULONG AvibePrefsGetValue(Object *object, ULONG attribute)
 {
     ULONG value = 0;
@@ -1102,6 +1187,30 @@ static void AvibePrefsGeneralFromControls(const struct AvibeGeneralControls *c,
     g->autosaveMinutes = AvibePrefsGetValue(c->autosaveSlider,
                                             MUIA_Numeric_Value);
     AvibePrefsSanitizeGeneral(g);
+}
+
+/* Projektordner aus der Seite "Development" lesen. */
+static void AvibePrefsDevFromControls(const struct AvibeDevControls *c,
+                                      struct AvibeGeneralPrefs *g)
+{
+    ULONG dir = AvibePrefsGetValue(c->projectString, MUIA_String_Contents);
+
+    if (dir != 0)
+        AvibePrefsCopyText(g->projectDir, sizeof(g->projectDir),
+                           (const char *)dir);
+    else
+        g->projectDir[0] = '\0';
+}
+
+void AvibePrefsDevelopmentInfo(const struct AvibePrefsWindow *pw, char *name,
+                               ULONG nameSize, char *make, ULONG makeSize)
+{
+    ULONG value = AvibePrefsGetValue(pw->devControls.nameString,
+                                     MUIA_String_Contents);
+
+    AvibeProjectCleanText(name, nameSize, value != 0 ? (const char *)value : "");
+    value = AvibePrefsGetValue(pw->devControls.makeString, MUIA_String_Contents);
+    AvibeProjectCleanText(make, makeSize, value != 0 ? (const char *)value : "");
 }
 
 /* Bedienelemente mit Werten fuellen. */
@@ -1210,6 +1319,13 @@ static void AvibePrefsFromControls(const struct AvibePrefsControls *c,
     AvibePrefsSanitize(prefs);
 }
 
+/* Felder der Seite "Development" nachfuehren (Projekt per Menue geaendert). */
+void AvibePrefsRefreshDevelopment(struct AvibePrefsWindow *pw)
+{
+    if (pw->window != NULL)
+        AvibePrefsDevToControls(&pw->devControls, &AvibeGeneral);
+}
+
 void AvibePrefsShow(struct AvibePrefsWindow *pw)
 {
     if (pw->window == NULL)
@@ -1219,6 +1335,7 @@ void AvibePrefsShow(struct AvibePrefsWindow *pw)
     AvibePrefsToControls(&pw->editorControls, &pw->prefs);
     AvibePrefsToControls(&pw->shellControls, &pw->shellPrefs);
     AvibePrefsSyntaxToControls(&pw->syntaxControls, &AvibeGeneral);
+    AvibePrefsDevToControls(&pw->devControls, &AvibeGeneral);
     set(pw->window, MUIA_Window_Open, TRUE);
     DoMethod(pw->window, MUIM_Window_ToFront);
 }
@@ -1309,6 +1426,7 @@ enum AvibePrefsResult AvibePrefsHandle(struct AvibePrefsWindow *pw,
         case AVIBE_ID_PREFS_SAVE:
             AvibePrefsGeneralFromControls(&pw->generalControls, &AvibeGeneral);
             AvibePrefsSyntaxFromControls(&pw->syntaxControls, &AvibeGeneral);
+            AvibePrefsDevFromControls(&pw->devControls, &AvibeGeneral);
             AvibePrefsFromControls(&pw->editorControls, &pw->prefs);
             AvibePrefsFromControls(&pw->shellControls, &pw->shellPrefs);
             AvibePrefsToEditor(&pw->prefs, &AvibeCurrentEditorSettings);
@@ -1345,6 +1463,13 @@ enum AvibePrefsResult AvibePrefsHandle(struct AvibePrefsWindow *pw,
                 memset(&general, 0, sizeof(general));
                 AvibePrefsSyntaxDefaults(&general);
                 AvibePrefsSyntaxToControls(&pw->syntaxControls, &general);
+            }
+            else if (page == AVIBE_PREFS_PAGE_DEVELOPMENT)
+            {
+                /* Standard: kein Projekt (erst "Anwenden" schliesst es). */
+                set(pw->devControls.projectString, MUIA_String_Contents, "");
+                set(pw->devControls.nameString, MUIA_String_Contents, "");
+                set(pw->devControls.makeString, MUIA_String_Contents, "");
             }
             return AVIBE_PREFS_DONE;
 

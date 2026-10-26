@@ -1,0 +1,200 @@
+/*
+ * Reine Hilfsfunktionen des Projektbaums (siehe avibe_projectfile.h).
+ */
+
+#include <string.h>
+
+#include "avibe_projectfile.h"
+
+void AvibeProjectCleanText(char *dest, ULONG size, const char *source)
+{
+    ULONG length = 0;
+
+    if (size == 0)
+        return;
+
+    while (source != NULL && *source != '\0' && length + 1 < size)
+    {
+        unsigned char c = (unsigned char)*source++;
+
+        if (c >= 32 && c != 127)
+            dest[length++] = (char)c;
+    }
+    dest[length] = '\0';
+}
+
+static BOOL KeyIs(const char *line, ULONG keyLength, const char *key)
+{
+    return strlen(key) == keyLength && strncmp(line, key, keyLength) == 0;
+}
+
+void AvibeProjectInfoParse(struct AvibeProjectInfo *info, const char *text,
+                           ULONG length)
+{
+    ULONG pos = 0;
+
+    memset(info, 0, sizeof(*info));
+
+    while (text != NULL && pos < length)
+    {
+        ULONG end = pos, eq = 0;
+        BOOL haveEq = FALSE;
+        char value[AVIBE_PROJECT_MAKELEN];
+        ULONG valueEnd;
+
+        while (end < length && text[end] != '\n')
+        {
+            if (!haveEq && text[end] == '=')
+            {
+                haveEq = TRUE;
+                eq = end;
+            }
+            end++;
+        }
+
+        if (haveEq)
+        {
+            valueEnd = end;
+            while (valueEnd > eq + 1 &&
+                   (text[valueEnd - 1] == '\r' || text[valueEnd - 1] == ' ' ||
+                    text[valueEnd - 1] == '\t'))
+                valueEnd--;
+
+            /* Wert in einen Puffer kopieren und von Steuerzeichen befreien. */
+            {
+                char raw[AVIBE_PROJECT_MAKELEN + 1];
+                ULONG n = valueEnd - (eq + 1);
+
+                if (n > AVIBE_PROJECT_MAKELEN)
+                    n = AVIBE_PROJECT_MAKELEN;
+                memcpy(raw, text + eq + 1, n);
+                raw[n] = '\0';
+                AvibeProjectCleanText(value, sizeof(value), raw);
+            }
+
+            if (KeyIs(text + pos, eq - pos, "name"))
+                AvibeProjectCleanText(info->name, sizeof(info->name), value);
+            else if (KeyIs(text + pos, eq - pos, "make"))
+                AvibeProjectCleanText(info->make, sizeof(info->make), value);
+        }
+
+        pos = end + 1;
+    }
+}
+
+ULONG AvibeProjectInfoFormat(const struct AvibeProjectInfo *info, char *out,
+                             ULONG size)
+{
+    ULONG used = 0;
+    const char *parts[4];
+    ULONG i;
+
+    if (size == 0)
+        return 0;
+
+    parts[0] = "name=";
+    parts[1] = info->name;
+    parts[2] = "\nmake=";
+    parts[3] = info->make;
+
+    for (i = 0; i < 4; i++)
+    {
+        ULONG n = (ULONG)strlen(parts[i]);
+
+        if (used + n + 2 > size)
+            n = size > used + 2 ? size - used - 2 : 0;
+        memcpy(out + used, parts[i], n);
+        used += n;
+    }
+    if (used + 2 <= size)
+        out[used++] = '\n';
+    out[used] = '\0';
+    return used;
+}
+
+static int Lower(int c)
+{
+    return (c >= 'A' && c <= 'Z') ? c + 32 : c;
+}
+
+int AvibeProjectNameCompare(const char *a, BOOL aIsDir, const char *b,
+                            BOOL bIsDir)
+{
+    if (aIsDir != bIsDir)
+        return aIsDir ? -1 : 1;
+
+    while (*a != '\0' && *b != '\0')
+    {
+        int ca = Lower((unsigned char)*a), cb = Lower((unsigned char)*b);
+
+        if (ca != cb)
+            return ca < cb ? -1 : 1;
+        a++;
+        b++;
+    }
+    if (*a == '\0' && *b == '\0')
+        return strcmp(a, b);   /* gleich: Reihenfolge nach der Schreibweise */
+    return *a == '\0' ? -1 : 1;
+}
+
+BOOL AvibeProjectSkipName(const char *name)
+{
+    ULONG length = (ULONG)strlen(name);
+
+    if (length >= 5 && Lower((unsigned char)name[length - 5]) == '.' &&
+        Lower((unsigned char)name[length - 4]) == 'i' &&
+        Lower((unsigned char)name[length - 3]) == 'n' &&
+        Lower((unsigned char)name[length - 2]) == 'f' &&
+        Lower((unsigned char)name[length - 1]) == 'o')
+        return TRUE;
+    return FALSE;
+}
+
+BOOL AvibeProjectJoinPath(char *out, ULONG size, const char *dir,
+                          const char *name)
+{
+    ULONG length = (ULONG)strlen(dir);
+    ULONG nameLength = (ULONG)strlen(name);
+    BOOL needSlash = length > 0 && dir[length - 1] != ':' &&
+                     dir[length - 1] != '/';
+
+    if (length + (needSlash ? 1 : 0) + nameLength + 1 > size)
+        return FALSE;
+
+    memcpy(out, dir, length);
+    if (needSlash)
+        out[length++] = '/';
+    memcpy(out + length, name, nameLength + 1);
+    return TRUE;
+}
+
+void AvibeProjectFolderName(char *out, ULONG size, const char *dir)
+{
+    ULONG length = (ULONG)strlen(dir);
+    ULONG start = 0, i;
+
+    if (size == 0)
+        return;
+
+    /* Abschliessendes '/' und ':' ignorieren. */
+    while (length > 0 && (dir[length - 1] == '/' || dir[length - 1] == ':'))
+        length--;
+
+    for (i = 0; i < length; i++)
+    {
+        if (dir[i] == '/' || dir[i] == ':')
+            start = i + 1;
+    }
+
+    {
+        ULONG n = length - start;
+
+        if (n + 1 > size)
+            n = size - 1;
+        memcpy(out, dir + start, n);
+        out[n] = '\0';
+    }
+
+    if (out[0] == '\0')
+        AvibeProjectCleanText(out, size, dir);
+}

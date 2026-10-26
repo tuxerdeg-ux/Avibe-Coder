@@ -11,6 +11,16 @@ sie mit Avibe Coder bearbeitet oder per "Alle ersetzen" auf der Platte aendert
 (dabei kann auf Wunsch eine .bak-Kopie angelegt werden).
 
 
+Neu seit 0.4 (in Arbeit)
+------------------------
+- Projektbaum links: Menue Projekt > "Projekt oeffnen..." waehlt einen Ordner;
+  der Baum zeigt seine Ordner und Dateien, ein Doppelklick oeffnet eine Datei.
+  Der Ordner wird beim naechsten Start wieder geoeffnet ("Projekt schliessen"
+  vergisst ihn, "Projektbaum aktualisieren" liest neu ein).
+- Einstellungsseite "Development": Projektordner, Projektname und Make-Befehl.
+  Name und Make-Befehl stehen in der Datei Avibe.project im Projektordner.
+
+
 Neu in 0.4
 ----------
 - Die Reiter Fkt, Str und Sym im rechten Seitenbereich zeigen jetzt Listen des
@@ -109,9 +119,10 @@ Funktionen
 
 Bekannte Grenzen (noch nicht fertig)
 -------------------------------------
-- Ohne Funktion (Platzhalter): Projektbaum links,
-  "Debugging Infos", Menuepunkte "Projekt oeffnen..." und
-  "Projektassistent...".
+- Ohne Funktion (Platzhalter): "Debugging Infos" und der Menuepunkt
+  "Projektassistent...". Der Make-Befehl wird noch nicht ausgefuehrt.
+- Projektbaum: zeigt bis zu 4000 Eintraege, hoechstens 8 Ordnerebenen tief;
+  Aenderungen auf der Platte erscheinen erst nach "Projektbaum aktualisieren".
 - Shell: kein Rueckgabewert, Abbrechen funktioniert nur, wenn der
   Befehlsprozess gefunden wird.
 - Regulaere Ausdruecke arbeiten zeilenweise; keine Rueckverweise im Muster.

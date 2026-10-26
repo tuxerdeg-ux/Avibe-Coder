@@ -37,6 +37,11 @@
 #define AVIBE_MENU_LANG_FIRST 38
 #define AVIBE_MENU_LANG_COUNT 8
 
+/* Menue Projekt */
+#define AVIBE_MENU_PROJECT_OPEN    46
+#define AVIBE_MENU_PROJECT_CLOSE   47
+#define AVIBE_MENU_PROJECT_REFRESH 48
+
 /*
  * Erstellt die MUI-Menueleiste fuer Avibe Coder.
  * Die Rueckgabe ist ein MUI-Objekt oder NULL bei einem Fehler.

@@ -17,11 +17,13 @@
 #include "avibe_shell.h"
 #include "avibe_findall.h"
 #include "avibe_symlist.h"
+#include "avibe_project.h"
 
 Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
                                 Object **statusTextOut, struct AvibeShell *shell,
                                 struct AvibeFindAll *findAll,
-                                struct AvibeSymList *symList)
+                                struct AvibeSymList *symList,
+                                struct AvibeProject *project)
 {
     static STRPTR rightTabs[] =
     {
@@ -76,6 +78,11 @@ Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
                 GroupFrameT("Projekt"),
                 Child, projectTreeView = NListviewObject,
                     MUIA_NListview_NList, projectTree = NListtreeObject,
+                        /* Namen werden vom Baum kopiert und wieder freigegeben. */
+                        MUIA_NListtree_ConstructHook,
+                        MUIV_NListtree_ConstructHook_String,
+                        MUIA_NListtree_DestructHook,
+                        MUIV_NListtree_DestructHook_String,
                         MUIA_NListtree_TreeColumn, 0,
                         MUIA_NListtree_Title, FALSE,
                         MUIA_NListtree_EmptyNodes, FALSE,
@@ -184,6 +191,8 @@ Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
         return NULL;
 
     findAll->bottomPages = bottomPages;
+    project->tree = projectTree;
+    project->treeView = projectTreeView;
 
     if (tabsGroupOut != NULL)
         *tabsGroupOut = tabsGroup;
