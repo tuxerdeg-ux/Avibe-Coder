@@ -27,6 +27,7 @@ struct AvibeWorkspace;
 #define AVIBE_PROJECT_PATHLEN     320
 #define AVIBE_PROJECT_MAX_ENTRIES 4000UL
 #define AVIBE_PROJECT_MAX_DEPTH   8
+#define AVIBE_PROJECT_MAX_PER_FOLDER 2000UL  /* mehr Eintraege je Ordner werden nicht gelesen */
 
 struct AvibeProject
 {

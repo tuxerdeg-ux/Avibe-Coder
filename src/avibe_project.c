@@ -59,7 +59,7 @@ void AvibeProjectAttach(struct AvibeProject *project, Object *app)
     project->app = app;
     if (project->tree != NULL)
         DoMethod(project->tree, MUIM_Notify, MUIA_NListtree_DoubleClick,
-                 MUIV_NListtree_DoubleClick_All, app, 2,
+                 MUIV_EveryTime, app, 2,
                  MUIM_Application_ReturnID, AVIBE_ID_PROJECT_JUMP);
 }
 
@@ -121,6 +121,7 @@ static BOOL ScanFolder(struct AvibeProject *project, CONST_STRPTR folder,
     struct AvibeItem *items = NULL;
     ULONG count = 0, capacity = 0, i;
 
+    AvibeLogEvent("PROJEKT: Ordner lesen, Tiefe", (ULONG)depth);
     context = ObtainDirContextTags(EX_StringNameInput, folder,
                                    EX_DataFields, EXF_NAME | EXF_TYPE,
                                    TAG_DONE);
@@ -139,6 +140,13 @@ static BOOL ScanFolder(struct AvibeProject *project, CONST_STRPTR folder,
             isDir = FALSE;
         else
             continue;           /* Links u. a. bleiben aussen vor */
+
+        /* Riesige Ordner nicht ganz einlesen. */
+        if (count >= AVIBE_PROJECT_MAX_PER_FOLDER)
+        {
+            project->truncated = TRUE;
+            break;
+        }
 
         if (count == capacity)
         {
@@ -170,6 +178,7 @@ static BOOL ScanFolder(struct AvibeProject *project, CONST_STRPTR folder,
         count++;
     }
     ReleaseDirContext(context);
+    AvibeLogEvent("PROJEKT: Eintraege gelesen", count);
 
     if (count > 1)
         qsort(items, count, sizeof(items[0]), CompareItems);
@@ -212,6 +221,7 @@ static BOOL ScanFolder(struct AvibeProject *project, CONST_STRPTR folder,
             ScanFolder(project, full, node, depth + 1);
     }
 
+    AvibeLogEvent("PROJEKT: Ordner fertig, Eintraege gesamt", project->count);
     for (i = 0; i < count; i++)
         FreeVec(items[i].name);
     if (items != NULL)
@@ -249,6 +259,7 @@ static BOOL BuildTree(struct AvibeProject *project)
     char title[AVIBE_PROJECT_NAMELEN + 8];
     APTR root;
 
+    AVIBE_LOG("PROJEKT: Baum aufbauen beginnt\n");
     FreeEntries(project);
     project->paths = (char **)AllocVecTags(
         AVIBE_PROJECT_MAX_ENTRIES * sizeof(char *),
@@ -279,6 +290,7 @@ static BOOL BuildTree(struct AvibeProject *project)
     }
 
     set(project->tree, MUIA_NList_Quiet, FALSE);
+    AvibeLogEvent("PROJEKT: Baum fertig, Eintraege", project->count);
     return root != NULL;
 }
 
@@ -306,6 +318,7 @@ BOOL AvibeProjectOpen(struct AvibeProject *project, CONST_STRPTR dir)
     if (project->tree == NULL || dir == NULL)
         return FALSE;
 
+    AVIBE_LOG("PROJEKT: Oeffnen beginnt\n");
     NormalizeDir(clean, sizeof(clean), dir);
     if (clean[0] == '\0')
         return FALSE;
@@ -326,6 +339,7 @@ BOOL AvibeProjectOpen(struct AvibeProject *project, CONST_STRPTR dir)
 
     snprintf(project->dir, sizeof(project->dir), "%s", clean);
     LoadInfo(project);
+    AVIBE_LOG("PROJEKT: Projektdatei gelesen\n");
     if (!BuildTree(project))
     {
         snprintf(project->dir, sizeof(project->dir), "%s", previous);
