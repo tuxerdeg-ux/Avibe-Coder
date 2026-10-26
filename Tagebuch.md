@@ -549,3 +549,4 @@ folding-stufe3
 - 26.10.2026: Haenger beim ersten Kind-Insert bleibt (auch mit EmptyNodes TRUE). Diagnosemodus: Variable AVIBE_TREEMODE (0..4) schaltet Insert-Varianten um; jeder Insert wird mit allen Parametern protokolliert.
 - 26.10.2026: Rechner hing komplett. Verdacht: String-Konstruktor liest den User-Wert (1) als Zeiger; tn_User wird jetzt nach dem Insert gesetzt, Insert selbst bekommt user=0.
 - 26.10.2026: Projektbaum laeuft. Ordner im Baum farbig (blau) und fett per NList-Escape (AVIBE_FOLDER_STYLE).
+- 26.10.2026: Haenger beim Beenden: tn_User wird vom String-Destruktor als Zeiger freigegeben. Knoten werden jetzt in project->nodes gemerkt, tn_User bleibt 0.

@@ -58,6 +58,7 @@ void AvibeProjectInit(struct AvibeProject *project)
     project->haveFile = FALSE;
     project->paths = NULL;
     project->isDir = NULL;
+    project->nodes = NULL;
     project->count = 0;
     project->truncated = FALSE;
 }
@@ -84,8 +85,11 @@ static void FreeEntries(struct AvibeProject *project)
     }
     if (project->isDir != NULL)
         FreeVec(project->isDir);
+    if (project->nodes != NULL)
+        FreeVec(project->nodes);
     project->paths = NULL;
     project->isDir = NULL;
+    project->nodes = NULL;
     project->count = 0;
     project->truncated = FALSE;
 }
@@ -162,14 +166,13 @@ static APTR InsertNode(struct AvibeProject *project, CONST_STRPTR name,
 #endif
 
     /*
-     * Der String-Konstruktor des Baums darf keinen User-Wert bekommen (er
-     * koennte ihn als Zeiger auslesen, Verdacht beim Totalabsturz). Der
-     * Eintragsindex wird nach dem Einfuegen direkt in tn_User geschrieben.
+     * Der String-Konstruktor/-Destruktor des Baums behandelt User als
+     * Zeiger (Totalabsturz beim Einfuegen und Beenden). Deshalb immer 0;
+     * der Eintrag wird ueber project->nodes zugeordnet.
      */
+    (void)user;
     result = (APTR)DoMethod(project->tree, MUIM_NListtree_Insert, name, 0,
                             listNode, prevNode, flags);
-    if (result != NULL && user != 0)
-        ((struct MUI_NListtree_TreeNode *)result)->tn_User = (APTR)user;
     AvibeLogEvent("PROJEKT: INSERT fertig, Knoten", (ULONG)result);
     return result;
 }
@@ -291,6 +294,7 @@ static BOOL ScanFolder(struct AvibeProject *project, CONST_STRPTR folder,
         AvibeLogEvent("PROJEKT: Insert nach, Knoten", (ULONG)node);
         if (node == NULL)
             break;
+        project->nodes[user - 1] = node;
 
         if (items[i].isDir && depth < AVIBE_PROJECT_MAX_DEPTH)
             ScanFolder(project, full, node, depth + 1);
@@ -342,7 +346,11 @@ static BOOL BuildTree(struct AvibeProject *project)
     project->isDir = (BOOL *)AllocVecTags(
         AVIBE_PROJECT_MAX_ENTRIES * sizeof(BOOL),
         AVT_Type, MEMF_PRIVATE, AVT_ClearWithValue, 0, TAG_DONE);
-    if (project->paths == NULL || project->isDir == NULL)
+    project->nodes = (APTR *)AllocVecTags(
+        AVIBE_PROJECT_MAX_ENTRIES * sizeof(APTR),
+        AVT_Type, MEMF_PRIVATE, AVT_ClearWithValue, 0, TAG_DONE);
+    if (project->paths == NULL || project->isDir == NULL ||
+        project->nodes == NULL)
     {
         FreeEntries(project);
         return FALSE;
@@ -498,7 +506,6 @@ BOOL AvibeProjectHandle(struct AvibeProject *project, struct AvibeWorkspace *ws,
                         LONG returnID)
 {
     ULONG node = 0;
-    ULONG user;
     ULONG index;
 
     if (returnID != AVIBE_ID_PROJECT_JUMP)
@@ -508,11 +515,11 @@ BOOL AvibeProjectHandle(struct AvibeProject *project, struct AvibeWorkspace *ws,
     if (node == 0 || (LONG)node < 0)
         return TRUE;
 
-    user = (ULONG)((struct MUI_NListtree_TreeNode *)node)->tn_User;
-    if (user == 0 || user > project->count)
+    for (index = 0; index < project->count; index++)
+        if (project->nodes[index] == (APTR)node)
+            break;
+    if (index >= project->count)
         return TRUE;            /* Wurzel oder Hinweiszeile */
-
-    index = user - 1;
     if (project->isDir[index])
         return TRUE;            /* Ordner oeffnen/schliessen macht der Baum */
 

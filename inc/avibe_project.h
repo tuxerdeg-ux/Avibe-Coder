@@ -41,6 +41,7 @@ struct AvibeProject
 
     char **paths;                       /* Eintrag n gehoert zum Knoten mit User n+1 */
     BOOL *isDir;
+    APTR *nodes;                        /* Knotenzeiger zu Eintrag n (tn_User bleibt 0) */
     ULONG count;
     BOOL truncated;                     /* mehr Eintraege, als der Baum zeigt */
 };
