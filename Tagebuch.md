@@ -547,3 +547,4 @@ folding-stufe3
 - 26.10.2026: Haenger beim ersten Kindknoten-Insert; Versuch ohne MUIA_NList_Quiet beim Aufbau.
 - 26.10.2026: Haenger weiter beim ersten Ordner-Kind; EmptyNodes auf TRUE (leere Ordner bleiben sichtbar).
 - 26.10.2026: Haenger beim ersten Kind-Insert bleibt (auch mit EmptyNodes TRUE). Diagnosemodus: Variable AVIBE_TREEMODE (0..4) schaltet Insert-Varianten um; jeder Insert wird mit allen Parametern protokolliert.
+- 26.10.2026: Rechner hing komplett. Verdacht: String-Konstruktor liest den User-Wert (1) als Zeiger; tn_User wird jetzt nach dem Insert gesetzt, Insert selbst bekommt user=0.

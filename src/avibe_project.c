@@ -154,8 +154,15 @@ static APTR InsertNode(struct AvibeProject *project, CONST_STRPTR name,
     }
 #endif
 
-    result = (APTR)DoMethod(project->tree, MUIM_NListtree_Insert, name, user,
+    /*
+     * Der String-Konstruktor des Baums darf keinen User-Wert bekommen (er
+     * koennte ihn als Zeiger auslesen, Verdacht beim Totalabsturz). Der
+     * Eintragsindex wird nach dem Einfuegen direkt in tn_User geschrieben.
+     */
+    result = (APTR)DoMethod(project->tree, MUIM_NListtree_Insert, name, 0,
                             listNode, prevNode, flags);
+    if (result != NULL && user != 0)
+        ((struct MUI_NListtree_TreeNode *)result)->tn_User = (APTR)user;
     AvibeLogEvent("PROJEKT: INSERT fertig, Knoten", (ULONG)result);
     return result;
 }
