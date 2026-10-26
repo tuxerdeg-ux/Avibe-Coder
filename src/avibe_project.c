@@ -36,6 +36,13 @@
  */
 #define AVIBE_NLISTTREE_PREV_TAIL ((ULONG)-1)
 
+/*
+ * Darstellung der Ordner im Baum: NList-Steuerzeichen vor dem Namen
+ * (ESC P[RRGGBB] = Textfarbe, ESC b = fett). Zum Aendern nur dieses Makro
+ * anpassen; leer lassen = Ordner wie Dateien.
+ */
+#define AVIBE_FOLDER_STYLE "\33P[3C78FF]\33b"
+
 /* Eintrag beim Einlesen eines Ordners. */
 struct AvibeItem
 {
@@ -245,6 +252,7 @@ static BOOL ScanFolder(struct AvibeProject *project, CONST_STRPTR folder,
     for (i = 0; i < count; i++)
     {
         char full[AVIBE_PROJECT_PATHLEN];
+        char shown[AVIBE_PROJECT_PATHLEN + 16];
         APTR node;
         ULONG user = 0;
 
@@ -273,7 +281,12 @@ static BOOL ScanFolder(struct AvibeProject *project, CONST_STRPTR folder,
 
         AvibeLogEvent("PROJEKT: Insert vor, Eintrag", i);
         AvibeLogEvent("PROJEKT: Insert vor, ist Ordner", (ULONG)items[i].isDir);
-        node = InsertNode(project, items[i].name, user, parent,
+        if (items[i].isDir)
+            snprintf(shown, sizeof(shown), "%s%s", AVIBE_FOLDER_STYLE,
+                     items[i].name);
+        else
+            snprintf(shown, sizeof(shown), "%s", items[i].name);
+        node = InsertNode(project, shown, user, parent,
                           items[i].isDir ? TNF_LIST : 0);
         AvibeLogEvent("PROJEKT: Insert nach, Knoten", (ULONG)node);
         if (node == NULL)
