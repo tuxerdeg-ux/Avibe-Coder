@@ -289,14 +289,24 @@ static void FillDiagList(struct AvibeBuild *build)
 {
     ULONG i;
 
-    set(build->diagList, MUIA_NList_Quiet, TRUE);
     DoMethod(build->diagList, MUIM_NList_Clear);
+
+    /*
+     * Das Umschalten des Reiters wird von MUI erst in der Hauptschleife
+     * gelayoutet. Darum die Zeilen per PushMethod einfuegen: sie laufen erst
+     * nach dem Layout, wenn die Liste wirklich sichtbar ist.
+     */
     for (i = 0; i < build->diagRows; i++)
-        DoMethod(build->diagList, MUIM_NList_InsertSingle,
-                 build->diagLines[i], MUIV_NList_Insert_Bottom);
-    set(build->diagList, MUIA_NList_Quiet, FALSE);
+        DoMethod(build->app, MUIM_Application_PushMethod, build->diagList, 3,
+                 MUIM_NList_InsertSingle, build->diagLines[i],
+                 MUIV_NList_Insert_Bottom);
     if (build->diagRows > 0)
-        DoMethod(build->diagList, MUIM_NList_Jump, MUIV_NList_Jump_Top);
+    {
+        DoMethod(build->app, MUIM_Application_PushMethod, build->diagList, 2,
+                 MUIM_NList_Jump, MUIV_NList_Jump_Top);
+        DoMethod(build->app, MUIM_Application_PushMethod, build->diagList, 2,
+                 MUIM_NList_Redraw, MUIV_NList_Redraw_All);
+    }
 }
 
 /* Eine fertige Zeile auswerten und in die Liste einfuegen. */

@@ -567,3 +567,4 @@ folding-stufe3
 - 27.10.2026: Build-Farben dunkler (lesbar auf hellgrauem Listenhintergrund): Fehler B00000, Warnung 8A4B00, Hinweis 1C4A9E.
 - 28.10.2026: Debugging-Infos-Liste blieb leer bis zum Klick (Einfuegen im verdeckten Reiter): nach dem Umschalten MUIM_NList_Redraw und Sprung zum ersten Eintrag.
 - 28.10.2026: Meldungsliste in Debugging Infos blieb unsichtbar: Zeilen werden erst nach dem Umschalten des Reiters eingefuegt (NList berechnet Spaltenbreite beim Einfuegen, im verdeckten Reiter 0).
+- 28.10.2026: Debugging-Infos-Liste: Zeilen werden per MUIM_Application_PushMethod eingefuegt (erst nach dem Layout des umgeschalteten Reiters, vorher war der Text bis zum Klick unsichtbar).
