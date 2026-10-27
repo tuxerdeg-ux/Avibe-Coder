@@ -64,7 +64,8 @@ int main(int argc, char **argv)
     CHECK(strstr(big, "\t$(CC) -o $@ $(OBJ) $(LDFLAGS)\n") != NULL);
     CHECK(strstr(big, "%.o: %.c\n\t$(CC) $(CFLAGS) -c -o $@ $<") != NULL);
     CHECK(strstr(big, "-include Makefile.user") != NULL);
-    CHECK(strstr(big, "-Delete $(OBJ) $(OBJ:.o=.d) $(TARGET) QUIET") != NULL);
+    CHECK(strstr(big, "RM := Delete\n") != NULL);
+    CHECK(strstr(big, "-$(RM) $(OBJ) $(OBJ:.o=.d) $(TARGET) $(RMFLAGS)") != NULL);
     CHECK(strstr(big, "rm ") == NULL);
     CHECK(strstr(big, "RM := Delete\n") != NULL);
     CHECK(strstr(big, "\t-$(RM) $(OBJ) $(OBJ:.o=.d) $(TARGET) $(RMFLAGS)\n") != NULL);
