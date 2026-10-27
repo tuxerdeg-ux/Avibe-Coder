@@ -106,6 +106,7 @@ ULONG AvibeGenMakefile(const struct AvibeProjectInfo *info,
 {
     char target[AVIBE_PROJECT_TARGETLEN];
     BOOL isLib = strcmp(info->type, "lib") == 0;
+    BOOL isMui = strcmp(info->type, "mui") == 0;
     ULONG used = 0, i;
     int n;
 
@@ -131,7 +132,9 @@ ULONG AvibeGenMakefile(const struct AvibeProjectInfo *info,
     ADD("TARGET := %s%s%s\n", isLib ? "lib" : "", target, isLib ? ".a" : "");
     ADD("CFLAGS := -Wall -Wextra -O2 -Iinc -MMD -MP%s%s\n",
         info->cflags[0] != '\0' ? " " : "", info->cflags);
-    ADD("LDFLAGS :=%s%s\n", info->ldflags[0] != '\0' ? " " : "", info->ldflags);
+    /* MUI-Programme brauchen -lauto (oeffnet muimaster/intuition selbst). */
+    ADD("LDFLAGS :=%s%s%s%s\n", isMui ? " -lauto" : "",
+        info->ldflags[0] != '\0' ? " " : "", info->ldflags, "");
 
     if (count == 0)
         ADD("SRC :=\n");
@@ -239,8 +242,8 @@ static const char MuiMain[] =
     "\n"
     "    set(window, MUIA_Window_Open, TRUE);\n"
     "\n"
-    "    while (DoMethod(app, MUIM_Application_NewInput, &signals) !=\n"
-    "           MUIV_Application_ReturnID_Quit)\n"
+    "    while ((ULONG)DoMethod(app, MUIM_Application_NewInput, &signals) !=\n"
+    "           (ULONG)MUIV_Application_ReturnID_Quit)\n"
     "    {\n"
     "        if (signals != 0)\n"
     "        {\n"

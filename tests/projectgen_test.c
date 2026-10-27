@@ -65,6 +65,17 @@ int main(int argc, char **argv)
     CHECK(strstr(big, "%.o: %.c\n\t$(CC) $(CFLAGS) -c -o $@ $<") != NULL);
     CHECK(strstr(big, "-include Makefile.user") != NULL);
 
+    strcpy(info.type, "mui");
+    n = AvibeGenMakefile(&info, sources, 2, big, sizeof big);
+    CHECK(strstr(big, "LDFLAGS := -lauto\n") != NULL);
+    strcpy(info.ldflags, "-lm");
+    n = AvibeGenMakefile(&info, sources, 2, big, sizeof big);
+    CHECK(strstr(big, "LDFLAGS := -lauto -lm\n") != NULL);
+    info.ldflags[0] = '\0';
+    strcpy(info.type, "shell");
+    n = AvibeGenMakefile(&info, sources, 2, big, sizeof big);
+    CHECK(strstr(big, "LDFLAGS :=\n") != NULL);
+
     strcpy(info.type, "lib");
     n = AvibeGenMakefile(&info, sources, 2, big, sizeof big);
     CHECK(strstr(big, "TARGET := libDemo.a\n") != NULL);
