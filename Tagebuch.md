@@ -570,3 +570,4 @@ folding-stufe3
 - 28.10.2026: Debugging-Infos-Liste: Zeilen werden per MUIM_Application_PushMethod eingefuegt (erst nach dem Layout des umgeschalteten Reiters, vorher war der Text bis zum Klick unsichtbar).
 - 28.10.2026: Fehlerfarbe 900000 statt B00000 (NList liest die Stiftangabe offenbar nur sicher, wenn sie mit einer Ziffer beginnt).
 - 28.10.2026: Projektbaum blendet auch *.o und *.d aus (wie *.info); Test erweitert.
+- 28.10.2026: Projektbaum: Eintraege werden hinter dem vorigen Geschwister eingefuegt statt per PrevNode_Tail (Versuch gegen falsche Einrueckung von 'src' nach leerem Ordner 'inc').

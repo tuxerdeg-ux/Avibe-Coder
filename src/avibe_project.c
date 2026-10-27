@@ -120,10 +120,14 @@ static char *CopyString(const char *text)
  * wird ueber project->nodes dem Eintrag zugeordnet.
  */
 static APTR InsertNode(struct AvibeProject *project, CONST_STRPTR name,
-                       APTR parent, ULONG flags)
+                       APTR parent, APTR prev, ULONG flags)
 {
+    /* prev: voriges Geschwister (hinter dem eingefuegt wird), NULL = ans Ende.
+       Nach einem leeren Ordner-Knoten wuerde "Tail" sonst unter diesem landen. */
     return (APTR)DoMethod(project->tree, MUIM_NListtree_Insert, name, 0,
-                          (ULONG)parent, AVIBE_NLISTTREE_PREV_TAIL, flags);
+                          (ULONG)parent,
+                          prev != NULL ? (ULONG)prev : AVIBE_NLISTTREE_PREV_TAIL,
+                          flags);
 }
 
 /*
@@ -137,6 +141,7 @@ static BOOL ScanFolder(struct AvibeProject *project, CONST_STRPTR folder,
     struct ExamineData *data;
     struct AvibeItem *items = NULL;
     ULONG count = 0, capacity = 0, i;
+    APTR prevNode = NULL;
 
     AvibeLogEvent("PROJEKT: Ordner lesen, Tiefe", (ULONG)depth);
     context = ObtainDirContextTags(EX_StringNameInput, folder,
@@ -238,12 +243,13 @@ static BOOL ScanFolder(struct AvibeProject *project, CONST_STRPTR folder,
                      items[i].name);
         else
             snprintf(shown, sizeof(shown), "%s", items[i].name);
-        node = InsertNode(project, shown, parent,
+        node = InsertNode(project, shown, parent, prevNode,
                           items[i].isDir ? TNF_LIST : 0);
         AvibeLogEvent("PROJEKT: Insert nach, Knoten", (ULONG)node);
         if (node == NULL)
             break;
         project->nodes[user - 1] = node;
+        prevNode = node;
 
         if (items[i].isDir && depth < AVIBE_PROJECT_MAX_DEPTH)
             ScanFolder(project, full, node, depth + 1);
@@ -315,14 +321,14 @@ static BOOL BuildTree(struct AvibeProject *project)
         AvibeProjectFolderName(title, sizeof(title), project->dir);
 
     AVIBE_LOG("PROJEKT: Wurzel einfuegen\n");
-    root = InsertNode(project, title, NULL,
+    root = InsertNode(project, title, NULL, NULL,
                       TNF_LIST | TNF_OPEN);
     AvibeLogEvent("PROJEKT: Wurzel eingefuegt, Knoten", (ULONG)root);
     if (root != NULL)
     {
         ScanFolder(project, project->dir, root, 1);
         if (project->truncated)
-            InsertNode(project, "... (Liste gekuerzt)", root, 0);
+            InsertNode(project, "... (Liste gekuerzt)", root, NULL, 0);
     }
 
     AvibeLogEvent("PROJEKT: Baum fertig, Eintraege", project->count);
