@@ -36,6 +36,21 @@ static BOOL Contains(const char *text, const char *needle)
     return FALSE;
 }
 
+static void CopyMessage(struct AvibeBuildMessage *out, const char *text)
+{
+    size_t n = strlen(text);
+
+    while (*text == ' ')
+    {
+        text++;
+        n--;
+    }
+    if (n >= sizeof(out->message))
+        n = sizeof(out->message) - 1;
+    memcpy(out->message, text, n);
+    out->message[n] = '\0';
+}
+
 static BOOL StartsWith(const char *text, const char *prefix)
 {
     size_t i;
@@ -102,17 +117,33 @@ ULONG AvibeBuildParseLine(const char *text, struct AvibeBuildMessage *out)
     {
         while (*rest == ' ')
             rest++;
-        if (StartsWith(rest, "error") || StartsWith(rest, "fatal error"))
+        if (StartsWith(rest, "fatal error:"))
+        {
             out->kind = AVIBE_BUILD_ERROR;
-        else if (StartsWith(rest, "warning"))
+            CopyMessage(out, rest + 12);
+        }
+        else if (StartsWith(rest, "error:"))
+        {
+            out->kind = AVIBE_BUILD_ERROR;
+            CopyMessage(out, rest + 6);
+        }
+        else if (StartsWith(rest, "warning:"))
+        {
             out->kind = AVIBE_BUILD_WARNING;
-        else if (StartsWith(rest, "note"))
+            CopyMessage(out, rest + 8);
+        }
+        else if (StartsWith(rest, "note:"))
+        {
             out->kind = AVIBE_BUILD_NOTE;
+            CopyMessage(out, rest + 5);
+        }
         else if (Contains(rest, "undefined reference") ||
                  Contains(rest, "error"))
             out->kind = AVIBE_BUILD_ERROR;
         else
             out->kind = AVIBE_BUILD_NOTE;
+        if (out->message[0] == '\0')
+            CopyMessage(out, rest);
         return out->kind;
     }
 
@@ -125,6 +156,7 @@ ULONG AvibeBuildParseLine(const char *text, struct AvibeBuildMessage *out)
         out->kind = AVIBE_BUILD_ERROR;
     else if (Contains(text, " warning:"))
         out->kind = AVIBE_BUILD_WARNING;
+    CopyMessage(out, text);
     return out->kind;
 }
 

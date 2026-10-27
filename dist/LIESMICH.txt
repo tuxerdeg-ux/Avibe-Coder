@@ -27,7 +27,9 @@ Neu seit 0.4 (in Arbeit)
 - Menue Projekt > "Bauen" (Taste B) / "Aufraeumen": fuehrt den Make-Befehl des
   Projekts aus; die Ausgabe steht live im Reiter "Build". Fehler und Warnungen
   sind farbig; ein Doppelklick auf eine Zeile wie "src/main.c:43:5: error: ..."
-  springt an die Stelle. "Stopp" bricht den Lauf ab.
+  springt an die Stelle. "Stopp" bricht den Lauf ab. Bei Fehlern oder
+  Warnungen wechselt Avibe auf den Reiter "Debugging Infos": dort steht jede
+  Meldung mit Datei, Zeile und Spalte; ein Doppelklick springt in das Dokument.
 - Einstellungen > Development > "Zusaetzliche Pfade": Verzeichnisse mit
   Befehlen (z. B. make, gcc), durch Komma getrennt. Die eingebaute Shell haengt
   sie an den Suchpfad an, falls sie "make" sonst nicht findet.

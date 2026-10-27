@@ -17,8 +17,11 @@ int main(void)
     CHECK(AvibeBuildParseLine("src/main.c:43:63: warning: comparison of x", &m) == AVIBE_BUILD_WARNING);
     CHECK(m.hasLocation && strcmp(m.file, "src/main.c") == 0 && m.line == 43 && m.column == 63);
 
+    CHECK(strcmp(m.message, "comparison of x") == 0);
+
     CHECK(AvibeBuildParseLine("src/main.c:7:3: error: 'x' undeclared", &m) == AVIBE_BUILD_ERROR);
     CHECK(m.line == 7 && m.column == 3);
+    CHECK(strcmp(m.message, "'x' undeclared") == 0);
 
     CHECK(AvibeBuildParseLine("src/main.c:12: error: foo", &m) == AVIBE_BUILD_ERROR);
     CHECK(m.line == 12 && m.column == 0 && m.hasLocation);
@@ -35,6 +38,7 @@ int main(void)
     CHECK(AvibeBuildParseLine("gcc -Wall -O2 -c -o src/main.o src/main.c", &m) == AVIBE_BUILD_PLAIN);
     CHECK(AvibeBuildParseLine("main.c:(.text.startup+0x22): undefined reference to `IMUIMaster'", &m) == AVIBE_BUILD_ERROR && !m.hasLocation);
     CHECK(AvibeBuildParseLine("make: *** [test_mui] Error 1", &m) == AVIBE_BUILD_ERROR);
+    CHECK(strcmp(m.message, "make: *** [test_mui] Error 1") == 0);
     CHECK(AvibeBuildParseLine("collect2: error: ld returned 1 exit status", &m) == AVIBE_BUILD_ERROR);
     CHECK(AvibeBuildParseLine("", &m) == AVIBE_BUILD_PLAIN);
     CHECK(AvibeBuildParseLine(NULL, &m) == AVIBE_BUILD_PLAIN);

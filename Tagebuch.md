@@ -560,3 +560,4 @@ folding-stufe3
 - 27.10.2026: Build (Branch build): Reiter Build, Menue Bauen/Aufraeumen/Abbrechen (B), Runner (async make), Fehlerzeilen-Parser mit Doppelklick-Sprung. Ungeprueft auf dem Amiga.
 - 27.10.2026: avibe_runner.c: fehlendes #define __USE_INLINE__ ergaenzt (Linkfehler Open/Close/...).
 - 27.10.2026: Makefile clean: Delete statt rm (Amiga hat kein rm); RM/RMFLAGS in Makefile.user ueberschreibbar.
+- 27.10.2026: Fehler/Warnungen des Builds stehen im Reiter Debugging Infos (Datei, Zeile, Spalte; Doppelklick springt); Reiter wird nach einem Lauf mit Meldungen gewaehlt. Parser liefert den Meldungstext.

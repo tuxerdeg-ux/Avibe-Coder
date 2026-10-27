@@ -52,8 +52,15 @@ BOOL AvibeBuildInit(struct AvibeBuild *build)
     build->locations = (struct AvibeBuildLocation *)AllocVecTags(
         AVIBE_BUILD_MAXLOCS * sizeof(struct AvibeBuildLocation),
         AVT_Type, MEMF_PRIVATE, AVT_ClearWithValue, 0, TAG_DONE);
+    build->diagLines = (char **)AllocVecTags(
+        AVIBE_BUILD_MAXLOCS * sizeof(char *), AVT_Type, MEMF_PRIVATE,
+        AVT_ClearWithValue, 0, TAG_DONE);
+    build->diagLocations = (struct AvibeBuildLocation *)AllocVecTags(
+        AVIBE_BUILD_MAXLOCS * sizeof(struct AvibeBuildLocation),
+        AVT_Type, MEMF_PRIVATE, AVT_ClearWithValue, 0, TAG_DONE);
     if (build->lines == NULL || build->rowLocation == NULL ||
-        build->locations == NULL)
+        build->locations == NULL || build->diagLines == NULL ||
+        build->diagLocations == NULL)
     {
         build->ready = TRUE;        /* AvibeBuildFree gibt alles frei */
         AvibeBuildFree(build);
@@ -61,6 +68,8 @@ BOOL AvibeBuildInit(struct AvibeBuild *build)
     }
 
     snprintf(build->summaryText, sizeof(build->summaryText), "Bereit");
+    snprintf(build->diagText, sizeof(build->diagText),
+             "Noch keine Meldungen");
     build->ready = TRUE;
     return TRUE;
 }
@@ -110,6 +119,40 @@ Object *AvibeBuildCreateLayout(struct AvibeBuild *build)
     return layout;
 }
 
+Object *AvibeBuildCreateDiagLayout(struct AvibeBuild *build)
+{
+    Object *summary, *list, *view, *layout;
+
+    summary = TextObject,
+        MUIA_Text_Contents, build->diagText,
+        MUIA_Weight, 0,
+    End;
+
+    view = NListviewObject,
+        MUIA_NListview_NList, list = NListObject,
+            MUIA_NList_Format, "",
+            MUIA_NList_Title, FALSE,
+        End,
+        MUIA_Weight, 100,
+    End;
+
+    layout = VGroup,
+        Child, summary,
+        Child, view,
+    End;
+
+    if (layout == NULL || summary == NULL || list == NULL || view == NULL)
+    {
+        if (layout != NULL)
+            MUI_DisposeObject(layout);
+        return NULL;
+    }
+
+    build->diagSummary = summary;
+    build->diagList = list;
+    return layout;
+}
+
 void AvibeBuildAttach(struct AvibeBuild *build, Object *app)
 {
     build->app = app;
@@ -127,6 +170,10 @@ void AvibeBuildAttach(struct AvibeBuild *build, Object *app)
     DoMethod(build->list, MUIM_Notify, MUIA_NList_DoubleClick,
              MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
              AVIBE_ID_BUILD_JUMP);
+    if (build->diagList != NULL)
+        DoMethod(build->diagList, MUIM_Notify, MUIA_NList_DoubleClick,
+                 MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
+                 AVIBE_ID_BUILD_DIAGJUMP);
     set(build->stopButton, MUIA_Disabled, TRUE);
 }
 
@@ -164,6 +211,81 @@ static void ClearRows(struct AvibeBuild *build)
     build->truncated = FALSE;
 }
 
+static void ClearDiag(struct AvibeBuild *build)
+{
+    ULONG i;
+
+    if (build->diagList != NULL)
+        DoMethod(build->diagList, MUIM_NList_Clear);
+    for (i = 0; i < build->diagRows; i++)
+    {
+        if (build->diagLines[i] != NULL)
+            FreeVec(build->diagLines[i]);
+        build->diagLines[i] = NULL;
+    }
+    build->diagRows = 0;
+    snprintf(build->diagText, sizeof(build->diagText), "Noch keine Meldungen");
+    if (build->diagSummary != NULL)
+        set(build->diagSummary, MUIA_Text_Contents, build->diagText);
+}
+
+/* Fehler oder Warnung in die Liste der Debugging Infos aufnehmen. */
+static void AddDiag(struct AvibeBuild *build, ULONG kind,
+                    const struct AvibeBuildMessage *message)
+{
+    char text[AVIBE_BUILD_LINELEN + AVIBE_BUILD_FILELEN];
+    const char *style = kind == AVIBE_BUILD_ERROR ? AVIBE_BUILD_STYLE_ERROR
+                                                  : AVIBE_BUILD_STYLE_WARNING;
+    const char *word = kind == AVIBE_BUILD_ERROR ? "Fehler" : "Warnung";
+    struct AvibeBuildLocation *loc;
+    char *copy;
+    size_t length;
+
+    if (build->diagRows >= AVIBE_BUILD_MAXLOCS)
+        return;
+
+    if (message->hasLocation)
+    {
+        if (message->column > 0)
+            snprintf(text, sizeof(text), "%s%s  %s Zeile %lu, Spalte %lu:  %s",
+                     style, word, message->file,
+                     (unsigned long)message->line,
+                     (unsigned long)message->column, message->message);
+        else
+            snprintf(text, sizeof(text), "%s%s  %s Zeile %lu:  %s", style,
+                     word, message->file, (unsigned long)message->line,
+                     message->message);
+    }
+    else
+        snprintf(text, sizeof(text), "%s%s  %s", style, word,
+                 message->message);
+
+    length = strlen(text) + 1;
+    copy = (char *)AllocVecTags((ULONG)length, AVT_Type, MEMF_PRIVATE,
+                                TAG_DONE);
+    if (copy == NULL)
+        return;
+    memcpy(copy, text, length);
+
+    build->diagLines[build->diagRows] = copy;
+    loc = &build->diagLocations[build->diagRows];
+    if (message->hasLocation)
+    {
+        snprintf(loc->file, sizeof(loc->file), "%s", message->file);
+        loc->line = message->line;
+        loc->column = message->column;
+    }
+    else
+    {
+        loc->file[0] = '\0';
+        loc->line = 0;
+        loc->column = 0;
+    }
+    DoMethod(build->diagList, MUIM_NList_InsertSingle, copy,
+             MUIV_NList_Insert_Bottom);
+    build->diagRows++;
+}
+
 /* Eine fertige Zeile auswerten und in die Liste einfuegen. */
 static void AddLine(struct AvibeBuild *build, const char *text)
 {
@@ -177,11 +299,13 @@ static void AddLine(struct AvibeBuild *build, const char *text)
     {
         build->errors++;
         style = AVIBE_BUILD_STYLE_ERROR;
+        AddDiag(build, kind, &message);
     }
     else if (kind == AVIBE_BUILD_WARNING)
     {
         build->warnings++;
         style = AVIBE_BUILD_STYLE_WARNING;
+        AddDiag(build, kind, &message);
     }
     else if (kind == AVIBE_BUILD_NOTE)
         style = AVIBE_BUILD_STYLE_NOTE;
@@ -338,6 +462,28 @@ void AvibeBuildPoll(struct AvibeBuild *build)
     AvibeRunnerFree(build->run);
     build->run = NULL;
     set(build->stopButton, MUIA_Disabled, TRUE);
+
+    /* Fehler und Warnungen: Liste der Debugging Infos zeigen. */
+    if (!failed && !aborted)
+    {
+        if (build->errors > 0 || build->warnings > 0)
+        {
+            snprintf(build->diagText, sizeof(build->diagText),
+                     "%lu Fehler, %lu Warnungen  (Doppelklick springt zur "
+                     "Stelle)", (unsigned long)build->errors,
+                     (unsigned long)build->warnings);
+            set(build->diagSummary, MUIA_Text_Contents, build->diagText);
+            if (build->pages != NULL)
+                set(build->pages, MUIA_Group_ActivePage,
+                    AVIBE_BUILD_DIAG_PAGE);
+        }
+        else
+        {
+            snprintf(build->diagText, sizeof(build->diagText),
+                     "Keine Fehler, keine Warnungen");
+            set(build->diagSummary, MUIA_Text_Contents, build->diagText);
+        }
+    }
 }
 
 BOOL AvibeBuildStart(struct AvibeBuild *build, CONST_STRPTR dir,
@@ -349,6 +495,7 @@ BOOL AvibeBuildStart(struct AvibeBuild *build, CONST_STRPTR dir,
         return FALSE;
 
     ClearRows(build);
+    ClearDiag(build);
     build->errors = 0;
     build->warnings = 0;
     build->partialLength = 0;
@@ -379,23 +526,15 @@ void AvibeBuildAbort(struct AvibeBuild *build)
         AvibeRunnerAbort(build->run);
 }
 
-/* Doppelklick: Datei oeffnen und an die Stelle springen. */
-static void Jump(struct AvibeBuild *build, struct AvibeWorkspace *ws)
+/* Datei oeffnen und an die Stelle springen. */
+static void JumpTo(struct AvibeBuild *build, struct AvibeWorkspace *ws,
+                   const struct AvibeBuildLocation *loc)
 {
-    ULONG active = 0;
-    LONG index;
-    const struct AvibeBuildLocation *loc;
     char path[AVIBE_BUILD_DIRLEN + AVIBE_BUILD_FILELEN];
     struct AvibeDocument *doc;
 
-    GetAttr(MUIA_NList_Active, build->list, &active);
-    if ((LONG)active < 0 || active >= build->rows)
+    if (loc->line == 0 || loc->file[0] == '\0')
         return;
-    index = build->rowLocation[active];
-    if (index < 0)
-        return;
-    loc = &build->locations[index];
-
     if (!AvibeBuildResolvePath(path, sizeof(path), build->dir, loc->file))
         return;
     if (!AvibeWorkspaceOpenPath(ws, path, FALSE))
@@ -414,6 +553,31 @@ static void Jump(struct AvibeBuild *build, struct AvibeWorkspace *ws)
         (ULONG)(loc->column > 0 ? loc->column - 1 : 0));
 }
 
+/* Doppelklick im Reiter Build. */
+static void Jump(struct AvibeBuild *build, struct AvibeWorkspace *ws)
+{
+    ULONG active = 0;
+    LONG index;
+
+    GetAttr(MUIA_NList_Active, build->list, &active);
+    if ((LONG)active < 0 || active >= build->rows)
+        return;
+    index = build->rowLocation[active];
+    if (index >= 0)
+        JumpTo(build, ws, &build->locations[index]);
+}
+
+/* Doppelklick im Reiter Debugging Infos. */
+static void JumpDiag(struct AvibeBuild *build, struct AvibeWorkspace *ws)
+{
+    ULONG active = 0;
+
+    GetAttr(MUIA_NList_Active, build->diagList, &active);
+    if ((LONG)active < 0 || active >= build->diagRows)
+        return;
+    JumpTo(build, ws, &build->diagLocations[active]);
+}
+
 BOOL AvibeBuildHandle(struct AvibeBuild *build, struct AvibeWorkspace *ws,
                       LONG returnID)
 {
@@ -426,11 +590,15 @@ BOOL AvibeBuildHandle(struct AvibeBuild *build, struct AvibeWorkspace *ws,
             if (build->run == NULL)
             {
                 ClearRows(build);
+                ClearDiag(build);
                 SetSummary(build, "Bereit");
             }
             return TRUE;
         case AVIBE_ID_BUILD_JUMP:
             Jump(build, ws);
+            return TRUE;
+        case AVIBE_ID_BUILD_DIAGJUMP:
+            JumpDiag(build, ws);
             return TRUE;
     }
     return FALSE;
@@ -452,6 +620,21 @@ void AvibeBuildFree(struct AvibeBuild *build)
                 FreeVec(build->lines[i]);
         FreeVec(build->lines);
         build->lines = NULL;
+    }
+    if (build->diagLines != NULL)
+    {
+        ULONG i;
+
+        for (i = 0; i < build->diagRows; i++)
+            if (build->diagLines[i] != NULL)
+                FreeVec(build->diagLines[i]);
+        FreeVec(build->diagLines);
+        build->diagLines = NULL;
+    }
+    if (build->diagLocations != NULL)
+    {
+        FreeVec(build->diagLocations);
+        build->diagLocations = NULL;
     }
     if (build->rowLocation != NULL)
     {

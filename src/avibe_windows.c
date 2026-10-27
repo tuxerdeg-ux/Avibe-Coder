@@ -56,6 +56,7 @@ Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
     Object *shellLayout;
     Object *resultsLayout;
     Object *buildLayout;
+    Object *diagLayout;
 
     if (tabsGroupOut != NULL)
         *tabsGroupOut = NULL;
@@ -72,6 +73,9 @@ Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
     /* Reiter "Build": Ausgabe von make mit anklickbaren Fehlern. */
     buildLayout = AvibeBuildCreateLayout(build);
     if (buildLayout == NULL)
+        return NULL;
+    diagLayout = AvibeBuildCreateDiagLayout(build);
+    if (diagLayout == NULL)
         return NULL;
 
     /* Trefferliste von "Suchen in Dateien" fuer den Reiter "Ausgaben". */
@@ -153,15 +157,7 @@ Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
                             End,
                         End,
                         Child, resultsLayout,
-                        Child, VGroup,
-                            Child, TextObject,
-                                MUIA_Text_Contents,
-                                "Noch keine Debugging-Informationen",
-                            End,
-                            Child, RectangleObject,
-                                MUIA_Weight, 100,
-                            End,
-                        End,
+                        Child, diagLayout,
                         Child, shellLayout,
                         Child, buildLayout,
                         MUIA_Weight, 100,

@@ -523,6 +523,7 @@ int main(void)
     AvibeWorkspaceInit(&workspace, app, wnd, tabsGroup, pageGroup);
     AvibeShellAttach(&shell, app);
     AvibeBuildAttach(&build, app);
+    build.pages = findAll.bottomPages;
 
     /* "Suchen in Dateien" ist ein eigenes Fenster der Anwendung. */
     findAllWnd = AvibeFindAllCreateWindow(&findAll);
@@ -1110,6 +1111,7 @@ int main(void)
             case AVIBE_ID_BUILD_STOP:
             case AVIBE_ID_BUILD_CLEAR:
             case AVIBE_ID_BUILD_JUMP:
+            case AVIBE_ID_BUILD_DIAGJUMP:
                 AvibeBuildHandle(&build, &workspace, returnID);
                 break;
 

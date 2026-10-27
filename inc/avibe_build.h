@@ -22,7 +22,11 @@ struct AvibeRunner;
 #define AVIBE_ID_BUILD_CLEAN  361
 #define AVIBE_ID_BUILD_STOP   362
 #define AVIBE_ID_BUILD_CLEAR  363
-#define AVIBE_ID_BUILD_JUMP   364   /* Doppelklick auf eine Zeile */
+#define AVIBE_ID_BUILD_JUMP   364   /* Doppelklick auf eine Zeile (Reiter Build) */
+#define AVIBE_ID_BUILD_DIAGJUMP 365 /* Doppelklick im Reiter Debugging Infos */
+
+/* Seite "Debugging Infos" im unteren Registergruppen-Reiter */
+#define AVIBE_BUILD_DIAG_PAGE 2
 
 #define AVIBE_BUILD_MAXROWS   4000
 #define AVIBE_BUILD_MAXLOCS   1000
@@ -45,6 +49,9 @@ struct AvibeBuild
     Object *cleanButton;
     Object *stopButton;
     Object *clearButton;
+    Object *diagList;            /* Meldungen im Reiter Debugging Infos */
+    Object *diagSummary;
+    Object *pages;               /* untere Registergruppe (zum Umschalten) */
 
     struct Task *mainTask;
     LONG sigBit;                 /* -1: nicht angelegt */
@@ -66,10 +73,20 @@ struct AvibeBuild
     LONG *rowLocation;           /* Zeile -> Index in locations oder -1 */
     struct AvibeBuildLocation *locations;
     ULONG locationCount;
+
+    char **diagLines;            /* Meldungen (Fehler/Warnungen) */
+    struct AvibeBuildLocation *diagLocations;   /* line 0 = kein Sprung */
+    ULONG diagRows;
+    char diagText[96];
 };
 
 BOOL AvibeBuildInit(struct AvibeBuild *build);
 Object *AvibeBuildCreateLayout(struct AvibeBuild *build);
+
+/* Oberflaeche des Reiters "Debugging Infos": Liste der Fehler und Warnungen
+   mit Datei, Zeile und Spalte; Doppelklick springt in das Dokument.
+   Nach AvibeBuildCreateLayout() aufrufen. */
+Object *AvibeBuildCreateDiagLayout(struct AvibeBuild *build);
 void AvibeBuildAttach(struct AvibeBuild *build, Object *app);
 ULONG AvibeBuildSignalMask(const struct AvibeBuild *build);
 void AvibeBuildPoll(struct AvibeBuild *build);

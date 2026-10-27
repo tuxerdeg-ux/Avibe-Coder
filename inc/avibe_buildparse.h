@@ -26,6 +26,7 @@ struct AvibeBuildMessage
     char file[AVIBE_BUILD_FILELEN];
     ULONG line;                         /* ab 1 */
     ULONG column;                       /* ab 1, 0 = unbekannt */
+    char message[200];                  /* Text nach "error:"/"warning:" (bzw. die ganze Zeile) */
 };
 
 /* Eine Zeile (ohne Zeilenende) auswerten. Rueckgabe: kind. */
