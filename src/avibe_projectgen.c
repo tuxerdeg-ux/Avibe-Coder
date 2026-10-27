@@ -218,7 +218,7 @@ static const char MuiMain[] =
     "        MUIA_Application_Base, \"%s\",\n"
     "        SubWindow, window = WindowObject,\n"
     "            MUIA_Window_Title, \"%s\",\n"
-    "            MUIA_Window_ID, MAKE_ID('M', 'A', 'I', 'N'),\n"
+    "            MUIA_Window_ID, 0x4D41494E,   /* 'MAIN' */\n"
     "            WindowContents, VGroup,\n"
     "                Child, TextObject,\n"
     "                    TextFrame,\n"

@@ -41,7 +41,7 @@ Object *AvibeWizardCreateWindow(struct AvibeWizard *wizard)
 
     window = WindowObject,
         MUIA_Window_Title, "Neues Projekt",
-        MUIA_Window_ID, MAKE_ID('P', 'W', 'I', 'Z'),
+        MUIA_Window_ID, 0x5057495A /* 'PWIZ' */,
         MUIA_Window_Width, 560,
         WindowContents, VGroup,
             Child, TextObject,

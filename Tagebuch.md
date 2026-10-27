@@ -552,3 +552,4 @@ folding-stufe3
 - 26.10.2026: Haenger beim Beenden: tn_User wird vom String-Destruktor als Zeiger freigegeben. Knoten werden jetzt in project->nodes gemerkt, tn_User bleibt 0.
 - 26.10.2026: Projektbaum in main (v0.4 + Baum). Diagnosemodus AVIBE_TREEMODE und Insert-Protokoll wieder entfernt.
 - 26.10.2026: Projektassistent (Branch projektassistent): Menue "Neues Projekt...", Fenster Name/Ordner/Vorlage, Vorlagen leer/shell/mui/lib, erzeugtes Makefile (src/*.c, Kennzeile AUTOMATISCH ERZEUGT, Makefile.user), neue Projektdatei-Schluessel type/target/cflags/ldflags. Generator getestet (tests/projectgen_test.c, Shell- und Lib-Vorlage und erzeugtes Makefile unter Linux uebersetzt); MUI-Vorlage und Dialog nur ungeprueft (kein SDK hier).
+- 27.10.2026: MAKE_ID fehlt im SDK; Fenster-IDs jetzt als Hex-Werte (Assistent und MUI-Vorlage).
