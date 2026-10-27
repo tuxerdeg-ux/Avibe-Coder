@@ -1,4 +1,4 @@
-Avibe Coder 0.4 (Testversion)
+Avibe Coder 0.5 (Testversion)
 =============================
 
 Avibe Coder ist eine Entwicklungsumgebung fuer AmigaOS 4.1 (MUI, Texteditor
@@ -11,8 +11,8 @@ sie mit Avibe Coder bearbeitet oder per "Alle ersetzen" auf der Platte aendert
 (dabei kann auf Wunsch eine .bak-Kopie angelegt werden).
 
 
-Neu seit 0.4 (in Arbeit)
-------------------------
+Neu in 0.5
+----------
 - Projektbaum links: Menue Projekt > "Projekt oeffnen..." waehlt einen Ordner;
   der Baum zeigt seine Ordner und Dateien, ein Doppelklick oeffnet eine Datei.
   Der Ordner wird beim naechsten Start wieder geoeffnet ("Projekt schliessen"

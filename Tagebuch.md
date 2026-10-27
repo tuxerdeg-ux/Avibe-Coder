@@ -572,3 +572,4 @@ folding-stufe3
 - 28.10.2026: Projektbaum blendet auch *.o und *.d aus (wie *.info); Test erweitert.
 - 28.10.2026: Projektbaum: Eintraege werden hinter dem vorigen Geschwister eingefuegt statt per PrevNode_Tail (Versuch gegen falsche Einrueckung von 'src' nach leerem Ordner 'inc').
 - 28.10.2026: Projektbaum: leere Ordner werden als Blatt (ohne TNF_LIST) eingefuegt, weil NListtree den Eintrag nach einem leeren Listenknoten eingerueckt zeichnete (Log bestaetigte: Baumstruktur war richtig). Diagnose-Log der Eltern-Knoten bleibt im Dev-Build.
+- 28.10.2026: Version 0.5: avibe_version.h (0.5, 28.10.2026), LIESMICH.txt und README.md angepasst.

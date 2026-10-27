@@ -483,7 +483,11 @@ Der linke Seitenbereich (vorher Platzhalter) ist jetzt der Projektbaum. Ein Proj
 - **Technik:** `src/avibe_project.c`/`inc/avibe_project.h` (Ordner lesen mit `ObtainDirContext`/`ExamineDir`, Baum fuellen mit `MUIM_NListtree_Insert`, Knoten merkt sich `project->nodes`, `tn_User` bleibt 0, weil der String-Konstruktor/-Destruktor des Baums den User-Wert als Zeiger behandelt; Namen kopiert der Baum selbst, `MUIV_NListtree_ConstructHook_String`; Ordner stehen blau und fett, Makro `AVIBE_FOLDER_STYLE`). Die reinen Teile (Projektdatei lesen/schreiben, Sortierung, Pfade zusammensetzen, Ausblendregel) stehen in `src/avibe_projectfile.c` und sind auf dem Linux-Rechner getestet: `tests/projectfile_test.c` (Aufruf im Kopf der Datei).
 - Nicht gebaut/getestet auf dem Amiga. Die NListtree-Aufrufe (`MUIM_NListtree_Insert`, `_Clear`, `MUIA_NListtree_Active`, `MUIA_NListtree_DoubleClick`) konnten hier mangels Header nicht einmal auf Syntax geprueft werden; bei einem Uebersetzungsfehler bitte die Meldung schicken.
 
-## Version 0.4
+## Version 0.5
+
+Aktuelle Programmversion 0.5 (`AVIBE_VERSION_MAJOR/MINOR` in `inc/avibe_version.h`, Datum 28.10.2026): neu sind der Projektbaum, der Projektassistent ("Neues Projekt..." mit Vorlagen und erzeugtem Makefile), der Build ("Bauen"/"Aufraeumen" mit Reiter Build) und die Fehler-/Warnungsliste im Reiter Debugging Infos (Doppelklick springt zur Stelle). Der Projektbaum blendet `*.info`, `*.o` und `*.d` aus. `make release` erzeugt `release/Avibe_Coder_0.5`.
+
+### Version 0.4 (Stand davor)
 
 Aktuelle Programmversion 0.4 (`AVIBE_VERSION_MAJOR/MINOR` in `inc/avibe_version.h`, Datum 22.10.2026): neu sind die Listen Fkt, Str und Sym (`avibe.library` 1.2, `ScanSymbols`); sonst wie 0.3. `make release` erzeugt `release/Avibe_Coder_0.4` mit Programm, `AvibeEditor.mcc`, `avibe.library`, `LIESMICH.txt` und `COPYING`.
 
