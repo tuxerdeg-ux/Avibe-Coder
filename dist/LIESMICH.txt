@@ -131,8 +131,9 @@ Funktionen
 
 Bekannte Grenzen (noch nicht fertig)
 -------------------------------------
-- Ohne Funktion (Platzhalter): "Debugging Infos". Der Make-Befehl wird noch
-  ausgefuehrt, wenn er nicht ueber "Bauen" laeuft.
+- Ohne Funktion (Platzhalter): "Debugging Infos".
+- Build: der Befehl bekommt keine Eingabe (nur Befehle ohne Rueckfragen) und
+  ein Lauf zeigt hoechstens 4000 Zeilen.
 - Projektbaum: zeigt bis zu 4000 Eintraege, hoechstens 8 Ordnerebenen tief;
   Aenderungen auf der Platte erscheinen erst nach "Projektbaum aktualisieren".
 - Shell: kein Rueckgabewert, Abbrechen funktioniert nur, wenn der
