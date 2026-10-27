@@ -458,6 +458,16 @@ void AvibeBuildPoll(struct AvibeBuild *build)
     /* Fehler und Warnungen: Liste der Debugging Infos zeigen. */
     if (!failed && !aborted && build->diagRows > 0 && build->pages != NULL)
         set(build->pages, MUIA_Group_ActivePage, AVIBE_BUILD_DIAG_PAGE);
+
+    /*
+     * Die Zeilen wurden eingefuegt, waehrend der Reiter verdeckt war; NList
+     * zeichnet sie dann erst nach einem Klick. Nach dem Umschalten neu
+     * zeichnen und zum ersten Eintrag springen.
+     */
+    DoMethod(build->diagList, MUIM_NList_Redraw, MUIV_NList_Redraw_All);
+    if (build->diagRows > 0)
+        DoMethod(build->diagList, MUIM_NList_Jump, MUIV_NList_Jump_Top);
+    DoMethod(build->list, MUIM_NList_Redraw, MUIV_NList_Redraw_All);
 }
 
 BOOL AvibeBuildStart(struct AvibeBuild *build, CONST_STRPTR dir,
