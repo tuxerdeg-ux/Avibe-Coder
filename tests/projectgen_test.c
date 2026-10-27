@@ -64,6 +64,9 @@ int main(int argc, char **argv)
     CHECK(strstr(big, "\t$(CC) -o $@ $(OBJ) $(LDFLAGS)\n") != NULL);
     CHECK(strstr(big, "%.o: %.c\n\t$(CC) $(CFLAGS) -c -o $@ $<") != NULL);
     CHECK(strstr(big, "-include Makefile.user") != NULL);
+    CHECK(strstr(big, "RM := Delete\n") != NULL);
+    CHECK(strstr(big, "\t-$(RM) $(OBJ) $(OBJ:.o=.d) $(TARGET) $(RMFLAGS)\n") != NULL);
+    CHECK(strstr(big, "rm -f") == NULL);
 
     strcpy(info.type, "mui");
     n = AvibeGenMakefile(&info, sources, 2, big, sizeof big);

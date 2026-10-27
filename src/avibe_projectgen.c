@@ -129,6 +129,8 @@ ULONG AvibeGenMakefile(const struct AvibeProjectInfo *info,
     ADD("# Wer dieses Makefile selbst pflegen will, loescht die erste Zeile.\n\n");
 
     ADD("CC := gcc\n");
+    ADD("RM := Delete\n");
+    ADD("RMFLAGS := QUIET FORCE\n");
     ADD("TARGET := %s%s%s\n", isLib ? "lib" : "", target, isLib ? ".a" : "");
     ADD("CFLAGS := -Wall -Wextra -O2 -Iinc -MMD -MP%s%s\n",
         info->cflags[0] != '\0' ? " " : "", info->cflags);
@@ -162,7 +164,7 @@ ULONG AvibeGenMakefile(const struct AvibeProjectInfo *info,
             ADD("$(TARGET): $(OBJ)\n\t$(CC) -o $@ $(OBJ) $(LDFLAGS)\n\n");
         ADD("%%.o: %%.c\n\t$(CC) $(CFLAGS) -c -o $@ $<\n\n");
     }
-    ADD("clean:\n\t-rm -f $(OBJ) $(OBJ:.o=.d) $(TARGET)\n\n");
+    ADD("clean:\n\t-$(RM) $(OBJ) $(OBJ:.o=.d) $(TARGET) $(RMFLAGS)\n\n");
     ADD("-include $(OBJ:.o=.d)\n");
 #undef ADD
     return used;
