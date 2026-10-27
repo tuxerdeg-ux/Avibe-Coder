@@ -7,6 +7,7 @@ struct AvibeShell;
 struct AvibeFindAll;
 struct AvibeSymList;
 struct AvibeProject;
+struct AvibeBuild;
 
 /* Zentrale Startkonfiguration des Hauptfensters. */
 #define AVIBE_WINDOW_TITLE "Avibe Coder"
@@ -22,12 +23,14 @@ struct AvibeProject;
  * Editoren der offenen Dokumente (beide werden zur Laufzeit gefuellt). shell liefert die Oberflaeche
  * des Reiters "Terminal (Shell)" (AvibeShellInit() vorher aufrufen); symList
  * liefert die Listen der Reiter Fkt/Str/Sym (AvibeSymListCreateViews() vorher);
- * project erhaelt den Projektbaum (tree, treeView). */
+ * project erhaelt den Projektbaum (tree, treeView); build liefert den Reiter
+ * "Build" (AvibeBuildInit() vorher aufrufen). */
 Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
                                 Object **statusTextOut, struct AvibeShell *shell,
                                 struct AvibeFindAll *findAll,
                                 struct AvibeSymList *symList,
-                                struct AvibeProject *project);
+                                struct AvibeProject *project,
+                                struct AvibeBuild *build);
 Object *AvibeCreateEditorWindow(Object *layout);
 
 /* Aboutbox-Fenster erzeugen (noch nicht geoeffnet, noch nicht Teil einer

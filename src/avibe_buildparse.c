@@ -1,0 +1,144 @@
+/*
+ * Auswertung der Build-Ausgabe (siehe avibe_buildparse.h).
+ */
+
+#include <string.h>
+
+#include "avibe_buildparse.h"
+#include "avibe_projectfile.h"
+
+static BOOL IsDigit(char c)
+{
+    return c >= '0' && c <= '9';
+}
+
+static int Lower(int c)
+{
+    return (c >= 'A' && c <= 'Z') ? c + 32 : c;
+}
+
+/* TRUE, wenn text irgendwo (ohne Beachtung der Schreibweise) needle enthaelt. */
+static BOOL Contains(const char *text, const char *needle)
+{
+    size_t length = strlen(needle);
+
+    for (; *text != '\0'; text++)
+    {
+        size_t i;
+
+        for (i = 0; i < length; i++)
+            if (text[i] == '\0' || Lower((unsigned char)text[i]) !=
+                                       Lower((unsigned char)needle[i]))
+                break;
+        if (i == length)
+            return TRUE;
+    }
+    return FALSE;
+}
+
+static BOOL StartsWith(const char *text, const char *prefix)
+{
+    size_t i;
+
+    for (i = 0; prefix[i] != '\0'; i++)
+        if (Lower((unsigned char)text[i]) != Lower((unsigned char)prefix[i]))
+            return FALSE;
+    return TRUE;
+}
+
+/* Zahl ab text lesen; Rueckgabe Anzahl der Ziffern (0 = keine). */
+static ULONG ReadNumber(const char *text, ULONG *value)
+{
+    ULONG n = 0, v = 0;
+
+    while (IsDigit(text[n]) && n < 9)
+    {
+        v = v * 10 + (ULONG)(text[n] - '0');
+        n++;
+    }
+    *value = v;
+    return n;
+}
+
+ULONG AvibeBuildParseLine(const char *text, struct AvibeBuildMessage *out)
+{
+    size_t i, length;
+    const char *rest = NULL;
+
+    memset(out, 0, sizeof(*out));
+    out->kind = AVIBE_BUILD_PLAIN;
+    if (text == NULL)
+        return out->kind;
+
+    length = strlen(text);
+
+    /* Ort suchen: erstes ":<Ziffern>:" mit nicht leerem Dateinamen davor. */
+    for (i = 1; i < length; i++)
+    {
+        ULONG line, column = 0, digits, next;
+
+        if (text[i] != ':' || !IsDigit(text[i + 1]))
+            continue;
+        digits = ReadNumber(text + i + 1, &line);
+        next = (ULONG)i + 1 + digits;
+        if (text[next] != ':' || line == 0 || i >= AVIBE_BUILD_FILELEN)
+            continue;
+        rest = text + next + 1;
+        digits = IsDigit(rest[0]) ? ReadNumber(rest, &column) : 0;
+        if (digits > 0 && rest[digits] == ':')
+            rest += digits + 1;
+        else
+            column = 0;
+
+        memcpy(out->file, text, i);
+        out->file[i] = '\0';
+        out->line = line;
+        out->column = column;
+        out->hasLocation = TRUE;
+        break;
+    }
+
+    if (out->hasLocation)
+    {
+        while (*rest == ' ')
+            rest++;
+        if (StartsWith(rest, "error") || StartsWith(rest, "fatal error"))
+            out->kind = AVIBE_BUILD_ERROR;
+        else if (StartsWith(rest, "warning"))
+            out->kind = AVIBE_BUILD_WARNING;
+        else if (StartsWith(rest, "note"))
+            out->kind = AVIBE_BUILD_NOTE;
+        else if (Contains(rest, "undefined reference") ||
+                 Contains(rest, "error"))
+            out->kind = AVIBE_BUILD_ERROR;
+        else
+            out->kind = AVIBE_BUILD_NOTE;
+        return out->kind;
+    }
+
+    /* Zeilen ohne Ort: Linker- und make-Fehler erkennen. */
+    if (Contains(text, "undefined reference") || Contains(text, "***") ||
+        StartsWith(text, "make: ") || Contains(text, "ld returned") ||
+        Contains(text, "fatal error") || Contains(text, "No such file") ||
+        Contains(text, "command not found") ||
+        Contains(text, "Unknown command"))
+        out->kind = AVIBE_BUILD_ERROR;
+    else if (Contains(text, " warning:"))
+        out->kind = AVIBE_BUILD_WARNING;
+    return out->kind;
+}
+
+BOOL AvibeBuildResolvePath(char *out, ULONG size, const char *projectDir,
+                           const char *file)
+{
+    while (file[0] == '.' && file[1] == '/')
+        file += 2;
+    if (strchr(file, ':') != NULL)
+    {
+        if (strlen(file) + 1 > size)
+            return FALSE;
+        strcpy(out, file);
+        return TRUE;
+    }
+    return AvibeProjectJoinPath(out, size, projectDir, file);
+}

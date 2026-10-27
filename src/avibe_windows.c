@@ -18,12 +18,14 @@
 #include "avibe_findall.h"
 #include "avibe_symlist.h"
 #include "avibe_project.h"
+#include "avibe_build.h"
 
 Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
                                 Object **statusTextOut, struct AvibeShell *shell,
                                 struct AvibeFindAll *findAll,
                                 struct AvibeSymList *symList,
-                                struct AvibeProject *project)
+                                struct AvibeProject *project,
+                                struct AvibeBuild *build)
 {
     static STRPTR rightTabs[] =
     {
@@ -39,6 +41,7 @@ Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
         "Ausgaben",
         "Debugging Infos",
         "Terminal (Shell)",
+        "Build",
         NULL
     };
 
@@ -52,6 +55,7 @@ Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
     Object *bottomPages = NULL;
     Object *shellLayout;
     Object *resultsLayout;
+    Object *buildLayout;
 
     if (tabsGroupOut != NULL)
         *tabsGroupOut = NULL;
@@ -63,6 +67,11 @@ Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
     /* Shell fuer den Reiter "Terminal (Shell)". */
     shellLayout = AvibeShellCreateLayout(shell);
     if (shellLayout == NULL)
+        return NULL;
+
+    /* Reiter "Build": Ausgabe von make mit anklickbaren Fehlern. */
+    buildLayout = AvibeBuildCreateLayout(build);
+    if (buildLayout == NULL)
         return NULL;
 
     /* Trefferliste von "Suchen in Dateien" fuer den Reiter "Ausgaben". */
@@ -154,6 +163,7 @@ Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
                             End,
                         End,
                         Child, shellLayout,
+                        Child, buildLayout,
                         MUIA_Weight, 100,
                     End,
                     MUIA_HorizWeight, 100,

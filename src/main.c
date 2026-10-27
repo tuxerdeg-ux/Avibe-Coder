@@ -34,6 +34,7 @@
 #include "avibe_setup.h"
 #include "avibe_version.h"
 #include "avibe_wizard.h"
+#include "avibe_build.h"
 #include "avibe_windows.h"
 #include "avibe_workspace.h"
 
@@ -247,6 +248,41 @@ int __oslibversion = 0;
 int __nocommandline = 1;
 
 /*
+ * Bauen oder Aufraeumen: Dokumente sichern, bei vom Assistenten angelegten
+ * Projekten das Makefile erneuern und den Make-Befehl im Reiter "Build"
+ * starten.
+ */
+static void AvibeStartBuild(struct AvibeBuild *build,
+                            struct AvibeProject *project,
+                            struct AvibeWorkspace *ws, Object *app,
+                            Object *wnd, Object *bottomPages, BOOL clean)
+{
+    char command[AVIBE_PROJECT_MAKELEN + 16];
+    const char *base;
+
+    if (project->dir[0] == '\0')
+    {
+        AvibeUiShowMessage(app, wnd, "Bauen",
+                           "Es ist kein Projekt geoeffnet.");
+        return;
+    }
+    if (AvibeBuildIsRunning(build))
+        return;
+
+    AvibeWorkspaceSaveAll(ws);
+    if (project->info.type[0] != '\0')
+        AvibeProjectWriteMakefile(project->dir, &project->info);
+
+    base = project->info.make[0] != '\0' ? project->info.make : "make";
+    snprintf(command, sizeof(command), clean ? "%s clean" : "%s", base);
+
+    if (bottomPages != NULL)
+        set(bottomPages, MUIA_Group_ActivePage, 4);
+    AvibeBuildStart(build, project->dir, command,
+                    clean ? "Aufraeumen" : "Bauen", AvibePrefsShellPath());
+}
+
+/*
  * Neue Einstellungen an alle Editoren geben. Der Editor liest sie beim
  * Einrichten (Fenster oeffnen): das Hauptfenster wird deshalb kurz geschlossen
  * und wieder geoeffnet. Text, Cursor und Faltung bleiben dabei erhalten.
@@ -335,6 +371,7 @@ int main(void)
     Object *findAllWnd = NULL;
     struct AvibePrefsWindow prefsWin = { 0 };
     struct AvibeWizard wizard;
+    struct AvibeBuild build = { 0 };
     Object *wizardWnd = NULL;
     Object *prefsWnd = NULL;
     struct AvibeAutosave autosave = { 0 };
@@ -442,8 +479,14 @@ int main(void)
     }
 
     AvibeProjectInit(&project);
+    if (!AvibeBuildInit(&build))
+    {
+        AVIBE_LOG("FEHLER: Build konnte nicht initialisiert werden\n");
+        goto cleanup;
+    }
     layout = AvibeCreateEditorLayout(&tabsGroup, &pageGroup, &statusText,
-                                     &shell, &findAll, &symList, &project);
+                                     &shell, &findAll, &symList, &project,
+                                     &build);
     if (layout == NULL)
     {
         AVIBE_LOG("FEHLER: Editor-Layout konnte nicht erstellt werden\n");
@@ -479,6 +522,7 @@ int main(void)
     /* Die Dokumente werden erst nach dem Oeffnen des Fensters angelegt. */
     AvibeWorkspaceInit(&workspace, app, wnd, tabsGroup, pageGroup);
     AvibeShellAttach(&shell, app);
+    AvibeBuildAttach(&build, app);
 
     /* "Suchen in Dateien" ist ein eigenes Fenster der Anwendung. */
     findAllWnd = AvibeFindAllCreateWindow(&findAll);
@@ -584,6 +628,12 @@ int main(void)
             menustrip, MUIM_FindUData, AVIBE_MENU_PROJECT_REFRESH);
         Object *projectWizardItem = (Object *)IDoMethod(
             menustrip, MUIM_FindUData, AVIBE_MENU_PROJECT_WIZARD);
+        Object *buildItem = (Object *)IDoMethod(
+            menustrip, MUIM_FindUData, AVIBE_MENU_BUILD);
+        Object *buildCleanItem = (Object *)IDoMethod(
+            menustrip, MUIM_FindUData, AVIBE_MENU_BUILD_CLEAN);
+        Object *buildStopItem = (Object *)IDoMethod(
+            menustrip, MUIM_FindUData, AVIBE_MENU_BUILD_STOP);
 
         if (newItem == NULL || openItem == NULL ||
             saveItem == NULL || saveAsItem == NULL ||
@@ -599,6 +649,8 @@ int main(void)
             aboutItem == NULL || prefsItem == NULL ||
             projectOpenItem == NULL || projectCloseItem == NULL ||
             projectRefreshItem == NULL || projectWizardItem == NULL ||
+            buildItem == NULL || buildCleanItem == NULL ||
+            buildStopItem == NULL ||
             languageItems[0] == NULL || languageItems[AVIBE_MENU_LANG_COUNT - 1] == NULL)
         {
             AVIBE_LOG("FEHLER: Menueeintraege nicht verfuegbar\n");
@@ -666,6 +718,15 @@ int main(void)
         IDoMethod(projectRefreshItem, MUIM_Notify, MUIA_Menuitem_Trigger,
                   MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
                   AVIBE_MENU_PROJECT_REFRESH);
+        IDoMethod(buildItem, MUIM_Notify, MUIA_Menuitem_Trigger,
+                  MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
+                  AVIBE_MENU_BUILD);
+        IDoMethod(buildCleanItem, MUIM_Notify, MUIA_Menuitem_Trigger,
+                  MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
+                  AVIBE_MENU_BUILD_CLEAN);
+        IDoMethod(buildStopItem, MUIM_Notify, MUIA_Menuitem_Trigger,
+                  MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
+                  AVIBE_MENU_BUILD_STOP);
         IDoMethod(projectWizardItem, MUIM_Notify, MUIA_Menuitem_Trigger,
                   MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
                   AVIBE_MENU_PROJECT_WIZARD);
@@ -1030,6 +1091,28 @@ int main(void)
                 break;
             }
 
+            case AVIBE_MENU_BUILD:
+            case AVIBE_ID_BUILD_RUN:
+                AvibeStartBuild(&build, &project, &workspace, app, wnd,
+                                findAll.bottomPages, FALSE);
+                break;
+
+            case AVIBE_MENU_BUILD_CLEAN:
+            case AVIBE_ID_BUILD_CLEAN:
+                AvibeStartBuild(&build, &project, &workspace, app, wnd,
+                                findAll.bottomPages, TRUE);
+                break;
+
+            case AVIBE_MENU_BUILD_STOP:
+                AvibeBuildAbort(&build);
+                break;
+
+            case AVIBE_ID_BUILD_STOP:
+            case AVIBE_ID_BUILD_CLEAR:
+            case AVIBE_ID_BUILD_JUMP:
+                AvibeBuildHandle(&build, &workspace, returnID);
+                break;
+
             case AVIBE_ID_SHELL_RUN:
             {
                 struct AvibeDocument *doc = AvibeWorkspaceActiveDocument(&workspace);
@@ -1155,6 +1238,7 @@ int main(void)
 
         /* Ausgabe laufender Shell-Befehle uebernehmen. */
         AvibeShellPoll(&shell);
+        AvibeBuildPoll(&build);
 
         /* Automatisches Sichern, wenn der Takt abgelaufen ist. */
         AvibeAutosavePoll(&autosave, &workspace);
@@ -1185,6 +1269,7 @@ int main(void)
         if (sigs != 0 && !hasPendingReturnID)
         {
             sigs = Wait(sigs | SIGBREAKF_CTRL_C | AvibeShellSignalMask(&shell) |
+                        AvibeBuildSignalMask(&build) |
                         AvibeAutosaveSignalMask(&autosave) |
                         AvibeSyntaxSignalMask() |
                         AvibeSymListSignalMask(&symList));
@@ -1225,6 +1310,7 @@ cleanup:
 
     /* Nach dem Freigeben der MUI-Objekte: Befehl beenden, Klasse loeschen. */
     AvibeShellFree(&shell);
+    AvibeBuildFree(&build);
     AvibeFindAllFree(&findAll);
     AvibeSymListFree(&symList);
     AvibeProjectFree(&project);

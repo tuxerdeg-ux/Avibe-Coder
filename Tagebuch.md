@@ -557,3 +557,4 @@ folding-stufe3
 - 27.10.2026: MUI-Vorlage oeffnet muimaster.library selbst (MUIMasterBase/IMUIMaster), -lauto oeffnet sie nicht.
 - 27.10.2026: Eingebaute Shell fand make nicht (Suchpfad wird nicht geerbt). Neu: Einstellung 'Zusaetzliche Pfade' (Development, shellpath); Befehl laeuft ueber Skript T:AvibeShell_... mit Path ... ADD QUIET.
 - 27.10.2026: DeleteFile -> Delete (OS4-Name) in avibe_shell.c.
+- 27.10.2026: Build (Branch build): Reiter Build, Menue Bauen/Aufraeumen/Abbrechen (B), Runner (async make), Fehlerzeilen-Parser mit Doppelklick-Sprung. Ungeprueft auf dem Amiga.

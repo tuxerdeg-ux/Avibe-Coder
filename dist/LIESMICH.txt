@@ -24,6 +24,10 @@ Neu seit 0.4 (in Arbeit)
   Vorlagen: leer, C-Programm (Shell), MUI-Anwendung, Bibliothek (statisch).
   Das Makefile (Compiler gcc) wird aus src/*.c erzeugt und bei "Projektbaum
   aktualisieren" neu geschrieben; eigene Regeln gehoeren in Makefile.user.
+- Menue Projekt > "Bauen" (Taste B) / "Aufraeumen": fuehrt den Make-Befehl des
+  Projekts aus; die Ausgabe steht live im Reiter "Build". Fehler und Warnungen
+  sind farbig; ein Doppelklick auf eine Zeile wie "src/main.c:43:5: error: ..."
+  springt an die Stelle. "Stopp" bricht den Lauf ab.
 - Einstellungen > Development > "Zusaetzliche Pfade": Verzeichnisse mit
   Befehlen (z. B. make, gcc), durch Komma getrennt. Die eingebaute Shell haengt
   sie an den Suchpfad an, falls sie "make" sonst nicht findet.
@@ -128,7 +132,7 @@ Funktionen
 Bekannte Grenzen (noch nicht fertig)
 -------------------------------------
 - Ohne Funktion (Platzhalter): "Debugging Infos". Der Make-Befehl wird noch
-  nicht ausgefuehrt (kein Bauen aus Avibe Coder; make in der Shell geht).
+  ausgefuehrt, wenn er nicht ueber "Bauen" laeuft.
 - Projektbaum: zeigt bis zu 4000 Eintraege, hoechstens 8 Ordnerebenen tief;
   Aenderungen auf der Platte erscheinen erst nach "Projektbaum aktualisieren".
 - Shell: kein Rueckgabewert, Abbrechen funktioniert nur, wenn der

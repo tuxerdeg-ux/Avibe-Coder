@@ -504,3 +504,12 @@ Fenster mit Projektname, Ordner ("Anlegen in") und Vorlage. Im gewaehlten Ordner
 ### Suchpfad der eingebauten Shell
 
 Die Befehle der Shell laufen in eigenen Prozessen, die den Suchpfad der Amiga-Shell nicht erben (je nachdem, wie Avibe gestartet wurde, fand die Shell `make` nicht). Auf der Seite "Development" gibt es deshalb das Feld "Zusaetzliche Pfade" (Schluessel `shellpath` in `ENVARC:AvibeCoder.prefs`; Verzeichnisse durch Komma getrennt, z. B. `SDK:C, SDK:gcc/bin`). Ist es gefuellt, schreibt die Shell pro Befehl ein kleines Skript `T:AvibeShell_...` mit `Path "..." ADD QUIET` und dem Befehl und fuehrt es mit `Execute` aus; das Skript wird nach dem Befehl geloescht. Leer = wie bisher.
+
+### Build (Menue Projekt > Bauen / Aufraeumen / Build abbrechen, Reiter "Build")
+
+Der Make-Befehl des Projekts (`make=` in `Avibe.project`, sonst `make`) laeuft im Projektordner; seine Ausgabe erscheint live im Reiter **Build** (der Reiter wird beim Start des Builds gewaehlt). "Bauen" (Tastenkuerzel `B`) sichert vorher alle offenen Dokumente (`AvibeWorkspaceSaveAll`) und erneuert bei vom Assistenten angelegten Projekten das Makefile. "Aufraeumen" ruft `<make> clean` auf. Im Reiter gibt es dieselben Funktionen als Knoepfe plus "Stopp" (Ctrl-C an den Befehl) und "Leeren".
+
+- **Zeilen:** Fehler rot und fett, Warnungen gelb, Hinweise ("note:") blau (NList-Steuerzeichen `ESC P[RRGGBB]`, Makros `AVIBE_BUILD_STYLE_*` oben in `src/avibe_build.c`). Die Zusammenfassung neben den Knoepfen zeigt Fehler- und Warnungszahl; "FEHLER" erscheint, sobald eine Fehlerzeile erkannt wurde (auch Linker- und make-Fehler wie `undefined reference` und `make: ***`).
+- **Anklickbar:** Doppelklick auf eine Zeile `datei:zeile:spalte: ...` (Spalte optional; Amiga-Pfade mit Laufwerk gehen) oeffnet die Datei (relativ zum Projektordner) und setzt den Cursor.
+- **Grenzen:** hoechstens 4000 Zeilen (danach "... Ausgabe gekuerzt") und 1000 anspringbare Stellen je Lauf. Ein Lauf zur Zeit.
+- **Technik:** `src/avibe_runner.c` fuehrt den Befehl asynchron aus (wie die Shell: Hilfsprozess, `SystemTags` mit `PIPE:` als Ausgabe, zusaetzliche Suchpfade aus Einstellungen > Development ueber ein `Path ... ADD`-Skript), `src/avibe_build.c` ist der Reiter, `src/avibe_buildparse.c` wertet Zeilen aus (reine Funktionen, getestet: `tests/buildparse_test.c`). Die Shell benutzt den Runner noch nicht (eigene Kopie der Technik).

@@ -1,0 +1,96 @@
+#ifndef AVIBE_BUILD_H
+#define AVIBE_BUILD_H
+
+/*
+ * Build: startet den Make-Befehl des Projekts, zeigt seine Ausgabe live im
+ * Reiter "Build" und macht Fehler- und Warnzeilen ("datei:zeile:spalte:")
+ * per Doppelklick anspringbar. Das Starten (Alles speichern, Makefile
+ * erneuern, Befehl waehlen) erledigt main.c; dieses Modul fuehrt den Lauf aus.
+ */
+
+#include <exec/types.h>
+#include <exec/tasks.h>
+#include <libraries/mui.h>
+
+#include "avibe_buildparse.h"
+
+struct AvibeWorkspace;
+struct AvibeRunner;
+
+/* ReturnIDs */
+#define AVIBE_ID_BUILD_RUN    360
+#define AVIBE_ID_BUILD_CLEAN  361
+#define AVIBE_ID_BUILD_STOP   362
+#define AVIBE_ID_BUILD_CLEAR  363
+#define AVIBE_ID_BUILD_JUMP   364   /* Doppelklick auf eine Zeile */
+
+#define AVIBE_BUILD_MAXROWS   4000
+#define AVIBE_BUILD_MAXLOCS   1000
+#define AVIBE_BUILD_LINELEN   400
+#define AVIBE_BUILD_DIRLEN    320
+
+struct AvibeBuildLocation
+{
+    char file[AVIBE_BUILD_FILELEN];
+    ULONG line;
+    ULONG column;
+};
+
+struct AvibeBuild
+{
+    Object *app;
+    Object *list;
+    Object *summary;
+    Object *runButton;
+    Object *cleanButton;
+    Object *stopButton;
+    Object *clearButton;
+
+    struct Task *mainTask;
+    LONG sigBit;                 /* -1: nicht angelegt */
+    BOOL ready;
+
+    struct AvibeRunner *run;     /* laufender Befehl oder NULL */
+    char dir[AVIBE_BUILD_DIRLEN];    /* Projektordner des Laufs */
+    char partial[AVIBE_BUILD_LINELEN];
+    ULONG partialLength;
+    UBYTE escState;
+    ULONG errors;
+    ULONG warnings;
+    ULONG rows;
+    BOOL truncated;
+    char label[64];              /* "Bauen" oder "Aufraeumen" */
+    char summaryText[160];
+
+    char **lines;                /* AVIBE_BUILD_MAXROWS Zeilentexte */
+    LONG *rowLocation;           /* Zeile -> Index in locations oder -1 */
+    struct AvibeBuildLocation *locations;
+    ULONG locationCount;
+};
+
+BOOL AvibeBuildInit(struct AvibeBuild *build);
+Object *AvibeBuildCreateLayout(struct AvibeBuild *build);
+void AvibeBuildAttach(struct AvibeBuild *build, Object *app);
+ULONG AvibeBuildSignalMask(const struct AvibeBuild *build);
+void AvibeBuildPoll(struct AvibeBuild *build);
+void AvibeBuildFree(struct AvibeBuild *build);
+
+BOOL AvibeBuildIsRunning(const struct AvibeBuild *build);
+
+/*
+ * Befehl im Ordner dir starten (Ausgabe leeren, Zaehler zuruecksetzen).
+ * label erscheint in der Zusammenfassung. FALSE, wenn schon ein Lauf aktiv
+ * ist oder der Start misslingt.
+ */
+BOOL AvibeBuildStart(struct AvibeBuild *build, CONST_STRPTR dir,
+                     CONST_STRPTR command, CONST_STRPTR label,
+                     CONST_STRPTR paths);
+
+void AvibeBuildAbort(struct AvibeBuild *build);
+
+/* Stopp-, Leeren- und Doppelklick bearbeiten; TRUE, wenn returnID passte.
+   (Bauen/Aufraeumen beantwortet main.c.) */
+BOOL AvibeBuildHandle(struct AvibeBuild *build, struct AvibeWorkspace *ws,
+                      LONG returnID);
+
+#endif /* AVIBE_BUILD_H */
