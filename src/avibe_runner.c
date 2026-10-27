@@ -3,6 +3,8 @@
  * bewusst keine C-Bibliothek.
  */
 
+#define __USE_INLINE__
+
 #include <exec/types.h>
 #include <exec/exec.h>
 #include <exec/memory.h>
