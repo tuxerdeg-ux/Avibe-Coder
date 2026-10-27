@@ -554,3 +554,4 @@ folding-stufe3
 - 26.10.2026: Projektassistent (Branch projektassistent): Menue "Neues Projekt...", Fenster Name/Ordner/Vorlage, Vorlagen leer/shell/mui/lib, erzeugtes Makefile (src/*.c, Kennzeile AUTOMATISCH ERZEUGT, Makefile.user), neue Projektdatei-Schluessel type/target/cflags/ldflags. Generator getestet (tests/projectgen_test.c, Shell- und Lib-Vorlage und erzeugtes Makefile unter Linux uebersetzt); MUI-Vorlage und Dialog nur ungeprueft (kein SDK hier).
 - 27.10.2026: MAKE_ID fehlt im SDK; Fenster-IDs jetzt als Hex-Werte (Assistent und MUI-Vorlage).
 - 27.10.2026: MUI-Vorlage: Makefile bekommt -lauto (Linkfehler IMUIMaster/IIntuition), Vorzeichen-Warnung in der Hauptschleife behoben.
+- 27.10.2026: MUI-Vorlage oeffnet muimaster.library selbst (MUIMasterBase/IMUIMaster), -lauto oeffnet sie nicht.

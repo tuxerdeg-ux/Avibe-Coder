@@ -126,6 +126,12 @@ int main(int argc, char **argv)
             }
         }
     }
+    {
+        ULONG len = AvibeGenSource(AVIBE_TEMPLATE_MUI, 0, "x", "x", path,
+                                   sizeof path, src, sizeof src);
+        CHECK(len > 0 && strstr(src, "OpenLibrary(\"muimaster.library\"") != NULL);
+        CHECK(strstr(src, "CloseLibrary(MUIMasterBase)") != NULL);
+    }
     CHECK(AvibeGenSourceCount(AVIBE_TEMPLATE_EMPTY) == 0);
     CHECK(AvibeGenSource(AVIBE_TEMPLATE_SHELL, 5, "x", "x", path, sizeof path,
                          src, sizeof src) == 0);
