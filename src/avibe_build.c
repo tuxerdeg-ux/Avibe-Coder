@@ -30,9 +30,9 @@
 
 /* NList-Steuerzeichen vor Fehler- und Warnzeilen (ESC P[RRGGBB] = Farbe,
    ESC b = fett). Leer lassen = alle Zeilen gleich. */
-#define AVIBE_BUILD_STYLE_ERROR   "\33P[FF4040]\33b"
-#define AVIBE_BUILD_STYLE_WARNING "\33P[D0A000]"
-#define AVIBE_BUILD_STYLE_NOTE    "\33P[6090D0]"
+#define AVIBE_BUILD_STYLE_ERROR   "\33P[B00000]\33b"
+#define AVIBE_BUILD_STYLE_WARNING "\33P[8A4B00]"
+#define AVIBE_BUILD_STYLE_NOTE    "\33P[1C4A9E]"
 
 BOOL AvibeBuildInit(struct AvibeBuild *build)
 {

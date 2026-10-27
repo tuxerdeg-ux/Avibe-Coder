@@ -564,3 +564,4 @@ folding-stufe3
 - 27.10.2026: Zusammenfassung des Builds nur noch im Reiter Debugging Infos (mit Zahl der Ausgabezeilen, zur Diagnose fehlender Compilermeldungen); Reiter Build hat nur Knoepfe und Liste.
 - 27.10.2026: Compilermeldungen (stderr) kamen nicht an: SystemTags bekommt NP_Error = Pipe, NP_CloseError FALSE (Runner und Terminal-Shell).
 - 27.10.2026: SystemTags: SYS_Error/SYS_CloseError statt NP_Error (SDK dostags.h; NP_Error wirkte nicht).
+- 27.10.2026: Build-Farben dunkler (lesbar auf hellgrauem Listenhintergrund): Fehler B00000, Warnung 8A4B00, Hinweis 1C4A9E.
