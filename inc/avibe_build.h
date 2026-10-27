@@ -44,7 +44,6 @@ struct AvibeBuild
 {
     Object *app;
     Object *list;
-    Object *summary;
     Object *runButton;
     Object *cleanButton;
     Object *stopButton;
@@ -67,7 +66,6 @@ struct AvibeBuild
     ULONG rows;
     BOOL truncated;
     char label[64];              /* "Bauen" oder "Aufraeumen" */
-    char summaryText[160];
 
     char **lines;                /* AVIBE_BUILD_MAXROWS Zeilentexte */
     LONG *rowLocation;           /* Zeile -> Index in locations oder -1 */
@@ -77,7 +75,7 @@ struct AvibeBuild
     char **diagLines;            /* Meldungen (Fehler/Warnungen) */
     struct AvibeBuildLocation *diagLocations;   /* line 0 = kein Sprung */
     ULONG diagRows;
-    char diagText[96];
+    char diagText[200];
 };
 
 BOOL AvibeBuildInit(struct AvibeBuild *build);

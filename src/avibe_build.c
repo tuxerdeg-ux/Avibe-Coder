@@ -67,7 +67,6 @@ BOOL AvibeBuildInit(struct AvibeBuild *build)
         return FALSE;
     }
 
-    snprintf(build->summaryText, sizeof(build->summaryText), "Bereit");
     snprintf(build->diagText, sizeof(build->diagText),
              "Noch keine Meldungen");
     build->ready = TRUE;
@@ -76,12 +75,7 @@ BOOL AvibeBuildInit(struct AvibeBuild *build)
 
 Object *AvibeBuildCreateLayout(struct AvibeBuild *build)
 {
-    Object *summary, *list, *view, *run, *clean, *stop, *clear, *layout;
-
-    summary = TextObject,
-        MUIA_Text_Contents, build->summaryText,
-        MUIA_Weight, 0,
-    End;
+    Object *list, *view, *run, *clean, *stop, *clear, *layout;
 
     view = NListviewObject,
         MUIA_NListview_NList, list = NListObject,
@@ -97,12 +91,12 @@ Object *AvibeBuildCreateLayout(struct AvibeBuild *build)
             Child, clean = SimpleButton("Aufraeumen"),
             Child, stop = SimpleButton("Stopp"),
             Child, clear = SimpleButton("Leeren"),
-            Child, summary,
+            Child, HSpace(0),
         End,
         Child, view,
     End;
 
-    if (layout == NULL || summary == NULL || list == NULL || view == NULL ||
+    if (layout == NULL || list == NULL || view == NULL ||
         run == NULL || clean == NULL || stop == NULL || clear == NULL)
     {
         if (layout != NULL)
@@ -110,7 +104,6 @@ Object *AvibeBuildCreateLayout(struct AvibeBuild *build)
         return NULL;
     }
 
-    build->summary = summary;
     build->list = list;
     build->runButton = run;
     build->cleanButton = clean;
@@ -187,10 +180,12 @@ BOOL AvibeBuildIsRunning(const struct AvibeBuild *build)
     return build->run != NULL;
 }
 
+/* Zusammenfassung: steht ueber der Liste im Reiter Debugging Infos. */
 static void SetSummary(struct AvibeBuild *build, const char *text)
 {
-    snprintf(build->summaryText, sizeof(build->summaryText), "%s", text);
-    set(build->summary, MUIA_Text_Contents, build->summaryText);
+    snprintf(build->diagText, sizeof(build->diagText), "%s", text);
+    if (build->diagSummary != NULL)
+        set(build->diagSummary, MUIA_Text_Contents, build->diagText);
 }
 
 static void ClearRows(struct AvibeBuild *build)
@@ -429,9 +424,9 @@ void AvibeBuildPoll(struct AvibeBuild *build)
 
     if (!finished)
     {
-        snprintf(text, sizeof(text), "%s ...  %lu Fehler, %lu Warnungen",
-                 build->label, (unsigned long)build->errors,
-                 (unsigned long)build->warnings);
+        snprintf(text, sizeof(text), "%s ...  %lu Fehler, %lu Warnungen, "
+                 "%lu Zeilen", build->label, (unsigned long)build->errors,
+                 (unsigned long)build->warnings, (unsigned long)build->rows);
         SetSummary(build, text);
         return;
     }
@@ -445,17 +440,14 @@ void AvibeBuildPoll(struct AvibeBuild *build)
                           "(PIPE: verfuegbar? Make-Befehl gesetzt?)");
     else if (aborted)
         SetSummary(build, "Abgebrochen");
-    else if (build->errors > 0)
-    {
-        snprintf(text, sizeof(text), "%s: FEHLER  %lu Fehler, %lu Warnungen",
-                 build->label, (unsigned long)build->errors,
-                 (unsigned long)build->warnings);
-        SetSummary(build, text);
-    }
     else
     {
-        snprintf(text, sizeof(text), "%s: fertig  %lu Warnungen",
-                 build->label, (unsigned long)build->warnings);
+        snprintf(text, sizeof(text),
+                 "%s: %s  %lu Fehler, %lu Warnungen  (%lu Zeilen Ausgabe)%s",
+                 build->label, build->errors > 0 ? "FEHLER" : "fertig",
+                 (unsigned long)build->errors,
+                 (unsigned long)build->warnings, (unsigned long)build->rows,
+                 build->diagRows > 0 ? "  Doppelklick springt zur Stelle" : "");
         SetSummary(build, text);
     }
 
@@ -464,26 +456,8 @@ void AvibeBuildPoll(struct AvibeBuild *build)
     set(build->stopButton, MUIA_Disabled, TRUE);
 
     /* Fehler und Warnungen: Liste der Debugging Infos zeigen. */
-    if (!failed && !aborted)
-    {
-        if (build->errors > 0 || build->warnings > 0)
-        {
-            snprintf(build->diagText, sizeof(build->diagText),
-                     "%lu Fehler, %lu Warnungen  (Doppelklick springt zur "
-                     "Stelle)", (unsigned long)build->errors,
-                     (unsigned long)build->warnings);
-            set(build->diagSummary, MUIA_Text_Contents, build->diagText);
-            if (build->pages != NULL)
-                set(build->pages, MUIA_Group_ActivePage,
-                    AVIBE_BUILD_DIAG_PAGE);
-        }
-        else
-        {
-            snprintf(build->diagText, sizeof(build->diagText),
-                     "Keine Fehler, keine Warnungen");
-            set(build->diagSummary, MUIA_Text_Contents, build->diagText);
-        }
-    }
+    if (!failed && !aborted && build->diagRows > 0 && build->pages != NULL)
+        set(build->pages, MUIA_Group_ActivePage, AVIBE_BUILD_DIAG_PAGE);
 }
 
 BOOL AvibeBuildStart(struct AvibeBuild *build, CONST_STRPTR dir,
