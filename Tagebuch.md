@@ -562,3 +562,4 @@ folding-stufe3
 - 27.10.2026: Makefile clean: Delete statt rm (Amiga hat kein rm); RM/RMFLAGS in Makefile.user ueberschreibbar.
 - 27.10.2026: Fehler/Warnungen des Builds stehen im Reiter Debugging Infos (Datei, Zeile, Spalte; Doppelklick springt); Reiter wird nach einem Lauf mit Meldungen gewaehlt. Parser liefert den Meldungstext.
 - 27.10.2026: Zusammenfassung des Builds nur noch im Reiter Debugging Infos (mit Zahl der Ausgabezeilen, zur Diagnose fehlender Compilermeldungen); Reiter Build hat nur Knoepfe und Liste.
+- 27.10.2026: Compilermeldungen (stderr) kamen nicht an: SystemTags bekommt NP_Error = Pipe, NP_CloseError FALSE (Runner und Terminal-Shell).

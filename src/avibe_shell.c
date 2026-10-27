@@ -143,6 +143,10 @@ static LONG AvibeShellWorker(STRPTR args, LONG length, APTR sysbase)
                         SYS_Output, wr,
                         SYS_Asynch, TRUE,
                         NP_Name, job->childName,
+                        /* Fehlermeldungen (gcc, ld) in dieselbe Pipe; die
+                           Ausgabe schliesst das System, nicht der Fehlerkanal. */
+                        NP_Error, wr,
+                        NP_CloseError, FALSE,
                         TAG_DONE);
 
         if (lock != 0)
