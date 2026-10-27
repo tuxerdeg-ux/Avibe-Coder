@@ -566,3 +566,4 @@ folding-stufe3
 - 27.10.2026: SystemTags: SYS_Error/SYS_CloseError statt NP_Error (SDK dostags.h; NP_Error wirkte nicht).
 - 27.10.2026: Build-Farben dunkler (lesbar auf hellgrauem Listenhintergrund): Fehler B00000, Warnung 8A4B00, Hinweis 1C4A9E.
 - 28.10.2026: Debugging-Infos-Liste blieb leer bis zum Klick (Einfuegen im verdeckten Reiter): nach dem Umschalten MUIM_NList_Redraw und Sprung zum ersten Eintrag.
+- 28.10.2026: Meldungsliste in Debugging Infos blieb unsichtbar: Zeilen werden erst nach dem Umschalten des Reiters eingefuegt (NList berechnet Spaltenbreite beim Einfuegen, im verdeckten Reiter 0).

@@ -276,9 +276,27 @@ static void AddDiag(struct AvibeBuild *build, ULONG kind,
         loc->line = 0;
         loc->column = 0;
     }
-    DoMethod(build->diagList, MUIM_NList_InsertSingle, copy,
-             MUIV_NList_Insert_Bottom);
     build->diagRows++;
+}
+
+/*
+ * Gesammelte Meldungen in die Liste einfuegen. Das geschieht erst, wenn der
+ * Reiter Debugging Infos sichtbar ist: NList berechnet die Spaltenbreite beim
+ * Einfuegen, in einem verdeckten Reiter ergibt das Breite 0 (Text erst nach
+ * einem Klick sichtbar).
+ */
+static void FillDiagList(struct AvibeBuild *build)
+{
+    ULONG i;
+
+    set(build->diagList, MUIA_NList_Quiet, TRUE);
+    DoMethod(build->diagList, MUIM_NList_Clear);
+    for (i = 0; i < build->diagRows; i++)
+        DoMethod(build->diagList, MUIM_NList_InsertSingle,
+                 build->diagLines[i], MUIV_NList_Insert_Bottom);
+    set(build->diagList, MUIA_NList_Quiet, FALSE);
+    if (build->diagRows > 0)
+        DoMethod(build->diagList, MUIM_NList_Jump, MUIV_NList_Jump_Top);
 }
 
 /* Eine fertige Zeile auswerten und in die Liste einfuegen. */
@@ -459,14 +477,9 @@ void AvibeBuildPoll(struct AvibeBuild *build)
     if (!failed && !aborted && build->diagRows > 0 && build->pages != NULL)
         set(build->pages, MUIA_Group_ActivePage, AVIBE_BUILD_DIAG_PAGE);
 
-    /*
-     * Die Zeilen wurden eingefuegt, waehrend der Reiter verdeckt war; NList
-     * zeichnet sie dann erst nach einem Klick. Nach dem Umschalten neu
-     * zeichnen und zum ersten Eintrag springen.
-     */
-    DoMethod(build->diagList, MUIM_NList_Redraw, MUIV_NList_Redraw_All);
+    /* Erst jetzt, bei sichtbarem Reiter, die Meldungen in die Liste einfuegen. */
     if (build->diagRows > 0)
-        DoMethod(build->diagList, MUIM_NList_Jump, MUIV_NList_Jump_Top);
+        FillDiagList(build);
     DoMethod(build->list, MUIM_NList_Redraw, MUIV_NList_Redraw_All);
 }
 
