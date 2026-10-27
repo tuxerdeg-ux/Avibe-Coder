@@ -568,3 +568,4 @@ folding-stufe3
 - 28.10.2026: Debugging-Infos-Liste blieb leer bis zum Klick (Einfuegen im verdeckten Reiter): nach dem Umschalten MUIM_NList_Redraw und Sprung zum ersten Eintrag.
 - 28.10.2026: Meldungsliste in Debugging Infos blieb unsichtbar: Zeilen werden erst nach dem Umschalten des Reiters eingefuegt (NList berechnet Spaltenbreite beim Einfuegen, im verdeckten Reiter 0).
 - 28.10.2026: Debugging-Infos-Liste: Zeilen werden per MUIM_Application_PushMethod eingefuegt (erst nach dem Layout des umgeschalteten Reiters, vorher war der Text bis zum Klick unsichtbar).
+- 28.10.2026: Fehlerfarbe 900000 statt B00000 (NList liest die Stiftangabe offenbar nur sicher, wenn sie mit einer Ziffer beginnt).
