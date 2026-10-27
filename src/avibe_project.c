@@ -35,6 +35,9 @@
  * IPTR kennt dieses SDK nicht. Der Wert ist -1 (ans Ende der Liste).
  */
 #define AVIBE_NLISTTREE_PREV_TAIL ((ULONG)-1)
+#ifndef MUIV_NListtree_GetEntry_Position_Parent
+#define MUIV_NListtree_GetEntry_Position_Parent ((ULONG)-5)
+#endif
 
 /*
  * Darstellung der Ordner im Baum: NList-Steuerzeichen vor dem Namen
@@ -250,6 +253,19 @@ static BOOL ScanFolder(struct AvibeProject *project, CONST_STRPTR folder,
             break;
         project->nodes[user - 1] = node;
         prevNode = node;
+
+#ifdef AVIBE_DEV
+        /* Diagnose: Elternknoten, den der Baum wirklich vergeben hat. */
+        {
+            APTR realParent = (APTR)DoMethod(project->tree,
+                MUIM_NListtree_GetEntry, node,
+                MUIV_NListtree_GetEntry_Position_Parent, 0);
+
+            AvibeLogEvent("BAUM: Eintrag", user);
+            AvibeLogEvent("BAUM: erwarteter Eltern-Knoten", (ULONG)parent);
+            AvibeLogEvent("BAUM: echter Eltern-Knoten", (ULONG)realParent);
+        }
+#endif
 
         if (items[i].isDir && depth < AVIBE_PROJECT_MAX_DEPTH)
             ScanFolder(project, full, node, depth + 1);
