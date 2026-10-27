@@ -53,7 +53,7 @@ ULONG AvibeProjectInfoFormat(const struct AvibeProjectInfo *info, char *out,
 int AvibeProjectNameCompare(const char *a, BOOL aIsDir, const char *b,
                             BOOL bIsDir);
 
-/* TRUE fuer Namen, die der Baum nicht zeigt (Icon-Dateien "*.info"). */
+/* TRUE fuer Namen, die der Baum nicht zeigt (Icon-Dateien "*.info" und Build-Zwischendateien "*.o", "*.d"). */
 BOOL AvibeProjectSkipName(const char *name);
 
 /* Pfad aus Ordner und Name zusammensetzen (Amiga-Regeln: nach ':' und '/'

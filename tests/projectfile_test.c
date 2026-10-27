@@ -74,6 +74,10 @@ int main(void)
     CHECK(AvibeProjectSkipName("src.INFO"));
     CHECK(!AvibeProjectSkipName("info"));
     CHECK(!AvibeProjectSkipName("main.c"));
+    CHECK(AvibeProjectSkipName("main.o"));
+    CHECK(AvibeProjectSkipName("main.D"));
+    CHECK(!AvibeProjectSkipName("old"));
+    CHECK(!AvibeProjectSkipName("Makefile"));
     CHECK(AvibeProjectSkipName(".info"));   /* genau ".info" ist ein Icon */
 
     /* Pfade */

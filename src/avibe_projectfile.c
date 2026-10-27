@@ -171,17 +171,26 @@ int AvibeProjectNameCompare(const char *a, BOOL aIsDir, const char *b,
     return *a == '\0' ? -1 : 1;
 }
 
-BOOL AvibeProjectSkipName(const char *name)
+/* TRUE, wenn name auf suffix endet (ohne Beachtung der Gross-/Kleinschreibung). */
+static BOOL HasSuffix(const char *name, const char *suffix)
 {
     ULONG length = (ULONG)strlen(name);
+    ULONG suffixLength = (ULONG)strlen(suffix);
+    ULONG i;
 
-    if (length >= 5 && Lower((unsigned char)name[length - 5]) == '.' &&
-        Lower((unsigned char)name[length - 4]) == 'i' &&
-        Lower((unsigned char)name[length - 3]) == 'n' &&
-        Lower((unsigned char)name[length - 2]) == 'f' &&
-        Lower((unsigned char)name[length - 1]) == 'o')
-        return TRUE;
-    return FALSE;
+    if (length < suffixLength)
+        return FALSE;
+    for (i = 0; i < suffixLength; i++)
+        if (Lower((unsigned char)name[length - suffixLength + i]) !=
+            Lower((unsigned char)suffix[i]))
+            return FALSE;
+    return TRUE;
+}
+
+BOOL AvibeProjectSkipName(const char *name)
+{
+    return HasSuffix(name, ".info") || HasSuffix(name, ".o") ||
+           HasSuffix(name, ".d");
 }
 
 BOOL AvibeProjectJoinPath(char *out, ULONG size, const char *dir,
