@@ -134,6 +134,33 @@ static APTR InsertNode(struct AvibeProject *project, CONST_STRPTR name,
 }
 
 /*
+ * TRUE, wenn der Ordner nichts Anzeigbares enthaelt. Leere Ordner werden als
+ * Blatt (ohne TNF_LIST) eingefuegt: NListtree zeichnet den Eintrag nach einem
+ * leeren Listenknoten sonst eingerueckt (Struktur im Baum ist richtig).
+ */
+static BOOL FolderIsEmpty(CONST_STRPTR folder)
+{
+    APTR context;
+    struct ExamineData *data;
+    BOOL empty = TRUE;
+
+    context = ObtainDirContextTags(EX_StringNameInput, folder,
+                                   EX_DataFields, EXF_NAME | EXF_TYPE,
+                                   TAG_DONE);
+    if (context == NULL)
+        return FALSE;
+    while (empty && (data = ExamineDir(context)) != NULL)
+    {
+        if (AvibeProjectSkipName(data->Name))
+            continue;
+        if (EXD_IS_DIRECTORY(data) || EXD_IS_FILE(data))
+            empty = FALSE;
+    }
+    ReleaseDirContext(context);
+    return empty;
+}
+
+/*
  * Ordner einlesen und unter parent in den Baum einfuegen (Unterordner
  * rekursiv). FALSE, wenn der Ordner nicht gelesen werden kann.
  */
@@ -214,6 +241,7 @@ static BOOL ScanFolder(struct AvibeProject *project, CONST_STRPTR folder,
         char full[AVIBE_PROJECT_PATHLEN];
         char shown[AVIBE_PROJECT_PATHLEN + 16];
         APTR node;
+        BOOL hasChildren;
         ULONG user = 0;
 
         if (project->truncated && project->count >= AVIBE_PROJECT_MAX_ENTRIES)
@@ -246,8 +274,9 @@ static BOOL ScanFolder(struct AvibeProject *project, CONST_STRPTR folder,
                      items[i].name);
         else
             snprintf(shown, sizeof(shown), "%s", items[i].name);
+        hasChildren = items[i].isDir && !FolderIsEmpty(full);
         node = InsertNode(project, shown, parent, prevNode,
-                          items[i].isDir ? TNF_LIST : 0);
+                          hasChildren ? TNF_LIST : 0);
         AvibeLogEvent("PROJEKT: Insert nach, Knoten", (ULONG)node);
         if (node == NULL)
             break;
@@ -267,7 +296,7 @@ static BOOL ScanFolder(struct AvibeProject *project, CONST_STRPTR folder,
         }
 #endif
 
-        if (items[i].isDir && depth < AVIBE_PROJECT_MAX_DEPTH)
+        if (hasChildren && depth < AVIBE_PROJECT_MAX_DEPTH)
             ScanFolder(project, full, node, depth + 1);
     }
 
