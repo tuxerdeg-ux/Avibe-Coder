@@ -556,3 +556,4 @@ folding-stufe3
 - 27.10.2026: MUI-Vorlage: Makefile bekommt -lauto (Linkfehler IMUIMaster/IIntuition), Vorzeichen-Warnung in der Hauptschleife behoben.
 - 27.10.2026: MUI-Vorlage oeffnet muimaster.library selbst (MUIMasterBase/IMUIMaster), -lauto oeffnet sie nicht.
 - 27.10.2026: Eingebaute Shell fand make nicht (Suchpfad wird nicht geerbt). Neu: Einstellung 'Zusaetzliche Pfade' (Development, shellpath); Befehl laeuft ueber Skript T:AvibeShell_... mit Path ... ADD QUIET.
+- 27.10.2026: DeleteFile -> Delete (OS4-Name) in avibe_shell.c.

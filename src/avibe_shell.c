@@ -186,7 +186,7 @@ static LONG AvibeShellWorker(STRPTR args, LONG length, APTR sysbase)
     if (lock != 0)
         UnLock(lock);
     if (job->script[0] != 0)
-        DeleteFile(job->script);
+        Delete(job->script);
 
     ObtainSemaphore(&job->sem);
     if (job->detached)
@@ -863,7 +863,7 @@ void AvibeShellRun(struct AvibeShell *shell, CONST_STRPTR documentPath)
                          name);
             }
             else
-                DeleteFile(name);
+                Delete(name);
         }
     }
 
@@ -877,7 +877,7 @@ void AvibeShellRun(struct AvibeShell *shell, CONST_STRPTR documentPath)
     {
         gStartJob = NULL;
         if (job->script[0] != 0)
-            DeleteFile(job->script);
+            Delete(job->script);
         FreeVec(job);
         AvibeShellPrint(shell, "[Hilfsprozess konnte nicht gestartet werden]\n");
         return;
