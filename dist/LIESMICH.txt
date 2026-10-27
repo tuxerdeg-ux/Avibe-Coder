@@ -24,6 +24,9 @@ Neu seit 0.4 (in Arbeit)
   Vorlagen: leer, C-Programm (Shell), MUI-Anwendung, Bibliothek (statisch).
   Das Makefile (Compiler gcc) wird aus src/*.c erzeugt und bei "Projektbaum
   aktualisieren" neu geschrieben; eigene Regeln gehoeren in Makefile.user.
+- Einstellungen > Development > "Zusaetzliche Pfade": Verzeichnisse mit
+  Befehlen (z. B. make, gcc), durch Komma getrennt. Die eingebaute Shell haengt
+  sie an den Suchpfad an, falls sie "make" sonst nicht findet.
 
 
 Neu in 0.4

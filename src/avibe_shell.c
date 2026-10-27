@@ -57,6 +57,7 @@ struct AvibeShellJob
     char dir[AVIBE_SHELL_PATHLEN];
     char pipe[64];                /* Name der PIPE: */
     char childName[48];           /* Prozessname des Befehls (fuer Ctrl-C) */
+    char script[64];              /* Hilfsskript mit Path-Zeile (leer = keins) */
     ULONG used;                   /* belegte Bytes in buf */
     BOOL finished;
     BOOL failed;                  /* Pipe oder Befehl liess sich nicht starten */
@@ -184,6 +185,8 @@ static LONG AvibeShellWorker(STRPTR args, LONG length, APTR sysbase)
         Close(rd);
     if (lock != 0)
         UnLock(lock);
+    if (job->script[0] != 0)
+        DeleteFile(job->script);
 
     ObtainSemaphore(&job->sem);
     if (job->detached)
@@ -809,6 +812,61 @@ void AvibeShellRun(struct AvibeShell *shell, CONST_STRPTR documentPath)
     snprintf(job->childName, sizeof(job->childName), "Avibe Shell %08lx_%lu",
              (unsigned long)shell->mainTask, (unsigned long)shell->jobCounter);
 
+    /*
+     * Zusaetzliche Suchpfade (Einstellungen > Development): Der Befehl laeuft
+     * ueber ein kleines Skript "Path ... ADD" + Befehl, weil die Prozesse
+     * der Shell den Pfad der Amiga-Shell nicht erben.
+     */
+    if (AvibePrefsShellPath()[0] != 0)
+    {
+        const char *list = AvibePrefsShellPath();
+        char path[AVIBE_SHELL_PATHLEN];
+        char name[64];
+        FILE *file;
+        ULONG count = 0;
+
+        snprintf(name, sizeof(name), "T:AvibeShell_%08lx_%lu",
+                 (unsigned long)shell->mainTask,
+                 (unsigned long)shell->jobCounter);
+        file = fopen(name, "w");
+        if (file != NULL)
+        {
+            fputs("Path", file);
+            while (*list != 0)
+            {
+                size_t length = 0;
+
+                while (*list == ',' || *list == ' ' || *list == '\t')
+                    list++;
+                while (list[length] != 0 && list[length] != ',')
+                    length++;
+                while (length > 0 && (list[length - 1] == ' ' ||
+                                      list[length - 1] == '\t'))
+                    length--;
+                if (length > 0 && length < sizeof(path))
+                {
+                    memcpy(path, list, length);
+                    path[length] = 0;
+                    fprintf(file, " \"%s\"", path);
+                    count++;
+                }
+                list += length;
+                while (*list != 0 && *list != ',')
+                    list++;
+            }
+            fprintf(file, " ADD QUIET\n%s\n", text);
+            fclose(file);
+            if (count > 0)
+            {
+                snprintf(job->script, sizeof(job->script), "%s", name);
+                snprintf(job->command, sizeof(job->command), "Execute %s",
+                         name);
+            }
+            else
+                DeleteFile(name);
+        }
+    }
+
     gStartJob = job;
     proc = CreateNewProcTags(
         NP_Entry, (APTR)AvibeShellWorker,
@@ -818,6 +876,8 @@ void AvibeShellRun(struct AvibeShell *shell, CONST_STRPTR documentPath)
     if (proc == NULL)
     {
         gStartJob = NULL;
+        if (job->script[0] != 0)
+            DeleteFile(job->script);
         FreeVec(job);
         AvibeShellPrint(shell, "[Hilfsprozess konnte nicht gestartet werden]\n");
         return;

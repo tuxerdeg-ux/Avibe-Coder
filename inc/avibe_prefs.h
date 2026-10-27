@@ -79,6 +79,7 @@ struct AvibeGeneralPrefs
     LONG winLeft, winTop;     /* gemerktes Hauptfenster */
     LONG winWidth, winHeight; /* Breite 0: nichts gemerkt */
     char projectDir[AVIBE_PREFS_DIRLEN];  /* Projektordner (leer = keins) */
+    char shellPath[AVIBE_PREFS_DIRLEN];   /* zusaetzliche Suchpfade der Shell, durch Komma getrennt */
     ULONG syntaxEnabled;      /* Seite "Syntax": Faerbung eingeschaltet */
     char syntaxColors[AVIBE_SYN_COLORS][AVIBE_PREFS_PENLEN]; /* MUI-Stiftangaben */
 };
@@ -115,6 +116,7 @@ struct AvibeDevControls
     Object *projectString;
     Object *nameString;
     Object *makeString;
+    Object *pathString;     /* zusaetzliche Suchpfade der Shell */
 };
 
 /* Bedienelemente einer Seite (tabSlider ist bei der Shell NULL). */
@@ -180,6 +182,9 @@ const struct AvibeGeneralPrefs *AvibePrefsGeneral(void);
  * Beenden zusammen mit dem letzten Dateiordner gesichert.
  */
 const char *AvibePrefsProjectDir(void);
+
+/* Zusaetzliche Suchpfade fuer Befehle der eingebauten Shell (Komma-Liste). */
+const char *AvibePrefsShellPath(void);
 void AvibePrefsSetProjectDir(CONST_STRPTR dir);
 
 /* Name und Make-Befehl des Projekts, wie sie die Seite "Development" zeigt

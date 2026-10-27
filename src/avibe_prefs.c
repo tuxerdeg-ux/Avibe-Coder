@@ -256,6 +256,7 @@ static void AvibePrefsSanitizeGeneral(struct AvibeGeneralPrefs *g)
     g->openDir[sizeof(g->openDir) - 1] = '\0';
     g->lastDir[sizeof(g->lastDir) - 1] = '\0';
     g->projectDir[sizeof(g->projectDir) - 1] = '\0';
+    g->shellPath[sizeof(g->shellPath) - 1] = '\0';
     g->saveAllOnQuit = g->saveAllOnQuit != 0;
     g->autosaveMinutes = AvibePrefsClamp(g->autosaveMinutes, 0, 60);
     if (g->winWidth < 200 || g->winHeight < 150 || g->winWidth > 8000 ||
@@ -320,6 +321,8 @@ static BOOL AvibePrefsParseGeneral(struct AvibeGeneralPrefs *g,
         AvibePrefsCopyText(g->lastDir, sizeof(g->lastDir), value);
     else if (strcmp(key, "projectdir") == 0)
         AvibePrefsCopyText(g->projectDir, sizeof(g->projectDir), value);
+    else if (strcmp(key, "shellpath") == 0)
+        AvibePrefsCopyText(g->shellPath, sizeof(g->shellPath), value);
     else if (strcmp(key, "saveallonquit") == 0)
         g->saveAllOnQuit = number;
     else if (strcmp(key, "autosave") == 0)
@@ -428,6 +431,7 @@ static void AvibePrefsWriteGeneral(FILE *file, const struct AvibeGeneralPrefs *g
     fprintf(file, "opendir=%s\n", g->openDir);
     fprintf(file, "lastdir=%s\n", g->lastDir);
     fprintf(file, "projectdir=%s\n", g->projectDir);
+    fprintf(file, "shellpath=%s\n", g->shellPath);
     fprintf(file, "saveallonquit=%lu\n", (unsigned long)g->saveAllOnQuit);
     fprintf(file, "autosave=%lu\n", (unsigned long)g->autosaveMinutes);
     fprintf(file, "winleft=%ld\n", (long)g->winLeft);
@@ -519,6 +523,11 @@ const struct AvibeGeneralPrefs *AvibePrefsGeneral(void)
 const char *AvibePrefsProjectDir(void)
 {
     return AvibeGeneral.projectDir;
+}
+
+const char *AvibePrefsShellPath(void)
+{
+    return AvibeGeneral.shellPath;
 }
 
 void AvibePrefsSetProjectDir(CONST_STRPTR dir)
@@ -894,6 +903,23 @@ static Object *AvibePrefsBuildDevPage(struct AvibeDevControls *c)
                 "Ein leerer Projektordner schliesst das Projekt.",
             End,
         End,
+        Child, VGroup,
+            GroupFrameT("Shell"),
+            Child, ColGroup(2),
+                Child, Label("Zusaetzliche Pfade:"),
+                Child, c->pathString = StringObject,
+                    StringFrame,
+                    MUIA_String_MaxLen, AVIBE_PREFS_DIRLEN,
+                    MUIA_CycleChain, TRUE,
+                End,
+            End,
+            Child, TextObject,
+                MUIA_Text_Contents,
+                "Verzeichnisse mit Befehlen (z. B. make, gcc), durch Komma\n"
+                "getrennt, z. B. SDK:C, SDK:gcc/bin. Sie werden bei jedem\n"
+                "Befehl der eingebauten Shell an den Suchpfad angehaengt.",
+            End,
+        End,
         Child, HVSpace,
     End;
 }
@@ -996,6 +1022,7 @@ Object *AvibePrefsCreateWindow(struct AvibePrefsWindow *pw)
         pw->devControls.projectString == NULL ||
         pw->devControls.nameString == NULL ||
         pw->devControls.makeString == NULL ||
+        pw->devControls.pathString == NULL ||
         !AvibePrefsSyntaxValid(&pw->syntaxControls) ||
         !AvibePrefsGeneralValid(&pw->generalControls) ||
         !AvibePrefsControlsValid(&pw->editorControls, TRUE) ||
@@ -1150,6 +1177,7 @@ static void AvibePrefsDevToControls(const struct AvibeDevControls *c,
     set(c->projectString, MUIA_String_Contents, g->projectDir);
     set(c->nameString, MUIA_String_Contents, AvibeProjectName);
     set(c->makeString, MUIA_String_Contents, AvibeProjectMake);
+    set(c->pathString, MUIA_String_Contents, g->shellPath);
 }
 
 static ULONG AvibePrefsGetValue(Object *object, ULONG attribute)
@@ -1200,6 +1228,13 @@ static void AvibePrefsDevFromControls(const struct AvibeDevControls *c,
                            (const char *)dir);
     else
         g->projectDir[0] = '\0';
+
+    dir = AvibePrefsGetValue(c->pathString, MUIA_String_Contents);
+    if (dir != 0)
+        AvibePrefsCopyText(g->shellPath, sizeof(g->shellPath),
+                           (const char *)dir);
+    else
+        g->shellPath[0] = '\0';
 }
 
 void AvibePrefsDevelopmentInfo(const struct AvibePrefsWindow *pw, char *name,
