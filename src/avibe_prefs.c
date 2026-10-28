@@ -1363,7 +1363,7 @@ static BOOL AvibePrefsPathExists(const char *path, void *context)
 static void AvibePrefsDetectSdk(const struct AvibeDevControls *c)
 {
     struct AvibeSdkInfo sdk;
-    char report[400];
+    char report[1100];
 
     AvibeToolchainDetect("SDK:", AvibePrefsPathExists, NULL, &sdk);
     AvibeToolchainReport(&sdk, report, sizeof(report));

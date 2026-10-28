@@ -16,7 +16,7 @@
 
 #define AVIBE_TC_COMPILERLEN 64
 #define AVIBE_TC_FLAGSLEN    96
-#define AVIBE_TC_DIRLEN      160
+#define AVIBE_TC_DIRLEN      320   /* wie AVIBE_PREFS_DIRLEN */
 
 #define AVIBE_TC_DEFAULT_COMPILER "gcc"
 #define AVIBE_TC_DEFAULT_FLAGS    "-Wall -Wextra -O2"

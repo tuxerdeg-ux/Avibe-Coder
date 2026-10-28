@@ -32,7 +32,7 @@ int main(void)
     struct AvibeToolchain global, out;
     struct AvibeProjectInfo info;
     struct AvibeSdkInfo sdk;
-    char report[400];
+    char report[1100];
 
     AvibeToolchainDefaults(&out);
     CHECK(strcmp(out.compiler, "gcc") == 0);
