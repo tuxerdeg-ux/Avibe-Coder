@@ -29,7 +29,7 @@ static void WriteFile(const char *dir, const char *path, const char *text)
 
 int main(int argc, char **argv)
 {
-    char target[64], big[8192], path[128], src[4096];
+    char target[64], big[8192], path[128], src[16384];
     struct AvibeProjectInfo info;
     const char *sources[2] = { "src/main.c", "src/util.c" };
     ULONG n, t;
@@ -146,7 +146,10 @@ int main(int argc, char **argv)
             CHECK(path[0] != '\0');
             CHECK(strstr(src, "Mein \"Test\"") == NULL);   /* Anfuehrungszeichen entfernt */
             CHECK(strchr(src, '\\') == NULL ||
-                  strstr(src, "\\n") != NULL);   /* nur "\n" kommt vor */
+                  strstr(src, "\\n") != NULL ||
+                  strstr(src, "\\0$VER") != NULL);  /* nur "\n" und der VERSTAG */
+            CHECK(strchr(src, '@') == NULL || t != AVIBE_TEMPLATE_AMILIB ||
+                  strstr(src, "@T@") == NULL);       /* Platzhalter ersetzt */
             if (argc > 1)
             {
                 char dirs[512];
@@ -188,6 +191,55 @@ int main(int argc, char **argv)
         CHECK(!AvibeGenProgramPath(&pi, "Work:Dev/Proj", prog, 8));
         snprintf(pi.type, sizeof pi.type, "lib");
         CHECK(!AvibeGenProgramPath(&pi, "Work:Dev/Proj", prog, sizeof prog));
+    }
+    /* AmigaOS-Bibliothek */
+    {
+        ULONG i, len;
+
+        CHECK(AvibeGenSourceCount(AVIBE_TEMPLATE_AMILIB) == 5);
+        CHECK(AvibeTemplateFromKey("amilib") == AVIBE_TEMPLATE_AMILIB);
+        for (i = 0; i < 5; i++)
+        {
+            len = AvibeGenSource(AVIBE_TEMPLATE_AMILIB, i, "Meine Lib",
+                                 "mylib", path, sizeof path, src, sizeof src);
+            CHECK(len > 0 && len == strlen(src));
+            CHECK(strstr(src, "@") == NULL);
+            if (i == 0)
+            {
+                CHECK(strcmp(path, "src/init.c") == 0);
+                CHECK(strstr(src, "\"mylib.library\"") != NULL);
+                CHECK(strstr(src, "struct MylibLibBase") != NULL);
+                CHECK(strstr(src, "#include \"mylib_vectors.h\"") != NULL);
+                CHECK(strstr(src, "(Tag)libInit") != NULL);
+            }
+            if (i == 1)
+            {
+                CHECK(strcmp(path, "src/mylib_main.c") == 0);
+                CHECK(strstr(src, "_mylib_Add(struct MylibIFace *Self") != NULL);
+            }
+            if (i == 2)
+            {
+                CHECK(strcmp(path, "inc/mylib_rev.h") == 0);
+                CHECK(strstr(src, "#ifndef MYLIB_REV_H") != NULL);
+                CHECK(strstr(src, "\\0$VER: mylib.library 1.0") != NULL);
+            }
+            if (i == 3)
+                CHECK(strstr(src, "struct MylibIFace") != NULL);
+            if (i == 4)
+                CHECK(strstr(src, "_mylib_GetVersion,\n    (APTR)-1") != NULL);
+        }
+        CHECK(AvibeGenSource(AVIBE_TEMPLATE_AMILIB, 0, "x", "mylib", path,
+                             sizeof path, src, 100) == 0);
+        CHECK(AvibeGenSource(AVIBE_TEMPLATE_AMILIB, 5, "x", "mylib", path,
+                             sizeof path, src, sizeof src) == 0);
+
+        /* Makefile und Programmpfad */
+        strcpy(info.type, "amilib");
+        n = AvibeGenMakefile(&info, NULL, sources, 2, big, sizeof big);
+        CHECK(strstr(big, "TARGET := Demo.library\n") != NULL);
+        CHECK(strstr(big, "-MMD -MP -fno-tree-loop-distribute-patterns -DFOO=1\n") != NULL);
+        CHECK(strstr(big, "$(CC) -nostartfiles -o $@ $(OBJ) $(LDFLAGS)") != NULL);
+        CHECK(!AvibeGenProgramPath(&info, "Work:P", path, sizeof path));
     }
     CHECK(AvibeGenSourceCount(AVIBE_TEMPLATE_EMPTY) == 0);
     CHECK(AvibeGenSource(AVIBE_TEMPLATE_SHELL, 5, "x", "x", path, sizeof path,

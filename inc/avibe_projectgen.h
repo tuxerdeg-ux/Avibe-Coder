@@ -24,7 +24,8 @@
 #define AVIBE_TEMPLATE_SHELL    1
 #define AVIBE_TEMPLATE_MUI      2
 #define AVIBE_TEMPLATE_LIB      3
-#define AVIBE_TEMPLATE_COUNT    4
+#define AVIBE_TEMPLATE_AMILIB   4
+#define AVIBE_TEMPLATE_COUNT    5
 
 #define AVIBE_GEN_MARKER "AUTOMATISCH ERZEUGT"
 #define AVIBE_GEN_MAKEFILE "Makefile"
@@ -33,7 +34,7 @@
 /* Anzeigenamen fuer die Auswahl im Assistenten (NULL-terminiert). */
 extern const char *const AvibeTemplateNames[AVIBE_TEMPLATE_COUNT + 1];
 
-/* Schluessel fuer Avibe.project ("leer", "shell", "mui", "lib") und zurueck
+/* Schluessel fuer Avibe.project ("leer", "shell", "mui", "lib", "amilib") und zurueck
    (unbekannt -> -1). */
 const char *AvibeTemplateKey(ULONG type);
 LONG AvibeTemplateFromKey(const char *key);

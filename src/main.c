@@ -867,7 +867,7 @@ int main(void)
     if (AvibePrefsProjectDir()[0] != '\0')
     {
         if (AvibeProjectOpen(&project, AvibePrefsProjectDir()))
-            AvibePrefsSetProjectInfo(project.info.name, project.info.make);
+            AvibePrefsSetProjectInfo(&project.info);
         else
             AVIBE_LOG("PROJEKT: letzter Projektordner nicht lesbar\n");
     }
@@ -1031,8 +1031,7 @@ int main(void)
                     if (AvibeProjectOpen(&project, chosen))
                     {
                         AvibePrefsSetProjectDir(project.dir);
-                        AvibePrefsSetProjectInfo(project.info.name,
-                                                 project.info.make);
+                        AvibePrefsSetProjectInfo(&project.info);
                         AvibePrefsRefreshDevelopment(&prefsWin);
                     }
                     else
@@ -1047,7 +1046,7 @@ int main(void)
             case AVIBE_MENU_PROJECT_CLOSE:
                 AvibeProjectClose(&project);
                 AvibePrefsSetProjectDir("");
-                AvibePrefsSetProjectInfo("", "");
+                AvibePrefsSetProjectInfo(NULL);
                 AvibePrefsRefreshDevelopment(&prefsWin);
                 break;
 
@@ -1084,8 +1083,7 @@ int main(void)
                     if (AvibeProjectOpen(&project, created))
                     {
                         AvibePrefsSetProjectDir(project.dir);
-                        AvibePrefsSetProjectInfo(project.info.name,
-                                                 project.info.make);
+                        AvibePrefsSetProjectInfo(&project.info);
                         AvibePrefsRefreshDevelopment(&prefsWin);
                     }
                     else
@@ -1203,13 +1201,12 @@ int main(void)
 
                 if (prefsResult == AVIBE_PREFS_APPLY)
                 {
-                    char devName[AVIBE_PROJECT_NAMELEN];
-                    char devMake[AVIBE_PROJECT_MAKELEN];
+                    struct AvibeProjectInfo devInfo;
 
                     /* Projekt: anderer Ordner oeffnen, leerer Ordner schliesst,
-                       sonst Name und Make-Befehl in die Projektdatei. */
-                    AvibePrefsDevelopmentInfo(&prefsWin, devName, sizeof(devName),
-                                              devMake, sizeof(devMake));
+                       sonst Name, Make-Befehl, Compiler und Optionen in die
+                       Projektdatei. */
+                    AvibePrefsDevelopmentInfo(&prefsWin, &devInfo);
                     if (AvibePrefsProjectDir()[0] == '\0')
                     {
                         if (project.dir[0] != '\0')
@@ -1225,13 +1222,12 @@ int main(void)
                             AvibePrefsSetProjectDir(project.dir);
                         }
                     }
-                    else if (!AvibeProjectSetInfo(&project, devName, devMake))
+                    else if (!AvibeProjectSetInfo(&project, &devInfo))
                         AvibeUiShowMessage(app, prefsWnd, "Projektdatei",
                                            "Avibe.project konnte nicht "
                                            "geschrieben werden.");
                     AvibePrefsSetProjectDir(project.dir);
-                    AvibePrefsSetProjectInfo(project.info.name,
-                                             project.info.make);
+                    AvibePrefsSetProjectInfo(&project.info);
                     AvibePrefsRefreshDevelopment(&prefsWin);
 
                     AvibeSyntaxApplyAll(&workspace);

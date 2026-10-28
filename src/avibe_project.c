@@ -461,8 +461,8 @@ void AvibeProjectClose(struct AvibeProject *project)
     project->haveFile = FALSE;
 }
 
-BOOL AvibeProjectSetInfo(struct AvibeProject *project, CONST_STRPTR name,
-                         CONST_STRPTR make)
+BOOL AvibeProjectSetInfo(struct AvibeProject *project,
+                         const struct AvibeProjectInfo *edited)
 {
     struct AvibeProjectInfo wanted;
     char path[AVIBE_PROJECT_PATHLEN];
@@ -473,15 +473,23 @@ BOOL AvibeProjectSetInfo(struct AvibeProject *project, CONST_STRPTR name,
         return TRUE;
 
     wanted = project->info;     /* type, target, cflags, ldflags bleiben */
-    AvibeProjectCleanText(wanted.name, sizeof(wanted.name), name);
-    AvibeProjectCleanText(wanted.make, sizeof(wanted.make), make);
+    AvibeProjectCleanText(wanted.name, sizeof(wanted.name), edited->name);
+    AvibeProjectCleanText(wanted.make, sizeof(wanted.make), edited->make);
+    AvibeProjectCleanText(wanted.compiler, sizeof(wanted.compiler),
+                          edited->compiler);
+    AvibeProjectCleanText(wanted.stdflags, sizeof(wanted.stdflags),
+                          edited->stdflags);
 
     if (strcmp(wanted.name, project->info.name) == 0 &&
-        strcmp(wanted.make, project->info.make) == 0)
+        strcmp(wanted.make, project->info.make) == 0 &&
+        strcmp(wanted.compiler, project->info.compiler) == 0 &&
+        strcmp(wanted.stdflags, project->info.stdflags) == 0)
         return TRUE;
 
     /* Ohne Projektdatei und ohne Angaben gibt es nichts zu schreiben. */
-    if (!project->haveFile && wanted.name[0] == '\0' && wanted.make[0] == '\0')
+    if (!project->haveFile && wanted.name[0] == '\0' &&
+        wanted.make[0] == '\0' && wanted.compiler[0] == '\0' &&
+        wanted.stdflags[0] == '\0')
         return TRUE;
 
     if (!AvibeProjectJoinPath(path, sizeof(path), project->dir,

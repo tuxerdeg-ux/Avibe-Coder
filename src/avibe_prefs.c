@@ -31,6 +31,8 @@ static struct AvibeGeneralPrefs AvibeGeneral;
 /* Name und Make-Befehl des geoeffneten Projekts (fuer die Seite "Development"). */
 static char AvibeProjectName[AVIBE_PROJECT_NAMELEN];
 static char AvibeProjectMake[AVIBE_PROJECT_MAKELEN];
+static char AvibeProjectCompiler[AVIBE_PROJECT_TARGETLEN];
+static char AvibeProjectStdFlags[AVIBE_PROJECT_FLAGSLEN];
 
 static STRPTR AvibePrefsBottomPages[] =
 {
@@ -574,12 +576,16 @@ void AvibePrefsSetProjectDir(CONST_STRPTR dir)
                        dir != NULL ? dir : "");
 }
 
-void AvibePrefsSetProjectInfo(CONST_STRPTR name, CONST_STRPTR make)
+void AvibePrefsSetProjectInfo(const struct AvibeProjectInfo *info)
 {
     AvibeProjectCleanText(AvibeProjectName, sizeof(AvibeProjectName),
-                          name != NULL ? name : "");
+                          info != NULL ? info->name : "");
     AvibeProjectCleanText(AvibeProjectMake, sizeof(AvibeProjectMake),
-                          make != NULL ? make : "");
+                          info != NULL ? info->make : "");
+    AvibeProjectCleanText(AvibeProjectCompiler, sizeof(AvibeProjectCompiler),
+                          info != NULL ? info->compiler : "");
+    AvibeProjectCleanText(AvibeProjectStdFlags, sizeof(AvibeProjectStdFlags),
+                          info != NULL ? info->stdflags : "");
 }
 
 BOOL AvibePrefsSyntaxEnabled(void)
@@ -933,12 +939,26 @@ static Object *AvibePrefsBuildDevPage(struct AvibeDevControls *c)
                     MUIA_String_MaxLen, AVIBE_PROJECT_MAKELEN,
                     MUIA_CycleChain, TRUE,
                 End,
+                Child, Label("Compiler (Projekt):"),
+                Child, c->projCompilerString = StringObject,
+                    StringFrame,
+                    MUIA_String_MaxLen, AVIBE_PROJECT_TARGETLEN,
+                    MUIA_CycleChain, TRUE,
+                End,
+                Child, Label("Optionen (Projekt):"),
+                Child, c->projFlagsString = StringObject,
+                    StringFrame,
+                    MUIA_String_MaxLen, AVIBE_PROJECT_FLAGSLEN,
+                    MUIA_CycleChain, TRUE,
+                End,
             End,
             Child, TextObject,
                 MUIA_Text_Contents,
-                "Der Projektbaum zeigt den Projektordner. Name und Make-Befehl\n"
-                "stehen in der Datei Avibe.project in diesem Ordner.\n"
-                "Ein leerer Projektordner schliesst das Projekt.",
+                "Der Projektbaum zeigt den Projektordner. Name, Make-Befehl und\n"
+                "die Felder fuer Compiler und Optionen dieses Projekts stehen\n"
+                "in der Datei Avibe.project in diesem Ordner (leer = die\n"
+                "globalen Einstellungen unten). Ein leerer Projektordner\n"
+                "schliesst das Projekt.",
             End,
         End,
         Child, VGroup,
@@ -1106,6 +1126,8 @@ Object *AvibePrefsCreateWindow(struct AvibePrefsWindow *pw)
         pw->devControls.projectString == NULL ||
         pw->devControls.nameString == NULL ||
         pw->devControls.makeString == NULL ||
+        pw->devControls.projCompilerString == NULL ||
+        pw->devControls.projFlagsString == NULL ||
         pw->devControls.pathString == NULL ||
         pw->devControls.compilerString == NULL ||
         pw->devControls.flagsString == NULL ||
@@ -1270,6 +1292,8 @@ static void AvibePrefsDevToControls(const struct AvibeDevControls *c,
     set(c->projectString, MUIA_String_Contents, g->projectDir);
     set(c->nameString, MUIA_String_Contents, AvibeProjectName);
     set(c->makeString, MUIA_String_Contents, AvibeProjectMake);
+    set(c->projCompilerString, MUIA_String_Contents, AvibeProjectCompiler);
+    set(c->projFlagsString, MUIA_String_Contents, AvibeProjectStdFlags);
     set(c->pathString, MUIA_String_Contents, g->shellPath);
     set(c->compilerString, MUIA_String_Contents, g->compiler);
     set(c->flagsString, MUIA_String_Contents, g->stdFlags);
@@ -1374,15 +1398,26 @@ static void AvibePrefsDetectSdk(const struct AvibeDevControls *c)
     set(c->sdkText, MUIA_Text_Contents, report);
 }
 
-void AvibePrefsDevelopmentInfo(const struct AvibePrefsWindow *pw, char *name,
-                               ULONG nameSize, char *make, ULONG makeSize)
+void AvibePrefsDevelopmentInfo(const struct AvibePrefsWindow *pw,
+                               struct AvibeProjectInfo *info)
 {
     ULONG value = AvibePrefsGetValue(pw->devControls.nameString,
                                      MUIA_String_Contents);
 
-    AvibeProjectCleanText(name, nameSize, value != 0 ? (const char *)value : "");
+    memset(info, 0, sizeof(*info));
+    AvibeProjectCleanText(info->name, sizeof(info->name),
+                          value != 0 ? (const char *)value : "");
     value = AvibePrefsGetValue(pw->devControls.makeString, MUIA_String_Contents);
-    AvibeProjectCleanText(make, makeSize, value != 0 ? (const char *)value : "");
+    AvibeProjectCleanText(info->make, sizeof(info->make),
+                          value != 0 ? (const char *)value : "");
+    value = AvibePrefsGetValue(pw->devControls.projCompilerString,
+                               MUIA_String_Contents);
+    AvibeProjectCleanText(info->compiler, sizeof(info->compiler),
+                          value != 0 ? (const char *)value : "");
+    value = AvibePrefsGetValue(pw->devControls.projFlagsString,
+                               MUIA_String_Contents);
+    AvibeProjectCleanText(info->stdflags, sizeof(info->stdflags),
+                          value != 0 ? (const char *)value : "");
 }
 
 /* Bedienelemente mit Werten fuellen. */
@@ -1642,6 +1677,9 @@ enum AvibePrefsResult AvibePrefsHandle(struct AvibePrefsWindow *pw,
                 set(pw->devControls.projectString, MUIA_String_Contents, "");
                 set(pw->devControls.nameString, MUIA_String_Contents, "");
                 set(pw->devControls.makeString, MUIA_String_Contents, "");
+                set(pw->devControls.projCompilerString, MUIA_String_Contents,
+                    "");
+                set(pw->devControls.projFlagsString, MUIA_String_Contents, "");
                 set(pw->devControls.compilerString, MUIA_String_Contents,
                     AVIBE_TC_DEFAULT_COMPILER);
                 set(pw->devControls.flagsString, MUIA_String_Contents,

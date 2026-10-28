@@ -63,11 +63,12 @@ BOOL AvibeProjectRefresh(struct AvibeProject *project);
 /* Projekt schliessen: Baum leeren, Ordner vergessen. */
 void AvibeProjectClose(struct AvibeProject *project);
 
-/* Name und Make-Befehl aendern und in die Projektdatei schreiben (nur wenn
-   sich etwas aendert; ohne Projekt passiert nichts). FALSE bei einem
+/* Name, Make-Befehl, Compiler und Standardoptionen aus edited uebernehmen und
+   in die Projektdatei schreiben (nur wenn sich etwas aendert; ohne Projekt
+   passiert nichts; type, target, cflags, ldflags bleiben). FALSE bei einem
    Schreibfehler. */
-BOOL AvibeProjectSetInfo(struct AvibeProject *project, CONST_STRPTR name,
-                         CONST_STRPTR make);
+BOOL AvibeProjectSetInfo(struct AvibeProject *project,
+                         const struct AvibeProjectInfo *edited);
 
 /* Doppelklick bearbeiten; TRUE, wenn returnID zum Baum gehoerte. */
 BOOL AvibeProjectHandle(struct AvibeProject *project, struct AvibeWorkspace *ws,

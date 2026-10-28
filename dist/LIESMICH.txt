@@ -11,6 +11,15 @@ sie mit Avibe Coder bearbeitet oder per "Alle ersetzen" auf der Platte aendert
 (dabei kann auf Wunsch eine .bak-Kopie angelegt werden).
 
 
+Neu seit 0.6 (in Arbeit)
+------------------------
+- Projektassistent: neue Vorlage "AmigaOS-Bibliothek (.library)" (Interface
+  "main", ROMTag, Vektortabelle; Beispiel-Funktion Add). Ergebnis ist
+  <name>.library; zum Testen nach LIBS: kopieren und "Avail FLUSH".
+- Einstellungen > Development > "Projekt": Compiler und Optionen nur fuer das
+  geoeffnete Projekt (stehen in Avibe.project; leer = globale Einstellung).
+
+
 Neu in 0.6
 ----------
 - Einstellungen > Development > "Compiler und SDK": Compiler-Befehl (Standard
@@ -33,7 +42,8 @@ Neu in 0.5
   Name und Make-Befehl stehen in der Datei Avibe.project im Projektordner.
 - Menue Projekt > "Neues Projekt...": Projektassistent. Legt einen Ordner mit
   src/, inc/, Avibe.project, Beispielquelle und einem erzeugten Makefile an.
-  Vorlagen: leer, C-Programm (Shell), MUI-Anwendung, Bibliothek (statisch).
+  Vorlagen: leer, C-Programm (Shell), MUI-Anwendung, Bibliothek (statisch),
+  AmigaOS-Bibliothek (.library, Muster wie avibe.library).
   Das Makefile (Compiler gcc) wird aus src/*.c erzeugt und bei "Projektbaum
   aktualisieren" neu geschrieben; eigene Regeln gehoeren in Makefile.user.
 - Menue Projekt > "Bauen" (Taste B) / "Aufraeumen": fuehrt den Make-Befehl des

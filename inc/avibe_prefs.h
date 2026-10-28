@@ -122,6 +122,8 @@ struct AvibeDevControls
     Object *projectString;
     Object *nameString;
     Object *makeString;
+    Object *projCompilerString; /* Compiler dieses Projekts (leer = global) */
+    Object *projFlagsString;    /* Standardoptionen dieses Projekts (leer = global) */
     Object *pathString;     /* zusaetzliche Suchpfade der Shell */
     Object *compilerString; /* Compiler-Befehl */
     Object *flagsString;    /* Standardoptionen */
@@ -203,13 +205,15 @@ const char *AvibePrefsShellPath(void);
 const struct AvibeToolchain *AvibePrefsToolchain(void);
 void AvibePrefsSetProjectDir(CONST_STRPTR dir);
 
-/* Name und Make-Befehl des Projekts, wie sie die Seite "Development" zeigt
-   (nach jedem Oeffnen eines Projekts setzen). */
-void AvibePrefsSetProjectInfo(CONST_STRPTR name, CONST_STRPTR make);
+/* Name, Make-Befehl, Compiler und Standardoptionen des Projekts, wie sie die
+   Seite "Development" zeigt (nach jedem Oeffnen eines Projekts setzen;
+   NULL = leer). */
+void AvibePrefsSetProjectInfo(const struct AvibeProjectInfo *info);
 
-/* Name und Make-Befehl aus den Feldern der Seite "Development". */
-void AvibePrefsDevelopmentInfo(const struct AvibePrefsWindow *pw, char *name,
-                               ULONG nameSize, char *make, ULONG makeSize);
+/* Name, Make-Befehl, Compiler und Standardoptionen aus den Feldern der Seite
+   "Development" (andere Felder von info werden geleert). */
+void AvibePrefsDevelopmentInfo(const struct AvibePrefsWindow *pw,
+                               struct AvibeProjectInfo *info);
 
 /* Syntaxfaerbung eingeschaltet? */
 BOOL AvibePrefsSyntaxEnabled(void);
