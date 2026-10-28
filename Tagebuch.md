@@ -577,3 +577,4 @@ folding-stufe3
 - 28.10.2026: main.c: Puffer der Meldung 'Programm gibt es noch nicht' vergroessert (Warnung -Wformat-truncation).
 - 28.10.2026: Stufe 3: Compiler/SDK-Konfiguration. Neu: avibe_toolchain.c/.h (Aufloesen global+Projekt, SDK-Erkennung mit Suchlisten, reine Funktionen, tests/toolchain_test.c), Projektschluessel compiler=/stdflags=, Prefs compiler/stdflags/sdkinclude/sdklib mit Gruppe 'Compiler und SDK' und Knopf 'SDK erkennen' (ID 326), Makefile-Generator nimmt die Konfiguration (CC, CFLAGS, -I/-L).
 - 28.10.2026: AVIBE_TC_DIRLEN auf 320 (wie AVIBE_PREFS_DIRLEN), Report-Puffer 1100: lange SDK-Pfade werden nicht mehr abgeschnitten (Formatwarnung).
+- 28.10.2026: Version 0.6: avibe_version.h (0.6), LIESMICH.txt (Abschnitt 'Neu in 0.6': Starten, Compiler und SDK), README.md angepasst.
