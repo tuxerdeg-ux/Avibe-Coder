@@ -87,6 +87,12 @@ void AvibeProjectInfoParse(struct AvibeProjectInfo *info, const char *text,
             else if (KeyIs(text + pos, eq - pos, "ldflags"))
                 AvibeProjectCleanText(info->ldflags, sizeof(info->ldflags),
                                       value);
+            else if (KeyIs(text + pos, eq - pos, "compiler"))
+                AvibeProjectCleanText(info->compiler, sizeof(info->compiler),
+                                      value);
+            else if (KeyIs(text + pos, eq - pos, "stdflags"))
+                AvibeProjectCleanText(info->stdflags, sizeof(info->stdflags),
+                                      value);
         }
 
         pos = end + 1;
@@ -98,7 +104,7 @@ ULONG AvibeProjectInfoFormat(const struct AvibeProjectInfo *info, char *out,
 {
     ULONG used = 0;
     ULONG i;
-    const char *parts[12];
+    const char *parts[16];
     ULONG count = 0;
 
     if (size == 0)
@@ -129,6 +135,16 @@ ULONG AvibeProjectInfoFormat(const struct AvibeProjectInfo *info, char *out,
     {
         parts[count++] = "\nldflags=";
         parts[count++] = info->ldflags;
+    }
+    if (info->compiler[0] != '\0')
+    {
+        parts[count++] = "\ncompiler=";
+        parts[count++] = info->compiler;
+    }
+    if (info->stdflags[0] != '\0')
+    {
+        parts[count++] = "\nstdflags=";
+        parts[count++] = info->stdflags;
     }
 
     for (i = 0; i < count; i++)

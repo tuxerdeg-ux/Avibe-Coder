@@ -30,6 +30,11 @@ Neu in 0.5
   springt an die Stelle. "Stopp" bricht den Lauf ab. Bei Fehlern oder
   Warnungen wechselt Avibe auf den Reiter "Debugging Infos": dort steht jede
   Meldung mit Datei, Zeile und Spalte; ein Doppelklick springt in das Dokument.
+- Einstellungen > Development > "Compiler und SDK": Compiler-Befehl (Standard
+  gcc), Standardoptionen (Standard -Wall -Wextra -O2) und optional Include- und
+  Bibliotheksordner des SDK fuer das erzeugte Makefile. "SDK erkennen" sucht in
+  SDK: und schlaegt Ordner vor. Einzelne Projekte koennen in Avibe.project mit
+  compiler= und stdflags= abweichen.
 - Menue Projekt > "Starten" (Taste R) und der Knopf "Starten" im Reiter "Build"
   fuehren das gebaute Programm des Projekts aus (zuerst "Bauen"). Seine Ausgabe
   steht im Reiter "Build"; "Stopp" sendet Ctrl-C.

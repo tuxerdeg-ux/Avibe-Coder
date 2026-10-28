@@ -7,6 +7,8 @@
 #include <libraries/asl.h>
 
 #include <proto/exec.h>
+#include <dos/dos.h>
+#include <proto/dos.h>
 #include <proto/intuition.h>
 #include <proto/muimaster.h>
 
@@ -139,6 +141,10 @@ static void AvibePrefsGeneralDefaults(struct AvibeGeneralPrefs *general)
     memset(general, 0, sizeof(*general));
     general->restoreSession = 1;
     general->startFolding = 1;
+    snprintf(general->compiler, sizeof(general->compiler), "%s",
+             AVIBE_TC_DEFAULT_COMPILER);
+    snprintf(general->stdFlags, sizeof(general->stdFlags), "%s",
+             AVIBE_TC_DEFAULT_FLAGS);
     AvibePrefsSyntaxDefaults(general);
 }
 
@@ -257,6 +263,10 @@ static void AvibePrefsSanitizeGeneral(struct AvibeGeneralPrefs *g)
     g->lastDir[sizeof(g->lastDir) - 1] = '\0';
     g->projectDir[sizeof(g->projectDir) - 1] = '\0';
     g->shellPath[sizeof(g->shellPath) - 1] = '\0';
+    g->compiler[sizeof(g->compiler) - 1] = '\0';
+    g->stdFlags[sizeof(g->stdFlags) - 1] = '\0';
+    g->incDir[sizeof(g->incDir) - 1] = '\0';
+    g->libDir[sizeof(g->libDir) - 1] = '\0';
     g->saveAllOnQuit = g->saveAllOnQuit != 0;
     g->autosaveMinutes = AvibePrefsClamp(g->autosaveMinutes, 0, 60);
     if (g->winWidth < 200 || g->winHeight < 150 || g->winWidth > 8000 ||
@@ -323,6 +333,14 @@ static BOOL AvibePrefsParseGeneral(struct AvibeGeneralPrefs *g,
         AvibePrefsCopyText(g->projectDir, sizeof(g->projectDir), value);
     else if (strcmp(key, "shellpath") == 0)
         AvibePrefsCopyText(g->shellPath, sizeof(g->shellPath), value);
+    else if (strcmp(key, "compiler") == 0)
+        AvibePrefsCopyText(g->compiler, sizeof(g->compiler), value);
+    else if (strcmp(key, "stdflags") == 0)
+        AvibePrefsCopyText(g->stdFlags, sizeof(g->stdFlags), value);
+    else if (strcmp(key, "sdkinclude") == 0)
+        AvibePrefsCopyText(g->incDir, sizeof(g->incDir), value);
+    else if (strcmp(key, "sdklib") == 0)
+        AvibePrefsCopyText(g->libDir, sizeof(g->libDir), value);
     else if (strcmp(key, "saveallonquit") == 0)
         g->saveAllOnQuit = number;
     else if (strcmp(key, "autosave") == 0)
@@ -432,6 +450,10 @@ static void AvibePrefsWriteGeneral(FILE *file, const struct AvibeGeneralPrefs *g
     fprintf(file, "lastdir=%s\n", g->lastDir);
     fprintf(file, "projectdir=%s\n", g->projectDir);
     fprintf(file, "shellpath=%s\n", g->shellPath);
+    fprintf(file, "compiler=%s\n", g->compiler);
+    fprintf(file, "stdflags=%s\n", g->stdFlags);
+    fprintf(file, "sdkinclude=%s\n", g->incDir);
+    fprintf(file, "sdklib=%s\n", g->libDir);
     fprintf(file, "saveallonquit=%lu\n", (unsigned long)g->saveAllOnQuit);
     fprintf(file, "autosave=%lu\n", (unsigned long)g->autosaveMinutes);
     fprintf(file, "winleft=%ld\n", (long)g->winLeft);
@@ -528,6 +550,22 @@ const char *AvibePrefsProjectDir(void)
 const char *AvibePrefsShellPath(void)
 {
     return AvibeGeneral.shellPath;
+}
+
+const struct AvibeToolchain *AvibePrefsToolchain(void)
+{
+    static struct AvibeToolchain resolved;
+    struct AvibeToolchain global;
+
+    memset(&global, 0, sizeof(global));
+    snprintf(global.compiler, sizeof(global.compiler), "%s",
+             AvibeGeneral.compiler);
+    snprintf(global.stdFlags, sizeof(global.stdFlags), "%s",
+             AvibeGeneral.stdFlags);
+    snprintf(global.incDir, sizeof(global.incDir), "%s", AvibeGeneral.incDir);
+    snprintf(global.libDir, sizeof(global.libDir), "%s", AvibeGeneral.libDir);
+    AvibeToolchainResolve(&global, NULL, &resolved);
+    return &resolved;
 }
 
 void AvibePrefsSetProjectDir(CONST_STRPTR dir)
@@ -920,6 +958,52 @@ static Object *AvibePrefsBuildDevPage(struct AvibeDevControls *c)
                 "Befehl der eingebauten Shell an den Suchpfad angehaengt.",
             End,
         End,
+        Child, VGroup,
+            GroupFrameT("Compiler und SDK"),
+            Child, ColGroup(2),
+                Child, Label("Compiler:"),
+                Child, c->compilerString = StringObject,
+                    StringFrame,
+                    MUIA_String_MaxLen, 64,
+                    MUIA_CycleChain, TRUE,
+                End,
+                Child, Label("Standardoptionen:"),
+                Child, c->flagsString = StringObject,
+                    StringFrame,
+                    MUIA_String_MaxLen, 96,
+                    MUIA_CycleChain, TRUE,
+                End,
+                Child, Label("Include-Ordner:"),
+                Child, c->incString = StringObject,
+                    StringFrame,
+                    MUIA_String_MaxLen, AVIBE_PREFS_DIRLEN,
+                    MUIA_CycleChain, TRUE,
+                End,
+                Child, Label("Bibliotheksordner:"),
+                Child, c->libString = StringObject,
+                    StringFrame,
+                    MUIA_String_MaxLen, AVIBE_PREFS_DIRLEN,
+                    MUIA_CycleChain, TRUE,
+                End,
+            End,
+            Child, HGroup,
+                Child, c->detectButton = SimpleButton("SDK erkennen"),
+                Child, c->sdkText = TextObject,
+                    TextFrame,
+                    MUIA_Text_Contents, "SDK: noch nicht geprueft",
+                End,
+            End,
+            Child, TextObject,
+                MUIA_Text_Contents,
+                "Der Compiler und die Standardoptionen gelten fuer alle vom\n"
+                "Assistenten erzeugten Makefiles; ein Projekt kann sie in\n"
+                "Avibe.project mit compiler= und stdflags= ueberschreiben.\n"
+                "Include-/Bibliotheksordner bleiben leer, wenn der Compiler\n"
+                "das SDK selbst findet. \"SDK erkennen\" sucht in SDK: und\n"
+                "traegt gefundene Ordner ein; sie koennen danach geaendert\n"
+                "werden. Wirkt beim naechsten Bauen.",
+            End,
+        End,
         Child, HVSpace,
     End;
 }
@@ -1023,6 +1107,12 @@ Object *AvibePrefsCreateWindow(struct AvibePrefsWindow *pw)
         pw->devControls.nameString == NULL ||
         pw->devControls.makeString == NULL ||
         pw->devControls.pathString == NULL ||
+        pw->devControls.compilerString == NULL ||
+        pw->devControls.flagsString == NULL ||
+        pw->devControls.incString == NULL ||
+        pw->devControls.libString == NULL ||
+        pw->devControls.detectButton == NULL ||
+        pw->devControls.sdkText == NULL ||
         !AvibePrefsSyntaxValid(&pw->syntaxControls) ||
         !AvibePrefsGeneralValid(&pw->generalControls) ||
         !AvibePrefsControlsValid(&pw->editorControls, TRUE) ||
@@ -1123,6 +1213,9 @@ Object *AvibePrefsCreateWindow(struct AvibePrefsWindow *pw)
     DoMethod(editorFontButton, MUIM_Notify, MUIA_Pressed, FALSE,
              MUIV_Notify_Application, 2, MUIM_Application_ReturnID,
              AVIBE_ID_PREFS_FONT);
+    DoMethod(pw->devControls.detectButton, MUIM_Notify, MUIA_Pressed, FALSE,
+             MUIV_Notify_Application, 2, MUIM_Application_ReturnID,
+             AVIBE_ID_PREFS_DETECT);
     DoMethod(shellFontButton, MUIM_Notify, MUIA_Pressed, FALSE,
              MUIV_Notify_Application, 2, MUIM_Application_ReturnID,
              AVIBE_ID_PREFS_SHELLFONT);
@@ -1178,6 +1271,10 @@ static void AvibePrefsDevToControls(const struct AvibeDevControls *c,
     set(c->nameString, MUIA_String_Contents, AvibeProjectName);
     set(c->makeString, MUIA_String_Contents, AvibeProjectMake);
     set(c->pathString, MUIA_String_Contents, g->shellPath);
+    set(c->compilerString, MUIA_String_Contents, g->compiler);
+    set(c->flagsString, MUIA_String_Contents, g->stdFlags);
+    set(c->incString, MUIA_String_Contents, g->incDir);
+    set(c->libString, MUIA_String_Contents, g->libDir);
 }
 
 static ULONG AvibePrefsGetValue(Object *object, ULONG attribute)
@@ -1235,6 +1332,46 @@ static void AvibePrefsDevFromControls(const struct AvibeDevControls *c,
                            (const char *)dir);
     else
         g->shellPath[0] = '\0';
+
+    dir = AvibePrefsGetValue(c->compilerString, MUIA_String_Contents);
+    AvibePrefsCopyText(g->compiler, sizeof(g->compiler),
+                       dir != 0 ? (const char *)dir : "");
+    dir = AvibePrefsGetValue(c->flagsString, MUIA_String_Contents);
+    AvibePrefsCopyText(g->stdFlags, sizeof(g->stdFlags),
+                       dir != 0 ? (const char *)dir : "");
+    dir = AvibePrefsGetValue(c->incString, MUIA_String_Contents);
+    AvibePrefsCopyText(g->incDir, sizeof(g->incDir),
+                       dir != 0 ? (const char *)dir : "");
+    dir = AvibePrefsGetValue(c->libString, MUIA_String_Contents);
+    AvibePrefsCopyText(g->libDir, sizeof(g->libDir),
+                       dir != 0 ? (const char *)dir : "");
+}
+
+/* Existiert dieser Pfad? (fuer die SDK-Erkennung) */
+static BOOL AvibePrefsPathExists(const char *path, void *context)
+{
+    BPTR lock = Lock(path, SHARED_LOCK);
+
+    (void)context;
+    if (lock == ZERO)
+        return FALSE;
+    UnLock(lock);
+    return TRUE;
+}
+
+/* "SDK erkennen": SDK: durchsuchen, Felder fuellen, Ergebnis anzeigen. */
+static void AvibePrefsDetectSdk(const struct AvibeDevControls *c)
+{
+    struct AvibeSdkInfo sdk;
+    char report[400];
+
+    AvibeToolchainDetect("SDK:", AvibePrefsPathExists, NULL, &sdk);
+    AvibeToolchainReport(&sdk, report, sizeof(report));
+    if (sdk.incDir[0] != '\0')
+        set(c->incString, MUIA_String_Contents, sdk.incDir);
+    if (sdk.libDir[0] != '\0')
+        set(c->libString, MUIA_String_Contents, sdk.libDir);
+    set(c->sdkText, MUIA_Text_Contents, report);
 }
 
 void AvibePrefsDevelopmentInfo(const struct AvibePrefsWindow *pw, char *name,
@@ -1505,7 +1642,17 @@ enum AvibePrefsResult AvibePrefsHandle(struct AvibePrefsWindow *pw,
                 set(pw->devControls.projectString, MUIA_String_Contents, "");
                 set(pw->devControls.nameString, MUIA_String_Contents, "");
                 set(pw->devControls.makeString, MUIA_String_Contents, "");
+                set(pw->devControls.compilerString, MUIA_String_Contents,
+                    AVIBE_TC_DEFAULT_COMPILER);
+                set(pw->devControls.flagsString, MUIA_String_Contents,
+                    AVIBE_TC_DEFAULT_FLAGS);
+                set(pw->devControls.incString, MUIA_String_Contents, "");
+                set(pw->devControls.libString, MUIA_String_Contents, "");
             }
+            return AVIBE_PREFS_DONE;
+
+        case AVIBE_ID_PREFS_DETECT:
+            AvibePrefsDetectSdk(&pw->devControls);
             return AVIBE_PREFS_DONE;
 
         case AVIBE_ID_PREFS_FONT:

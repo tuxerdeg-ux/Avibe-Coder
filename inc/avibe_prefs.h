@@ -28,6 +28,7 @@
 
 #include "../editor_mcc/include/mui/AvibeEditor_mcc.h"
 #include "avibe_projectfile.h"
+#include "avibe_toolchain.h"
 
 #define AVIBE_PREFS_FILE "ENVARC:AvibeCoder.prefs"
 
@@ -37,6 +38,7 @@
 #define AVIBE_ID_PREFS_CLOSE  323
 #define AVIBE_ID_PREFS_FONT   324   /* Schriftdialog der Seite "Editor" */
 #define AVIBE_ID_PREFS_SHELLFONT 325 /* Schriftdialog der Seite "Shell" */
+#define AVIBE_ID_PREFS_DETECT 326   /* Knopf "SDK erkennen" (Seite Development) */
 
 #define AVIBE_PREFS_DIRLEN    320
 
@@ -80,6 +82,10 @@ struct AvibeGeneralPrefs
     LONG winWidth, winHeight; /* Breite 0: nichts gemerkt */
     char projectDir[AVIBE_PREFS_DIRLEN];  /* Projektordner (leer = keins) */
     char shellPath[AVIBE_PREFS_DIRLEN];   /* zusaetzliche Suchpfade der Shell, durch Komma getrennt */
+    char compiler[64];        /* Compiler-Befehl (leer = gcc) */
+    char stdFlags[96];        /* Standardoptionen (leer = -Wall -Wextra -O2) */
+    char incDir[AVIBE_PREFS_DIRLEN];      /* SDK: Include-Ordner (-I) */
+    char libDir[AVIBE_PREFS_DIRLEN];      /* SDK: Bibliotheksordner (-L) */
     ULONG syntaxEnabled;      /* Seite "Syntax": Faerbung eingeschaltet */
     char syntaxColors[AVIBE_SYN_COLORS][AVIBE_PREFS_PENLEN]; /* MUI-Stiftangaben */
 };
@@ -117,6 +123,12 @@ struct AvibeDevControls
     Object *nameString;
     Object *makeString;
     Object *pathString;     /* zusaetzliche Suchpfade der Shell */
+    Object *compilerString; /* Compiler-Befehl */
+    Object *flagsString;    /* Standardoptionen */
+    Object *incString;      /* SDK: Include-Ordner */
+    Object *libString;      /* SDK: Bibliotheksordner */
+    Object *detectButton;   /* "SDK erkennen" */
+    Object *sdkText;        /* Ergebnis der Erkennung */
 };
 
 /* Bedienelemente einer Seite (tabSlider ist bei der Shell NULL). */
@@ -185,6 +197,10 @@ const char *AvibePrefsProjectDir(void);
 
 /* Zusaetzliche Suchpfade fuer Befehle der eingebauten Shell (Komma-Liste). */
 const char *AvibePrefsShellPath(void);
+
+/* Globale Compiler-Konfiguration (Seite Development); nie NULL. Leere Felder
+   bedeuten Standardwerte (siehe avibe_toolchain.h). */
+const struct AvibeToolchain *AvibePrefsToolchain(void);
 void AvibePrefsSetProjectDir(CONST_STRPTR dir);
 
 /* Name und Make-Befehl des Projekts, wie sie die Seite "Development" zeigt

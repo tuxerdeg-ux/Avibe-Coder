@@ -54,6 +54,18 @@ int main(void)
         AvibeProjectInfoParse(&back, buf, (ULONG)strlen(buf));
         CHECK(strcmp(back.name, "Test") == 0 && strcmp(back.make, "make -j4") == 0);
     }
+    /* compiler= und stdflags= */
+    {
+        struct AvibeProjectInfo back;
+        const char *t2 = "name=X\nmake=make\ncompiler=ppc-amigaos-gcc\nstdflags=-O0 -g\n";
+
+        AvibeProjectInfoParse(&back, t2, (ULONG)strlen(t2));
+        CHECK(strcmp(back.compiler, "ppc-amigaos-gcc") == 0);
+        CHECK(strcmp(back.stdflags, "-O0 -g") == 0);
+        CHECK(AvibeProjectInfoFormat(&back, buf, sizeof buf) == strlen(buf));
+        CHECK(strstr(buf, "compiler=ppc-amigaos-gcc\n") != NULL);
+        CHECK(strstr(buf, "stdflags=-O0 -g\n") != NULL);
+    }
     {
         char small[8];
         ULONG n = AvibeProjectInfoFormat(&info, small, sizeof small);

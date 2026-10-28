@@ -112,10 +112,26 @@ BOOL AvibeGenIsGeneratedMakefile(const char *text, ULONG length)
     return FALSE;
 }
 
+/* Pfad als Compiler-Option "-I<pfad>" bzw. "-L<pfad>"; Leerzeichen -> Anfuehrungszeichen. */
+static ULONG PathFlag(char *out, ULONG size, char option, const char *dir)
+{
+    if (dir[0] == '\0')
+    {
+        out[0] = '\0';
+        return 0;
+    }
+    return (ULONG)snprintf(out, size, strchr(dir, ' ') != NULL ? " -%c\"%s\""
+                                                              : " -%c%s",
+                           option, dir);
+}
+
 ULONG AvibeGenMakefile(const struct AvibeProjectInfo *info,
+                       const struct AvibeToolchain *toolchain,
                        const char *const *sources, ULONG count, char *out,
                        ULONG size)
 {
+    struct AvibeToolchain tc;
+    char incFlag[AVIBE_TC_DIRLEN + 8], libFlag[AVIBE_TC_DIRLEN + 8];
     char target[AVIBE_PROJECT_TARGETLEN];
     BOOL isLib = strcmp(info->type, "lib") == 0;
     BOOL isMui = strcmp(info->type, "mui") == 0;
@@ -124,6 +140,9 @@ ULONG AvibeGenMakefile(const struct AvibeProjectInfo *info,
 
     AvibeGenTargetName(target, sizeof(target),
                        info->target[0] != '\0' ? info->target : info->name);
+    AvibeToolchainResolve(toolchain, info, &tc);   /* inkl. compiler=/stdflags= des Projekts */
+    PathFlag(incFlag, sizeof(incFlag), 'I', tc.incDir);
+    PathFlag(libFlag, sizeof(libFlag), 'L', tc.libDir);
 
 #define ADD(...) do { \
         n = snprintf(out + used, size - used, __VA_ARGS__); \
@@ -140,15 +159,15 @@ ULONG AvibeGenMakefile(const struct AvibeProjectInfo *info,
     ADD("# Compiler- und Linkeroptionen auch in Avibe.project (cflags, ldflags).\n");
     ADD("# Wer dieses Makefile selbst pflegen will, loescht die erste Zeile.\n\n");
 
-    ADD("CC := gcc\n");
+    ADD("CC := %s\n", tc.compiler);
     ADD("RM := Delete\n");
     ADD("RMFLAGS := QUIET FORCE\n");
     ADD("TARGET := %s%s%s\n", isLib ? "lib" : "", target, isLib ? ".a" : "");
-    ADD("CFLAGS := -Wall -Wextra -O2 -Iinc -MMD -MP%s%s\n",
+    ADD("CFLAGS := %s -Iinc -MMD -MP%s%s%s\n", tc.stdFlags, incFlag,
         info->cflags[0] != '\0' ? " " : "", info->cflags);
     /* MUI-Programme brauchen -lauto (oeffnet muimaster/intuition selbst). */
-    ADD("LDFLAGS :=%s%s%s%s\n", isMui ? " -lauto" : "",
-        info->ldflags[0] != '\0' ? " " : "", info->ldflags, "");
+    ADD("LDFLAGS :=%s%s%s%s\n", libFlag, isMui ? " -lauto" : "",
+        info->ldflags[0] != '\0' ? " " : "", info->ldflags);
 
     if (count == 0)
         ADD("SRC :=\n");

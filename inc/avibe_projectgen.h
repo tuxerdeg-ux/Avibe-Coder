@@ -18,6 +18,7 @@
 
 #include <exec/types.h>
 #include "avibe_projectfile.h"
+#include "avibe_toolchain.h"
 
 #define AVIBE_TEMPLATE_EMPTY    0
 #define AVIBE_TEMPLATE_SHELL    1
@@ -42,9 +43,12 @@ LONG AvibeTemplateFromKey(const char *key);
    Anfang). */
 void AvibeGenTargetName(char *out, ULONG size, const char *name);
 
+/* Compiler, Standardoptionen und SDK-Pfade kommen aus der globalen toolchain
+   (NULL = Standardwerte); compiler=/stdflags= aus info ueberschreiben sie. */
 /* Makefile aus der Liste der Quelldateien (relativ, z. B. "src/main.c")
    erzeugen. Rueckgabe: Laenge ohne Endnull, 0 wenn out zu klein ist. */
 ULONG AvibeGenMakefile(const struct AvibeProjectInfo *info,
+                       const struct AvibeToolchain *toolchain,
                        const char *const *sources, ULONG count, char *out,
                        ULONG size);
 

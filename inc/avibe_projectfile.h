@@ -32,6 +32,8 @@ struct AvibeProjectInfo
     char target[AVIBE_PROJECT_TARGETLEN];
     char cflags[AVIBE_PROJECT_FLAGSLEN];
     char ldflags[AVIBE_PROJECT_FLAGSLEN];
+    char compiler[AVIBE_PROJECT_TARGETLEN]; /* leer = globale Einstellung */
+    char stdflags[AVIBE_PROJECT_FLAGSLEN];  /* leer = globale Einstellung */
 };
 
 /* Groesse eines Puffers, der jede Projektdatei sicher aufnimmt. */

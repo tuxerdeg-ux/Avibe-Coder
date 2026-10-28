@@ -55,7 +55,7 @@ int main(int argc, char **argv)
     strcpy(info.name, "Demo");
     strcpy(info.type, "shell");
     strcpy(info.cflags, "-DFOO=1");
-    n = AvibeGenMakefile(&info, sources, 2, big, sizeof big);
+    n = AvibeGenMakefile(&info, NULL, sources, 2, big, sizeof big);
     CHECK(n > 0 && n == strlen(big));
     CHECK(AvibeGenIsGeneratedMakefile(big, n));
     CHECK(strstr(big, "TARGET := Demo\n") != NULL);
@@ -72,27 +72,62 @@ int main(int argc, char **argv)
     CHECK(strstr(big, "rm -f") == NULL);
 
     strcpy(info.type, "mui");
-    n = AvibeGenMakefile(&info, sources, 2, big, sizeof big);
+    n = AvibeGenMakefile(&info, NULL, sources, 2, big, sizeof big);
     CHECK(strstr(big, "LDFLAGS := -lauto\n") != NULL);
     strcpy(info.ldflags, "-lm");
-    n = AvibeGenMakefile(&info, sources, 2, big, sizeof big);
+    n = AvibeGenMakefile(&info, NULL, sources, 2, big, sizeof big);
     CHECK(strstr(big, "LDFLAGS := -lauto -lm\n") != NULL);
     info.ldflags[0] = '\0';
     strcpy(info.type, "shell");
-    n = AvibeGenMakefile(&info, sources, 2, big, sizeof big);
+    n = AvibeGenMakefile(&info, NULL, sources, 2, big, sizeof big);
     CHECK(strstr(big, "LDFLAGS :=\n") != NULL);
 
     strcpy(info.type, "lib");
-    n = AvibeGenMakefile(&info, sources, 2, big, sizeof big);
+    n = AvibeGenMakefile(&info, NULL, sources, 2, big, sizeof big);
     CHECK(strstr(big, "TARGET := libDemo.a\n") != NULL);
     CHECK(strstr(big, "ar rcs $@ $(OBJ)") != NULL);
 
-    n = AvibeGenMakefile(&info, NULL, 0, big, sizeof big);
+    n = AvibeGenMakefile(&info, NULL, NULL, 0, big, sizeof big);
     CHECK(n > 0 && strstr(big, "Keine Quelldateien") != NULL);
 
+    /* Compiler-Konfiguration */
+    strcpy(info.type, "shell");
+    n = AvibeGenMakefile(&info, NULL, sources, 2, big, sizeof big);
+    CHECK(strstr(big, "CC := gcc\n") != NULL);
+    CHECK(strstr(big, "CFLAGS := -Wall -Wextra -O2 -Iinc -MMD -MP -DFOO=1\n") != NULL);
+    {
+        struct AvibeToolchain tc;
+
+        AvibeToolchainDefaults(&tc);
+        strcpy(tc.compiler, "ppc-amigaos-gcc");
+        strcpy(tc.stdFlags, "-O0 -g");
+        strcpy(tc.incDir, "SDK:Include/include_h");
+        strcpy(tc.libDir, "SDK:local/newlib/lib");
+        n = AvibeGenMakefile(&info, &tc, sources, 2, big, sizeof big);
+        CHECK(strstr(big, "CC := ppc-amigaos-gcc\n") != NULL);
+        CHECK(strstr(big, "CFLAGS := -O0 -g -Iinc -MMD -MP -ISDK:Include/include_h -DFOO=1\n") != NULL);
+        CHECK(strstr(big, "LDFLAGS := -LSDK:local/newlib/lib\n") != NULL);
+        strcpy(info.type, "mui");
+        n = AvibeGenMakefile(&info, &tc, sources, 2, big, sizeof big);
+        CHECK(strstr(big, "LDFLAGS := -LSDK:local/newlib/lib -lauto\n") != NULL);
+        strcpy(info.type, "shell");
+        /* Projekt ueberschreibt Compiler und Optionen */
+        strcpy(info.compiler, "clang");
+        strcpy(info.stdflags, "-Os");
+        n = AvibeGenMakefile(&info, &tc, sources, 2, big, sizeof big);
+        CHECK(strstr(big, "CC := clang\n") != NULL);
+        CHECK(strstr(big, "CFLAGS := -Os -Iinc") != NULL);
+        info.compiler[0] = '\0';
+        info.stdflags[0] = '\0';
+        /* Pfad mit Leerzeichen wird eingeklammert */
+        strcpy(tc.incDir, "Work:My SDK/include");
+        n = AvibeGenMakefile(&info, &tc, sources, 2, big, sizeof big);
+        CHECK(strstr(big, "-I\"Work:My SDK/include\"") != NULL);
+    }
+
     /* zu kleiner Puffer: kein Absturz, Rueckgabe 0 */
-    CHECK(AvibeGenMakefile(&info, sources, 2, big, 50) == 0);
-    CHECK(AvibeGenMakefile(&info, sources, 2, big, 1) == 0);
+    CHECK(AvibeGenMakefile(&info, NULL, sources, 2, big, 50) == 0);
+    CHECK(AvibeGenMakefile(&info, NULL, sources, 2, big, 1) == 0);
 
     CHECK(!AvibeGenIsGeneratedMakefile("all:\n\techo\n", 12));
     CHECK(!AvibeGenIsGeneratedMakefile(NULL, 0));

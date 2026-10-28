@@ -25,6 +25,7 @@
 
 #include "avibe_file.h"
 #include "avibe_log.h"
+#include "avibe_prefs.h"
 #include "avibe_project.h"
 #include "avibe_projectgen.h"
 #include "avibe_ui_state.h"
@@ -583,7 +584,8 @@ BOOL AvibeProjectWriteMakefile(CONST_STRPTR dir,
     for (i = 0; i < count; i++)
         list[i] = names[i];
 
-    length = AvibeGenMakefile(info, list, count, text, AVIBE_MAKE_TEXTLEN);
+    length = AvibeGenMakefile(info, AvibePrefsToolchain(), list, count, text,
+                              AVIBE_MAKE_TEXTLEN);
     if (length == 0)
         goto done;
     ok = AvibeFileWrite(path, text, &dosError);
