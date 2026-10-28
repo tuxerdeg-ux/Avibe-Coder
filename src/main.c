@@ -313,7 +313,7 @@ static void AvibeStartProgram(struct AvibeBuild *build,
     }
     if (!AvibeProjectFileExists(path))
     {
-        char text[AVIBE_PROJECT_PATHLEN + 128];
+        char text[AVIBE_PROJECT_PATHLEN + 256];
 
         snprintf(text, sizeof(text),
                  "Das Programm \"%s\" gibt es noch nicht.\n"
