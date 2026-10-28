@@ -83,4 +83,7 @@ void AvibeProjectFree(struct AvibeProject *project);
 BOOL AvibeProjectWriteMakefile(CONST_STRPTR dir,
                                const struct AvibeProjectInfo *info);
 
+/* TRUE, wenn die Datei (oder der Ordner) existiert. */
+BOOL AvibeProjectFileExists(CONST_STRPTR path);
+
 #endif /* AVIBE_PROJECT_H */

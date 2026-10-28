@@ -87,6 +87,18 @@ static void CText(char *out, ULONG size, const char *text)
 
 /* ---- Makefile ------------------------------------------------------- */
 
+BOOL AvibeGenProgramPath(const struct AvibeProjectInfo *info, const char *dir,
+                         char *out, ULONG size)
+{
+    char target[AVIBE_PROJECT_TARGETLEN];
+
+    if (strcmp(info->type, "lib") == 0)
+        return FALSE;
+    AvibeGenTargetName(target, sizeof(target),
+                       info->target[0] != '\0' ? info->target : info->name);
+    return AvibeProjectJoinPath(out, size, dir, target);
+}
+
 BOOL AvibeGenIsGeneratedMakefile(const char *text, ULONG length)
 {
     ULONG i, marker = (ULONG)strlen(AVIBE_GEN_MARKER);

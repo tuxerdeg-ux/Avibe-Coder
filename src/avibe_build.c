@@ -75,7 +75,7 @@ BOOL AvibeBuildInit(struct AvibeBuild *build)
 
 Object *AvibeBuildCreateLayout(struct AvibeBuild *build)
 {
-    Object *list, *view, *run, *clean, *stop, *clear, *layout;
+    Object *list, *view, *run, *start, *clean, *stop, *clear, *layout;
 
     view = NListviewObject,
         MUIA_NListview_NList, list = NListObject,
@@ -88,6 +88,7 @@ Object *AvibeBuildCreateLayout(struct AvibeBuild *build)
     layout = VGroup,
         Child, HGroup,
             Child, run = SimpleButton("Bauen"),
+            Child, start = SimpleButton("Starten"),
             Child, clean = SimpleButton("Aufraeumen"),
             Child, stop = SimpleButton("Stopp"),
             Child, clear = SimpleButton("Leeren"),
@@ -97,7 +98,7 @@ Object *AvibeBuildCreateLayout(struct AvibeBuild *build)
     End;
 
     if (layout == NULL || list == NULL || view == NULL ||
-        run == NULL || clean == NULL || stop == NULL || clear == NULL)
+        run == NULL || start == NULL || clean == NULL || stop == NULL || clear == NULL)
     {
         if (layout != NULL)
             MUI_DisposeObject(layout);
@@ -106,6 +107,7 @@ Object *AvibeBuildCreateLayout(struct AvibeBuild *build)
 
     build->list = list;
     build->runButton = run;
+    build->startButton = start;
     build->cleanButton = clean;
     build->stopButton = stop;
     build->clearButton = clear;
@@ -154,6 +156,8 @@ void AvibeBuildAttach(struct AvibeBuild *build, Object *app)
 
     DoMethod(build->runButton, MUIM_Notify, MUIA_Pressed, FALSE, app, 2,
              MUIM_Application_ReturnID, AVIBE_ID_BUILD_RUN);
+    DoMethod(build->startButton, MUIM_Notify, MUIA_Pressed, FALSE, app, 2,
+             MUIM_Application_ReturnID, AVIBE_ID_BUILD_START);
     DoMethod(build->cleanButton, MUIM_Notify, MUIA_Pressed, FALSE, app, 2,
              MUIM_Application_ReturnID, AVIBE_ID_BUILD_CLEAN);
     DoMethod(build->stopButton, MUIM_Notify, MUIA_Pressed, FALSE, app, 2,
@@ -468,6 +472,12 @@ void AvibeBuildPoll(struct AvibeBuild *build)
                           "(PIPE: verfuegbar? Make-Befehl gesetzt?)");
     else if (aborted)
         SetSummary(build, "Abgebrochen");
+    else if (build->program)
+    {
+        snprintf(text, sizeof(text), "%s: beendet  (%lu Zeilen Ausgabe)",
+                 build->label, (unsigned long)build->rows);
+        SetSummary(build, text);
+    }
     else
     {
         snprintf(text, sizeof(text),
@@ -484,7 +494,8 @@ void AvibeBuildPoll(struct AvibeBuild *build)
     set(build->stopButton, MUIA_Disabled, TRUE);
 
     /* Fehler und Warnungen: Liste der Debugging Infos zeigen. */
-    if (!failed && !aborted && build->diagRows > 0 && build->pages != NULL)
+    if (!failed && !aborted && !build->program && build->diagRows > 0 &&
+        build->pages != NULL)
         set(build->pages, MUIA_Group_ActivePage, AVIBE_BUILD_DIAG_PAGE);
 
     /* Erst jetzt, bei sichtbarem Reiter, die Meldungen in die Liste einfuegen. */
@@ -493,9 +504,9 @@ void AvibeBuildPoll(struct AvibeBuild *build)
     DoMethod(build->list, MUIM_NList_Redraw, MUIV_NList_Redraw_All);
 }
 
-BOOL AvibeBuildStart(struct AvibeBuild *build, CONST_STRPTR dir,
+static BOOL StartRun(struct AvibeBuild *build, CONST_STRPTR dir,
                      CONST_STRPTR command, CONST_STRPTR label,
-                     CONST_STRPTR paths)
+                     CONST_STRPTR paths, BOOL program)
 {
     if (!build->ready || build->run != NULL || command == NULL ||
         command[0] == '\0')
@@ -509,6 +520,7 @@ BOOL AvibeBuildStart(struct AvibeBuild *build, CONST_STRPTR dir,
     build->escState = 0;
     snprintf(build->dir, sizeof(build->dir), "%s", dir != NULL ? dir : "");
     snprintf(build->label, sizeof(build->label), "%s", label);
+    build->program = program;
 
     /* Befehlszeile als erste Zeile der Ausgabe. */
     AddLine(build, command);
@@ -525,6 +537,19 @@ BOOL AvibeBuildStart(struct AvibeBuild *build, CONST_STRPTR dir,
     SetSummary(build, "Starte ...");
     set(build->stopButton, MUIA_Disabled, FALSE);
     return TRUE;
+}
+
+BOOL AvibeBuildStart(struct AvibeBuild *build, CONST_STRPTR dir,
+                     CONST_STRPTR command, CONST_STRPTR label,
+                     CONST_STRPTR paths)
+{
+    return StartRun(build, dir, command, label, paths, FALSE);
+}
+
+BOOL AvibeBuildStartProgram(struct AvibeBuild *build, CONST_STRPTR dir,
+                            CONST_STRPTR command, CONST_STRPTR paths)
+{
+    return StartRun(build, dir, command, "Starten", paths, TRUE);
 }
 
 void AvibeBuildAbort(struct AvibeBuild *build)

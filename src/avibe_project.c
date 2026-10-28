@@ -666,3 +666,13 @@ void AvibeProjectFree(struct AvibeProject *project)
 {
     FreeEntries(project);
 }
+
+BOOL AvibeProjectFileExists(CONST_STRPTR path)
+{
+    BPTR lock = Lock(path, SHARED_LOCK);
+
+    if (lock == ZERO)
+        return FALSE;
+    UnLock(lock);
+    return TRUE;
+}

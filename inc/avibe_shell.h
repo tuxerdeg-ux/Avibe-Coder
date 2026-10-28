@@ -6,8 +6,8 @@
  *
  * Unten im Reiter steht eine Eingabezeile, darueber die Ausgabe. Jeder Befehl
  * laeuft als eigener AmigaDOS-Prozess (SystemTags); seine Ausgabe wird ueber
- * eine PIPE: in einen Hilfsprozess gelesen und waehrend der Laufzeit in die
- * Ausgabe uebernommen. Programme, die den Bildschirm steuern oder Eingaben
+ * eine PIPE: vom Runner (avibe_runner.c, auch fuer den Build) gelesen und
+ * waehrend der Laufzeit in die Ausgabe uebernommen. Programme, die den Bildschirm steuern oder Eingaben
  * lesen (more, ed, Rueckfragen), gehoeren nicht dazu: ihr Eingabekanal ist
  * NIL:.
  */
@@ -25,7 +25,7 @@
 #define AVIBE_SHELL_PATHLEN  512
 #define AVIBE_SHELL_CMDLEN   512
 
-struct AvibeShellJob;
+struct AvibeRunner;
 
 struct AvibeShell
 {
@@ -37,10 +37,9 @@ struct AvibeShell
     Object *clearButton;
     BOOL ready;           /* AvibeShellInit() ist gelungen */
     struct MUI_CustomClass *inputClass;
-    struct AvibeShellJob *job;   /* laufender Befehl oder NULL */
+    struct AvibeRunner *run;     /* laufender Befehl oder NULL */
     struct Task *mainTask;
     LONG sigBit;                 /* -1: noch nicht angelegt */
-    ULONG jobCounter;
     char cwd[AVIBE_SHELL_PATHLEN];
     char cwdLabel[AVIBE_SHELL_PATHLEN + 16];
     BOOL cwdFixed;               /* nach "cd" gilt der Ordner, nicht das Dokument */

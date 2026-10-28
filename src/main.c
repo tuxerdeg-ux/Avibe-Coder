@@ -35,6 +35,7 @@
 #include "avibe_version.h"
 #include "avibe_wizard.h"
 #include "avibe_build.h"
+#include "avibe_projectgen.h"
 #include "avibe_windows.h"
 #include "avibe_workspace.h"
 
@@ -280,6 +281,53 @@ static void AvibeStartBuild(struct AvibeBuild *build,
         set(bottomPages, MUIA_Group_ActivePage, 4);
     AvibeBuildStart(build, project->dir, command,
                     clean ? "Aufraeumen" : "Bauen", AvibePrefsShellPath());
+}
+
+/*
+ * Gebautes Programm des Projekts starten. Die Ausgabe (auch stderr) steht im
+ * Reiter Build; Stopp sendet Ctrl-C. Gebaut wird dabei nicht: fehlt das
+ * Programm, kommt ein Hinweis.
+ */
+static void AvibeStartProgram(struct AvibeBuild *build,
+                              struct AvibeProject *project, Object *app,
+                              Object *wnd, Object *bottomPages)
+{
+    char path[AVIBE_PROJECT_PATHLEN];
+    char command[AVIBE_PROJECT_PATHLEN + 4];
+
+    if (project->dir[0] == '\0')
+    {
+        AvibeUiShowMessage(app, wnd, "Starten",
+                           "Es ist kein Projekt geoeffnet.");
+        return;
+    }
+    if (AvibeBuildIsRunning(build))
+        return;
+
+    if (!AvibeGenProgramPath(&project->info, project->dir, path, sizeof(path)))
+    {
+        AvibeUiShowMessage(app, wnd, "Starten",
+                           "Dieses Projekt hat kein startbares Programm "
+                           "(Bibliothek oder Pfad zu lang).");
+        return;
+    }
+    if (!AvibeProjectFileExists(path))
+    {
+        char text[AVIBE_PROJECT_PATHLEN + 128];
+
+        snprintf(text, sizeof(text),
+                 "Das Programm \"%s\" gibt es noch nicht.\n"
+                 "Zuerst bauen (Projekt > Bauen). Der Name des Programms "
+                 "steht im Makefile (TARGET) und als target= in "
+                 "Avibe.project.", path);
+        AvibeUiShowMessage(app, wnd, "Starten", text);
+        return;
+    }
+
+    snprintf(command, sizeof(command), "\"%s\"", path);
+    if (bottomPages != NULL)
+        set(bottomPages, MUIA_Group_ActivePage, 4);
+    AvibeBuildStartProgram(build, project->dir, command, AvibePrefsShellPath());
 }
 
 /*
@@ -635,6 +683,8 @@ int main(void)
             menustrip, MUIM_FindUData, AVIBE_MENU_BUILD_CLEAN);
         Object *buildStopItem = (Object *)IDoMethod(
             menustrip, MUIM_FindUData, AVIBE_MENU_BUILD_STOP);
+        Object *runItem = (Object *)IDoMethod(
+            menustrip, MUIM_FindUData, AVIBE_MENU_RUN);
 
         if (newItem == NULL || openItem == NULL ||
             saveItem == NULL || saveAsItem == NULL ||
@@ -725,6 +775,10 @@ int main(void)
         IDoMethod(buildCleanItem, MUIM_Notify, MUIA_Menuitem_Trigger,
                   MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
                   AVIBE_MENU_BUILD_CLEAN);
+        if (runItem != NULL)
+            IDoMethod(runItem, MUIM_Notify, MUIA_Menuitem_Trigger,
+                      MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
+                      AVIBE_MENU_RUN);
         IDoMethod(buildStopItem, MUIM_Notify, MUIA_Menuitem_Trigger,
                   MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
                   AVIBE_MENU_BUILD_STOP);
@@ -1096,6 +1150,12 @@ int main(void)
             case AVIBE_ID_BUILD_RUN:
                 AvibeStartBuild(&build, &project, &workspace, app, wnd,
                                 findAll.bottomPages, FALSE);
+                break;
+
+            case AVIBE_MENU_RUN:
+            case AVIBE_ID_BUILD_START:
+                AvibeStartProgram(&build, &project, app, wnd,
+                                  findAll.bottomPages);
                 break;
 
             case AVIBE_MENU_BUILD_CLEAN:

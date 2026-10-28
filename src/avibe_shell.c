@@ -26,12 +26,13 @@
 #include <SDI_hook.h>
 
 #include "avibe_shell.h"
+#include "avibe_runner.h"
 #include "avibe_prefs.h"
 #include "avibe_log.h"
 #include "../editor_mcc/include/mui/AvibeEditor_mcc.h"
 
-/* Gemeinsamer Puffer zwischen Lese-Hilfsprozess und Hauptprogramm. */
-#define AVIBE_SHELL_BUFSIZE   32768UL
+/* Groesse eines Lesestuecks der Befehlsausgabe. */
+#define AVIBE_SHELL_BUFSIZE   8192UL
 #define AVIBE_SHELL_MAXLINES  5000UL
 
 /* Eigenes Attribut der Eingabeklasse: Zeiger auf die Shell (nur bei OM_NEW). */
@@ -41,172 +42,6 @@
 #define AVIBE_RAWKEY_UP    0x4C
 #define AVIBE_RAWKEY_DOWN  0x4D
 #define AVIBE_RAWKEY_C     0x33
-
-/*
- * Ein Befehlslauf. Die Struktur gehoert dem Hauptprogramm, wird aber vom
- * Hilfsprozess mitbenutzt; Zugriffe auf buf/used/Flags laufen ueber sem.
- * Ist der Befehl beim Beenden der Anwendung noch aktiv, wird der Lauf
- * abgekoppelt (detached) und der Hilfsprozess gibt ihn selbst frei.
- */
-struct AvibeShellJob
-{
-    struct SignalSemaphore sem;
-    struct Task *owner;           /* Hauptaufgabe, bekommt das Signal */
-    ULONG sigMask;
-    char command[AVIBE_SHELL_CMDLEN];
-    char dir[AVIBE_SHELL_PATHLEN];
-    char pipe[64];                /* Name der PIPE: */
-    char childName[48];           /* Prozessname des Befehls (fuer Ctrl-C) */
-    char script[64];              /* Hilfsskript mit Path-Zeile (leer = keins) */
-    ULONG used;                   /* belegte Bytes in buf */
-    BOOL finished;
-    BOOL failed;                  /* Pipe oder Befehl liess sich nicht starten */
-    BOOL aborted;
-    BOOL detached;
-    UBYTE buf[AVIBE_SHELL_BUFSIZE];
-    UBYTE out[AVIBE_SHELL_BUFSIZE + 4]; /* gefilterter Text fuer die Anzeige */
-};
-
-/* Uebergabe des Auftrags an den neuen Hilfsprozess (immer nur ein Lauf). */
-static struct AvibeShellJob *gStartJob = NULL;
-
-/* ------------------------------------------------------------------------ */
-/* Lese-Hilfsprozess                                                        */
-/* ------------------------------------------------------------------------ */
-
-/* Daten an das Hauptprogramm uebergeben; wartet, wenn der Puffer voll ist. */
-static void AvibeShellPush(struct AvibeShellJob *job, const UBYTE *data, LONG n)
-{
-    for (;;)
-    {
-        ObtainSemaphore(&job->sem);
-        if (job->detached)
-        {
-            ReleaseSemaphore(&job->sem);
-            return;
-        }
-        if (job->used + (ULONG)n <= AVIBE_SHELL_BUFSIZE)
-        {
-            CopyMem((APTR)data, job->buf + job->used, (ULONG)n);
-            job->used += (ULONG)n;
-            ReleaseSemaphore(&job->sem);
-            Signal(job->owner, job->sigMask);
-            return;
-        }
-        ReleaseSemaphore(&job->sem);
-        Signal(job->owner, job->sigMask);
-        Delay(5);
-    }
-}
-
-/*
- * Prozess pro Befehl: legt die Pipe an, startet den Befehl asynchron mit der
- * Pipe als Ausgabe und liest, bis die Pipe geschlossen wird (Befehl fertig).
- * Hier wird bewusst keine C-Bibliothek benutzt.
- */
-static LONG AvibeShellWorker(STRPTR args, LONG length, APTR sysbase)
-{
-    struct AvibeShellJob *job = gStartJob;
-    struct Task *owner;
-    ULONG mask;
-    BPTR wr = 0, rd = 0, nil = 0, lock = 0, oldDir = 0;
-    BOOL started = FALSE;
-    BOOL failed = FALSE;
-    UBYTE chunk[2048];
-
-    (void)args;
-    (void)length;
-    (void)sysbase;
-
-    if (job == NULL)
-        return 20;
-    gStartJob = NULL;
-    owner = job->owner;
-    mask = job->sigMask;
-
-    wr = Open(job->pipe, MODE_NEWFILE);
-    if (wr != 0)
-        rd = Open(job->pipe, MODE_OLDFILE);
-    nil = Open("NIL:", MODE_OLDFILE);
-
-    if (wr != 0 && rd != 0 && nil != 0)
-    {
-        LONG rc;
-
-        if (job->dir[0] != 0)
-            lock = Lock(job->dir, SHARED_LOCK);
-        if (lock != 0)
-            oldDir = SetCurrentDir(lock);
-
-        rc = SystemTags(job->command,
-                        SYS_Input, nil,
-                        SYS_Output, wr,
-                        SYS_Asynch, TRUE,
-                        NP_Name, job->childName,
-                        /* Fehlermeldungen (gcc, ld) in dieselbe Pipe; die
-                           Ausgabe schliesst das System, nicht der Fehlerkanal. */
-                        SYS_Error, wr,
-                        SYS_CloseError, FALSE,
-                        TAG_DONE);
-
-        if (lock != 0)
-            SetCurrentDir(oldDir);
-
-        if (rc == -1)
-        {
-            /* Nicht gestartet: die Handles gehoeren noch uns. */
-            Close(wr);
-            Close(nil);
-            failed = TRUE;
-        }
-        else
-            started = TRUE;
-        /* Bei Erfolg schliesst das System wr und nil nach dem Befehl. */
-        wr = 0;
-        nil = 0;
-    }
-    else
-        failed = TRUE;
-
-    if (wr != 0)
-        Close(wr);
-    if (nil != 0)
-        Close(nil);
-
-    if (started)
-    {
-        for (;;)
-        {
-            LONG n = Read(rd, chunk, sizeof(chunk));
-
-            if (n <= 0)
-                break;
-            AvibeShellPush(job, chunk, n);
-        }
-    }
-
-    if (rd != 0)
-        Close(rd);
-    if (lock != 0)
-        UnLock(lock);
-    if (job->script[0] != 0)
-        Delete(job->script);
-
-    ObtainSemaphore(&job->sem);
-    if (job->detached)
-    {
-        ReleaseSemaphore(&job->sem);
-        FreeVec(job);
-        return 0;
-    }
-    job->failed = failed;
-    job->finished = TRUE;
-    ReleaseSemaphore(&job->sem);
-
-    /* job gehoert ab hier dem Hauptprogramm. */
-    Signal(owner, mask);
-    return 0;
-}
 
 /* ------------------------------------------------------------------------ */
 /* Eingabezeile mit Verlauf (Unterklasse von String.mui)                    */
@@ -423,15 +258,6 @@ static void AvibeShellUpdateCwd(struct AvibeShell *shell)
     set(shell->cwdText, MUIA_Text_Contents, shell->cwdLabel);
 }
 
-static void AvibeShellFreeJob(struct AvibeShell *shell)
-{
-    if (shell->job != NULL)
-    {
-        FreeVec(shell->job);
-        shell->job = NULL;
-    }
-}
-
 /* ------------------------------------------------------------------------ */
 /* Oeffentliche Funktionen                                                  */
 /* ------------------------------------------------------------------------ */
@@ -592,35 +418,28 @@ ULONG AvibeShellSignalMask(const struct AvibeShell *shell)
 
 void AvibeShellPoll(struct AvibeShell *shell)
 {
-    struct AvibeShellJob *job = shell->job;
+    UBYTE chunk[AVIBE_SHELL_BUFSIZE + 4];
     ULONG n;
-    BOOL finished;
-    BOOL failed;
-    BOOL aborted;
+    BOOL finished = FALSE;
+    BOOL failed = FALSE;
+    BOOL aborted = FALSE;
 
-    if (job == NULL)
+    if (shell->run == NULL)
         return;
 
-    ObtainSemaphore(&job->sem);
-    n = job->used;
-    if (n > 0)
+    do
     {
-        CopyMem(job->buf, job->out, n);
-        job->used = 0;
-    }
-    finished = job->finished;
-    failed = job->failed;
-    aborted = job->aborted;
-    ReleaseSemaphore(&job->sem);
+        n = AvibeRunnerRead(shell->run, chunk, AVIBE_SHELL_BUFSIZE, &finished,
+                            &failed, &aborted);
+        if (n > 0)
+        {
+            /* In-place-Filterung: es wird nie schneller geschrieben als gelesen. */
+            ULONG filtered = AvibeShellFilter(shell, chunk, n, chunk);
 
-    if (n > 0)
-    {
-        /* In-place-Filterung: es wird nie schneller geschrieben als gelesen. */
-        ULONG filtered = AvibeShellFilter(shell, job->out, n, job->out);
-
-        if (filtered > 0)
-            AvibeShellPrint(shell, (const char *)job->out);
-    }
+            if (filtered > 0)
+                AvibeShellPrint(shell, (const char *)chunk);
+        }
+    } while (n > 0);
 
     if (finished)
     {
@@ -632,7 +451,8 @@ void AvibeShellPoll(struct AvibeShell *shell)
             AvibeShellPrint(shell, "[abgebrochen]\n");
         else
             AvibeShellPrint(shell, "[beendet]\n");
-        AvibeShellFreeJob(shell);
+        AvibeRunnerFree(shell->run);
+        shell->run = NULL;
         set(shell->stopButton, MUIA_Disabled, TRUE);
     }
 }
@@ -711,14 +531,12 @@ void AvibeShellRun(struct AvibeShell *shell, CONST_STRPTR documentPath)
     ULONG contents = 0;
     char command[AVIBE_SHELL_CMDLEN];
     const char *text;
-    struct AvibeShellJob *job;
-    struct Process *proc;
     char prompt[AVIBE_SHELL_PATHLEN + AVIBE_SHELL_CMDLEN + 8];
 
     if (shell->input == NULL)
         return;
 
-    if (shell->job != NULL)
+    if (shell->run != NULL)
     {
         AvibeShellLineStart(shell);
         AvibeShellPrint(shell, "[Es laeuft noch ein Befehl: warten oder "
@@ -797,124 +615,26 @@ void AvibeShellRun(struct AvibeShell *shell, CONST_STRPTR documentPath)
         return;
     }
 
-    job = (struct AvibeShellJob *)AllocVecTags(
-        sizeof(*job), AVT_Type, MEMF_SHARED, AVT_ClearWithValue, 0, TAG_DONE);
-    if (job == NULL)
+    /* Zusaetzliche Suchpfade (Einstellungen > Development) kennt der Runner. */
+    shell->run = AvibeRunnerStart(text, shell->cwd, shell->mainTask,
+                                  AvibeShellSignalMask(shell), "shell",
+                                  AvibePrefsShellPath());
+    if (shell->run == NULL)
     {
-        AvibeShellPrint(shell, "[Nicht genug Speicher]\n");
+        AvibeShellPrint(shell, "[Befehl konnte nicht gestartet werden]\n");
         return;
     }
-
-    InitSemaphore(&job->sem);
-    job->owner = shell->mainTask;
-    job->sigMask = AvibeShellSignalMask(shell);
-    snprintf(job->command, sizeof(job->command), "%s", text);
-    snprintf(job->dir, sizeof(job->dir), "%s", shell->cwd);
-    shell->jobCounter++;
-    snprintf(job->pipe, sizeof(job->pipe), "PIPE:avibe_shell_%08lx_%lu",
-             (unsigned long)shell->mainTask, (unsigned long)shell->jobCounter);
-    snprintf(job->childName, sizeof(job->childName), "Avibe Shell %08lx_%lu",
-             (unsigned long)shell->mainTask, (unsigned long)shell->jobCounter);
-
-    /*
-     * Zusaetzliche Suchpfade (Einstellungen > Development): Der Befehl laeuft
-     * ueber ein kleines Skript "Path ... ADD" + Befehl, weil die Prozesse
-     * der Shell den Pfad der Amiga-Shell nicht erben.
-     */
-    if (AvibePrefsShellPath()[0] != 0)
-    {
-        const char *list = AvibePrefsShellPath();
-        char path[AVIBE_SHELL_PATHLEN];
-        char name[64];
-        FILE *file;
-        ULONG count = 0;
-
-        snprintf(name, sizeof(name), "T:AvibeShell_%08lx_%lu",
-                 (unsigned long)shell->mainTask,
-                 (unsigned long)shell->jobCounter);
-        file = fopen(name, "w");
-        if (file != NULL)
-        {
-            fputs("Path", file);
-            while (*list != 0)
-            {
-                size_t length = 0;
-
-                while (*list == ',' || *list == ' ' || *list == '\t')
-                    list++;
-                while (list[length] != 0 && list[length] != ',')
-                    length++;
-                while (length > 0 && (list[length - 1] == ' ' ||
-                                      list[length - 1] == '\t'))
-                    length--;
-                if (length > 0 && length < sizeof(path))
-                {
-                    memcpy(path, list, length);
-                    path[length] = 0;
-                    fprintf(file, " \"%s\"", path);
-                    count++;
-                }
-                list += length;
-                while (*list != 0 && *list != ',')
-                    list++;
-            }
-            fprintf(file, " ADD QUIET\n%s\n", text);
-            fclose(file);
-            if (count > 0)
-            {
-                snprintf(job->script, sizeof(job->script), "%s", name);
-                snprintf(job->command, sizeof(job->command), "Execute %s",
-                         name);
-            }
-            else
-                Delete(name);
-        }
-    }
-
-    gStartJob = job;
-    proc = CreateNewProcTags(
-        NP_Entry, (APTR)AvibeShellWorker,
-        NP_Name, "Avibe Shell Reader",
-        NP_StackSize, 16384,
-        TAG_DONE);
-    if (proc == NULL)
-    {
-        gStartJob = NULL;
-        if (job->script[0] != 0)
-            Delete(job->script);
-        FreeVec(job);
-        AvibeShellPrint(shell, "[Hilfsprozess konnte nicht gestartet werden]\n");
-        return;
-    }
-
-    shell->job = job;
     set(shell->stopButton, MUIA_Disabled, FALSE);
 }
 
 void AvibeShellAbort(struct AvibeShell *shell)
 {
-    struct AvibeShellJob *job = shell->job;
-    struct Task *child;
-
-    if (job == NULL)
+    if (shell->run == NULL)
         return;
 
-    ObtainSemaphore(&job->sem);
-    job->aborted = TRUE;
-    ReleaseSemaphore(&job->sem);
-
-    Forbid();
-    child = FindTask(job->childName);
-    if (child != NULL)
-        Signal(child, SIGBREAKF_CTRL_C);
-    Permit();
-
+    AvibeRunnerAbort(shell->run);
     AvibeShellLineStart(shell);
-    if (child != NULL)
-        AvibeShellPrint(shell, "^C\n");
-    else
-        AvibeShellPrint(shell, "[Befehlsprozess nicht gefunden: kein Abbruch "
-                               "moeglich]\n");
+    AvibeShellPrint(shell, "^C\n");
 }
 
 void AvibeShellClear(struct AvibeShell *shell)
@@ -933,33 +653,10 @@ void AvibeShellFree(struct AvibeShell *shell)
     if (!shell->ready)
         return;
 
-    if (shell->job != NULL)
+    if (shell->run != NULL)
     {
-        struct AvibeShellJob *job = shell->job;
-        BOOL finished = FALSE;
-
-        AvibeShellAbort(shell);
-
-        /* Bis zu drei Sekunden auf das Ende des Hilfsprozesses warten. */
-        for (i = 0; i < 30 && !finished; i++)
-        {
-            ObtainSemaphore(&job->sem);
-            finished = job->finished;
-            ReleaseSemaphore(&job->sem);
-            if (!finished)
-                Delay(5);
-        }
-
-        if (finished)
-            FreeVec(job);
-        else
-        {
-            /* Hilfsprozess haengt noch: er gibt den Lauf selbst frei. */
-            ObtainSemaphore(&job->sem);
-            job->detached = TRUE;
-            ReleaseSemaphore(&job->sem);
-        }
-        shell->job = NULL;
+        AvibeRunnerFree(shell->run);    /* bricht ab und wartet kurz */
+        shell->run = NULL;
     }
 
     for (i = 0; i < shell->historyCount; i++)

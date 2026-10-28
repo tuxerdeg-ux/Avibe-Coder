@@ -573,3 +573,4 @@ folding-stufe3
 - 28.10.2026: Projektbaum: Eintraege werden hinter dem vorigen Geschwister eingefuegt statt per PrevNode_Tail (Versuch gegen falsche Einrueckung von 'src' nach leerem Ordner 'inc').
 - 28.10.2026: Projektbaum: leere Ordner werden als Blatt (ohne TNF_LIST) eingefuegt, weil NListtree den Eintrag nach einem leeren Listenknoten eingerueckt zeichnete (Log bestaetigte: Baumstruktur war richtig). Diagnose-Log der Eltern-Knoten bleibt im Dev-Build.
 - 28.10.2026: Version 0.5: avibe_version.h (0.5, 28.10.2026), LIESMICH.txt und README.md angepasst.
+- 28.10.2026: Starten: Menue Projekt > Starten (R) und Knopf im Reiter Build fuehren das gebaute Programm ueber den Runner aus (Ausgabe im Reiter Build, Stopp = Ctrl-C). AvibeGenProgramPath (getestet), AvibeProjectFileExists. Terminal-Reiter nutzt den Runner bereits (AvibeRunnerStart in avibe_shell.c) und bleibt wegen Eingabezeile und Verlauf.

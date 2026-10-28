@@ -138,6 +138,22 @@ int main(int argc, char **argv)
         CHECK(len > 0 && strstr(src, "OpenLibrary(\"muimaster.library\"") != NULL);
         CHECK(strstr(src, "CloseLibrary(MUIMasterBase)") != NULL);
     }
+    {
+        struct AvibeProjectInfo pi;
+        char prog[200];
+
+        memset(&pi, 0, sizeof pi);
+        snprintf(pi.name, sizeof pi.name, "Mein Projekt");
+        snprintf(pi.type, sizeof pi.type, "shell");
+        CHECK(AvibeGenProgramPath(&pi, "Work:Dev/Proj", prog, sizeof prog));
+        CHECK(strcmp(prog, "Work:Dev/Proj/Mein_Projekt") == 0);
+        snprintf(pi.target, sizeof pi.target, "hallo");
+        CHECK(AvibeGenProgramPath(&pi, "Work:Dev/Proj/", prog, sizeof prog));
+        CHECK(strcmp(prog, "Work:Dev/Proj/hallo") == 0);
+        CHECK(!AvibeGenProgramPath(&pi, "Work:Dev/Proj", prog, 8));
+        snprintf(pi.type, sizeof pi.type, "lib");
+        CHECK(!AvibeGenProgramPath(&pi, "Work:Dev/Proj", prog, sizeof prog));
+    }
     CHECK(AvibeGenSourceCount(AVIBE_TEMPLATE_EMPTY) == 0);
     CHECK(AvibeGenSource(AVIBE_TEMPLATE_SHELL, 5, "x", "x", path, sizeof path,
                          src, sizeof src) == 0);

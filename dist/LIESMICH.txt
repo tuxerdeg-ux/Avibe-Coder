@@ -30,6 +30,9 @@ Neu in 0.5
   springt an die Stelle. "Stopp" bricht den Lauf ab. Bei Fehlern oder
   Warnungen wechselt Avibe auf den Reiter "Debugging Infos": dort steht jede
   Meldung mit Datei, Zeile und Spalte; ein Doppelklick springt in das Dokument.
+- Menue Projekt > "Starten" (Taste R) und der Knopf "Starten" im Reiter "Build"
+  fuehren das gebaute Programm des Projekts aus (zuerst "Bauen"). Seine Ausgabe
+  steht im Reiter "Build"; "Stopp" sendet Ctrl-C.
 - Einstellungen > Development > "Zusaetzliche Pfade": Verzeichnisse mit
   Befehlen (z. B. make, gcc), durch Komma getrennt. Die eingebaute Shell haengt
   sie an den Suchpfad an, falls sie "make" sonst nicht findet.

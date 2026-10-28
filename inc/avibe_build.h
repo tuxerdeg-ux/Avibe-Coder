@@ -24,6 +24,7 @@ struct AvibeRunner;
 #define AVIBE_ID_BUILD_CLEAR  363
 #define AVIBE_ID_BUILD_JUMP   364   /* Doppelklick auf eine Zeile (Reiter Build) */
 #define AVIBE_ID_BUILD_DIAGJUMP 365 /* Doppelklick im Reiter Debugging Infos */
+#define AVIBE_ID_BUILD_START  366   /* Knopf "Starten" (Programm ausfuehren) */
 
 /* Seite "Debugging Infos" im unteren Registergruppen-Reiter */
 #define AVIBE_BUILD_DIAG_PAGE 2
@@ -45,6 +46,7 @@ struct AvibeBuild
     Object *app;
     Object *list;
     Object *runButton;
+    Object *startButton;         /* "Starten": gebautes Programm ausfuehren */
     Object *cleanButton;
     Object *stopButton;
     Object *clearButton;
@@ -65,7 +67,8 @@ struct AvibeBuild
     ULONG warnings;
     ULONG rows;
     BOOL truncated;
-    char label[64];              /* "Bauen" oder "Aufraeumen" */
+    char label[64];              /* "Bauen", "Aufraeumen" oder "Starten" */
+    BOOL program;                /* Lauf ist das Programm selbst, kein Build */
 
     char **lines;                /* AVIBE_BUILD_MAXROWS Zeilentexte */
     LONG *rowLocation;           /* Zeile -> Index in locations oder -1 */
@@ -100,6 +103,14 @@ BOOL AvibeBuildIsRunning(const struct AvibeBuild *build);
 BOOL AvibeBuildStart(struct AvibeBuild *build, CONST_STRPTR dir,
                      CONST_STRPTR command, CONST_STRPTR label,
                      CONST_STRPTR paths);
+
+/*
+ * Wie AvibeBuildStart, aber fuer das gebaute Programm: die Zusammenfassung
+ * zaehlt keine Fehler/Warnungen, sondern meldet "beendet". Die Ausgabe des
+ * Programms (auch stderr) steht im Reiter Build; Stopp sendet Ctrl-C.
+ */
+BOOL AvibeBuildStartProgram(struct AvibeBuild *build, CONST_STRPTR dir,
+                            CONST_STRPTR command, CONST_STRPTR paths);
 
 void AvibeBuildAbort(struct AvibeBuild *build);
 

@@ -503,11 +503,15 @@ Fenster mit Projektname, Ordner ("Anlegen in") und Vorlage. Im gewaehlten Ordner
 - **Projektdatei:** neue Schluessel `type=leer|shell|mui|lib`, `target=` (Programmname, aus dem Ordnernamen), `cflags=`, `ldflags=`. Der Make-Befehl ist `make`. Die Einstellungsseite "Development" aendert nur Name und Make-Befehl; die anderen Schluessel bleiben erhalten.
 - **Makefile:** erste Zeile `AUTOMATISCH ERZEUGT ...`. Es listet alle `src/*.c` (sortiert), nutzt `gcc` (nativ), `-Wall -Wextra -O2 -Iinc -MMD -MP` plus `cflags`/`ldflags` (MUI-Projekte zusaetzlich `-lauto`) und bindet optional `Makefile.user` ein (eigene Variablen und Regeln). `make clean` loescht mit `Delete` (Variablen `RM`/`RMFLAGS`; wer `rm` hat, setzt in `Makefile.user` `RM := rm -f` und `RMFLAGS :=`). "Projektbaum aktualisieren" schreibt es neu, damit neue Quelldateien dabei sind. Ein Makefile ohne die Kennzeile wird nie angefasst (von Hand gepflegt: erste Zeile loeschen).
 - **Technik:** `src/avibe_projectgen.c` (reine Textfunktionen, getestet: `tests/projectgen_test.c`, Aufruf im Kopf; mit Ausgabeordner als Argument schreibt der Test die Vorlagen zum Uebersetzen), `src/avibe_wizard.c` (Fenster, Anlegen), `AvibeProjectWriteMakefile` in `src/avibe_project.c`. ReturnIDs 350/351.
-- **Noch offen:** Build ausfuehren (Stufe 2), SDK-Erkennung und freie Compilerwahl (Stufe 3); heute immer `gcc`.
+- **Noch offen:** SDK-Erkennung und freie Compilerwahl (Stufe 3); heute immer `gcc`.
 
 ### Suchpfad der eingebauten Shell
 
 Die Befehle der Shell laufen in eigenen Prozessen, die den Suchpfad der Amiga-Shell nicht erben (je nachdem, wie Avibe gestartet wurde, fand die Shell `make` nicht). Auf der Seite "Development" gibt es deshalb das Feld "Zusaetzliche Pfade" (Schluessel `shellpath` in `ENVARC:AvibeCoder.prefs`; Verzeichnisse durch Komma getrennt, z. B. `SDK:C, SDK:gcc/bin`). Ist es gefuellt, schreibt die Shell pro Befehl ein kleines Skript `T:AvibeShell_...` mit `Path "..." ADD QUIET` und dem Befehl und fuehrt es mit `Execute` aus; das Skript wird nach dem Befehl geloescht. Leer = wie bisher.
+
+### Programm starten (Menue Projekt > Starten, Taste R, Knopf "Starten" im Reiter "Build")
+
+Startet das gebaute Programm des Projekts im Projektordner (`<Projektordner>/<Ziel>`, Ziel aus `target=` in `Avibe.project`, sonst aus dem Projektnamen, wie im erzeugten Makefile; Technik: `AvibeGenProgramPath` in `avibe_projectgen.c`, getestet in `tests/projectgen_test.c`). Es wird nicht automatisch gebaut: fehlt die Datei, erscheint ein Hinweis. Bibliotheks-Projekte (`type=lib`) haben nichts zum Starten. Der Lauf nutzt denselben Runner wie der Build (`AvibeBuildStartProgram`): Ausgabe und Fehlerausgabe des Programms stehen live im Reiter **Build**, "Stopp" bzw. Projekt > "Build/Programm abbrechen" sendet Ctrl-C (ein MUI-Programm sollte `SIGBREAKF_CTRL_C` abfragen und sich beenden; sonst hilft das Schliessen seines Fensters). Danach steht in der Zusammenfassung "Starten: beendet". Programme, die Eingaben lesen, bekommen `NIL:` als Eingabe. Nicht auf dem Amiga getestet.
 
 ### Build (Menue Projekt > Bauen / Aufraeumen / Build abbrechen, Reiter "Build")
 

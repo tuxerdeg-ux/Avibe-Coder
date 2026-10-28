@@ -48,6 +48,14 @@ ULONG AvibeGenMakefile(const struct AvibeProjectInfo *info,
                        const char *const *sources, ULONG count, char *out,
                        ULONG size);
 
+/*
+ * Pfad des gebauten Programms: <dir>/<Zielname> (Ziel aus Avibe.project, sonst
+ * aus dem Projektnamen, wie im erzeugten Makefile). FALSE bei Bibliotheken
+ * (type=lib: nichts zum Starten) oder wenn der Pfad nicht passt.
+ */
+BOOL AvibeGenProgramPath(const struct AvibeProjectInfo *info, const char *dir,
+                         char *out, ULONG size);
+
 /* TRUE, wenn der Text ein vom Assistenten erzeugtes Makefile ist. */
 BOOL AvibeGenIsGeneratedMakefile(const char *text, ULONG length);
 
