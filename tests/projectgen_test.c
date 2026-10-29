@@ -224,7 +224,12 @@ int main(int argc, char **argv)
                 CHECK(strstr(src, "\\0$VER: mylib.library 1.0") != NULL);
             }
             if (i == 3)
+            {
                 CHECK(strstr(src, "struct MylibIFace") != NULL);
+                /* Aufruf ohne Self: der Compiler setzt den Zeiger selbst ein */
+                CHECK(strstr(src, "IMylib->Add(2, 3)") != NULL);
+                CHECK(strstr(src, "Add(IMylib") == NULL);
+            }
             if (i == 4)
                 CHECK(strstr(src, "_mylib_GetVersion,\n    (APTR)-1") != NULL);
         }

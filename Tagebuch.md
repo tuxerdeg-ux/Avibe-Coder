@@ -580,3 +580,4 @@ folding-stufe3
 - 28.10.2026: Version 0.6: avibe_version.h (0.6), LIESMICH.txt (Abschnitt 'Neu in 0.6': Starten, Compiler und SDK), README.md angepasst.
 - 28.10.2026: Vorlage 'AmigaOS-Bibliothek (.library)' (Typ amilib, 5 Dateien, Muster avibe.library; Makefile mit -nostartfiles und -fno-tree-loop-distribute-patterns, kein Starten) und Felder Compiler/Optionen pro Projekt auf der Seite Development (AvibeProjectSetInfo/AvibePrefsSetProjectInfo/AvibePrefsDevelopmentInfo nehmen jetzt AvibeProjectInfo).
 - 29.10.2026: Build schreibt die komplette Ausgabe nach build.log im Projektordner (OpenBuildLog/WriteBuildLog/CloseBuildLog in avibe_build.c).
+- 29.10.2026: Bibliotheksvorlage: Beispielaufruf im Kopf von <ziel>_lib.h korrigiert (iface->Add(2, 3) ohne Self; der OS4-Compiler setzt Self selbst ein); Test prueft das.
