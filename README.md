@@ -320,14 +320,34 @@ Menue `Suchen > Suchen und Ersetzen...` (Shortcut F) oeffnet das Such-Fenster (`
 - Der Nutzer hat am 13.10.2026 auf dem Pegasos2 bestaetigt, dass Build und
   Aboutbox funktionieren.
 
-## Noch offen
+## Roadmap
 
-- `TextEditor.mcc` auf dem Pegasos2 testen: Start, Scrollleisten,
-  Bearbeiten-Menue, Laden/Speichern, 6-MB-Datei und Rueckfrage bei
-  ungespeicherten Aenderungen.
-- Datei oeffnen/speichern weiter testen (leere Dateien und Schreib-/Lesefehler).
-- `avibe.library` aufbauen und mit der Anwendung verbinden.
-- Header schrittweise mit getesteten Funktionen fuellen.
+Stand 29.10.2026 (Version 0.6). Die Grundlage ist `festlegeung_Avibe.txt` (Makefile mit `make dev`/`make prod`, eigene Funktionen in `avibe.library`, eigene Header in `inc/`, Quelltexte in `src/`).
+
+### Erledigt
+
+- **Editor:** eigener Editor `AvibeEditor.mcc` (Zeilennummern, Code-Folding, mehrere Dokumente, Suchen/Ersetzen mit Regex), Einstellungsfenster, Sicherungen und automatisches Sichern.
+- **Syntax:** `avibe.library` mit Faerbung fuer C/C++, AmigaShell, ARexx, Makefile, Assembler, Lua; Listen Fkt, Str, Sym.
+- **Shell:** eingebaute Befehlszeile im Reiter Terminal (Shell).
+- **Projekte:** Projektbaum, Projektassistent mit Vorlagen (leer, C-Programm, MUI-Anwendung, statische Bibliothek, AmigaOS-Bibliothek `.library`), erzeugtes Makefile.
+- **Build:** Bauen/Aufraeumen/Starten, Ausgabe im Reiter Build, Fehler und Warnungen anklickbar im Reiter Debugging Infos, `build.log` im Projektordner, Compiler- und SDK-Konfiguration (global und pro Projekt).
+
+### Offen (laut Festlegung)
+
+- **Plugins** (`avibe_plugins`): Schnittstelle fuer Erweiterungen in `avibe.library`. Noch nichts umgesetzt.
+
+### Ideen (noch nicht festgelegt)
+
+Sie stehen hier als Vorschlaege; welche davon kommen und in welcher Reihenfolge, entscheidet der Nutzer.
+
+- Debugging: Absturzmeldungen (Grim Reaper) im Reiter anzeigen, spaeter Debugger.
+- Suche im ganzen Projekt.
+- Dateioperationen im Projektbaum (neue Datei, umbenennen, loeschen, neuer Ordner).
+- Mehrere Projekte: Liste zuletzt benutzter Projekte, Wechsel per Menue.
+- Weitere Projektvorlagen (z. B. MUI-Klasse, Commodity, Datatype).
+- Codevervollstaendigung auf Basis der Symbolliste.
+- Terminal: echte Eingabe fuer Programme (heute `NIL:` als Eingabe).
+- `dist/LIESMICH.txt` vor einer Weitergabe fertigstellen (Kontakt und Lizenz sind noch Platzhalter).
 
 ## Verifiziertes DEV-Logging
 
