@@ -24,6 +24,8 @@
 #include "avibe_build.h"
 #include "avibe_document.h"
 #include "avibe_log.h"
+#include "avibe_projectfile.h"
+#include "avibe_version.h"
 #include "avibe_runner.h"
 #include "avibe_ui_state.h"
 #include "avibe_workspace.h"
@@ -190,6 +192,52 @@ static void SetSummary(struct AvibeBuild *build, const char *text)
     snprintf(build->diagText, sizeof(build->diagText), "%s", text);
     if (build->diagSummary != NULL)
         set(build->diagSummary, MUIA_Text_Contents, build->diagText);
+}
+
+/*
+ * build.log im Projektordner: komplette Ausgabe des letzten Builds (nicht nur
+ * die angezeigten Zeilen), mit Befehl, Ordner und Ergebnis. Zum Anhaengen an
+ * Fehlerberichte. Programmlaeufe ("Starten") werden nicht protokolliert.
+ */
+static void OpenBuildLog(struct AvibeBuild *build, CONST_STRPTR command)
+{
+    char path[AVIBE_BUILD_DIRLEN + 32];
+    FILE *file;
+
+    build->log = NULL;
+    if (build->program || build->dir[0] == '\0' ||
+        !AvibeProjectJoinPath(path, sizeof(path), build->dir,
+                              AVIBE_BUILD_LOGFILE))
+        return;
+    file = fopen(path, "w");
+    if (file == NULL)
+        return;
+    fprintf(file, "Avibe Coder %s - %s\nOrdner: %s\nBefehl: %s\n"
+                  "----------------------------------------\n",
+            AVIBE_VERSION_STRING, build->label, build->dir, command);
+    fflush(file);
+    build->log = file;
+}
+
+static void WriteBuildLog(struct AvibeBuild *build, const UBYTE *data,
+                          ULONG count)
+{
+    if (build->log != NULL && count > 0)
+    {
+        fwrite(data, 1, count, (FILE *)build->log);
+        fflush((FILE *)build->log);
+    }
+}
+
+static void CloseBuildLog(struct AvibeBuild *build, const char *result)
+{
+    if (build->log == NULL)
+        return;
+    if (result != NULL)
+        fprintf((FILE *)build->log,
+                "\n----------------------------------------\n%s\n", result);
+    fclose((FILE *)build->log);
+    build->log = NULL;
 }
 
 static void ClearRows(struct AvibeBuild *build)
@@ -448,7 +496,10 @@ void AvibeBuildPoll(struct AvibeBuild *build)
         n = AvibeRunnerRead(build->run, chunk, sizeof(chunk), &finished,
                             &failed, &aborted);
         if (n > 0)
+        {
+            WriteBuildLog(build, chunk, n);
             FeedBytes(build, chunk, n);
+        }
     } while (n > 0);
     set(build->list, MUIA_NList_Quiet, FALSE);
     if (build->rows > 0)
@@ -489,6 +540,7 @@ void AvibeBuildPoll(struct AvibeBuild *build)
         SetSummary(build, text);
     }
 
+    CloseBuildLog(build, build->diagText);
     AvibeRunnerFree(build->run);
     build->run = NULL;
     set(build->stopButton, MUIA_Disabled, TRUE);
@@ -522,6 +574,8 @@ static BOOL StartRun(struct AvibeBuild *build, CONST_STRPTR dir,
     snprintf(build->label, sizeof(build->label), "%s", label);
     build->program = program;
 
+    OpenBuildLog(build, command);
+
     /* Befehlszeile als erste Zeile der Ausgabe. */
     AddLine(build, command);
     build->errors = 0;
@@ -532,6 +586,7 @@ static BOOL StartRun(struct AvibeBuild *build, CONST_STRPTR dir,
     if (build->run == NULL)
     {
         SetSummary(build, "Der Befehl konnte nicht gestartet werden.");
+        CloseBuildLog(build, "Der Befehl konnte nicht gestartet werden.");
         return FALSE;
     }
     SetSummary(build, "Starte ...");
@@ -638,6 +693,7 @@ BOOL AvibeBuildHandle(struct AvibeBuild *build, struct AvibeWorkspace *ws,
 
 void AvibeBuildFree(struct AvibeBuild *build)
 {
+    CloseBuildLog(build, "Abgebrochen (Avibe wurde beendet)");
     if (build->run != NULL)
     {
         AvibeRunnerFree(build->run);

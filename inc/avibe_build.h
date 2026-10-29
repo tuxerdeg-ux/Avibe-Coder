@@ -24,6 +24,9 @@ struct AvibeRunner;
 #define AVIBE_ID_BUILD_CLEAR  363
 #define AVIBE_ID_BUILD_JUMP   364   /* Doppelklick auf eine Zeile (Reiter Build) */
 #define AVIBE_ID_BUILD_DIAGJUMP 365 /* Doppelklick im Reiter Debugging Infos */
+/* Name der Logdatei im Projektordner (komplette Ausgabe des letzten Builds). */
+#define AVIBE_BUILD_LOGFILE   "build.log"
+
 #define AVIBE_ID_BUILD_START  366   /* Knopf "Starten" (Programm ausfuehren) */
 
 /* Seite "Debugging Infos" im unteren Registergruppen-Reiter */
@@ -69,6 +72,7 @@ struct AvibeBuild
     BOOL truncated;
     char label[64];              /* "Bauen", "Aufraeumen" oder "Starten" */
     BOOL program;                /* Lauf ist das Programm selbst, kein Build */
+    void *log;                   /* FILE *: build.log im Projektordner (nur Builds) oder NULL */
 
     char **lines;                /* AVIBE_BUILD_MAXROWS Zeilentexte */
     LONG *rowLocation;           /* Zeile -> Index in locations oder -1 */

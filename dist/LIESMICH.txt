@@ -27,6 +27,9 @@ Neu in 0.6
   Bibliotheksordner des SDK fuer das erzeugte Makefile. "SDK erkennen" sucht in
   SDK: und schlaegt Ordner vor. Einzelne Projekte koennen in Avibe.project mit
   compiler= und stdflags= abweichen.
+- Bauen und Aufraeumen schreiben die komplette Ausgabe zusaetzlich in die
+  Datei build.log im Projektordner (bei jedem Lauf neu), z. B. zum Anhaengen an
+  Fehlerberichte.
 - Menue Projekt > "Starten" (Taste R) und der Knopf "Starten" im Reiter "Build"
   fuehren das gebaute Programm des Projekts aus (zuerst "Bauen"). Seine Ausgabe
   steht im Reiter "Build"; "Stopp" sendet Ctrl-C.
