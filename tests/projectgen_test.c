@@ -254,5 +254,30 @@ int main(int argc, char **argv)
 
     if (failures == 0)
         printf("Alle Pruefungen bestanden.\n");
+    /* Import: Makefile mit Include-Ordnern, Hilfsfunktionen */
+    {
+        struct AvibeProjectInfo imp;
+        const char *isrc[] = { "main.c", "lib/util.c" };
+        const char *idirs[] = { ".", "lib/inc" };
+        char mk[4096];
+        ULONG len;
+
+        memset(&imp, 0, sizeof imp);
+        strcpy(imp.name, "Fremd");
+        strcpy(imp.type, AVIBE_TYPE_IMPORT);
+        len = AvibeGenMakefileEx(&imp, NULL, isrc, 2, idirs, 2, mk, sizeof mk);
+        CHECK(len > 0);
+        CHECK(AvibeGenIsGeneratedMakefile(mk, len));
+        CHECK(strstr(mk, "-I. -Ilib/inc") != NULL);
+        CHECK(strstr(mk, "SRC := main.c lib/util.c") != NULL);
+        CHECK(strstr(mk, "im Projektordner") != NULL);
+        CHECK(AvibeGenIsCSource("a.c") && !AvibeGenIsCSource(".c") &&
+              !AvibeGenIsCSource("a.h") && !AvibeGenIsCSource("c"));
+        CHECK(AvibeGenIsHeader("a.h") && !AvibeGenIsHeader("a.c"));
+        CHECK(AvibeGenSafeMakePath("lib/inc/a_b-1.c"));
+        CHECK(!AvibeGenSafeMakePath("my file.c") && !AvibeGenSafeMakePath("a$b.c") &&
+              !AvibeGenSafeMakePath("") && !AvibeGenSafeMakePath("a:b.c"));
+    }
+
     return failures != 0;
 }

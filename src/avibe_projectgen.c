@@ -126,10 +126,48 @@ static ULONG PathFlag(char *out, ULONG size, char option, const char *dir)
                            option, dir);
 }
 
+BOOL AvibeGenIsCSource(const char *name)
+{
+    ULONG n = name != NULL ? (ULONG)strlen(name) : 0;
+
+    return n > 2 && name[n - 2] == '.' && name[n - 1] == 'c';
+}
+
+BOOL AvibeGenIsHeader(const char *name)
+{
+    ULONG n = name != NULL ? (ULONG)strlen(name) : 0;
+
+    return n > 2 && name[n - 2] == '.' && (name[n - 1] == 'h' || name[n - 1] == 'H');
+}
+
+BOOL AvibeGenSafeMakePath(const char *path)
+{
+    if (path == NULL || path[0] == '\0')
+        return FALSE;
+    for (; *path != '\0'; path++)
+    {
+        unsigned char ch = (unsigned char)*path;
+
+        if (ch <= ' ' || ch == 127 || strchr("$#:;=%\\\"'()*?|<>&~`!", ch) != NULL)
+            return FALSE;
+    }
+    return TRUE;
+}
+
 ULONG AvibeGenMakefile(const struct AvibeProjectInfo *info,
                        const struct AvibeToolchain *toolchain,
                        const char *const *sources, ULONG count, char *out,
                        ULONG size)
+{
+    return AvibeGenMakefileEx(info, toolchain, sources, count, NULL, 0, out,
+                              size);
+}
+
+ULONG AvibeGenMakefileEx(const struct AvibeProjectInfo *info,
+                         const struct AvibeToolchain *toolchain,
+                         const char *const *sources, ULONG count,
+                         const char *const *incDirs, ULONG incCount,
+                         char *out, ULONG size)
 {
     struct AvibeToolchain tc;
     char incFlag[AVIBE_TC_DIRLEN + 8], libFlag[AVIBE_TC_DIRLEN + 8];
@@ -155,7 +193,10 @@ ULONG AvibeGenMakefile(const struct AvibeProjectInfo *info,
         return 0;
 
     ADD("# %s von Avibe Coder - nicht von Hand aendern!\n", AVIBE_GEN_MARKER);
-    ADD("# Der Assistent schreibt diese Datei aus den Quelldateien in src/ neu.\n");
+    if (strcmp(info->type, AVIBE_TYPE_IMPORT) == 0)
+        ADD("# Der Assistent schreibt diese Datei aus allen *.c im Projektordner neu.\n");
+    else
+        ADD("# Der Assistent schreibt diese Datei aus den Quelldateien in src/ neu.\n");
     ADD("# Eigene Einstellungen und Regeln gehoeren in %s,\n",
         AVIBE_GEN_MAKEFILE_USER);
     ADD("# Compiler- und Linkeroptionen auch in Avibe.project (cflags, ldflags).\n");
@@ -168,8 +209,10 @@ ULONG AvibeGenMakefile(const struct AvibeProjectInfo *info,
         isLib ? ".a" : (isAmiLib ? ".library" : ""));
     /* Eine .library hat kein libc: ohne -fno-tree-loop-distribute-patterns
        macht der Compiler aus Schleifen memcpy/memset-Aufrufe. */
-    ADD("CFLAGS := %s -Iinc -MMD -MP%s%s%s%s\n", tc.stdFlags, incFlag,
-        isAmiLib ? " -fno-tree-loop-distribute-patterns" : "",
+    ADD("CFLAGS := %s -Iinc -MMD -MP%s", tc.stdFlags, incFlag);
+    for (i = 0; i < incCount; i++)
+        ADD(" -I%s", incDirs[i]);
+    ADD("%s%s%s\n", isAmiLib ? " -fno-tree-loop-distribute-patterns" : "",
         info->cflags[0] != '\0' ? " " : "", info->cflags);
     /* MUI-Programme brauchen -lauto (oeffnet muimaster/intuition selbst). */
     ADD("LDFLAGS :=%s%s%s%s\n", libFlag, isMui ? " -lauto" : "",

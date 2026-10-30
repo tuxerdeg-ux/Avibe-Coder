@@ -584,3 +584,4 @@ folding-stufe3
 - 29.10.2026: README: veralteten Abschnitt 'Noch offen' durch eine Roadmap ersetzt (erledigt, offen laut festlegeung_Avibe.txt, Ideen).
 - 30.10.2026: Suche im Projekt: Bereich 'Projektordner' im Such-Fenster und Menue Bearbeiten > 'Im Projekt suchen...' (54); ueberspringt *.info/*.o/*.d/*.bak/build.log, relative Pfade in der Trefferliste. Neue reine Helfer in avibe_projectfile.c (SkipSearchName, ValidName, IsInside, ParentPath, BaseName), getestet.
 - 30.10.2026: Dateioperationen im Projektbaum: neues Modul avibe_treeops.c/.h; Menue Projekt: Neue Datei, Neuer Ordner, Umbenennen, Loeschen (55-58); AvibeFileRename, AvibeProjectActiveEntry. Ungeprueft auf dem Amiga.
+- 30.10.2026: Ordner importieren (Menue Projekt, 59): avibe_import.c/.h, Typ import, rekursives Makefile (AvibeGenMakefileEx, AvibeProjectScanImport), fremdes Makefile -> Makefile.old, Avibe-Import.log im Ordner. Ungeprueft auf dem Amiga.

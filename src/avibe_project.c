@@ -516,11 +516,170 @@ BOOL AvibeProjectSetInfo(struct AvibeProject *project,
  */
 #define AVIBE_MAKE_MAX_SOURCES  200
 #define AVIBE_MAKE_SOURCELEN    72      /* "src/" + Dateiname */
-#define AVIBE_MAKE_TEXTLEN      32768
+#define AVIBE_MAKE_TEXTLEN      65536
 
 static int CompareSourceNames(const void *first, const void *second)
 {
     return strcmp((const char *)first, (const char *)second);
+}
+
+BOOL AvibeImportScanAlloc(struct AvibeImportScan *scan)
+{
+    memset(scan, 0, sizeof(*scan));
+    scan->sources = (char (*)[AVIBE_IMPORT_PATHLEN])AllocVecTags(
+        AVIBE_IMPORT_MAX_SOURCES * AVIBE_IMPORT_PATHLEN,
+        AVT_Type, MEMF_PRIVATE, AVT_ClearWithValue, 0, TAG_DONE);
+    scan->incDirs = (char (*)[AVIBE_IMPORT_PATHLEN])AllocVecTags(
+        AVIBE_IMPORT_MAX_DIRS * AVIBE_IMPORT_PATHLEN,
+        AVT_Type, MEMF_PRIVATE, AVT_ClearWithValue, 0, TAG_DONE);
+    if (scan->sources == NULL || scan->incDirs == NULL)
+    {
+        AvibeImportScanFree(scan);
+        return FALSE;
+    }
+    return TRUE;
+}
+
+void AvibeImportScanFree(struct AvibeImportScan *scan)
+{
+    if (scan->sources != NULL)
+        FreeVec(scan->sources);
+    if (scan->incDirs != NULL)
+        FreeVec(scan->incDirs);
+    scan->sources = NULL;
+    scan->incDirs = NULL;
+}
+
+static void ScanImportFolder(CONST_STRPTR root, CONST_STRPTR relative,
+                             ULONG depth, struct AvibeImportScan *scan)
+{
+    char folder[AVIBE_PROJECT_PATHLEN];
+    char item[AVIBE_IMPORT_PATHLEN + 80];
+    APTR context;
+    struct ExamineData *data;
+    BOOL hasHeader = FALSE;
+
+    if (relative[0] == '\0')
+        snprintf(folder, sizeof(folder), "%s", root);
+    else if (!AvibeProjectJoinPath(folder, sizeof(folder), root, relative))
+        return;
+
+    context = ObtainDirContextTags(EX_StringNameInput, folder,
+                                   EX_DataFields, EXF_NAME | EXF_TYPE,
+                                   TAG_DONE);
+    if (context == NULL)
+        return;
+
+    while ((data = ExamineDir(context)) != NULL)
+    {
+        const char *name = data->Name;
+
+        if (name[0] == '.' || AvibeProjectSkipName(name))
+            continue;
+        if (relative[0] == '\0')
+            snprintf(item, sizeof(item), "%s", name);
+        else
+            snprintf(item, sizeof(item), "%s/%s", relative, name);
+
+        if (EXD_IS_DIRECTORY(data))
+        {
+            if (depth + 1 > AVIBE_IMPORT_MAX_DEPTH)
+                scan->truncated = TRUE;
+            else if (!AvibeGenSafeMakePath(item) ||
+                     strlen(item) >= AVIBE_IMPORT_PATHLEN)
+                scan->skipped++;
+            else
+                ScanImportFolder(root, item, depth + 1, scan);
+        }
+        else if (EXD_IS_FILE(data))
+        {
+            if (AvibeGenIsHeader(name))
+                hasHeader = TRUE;
+            else if (AvibeGenIsCSource(name))
+            {
+                if (!AvibeGenSafeMakePath(item) ||
+                    strlen(item) >= AVIBE_IMPORT_PATHLEN)
+                    scan->skipped++;
+                else if (scan->sourceCount >= AVIBE_IMPORT_MAX_SOURCES)
+                    scan->truncated = TRUE;
+                else
+                    snprintf(scan->sources[scan->sourceCount++],
+                             AVIBE_IMPORT_PATHLEN, "%s", item);
+            }
+        }
+    }
+    ReleaseDirContext(context);
+
+    if (hasHeader)
+    {
+        if (scan->incCount >= AVIBE_IMPORT_MAX_DIRS)
+            scan->truncated = TRUE;
+        else
+            snprintf(scan->incDirs[scan->incCount++], AVIBE_IMPORT_PATHLEN,
+                     "%s", relative[0] == '\0' ? "." : relative);
+    }
+}
+
+void AvibeProjectScanImport(CONST_STRPTR dir, struct AvibeImportScan *scan)
+{
+    scan->sourceCount = 0;
+    scan->incCount = 0;
+    scan->skipped = 0;
+    scan->truncated = FALSE;
+    ScanImportFolder(dir, "", 0, scan);
+    if (scan->sourceCount > 1)
+        qsort(scan->sources, scan->sourceCount, AVIBE_IMPORT_PATHLEN,
+              CompareSourceNames);
+    if (scan->incCount > 1)
+        qsort(scan->incDirs, scan->incCount, AVIBE_IMPORT_PATHLEN,
+              CompareSourceNames);
+}
+
+/* Makefile eines importierten Ordners: alle *.c rekursiv. */
+static BOOL WriteImportMakefile(CONST_STRPTR path, CONST_STRPTR dir,
+                                const struct AvibeProjectInfo *info)
+{
+    struct AvibeImportScan scan;
+    const char **sources = NULL, **incDirs = NULL;
+    char *text = NULL;
+    ULONG i, length;
+    LONG dosError = 0;
+    BOOL ok = FALSE;
+
+    if (!AvibeImportScanAlloc(&scan))
+        return FALSE;
+    sources = (const char **)AllocVecTags(
+        AVIBE_IMPORT_MAX_SOURCES * sizeof(char *), AVT_Type, MEMF_PRIVATE,
+        TAG_DONE);
+    incDirs = (const char **)AllocVecTags(
+        AVIBE_IMPORT_MAX_DIRS * sizeof(char *), AVT_Type, MEMF_PRIVATE,
+        TAG_DONE);
+    text = (char *)AllocVecTags(AVIBE_MAKE_TEXTLEN, AVT_Type, MEMF_PRIVATE,
+                                TAG_DONE);
+    if (sources == NULL || incDirs == NULL || text == NULL)
+        goto done;
+
+    AvibeProjectScanImport(dir, &scan);
+    for (i = 0; i < scan.sourceCount; i++)
+        sources[i] = scan.sources[i];
+    for (i = 0; i < scan.incCount; i++)
+        incDirs[i] = scan.incDirs[i];
+
+    length = AvibeGenMakefileEx(info, AvibePrefsToolchain(), sources,
+                                scan.sourceCount, incDirs, scan.incCount,
+                                text, AVIBE_MAKE_TEXTLEN);
+    if (length != 0)
+        ok = AvibeFileWrite(path, text, &dosError);
+
+done:
+    if (text != NULL)
+        FreeVec(text);
+    if (sources != NULL)
+        FreeVec(sources);
+    if (incDirs != NULL)
+        FreeVec(incDirs);
+    AvibeImportScanFree(&scan);
+    return ok;
 }
 
 BOOL AvibeProjectWriteMakefile(CONST_STRPTR dir,
@@ -555,6 +714,9 @@ BOOL AvibeProjectWriteMakefile(CONST_STRPTR dir,
         if (!ours)
             return TRUE;        /* von Hand gepflegt: nicht anfassen */
     }
+
+    if (strcmp(info->type, AVIBE_TYPE_IMPORT) == 0)
+        return WriteImportMakefile(path, dir, info);
 
     names = (char (*)[AVIBE_MAKE_SOURCELEN])AllocVecTags(
         AVIBE_MAKE_MAX_SOURCES * AVIBE_MAKE_SOURCELEN,

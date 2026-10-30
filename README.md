@@ -306,6 +306,17 @@ Menue `Projekt` (nach `Projektbaum aktualisieren`; `src/avibe_treeops.c`, `inc/a
 - Danach liest der Baum neu ein. Reine Pruefungen (`AvibeProjectValidName`, `AvibeProjectIsInside`, `AvibeProjectParentPath`, `AvibeProjectBaseName`, `AvibeProjectSkipSearchName`) sind in `tests/projectfile_test.c` getestet.
 - Status: nicht gebaut und nicht getestet auf dem Amiga.
 
+## Ordner importieren
+
+Menue `Projekt > Ordner importieren...` (ID 59; `src/avibe_import.c`, `inc/avibe_import.h`) macht einen vorhandenen Quellcode-Ordner ohne `Avibe.project` zum Avibe-Projekt. Es wird nichts verschoben oder entpackt (Archive muessen vorher entpackt sein).
+
+- Nach der Ordnerwahl zeigt ein Dialog, wie viele C-Dateien und Ordner mit Headern gefunden wurden und was mit dem Makefile geschieht.
+- `Avibe.project` entsteht mit dem Ordnernamen als Projektname, Typ `import`, make-Befehl `make`.
+- Ein vorhandenes fremdes `Makefile` wird zu `Makefile.old` umbenannt (belegt: `Makefile.old2` bis `Makefile.old9`). Ein frueheres Avibe-Makefile wird ersetzt. Gab es keins, wird eines erzeugt.
+- Das Makefile (`AvibeGenMakefileEx`) listet alle `*.c` im Ordner bis Tiefe 6 (hoechstens 400) und nimmt jeden Ordner mit `*.h` als `-I`-Pfad (hoechstens 100) sowie `-Iinc`. Dateien und Ordner mit Leerzeichen oder Sonderzeichen im Namen (`AvibeGenSafeMakePath`) kommen nicht hinein; Namen mit Punkt am Anfang auch nicht. "Projektbaum aktualisieren" liest die Quellen neu ein.
+- Danach liegt `Avibe-Import.log` im Ordner: was umbenannt und angelegt wurde, alle C-Dateien, Include-Ordner, Uebersprungenes, Hinweise. Schlaegt etwas fehl, wird der Anfangszustand wiederhergestellt (altes Makefile zurueck, `Avibe.project` weg) und das Log nennt den Grund.
+- Tests: `tests/projectgen_test.c` (Makefile mit Include-Ordnern, Namenspruefung). Status: auf dem Amiga nicht gebaut und nicht getestet.
+
 ## Start-Pruefung der Klassen
 
 `AvibeCheckClasses()` (`src/avibe_check.c`) prueft vor dem Start mit `MUI_GetClass()`, ob `AvibeEditor.mcc`, `NList.mcc`, `NListview.mcc` und `NListtree.mcc` vorhanden sind. Sind alle da, startet das Programm ohne Anzeige. `TextEditor.mcc` wird nicht mehr benoetigt (die Shell-Ausgabe nutzt ebenfalls `AvibeEditor.mcc`). Fehlt etwas, erscheint ein Fenster mit den fehlenden Klassen und dem Hinweis, was zu installieren ist; danach beendet sich das Programm. `Aboutbox.mcc` ist optional und wird nicht geprueft.

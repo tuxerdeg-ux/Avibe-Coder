@@ -35,6 +35,7 @@
 #include "avibe_version.h"
 #include "avibe_wizard.h"
 #include "avibe_treeops.h"
+#include "avibe_import.h"
 #include "avibe_build.h"
 #include "avibe_projectgen.h"
 #include "avibe_windows.h"
@@ -792,7 +793,7 @@ int main(void)
             static const LONG newItems[] = {
                 AVIBE_MENU_FINDPROJECT, AVIBE_MENU_TREE_NEWFILE,
                 AVIBE_MENU_TREE_NEWDIR, AVIBE_MENU_TREE_RENAME,
-                AVIBE_MENU_TREE_DELETE
+                AVIBE_MENU_TREE_DELETE, AVIBE_MENU_PROJECT_IMPORT
             };
             ULONG k;
 
@@ -1131,6 +1132,33 @@ int main(void)
                 AvibeFindAllSetProjectDir(&findAll, project.dir);
                 AvibeFindAllShowProject(&findAll, &workspace);
                 break;
+
+            case AVIBE_MENU_PROJECT_IMPORT:
+            {
+                char chosen[AVIBE_PROJECT_PATHLEN];
+
+                if (AvibeProjectChooseFolder(app, wnd,
+                                             project.dir[0] != '\0'
+                                                 ? project.dir
+                                                 : AvibePrefsProjectDir(),
+                                             chosen, sizeof(chosen)) &&
+                    AvibeImportFolder(app, wnd, chosen))
+                {
+                    if (AvibeProjectOpen(&project, chosen))
+                    {
+                        AvibePrefsSetProjectDir(project.dir);
+                        AvibePrefsSetProjectInfo(&project.info);
+                        AvibePrefsRefreshDevelopment(&prefsWin);
+                    }
+                    else
+                        AvibeUiShowMessage(app, wnd, "Ordner importieren",
+                                           "Das importierte Projekt kann "
+                                           "nicht geoeffnet werden.");
+                }
+                AvibeDrainAfterDialog(app, AVIBE_MENU_PROJECT_IMPORT, &sigs,
+                                      &pendingReturnID, &hasPendingReturnID);
+                break;
+            }
 
             case AVIBE_MENU_TREE_NEWFILE:
                 AvibeTreeOpsBegin(&treeOps, &project, AVIBE_TREEOPS_NEWFILE);

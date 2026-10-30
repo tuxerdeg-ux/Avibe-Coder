@@ -53,6 +53,30 @@ ULONG AvibeGenMakefile(const struct AvibeProjectInfo *info,
                        const char *const *sources, ULONG count, char *out,
                        ULONG size);
 
+/* Projekttyp fuer importierte Ordner (kein Vorlagentyp): Quellen liegen
+   beliebig im Ordner, das Makefile sammelt alle *.c rekursiv. */
+#define AVIBE_TYPE_IMPORT "import"
+
+/* Wie AvibeGenMakefile, zusaetzlich mit Include-Ordnern (relativ zum
+   Projektordner, z. B. "." oder "lib/inc"); jeder wird als -I<ordner> in
+   CFLAGS eingetragen. */
+ULONG AvibeGenMakefileEx(const struct AvibeProjectInfo *info,
+                         const struct AvibeToolchain *toolchain,
+                         const char *const *sources, ULONG count,
+                         const char *const *incDirs, ULONG incCount,
+                         char *out, ULONG size);
+
+/* TRUE, wenn name eine C-Quelldatei ist (*.c, mindestens ein Zeichen davor). */
+BOOL AvibeGenIsCSource(const char *name);
+
+/* TRUE, wenn name eine Header-Datei ist (*.h). */
+BOOL AvibeGenIsHeader(const char *name);
+
+/* TRUE, wenn ein relativer Pfad ohne Aerger in ein Makefile passt (keine
+   Leerzeichen, Steuerzeichen und die Zeichen $ # : ; = % \ " ' ( ) * ? | < >
+   & ~ ` !). Solche Dateien und Ordner werden beim Import uebersprungen. */
+BOOL AvibeGenSafeMakePath(const char *path);
+
 /*
  * Pfad des gebauten Programms: <dir>/<Zielname> (Ziel aus Avibe.project, sonst
  * aus dem Projektnamen, wie im erzeugten Makefile). FALSE bei Bibliotheken

@@ -89,6 +89,30 @@ void AvibeProjectFree(struct AvibeProject *project);
 BOOL AvibeProjectWriteMakefile(CONST_STRPTR dir,
                                const struct AvibeProjectInfo *info);
 
+/* Ergebnis des Durchsuchens eines importierten Ordners (siehe
+   AvibeProjectScanImport). */
+#define AVIBE_IMPORT_MAX_SOURCES 400
+#define AVIBE_IMPORT_MAX_DIRS    100
+#define AVIBE_IMPORT_PATHLEN     120
+#define AVIBE_IMPORT_MAX_DEPTH   6
+
+struct AvibeImportScan
+{
+    char (*sources)[AVIBE_IMPORT_PATHLEN];  /* relative Pfade der *.c, sortiert */
+    char (*incDirs)[AVIBE_IMPORT_PATHLEN];  /* Ordner mit *.h; "." fuer den Projektordner */
+    ULONG sourceCount;
+    ULONG incCount;
+    ULONG skipped;       /* Namen, die nicht ins Makefile passen */
+    BOOL truncated;      /* Obergrenzen erreicht */
+};
+
+/* Speicher fuer scan anlegen/freigeben. */
+BOOL AvibeImportScanAlloc(struct AvibeImportScan *scan);
+void AvibeImportScanFree(struct AvibeImportScan *scan);
+
+/* Ordner rekursiv (bis Tiefe 6) nach *.c und *.h durchsuchen. */
+void AvibeProjectScanImport(CONST_STRPTR dir, struct AvibeImportScan *scan);
+
 /* TRUE, wenn die Datei (oder der Ordner) existiert. */
 BOOL AvibeProjectFileExists(CONST_STRPTR path);
 
