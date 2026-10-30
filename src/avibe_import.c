@@ -185,7 +185,7 @@ BOOL AvibeImportFolder(Object *app, Object *window, CONST_STRPTR dir)
     LogLine(&log, "Avibe Coder - Import des Ordners");
     LogLine(&log, "Ordner: %s", clean);
     LogLine(&log, "Projektname: %s (Ziel: %s)", info.name, info.target);
-    LogLine(&log, "");
+    LogLine(&log, "%s", "");
 
     if (haveMake && !oursMake)
     {
@@ -246,7 +246,7 @@ BOOL AvibeImportFolder(Object *app, Object *window, CONST_STRPTR dir)
     if (scan.sourceCount == 0)
         LogLine(&log, "Hinweis: Keine C-Dateien gefunden; das Makefile baut "
                       "nichts.");
-    LogLine(&log, "");
+    LogLine(&log, "%s", "");
     LogLine(&log, "Hinweise: Eigene Einstellungen gehoeren in Makefile.user "
                   "und in Avibe.project (cflags, ldflags).");
     LogLine(&log, "\"Projektbaum aktualisieren\" erzeugt das Makefile neu, "
