@@ -426,6 +426,19 @@ BOOL AvibeFileDelete(CONST_STRPTR path)
     return ok;
 }
 
+BOOL AvibeFileRename(CONST_STRPTR oldPath, CONST_STRPTR newPath)
+{
+    struct AvibeDosContext context = { NULL, NULL };
+    BOOL ok = FALSE;
+
+    if (oldPath != NULL && newPath != NULL && AvibeDosOpen(&context, NULL))
+    {
+        ok = context.dos->Rename(oldPath, newPath) != DOSFALSE;
+        AvibeDosClose(&context);
+    }
+    return ok;
+}
+
 void AvibeFileFree(APTR buffer)
 {
     if (buffer != NULL)

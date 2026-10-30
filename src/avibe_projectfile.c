@@ -209,6 +209,74 @@ BOOL AvibeProjectSkipName(const char *name)
            HasSuffix(name, ".d");
 }
 
+BOOL AvibeProjectSkipSearchName(const char *name)
+{
+    return AvibeProjectSkipName(name) || HasSuffix(name, ".bak") ||
+           strcmp(name, "build.log") == 0;
+}
+
+BOOL AvibeProjectValidName(const char *name)
+{
+    ULONG length = (ULONG)strlen(name), i;
+
+    if (length == 0 || length > 100 || name[0] == ' ' ||
+        name[length - 1] == ' ' || strcmp(name, ".") == 0 ||
+        strcmp(name, "..") == 0)
+        return FALSE;
+    for (i = 0; i < length; i++)
+    {
+        unsigned char c = (unsigned char)name[i];
+
+        if (c < 32 || c == 127 || c == ':' || c == '/' || c == '"' ||
+            c == '#' || c == '?' || c == '*' || c == '(' || c == ')' ||
+            c == '|' || c == '%')
+            return FALSE;
+    }
+    return TRUE;
+}
+
+BOOL AvibeProjectIsInside(const char *path, const char *folder)
+{
+    ULONG length = (ULONG)strlen(folder), i;
+
+    while (length > 0 && folder[length - 1] == '/')
+        length--;
+    if (length == 0 || strlen(path) <= length)
+        return FALSE;
+    for (i = 0; i < length; i++)
+        if (Lower((unsigned char)path[i]) != Lower((unsigned char)folder[i]))
+            return FALSE;
+    /* "Work:a" liegt in "Work:", sonst muss ein '/' folgen ("Work:ab" nicht in "Work:a"). */
+    return folder[length - 1] == ':' || path[length] == '/';
+}
+
+void AvibeProjectParentPath(char *out, ULONG size, const char *path)
+{
+    ULONG length = (ULONG)strlen(path);
+
+    if (size == 0)
+        return;
+    while (length > 1 && path[length - 1] == '/')
+        length--;
+    while (length > 0 && path[length - 1] != '/' && path[length - 1] != ':')
+        length--;
+    if (length > 1 && path[length - 1] == '/')
+        length--;                       /* "Work:a/" -> "Work:a" */
+    if (length >= size)
+        length = size - 1;
+    memcpy(out, path, length);
+    out[length] = '\0';
+}
+
+const char *AvibeProjectBaseName(const char *path)
+{
+    ULONG length = (ULONG)strlen(path);
+
+    while (length > 0 && path[length - 1] != '/' && path[length - 1] != ':')
+        length--;
+    return path + length;
+}
+
 BOOL AvibeProjectJoinPath(char *out, ULONG size, const char *dir,
                           const char *name)
 {

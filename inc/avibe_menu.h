@@ -46,6 +46,11 @@
 #define AVIBE_MENU_BUILD_CLEAN     51
 #define AVIBE_MENU_BUILD_STOP      52
 #define AVIBE_MENU_RUN             53
+#define AVIBE_MENU_FINDPROJECT     54
+#define AVIBE_MENU_TREE_NEWFILE    55
+#define AVIBE_MENU_TREE_NEWDIR     56
+#define AVIBE_MENU_TREE_RENAME     57
+#define AVIBE_MENU_TREE_DELETE     58
 
 /*
  * Erstellt die MUI-Menueleiste fuer Avibe Coder.

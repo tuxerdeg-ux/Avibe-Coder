@@ -287,13 +287,24 @@ Der Reiter enthaelt eine Befehlszeile mit Ausgabefenster (`src/avibe_shell.c`, `
 
 Menue `Suchen > Suchen und Ersetzen...` (Shortcut F) oeffnet das Such-Fenster (`src/avibe_findall.c`, `inc/avibe_findall.h`). Der fruehere einfache Dialog (`avibe_search`) und `Weitersuchen` sind entfallen.
 
-- Bereich: `Aktuelles Dokument`, `Offene Dokumente` (Stand im Editor, auch ungespeichert) oder `Dateien auf Platte` (Ordner ueber einen Dateidialog, Dateimuster wie `#?.(c|h|md|txt)`, optional Unterordner bis Tiefe 16). Der Ordner wird mit dem Ordner des aktiven Dokuments vorbelegt.
+- Bereich: `Aktuelles Dokument`, `Offene Dokumente` (Stand im Editor, auch ungespeichert), `Dateien auf Platte` oder `Projektordner` (Ordner ueber einen Dateidialog, Dateimuster wie `#?.(c|h|md|txt)`, optional Unterordner bis Tiefe 16). Der Ordner wird mit dem Ordner des aktiven Dokuments vorbelegt.
+- `Projektordner` (auch ueber Menue `Bearbeiten > Im Projekt suchen...`): durchsucht den geoeffneten Projektordner samt allen Unterordnern (Dateimuster wie sonst, Standard `#?`). Uebersprungen werden `*.info`, `*.o`, `*.d`, `*.bak` und `build.log`. Die Trefferliste zeigt Pfade relativ zum Projektordner. `Alle ersetzen` funktioniert hier wie bei `Dateien auf Platte` (mit optionaler `.bak`-Kopie). Ohne Projekt meldet das Fenster das.
 - `Alle suchen`: Die Treffer erscheinen im Reiter `Ausgaben` als `Datei:Zeile: Text` (eine Zeile je Trefferzeile, hoechstens 5000). Doppelklick springt zum Treffer; Dateien auf Platte werden dabei geoeffnet. Binaerdateien und Dateien ueber 8 MB werden uebersprungen. Dateien, die schon offen sind, zaehlen mit dem Stand des Editors.
 - `Alle ersetzen`: zaehlt zuerst, zeigt die Trefferliste und fragt nach (Anzahl Treffer und Dateien). Offene Dokumente werden ueber den Editor ersetzt und lassen sich rueckgaengig machen; Dateien auf Platte werden direkt geschrieben, auf Wunsch mit `.bak`-Kopie. Danach meldet ein Dialog die Zahl der Ersetzungen.
 - Optionen: Gross-/Kleinschreibung und der Suchmodus `Normal`, `Regulaerer Ausdruck` oder `DOS-Muster` (nur Suchen, zeilenweise).
 - Regulaere Ausdruecke (`src/avibe_regex.c`, eigene Engine ohne SDK-Abhaengigkeit, zeilenorientiert): Literale, `.`, `[abc]`, `[a-z]`, `[^abc]`, `\d \D \w \W \s \S`, `\b \B`, `^` und `$` (Zeilenanfang/-ende, auch bei CRLF), Gruppen `( )` und `(?: )`, Alternative `|`, Wiederholungen `* + ? {n} {n,} {n,m}` auch traege (`*?`), Escapes `\n \t \r \xHH`. Nicht moeglich: Rueckverweise im Muster, Lookahead; `.` und negierte Klassen treffen keinen Zeilenumbruch. Im Ersetzungstext gelten im Regex-Modus `$1` bis `$9`, `$0` oder `$&` (ganzer Treffer), `$$`, `\n \t \r \\`. Ist ein Ausdruck zu aufwendig (zu viele Schritte), wird abgebrochen und nichts ersetzt. Ersetzen in offenen Dokumenten ersetzt im Regex-Modus den ganzen Text in einem Schritt (Rueckgaengig stellt den alten Text wieder her; eingeklappte Bloecke werden dabei aufgeklappt).
 - Test der Engine auf dem Entwicklungsrechner: `gcc -Wall -Wextra -Iinc -Itests/stub -o /tmp/regex_test tests/regex_test.c src/avibe_regex.c && /tmp/regex_test` (hier bestanden alle Faelle, auch mit AddressSanitizer).
 - Status: nicht gebaut und nicht getestet (kein Cross-Compiler im Workspace).
+
+## Dateioperationen im Projektbaum
+
+Menue `Projekt` (nach `Projektbaum aktualisieren`; `src/avibe_treeops.c`, `inc/avibe_treeops.h`): `Neue Datei...` (55), `Neuer Ordner...` (56), `Umbenennen...` (57), `Loeschen...` (58). Der Eintrag wird im Projektbaum gewaehlt.
+
+- `Neue Datei...`/`Neuer Ordner...` legen im gewaehlten Ordner an (bei gewaehlter Datei in deren Ordner, ohne Auswahl im Projektordner). Eine neue Datei wird leer angelegt und sofort im Editor geoeffnet. Der Name wird mit `AvibeProjectValidName` geprueft (1 bis 100 Zeichen, keine `: / " # ? * ( ) | %`, keine Leerzeichen am Rand); gibt es den Namen schon, passiert nichts.
+- `Umbenennen...` benennt Datei oder Ordner um; eine zugehoerige `.info`-Datei wird mitbenannt. `Loeschen...` fragt nach; Ordner muessen leer sein, die `.info`-Datei wird mitgeloescht.
+- Beides wird verweigert, solange die Datei (oder eine Datei im Ordner) im Editor offen ist.
+- Danach liest der Baum neu ein. Reine Pruefungen (`AvibeProjectValidName`, `AvibeProjectIsInside`, `AvibeProjectParentPath`, `AvibeProjectBaseName`, `AvibeProjectSkipSearchName`) sind in `tests/projectfile_test.c` getestet.
+- Status: nicht gebaut und nicht getestet auf dem Amiga.
 
 ## Start-Pruefung der Klassen
 
@@ -341,8 +352,6 @@ Stand 29.10.2026 (Version 0.6). Die Grundlage ist `festlegeung_Avibe.txt` (Makef
 Sie stehen hier als Vorschlaege; welche davon kommen und in welcher Reihenfolge, entscheidet der Nutzer.
 
 - Debugging: Absturzmeldungen (Grim Reaper) im Reiter anzeigen, spaeter Debugger.
-- Suche im ganzen Projekt.
-- Dateioperationen im Projektbaum (neue Datei, umbenennen, loeschen, neuer Ordner).
 - Mehrere Projekte: Liste zuletzt benutzter Projekte, Wechsel per Menue.
 - Weitere Projektvorlagen (z. B. MUI-Klasse, Commodity, Datatype).
 - Codevervollstaendigung auf Basis der Symbolliste.

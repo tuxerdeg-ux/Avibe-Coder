@@ -582,3 +582,5 @@ folding-stufe3
 - 29.10.2026: Build schreibt die komplette Ausgabe nach build.log im Projektordner (OpenBuildLog/WriteBuildLog/CloseBuildLog in avibe_build.c).
 - 29.10.2026: Bibliotheksvorlage: Beispielaufruf im Kopf von <ziel>_lib.h korrigiert (iface->Add(2, 3) ohne Self; der OS4-Compiler setzt Self selbst ein); Test prueft das.
 - 29.10.2026: README: veralteten Abschnitt 'Noch offen' durch eine Roadmap ersetzt (erledigt, offen laut festlegeung_Avibe.txt, Ideen).
+- 30.10.2026: Suche im Projekt: Bereich 'Projektordner' im Such-Fenster und Menue Bearbeiten > 'Im Projekt suchen...' (54); ueberspringt *.info/*.o/*.d/*.bak/build.log, relative Pfade in der Trefferliste. Neue reine Helfer in avibe_projectfile.c (SkipSearchName, ValidName, IsInside, ParentPath, BaseName), getestet.
+- 30.10.2026: Dateioperationen im Projektbaum: neues Modul avibe_treeops.c/.h; Menue Projekt: Neue Datei, Neuer Ordner, Umbenennen, Loeschen (55-58); AvibeFileRename, AvibeProjectActiveEntry. Ungeprueft auf dem Amiga.

@@ -34,6 +34,7 @@
 #include "avibe_setup.h"
 #include "avibe_version.h"
 #include "avibe_wizard.h"
+#include "avibe_treeops.h"
 #include "avibe_build.h"
 #include "avibe_projectgen.h"
 #include "avibe_windows.h"
@@ -419,8 +420,10 @@ int main(void)
     Object *findAllWnd = NULL;
     struct AvibePrefsWindow prefsWin = { 0 };
     struct AvibeWizard wizard;
+    struct AvibeTreeOps treeOps;
     struct AvibeBuild build = { 0 };
     Object *wizardWnd = NULL;
+    Object *treeOpsWnd = NULL;
     Object *prefsWnd = NULL;
     struct AvibeAutosave autosave = { 0 };
     ULONG sigs = 0;
@@ -487,6 +490,7 @@ int main(void)
     /* Einstellungen laden, bevor der erste Editor entsteht. */
     AvibePrefsInit(&prefsWin);
     AvibeWizardInit(&wizard);
+    AvibeTreeOpsInit(&treeOps);
 
     /* avibe.library fuer die Syntaxfaerbung; ohne sie bleibt der Text ungefaerbt. */
     AvibeSyntaxInit();
@@ -604,6 +608,15 @@ int main(void)
     }
     IDoMethod(app, OM_ADDMEMBER, wizardWnd);
     AvibeWizardAttach(&wizard, app);
+
+    treeOpsWnd = AvibeTreeOpsCreateWindow(&treeOps);
+    if (treeOpsWnd == NULL)
+    {
+        AVIBE_LOG("FEHLER: Namensfenster fuer den Projektbaum fehlt\n");
+        goto cleanup;
+    }
+    IDoMethod(app, OM_ADDMEMBER, treeOpsWnd);
+    AvibeTreeOpsAttach(&treeOps, app);
     AVIBE_LOG("MUI-Anwendung und Editor-Layout erstellt\n");
 
     /* Aboutbox ist optional: fehlt Aboutbox.mcc, startet das Programm trotzdem. */
@@ -775,6 +788,25 @@ int main(void)
         IDoMethod(buildCleanItem, MUIM_Notify, MUIA_Menuitem_Trigger,
                   MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
                   AVIBE_MENU_BUILD_CLEAN);
+        {
+            static const LONG newItems[] = {
+                AVIBE_MENU_FINDPROJECT, AVIBE_MENU_TREE_NEWFILE,
+                AVIBE_MENU_TREE_NEWDIR, AVIBE_MENU_TREE_RENAME,
+                AVIBE_MENU_TREE_DELETE
+            };
+            ULONG k;
+
+            for (k = 0; k < sizeof(newItems) / sizeof(newItems[0]); k++)
+            {
+                Object *extra = (Object *)IDoMethod(
+                    menustrip, MUIM_FindUData, newItems[k]);
+
+                if (extra != NULL)
+                    IDoMethod(extra, MUIM_Notify, MUIA_Menuitem_Trigger,
+                              MUIV_EveryTime, app, 2,
+                              MUIM_Application_ReturnID, newItems[k]);
+            }
+        }
         if (runItem != NULL)
             IDoMethod(runItem, MUIM_Notify, MUIA_Menuitem_Trigger,
                       MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
@@ -1011,6 +1043,7 @@ int main(void)
                 break;
 
             case AVIBE_MENU_FINDALL:
+                AvibeFindAllSetProjectDir(&findAll, project.dir);
                 AvibeFindAllShow(&findAll, &workspace);
                 break;
 
@@ -1093,6 +1126,27 @@ int main(void)
                 }
                 break;
             }
+
+            case AVIBE_MENU_FINDPROJECT:
+                AvibeFindAllSetProjectDir(&findAll, project.dir);
+                AvibeFindAllShowProject(&findAll, &workspace);
+                break;
+
+            case AVIBE_MENU_TREE_NEWFILE:
+                AvibeTreeOpsBegin(&treeOps, &project, AVIBE_TREEOPS_NEWFILE);
+                break;
+
+            case AVIBE_MENU_TREE_NEWDIR:
+                AvibeTreeOpsBegin(&treeOps, &project, AVIBE_TREEOPS_NEWDIR);
+                break;
+
+            case AVIBE_MENU_TREE_RENAME:
+                AvibeTreeOpsBegin(&treeOps, &project, AVIBE_TREEOPS_RENAME);
+                break;
+
+            case AVIBE_MENU_TREE_DELETE:
+                AvibeTreeOpsDelete(&treeOps, &project, &workspace);
+                break;
 
             case AVIBE_MENU_PROJECT_REFRESH:
                 /* Vom Assistenten angelegte Projekte: Makefile aus den Quelldateien in src/. */
@@ -1250,6 +1304,8 @@ int main(void)
                     break;
                 }
             }
+                if (AvibeTreeOpsHandle(&treeOps, &project, &workspace, returnID))
+                    break;
                 if (AvibeFindAllHandle(&findAll, &workspace, returnID))
                     break;
                 if (AvibeSymListHandle(&symList, &workspace, returnID))

@@ -74,6 +74,11 @@ BOOL AvibeProjectSetInfo(struct AvibeProject *project,
 BOOL AvibeProjectHandle(struct AvibeProject *project, struct AvibeWorkspace *ws,
                         LONG returnID);
 
+/* Der im Baum gewaehlte Eintrag (Pfad, Ordner oder Datei). FALSE bei Wurzel
+   oder ohne Auswahl. */
+BOOL AvibeProjectActiveEntry(struct AvibeProject *project, char *path,
+                             ULONG size, BOOL *isDir);
+
 /* Ordnerauswahl (Dateidialog nur fuer Ordner); FALSE bei Abbruch. */
 BOOL AvibeProjectChooseFolder(Object *app, Object *window, CONST_STRPTR initial,
                               char *out, ULONG size);

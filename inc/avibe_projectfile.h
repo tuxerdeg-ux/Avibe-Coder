@@ -58,6 +58,26 @@ int AvibeProjectNameCompare(const char *a, BOOL aIsDir, const char *b,
 /* TRUE fuer Namen, die der Baum nicht zeigt (Icon-Dateien "*.info" und Build-Zwischendateien "*.o", "*.d"). */
 BOOL AvibeProjectSkipName(const char *name);
 
+/* TRUE fuer Namen, die die Projektsuche ueberspringt: wie AvibeProjectSkipName,
+   dazu "build.log" und Sicherungskopien "*.bak". */
+BOOL AvibeProjectSkipSearchName(const char *name);
+
+/* TRUE, wenn name als Datei- oder Ordnername im Projektbaum angelegt werden
+   darf: nicht leer, hoechstens 100 Zeichen, nicht "." oder "..", ohne
+   Steuerzeichen, ohne ':' '/' '"' '#' '?' '*' '(' ')' '|' '%' und ohne
+   Leerzeichen am Anfang oder Ende. */
+BOOL AvibeProjectValidName(const char *name);
+
+/* TRUE, wenn path innerhalb von folder liegt (folder selbst zaehlt nicht);
+   ohne Beachtung der Gross-/Kleinschreibung. */
+BOOL AvibeProjectIsInside(const char *path, const char *folder);
+
+/* Uebergeordneter Pfad: "Work:a/b" -> "Work:a", "Work:a" -> "Work:". */
+void AvibeProjectParentPath(char *out, ULONG size, const char *path);
+
+/* Letzter Teil eines Pfades ("Work:a/b" -> "b"). */
+const char *AvibeProjectBaseName(const char *path);
+
 /* Pfad aus Ordner und Name zusammensetzen (Amiga-Regeln: nach ':' und '/'
    kein weiterer '/'). Rueckgabe: FALSE, wenn out zu klein ist. */
 BOOL AvibeProjectJoinPath(char *out, ULONG size, const char *dir,

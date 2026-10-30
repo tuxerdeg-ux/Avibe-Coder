@@ -24,6 +24,7 @@
 
 #include "avibe_editor.h"
 #include "avibe_file.h"
+#include "avibe_projectfile.h"
 #include "avibe_findall.h"
 #include "avibe_regex.h"
 #include "avibe_ui_state.h"
@@ -52,6 +53,7 @@ struct AvibeFindRun
     BOOL backup;
     char filePattern[512];
     BOOL replaceMode;     /* Dateien ersetzen statt suchen */
+    BOOL projectMode;     /* Bereich "Projektordner": Build-Dateien auslassen */
     ULONG matches;        /* gefundene Treffer */
     ULONG files;          /* Dateien/Dokumente mit Treffern */
     ULONG replaced;       /* durchgefuehrte Ersetzungen */
@@ -526,7 +528,18 @@ static void AvibeProcessFile(struct AvibeFindRun *run, CONST_STRPTR path,
     }
 
     if (!run->replaceMode)
-        AvibeScanBuffer(run, (const UBYTE *)contents, length, -1, path, path);
+    {
+        /* Im Projekt zeigt die Trefferliste Pfade relativ zum Projektordner. */
+        CONST_STRPTR label = path;
+
+        if (run->projectMode && AvibeProjectIsInside(path, run->fa->projectDir))
+        {
+            label = path + strlen(run->fa->projectDir);
+            while (*label == '/')
+                label++;
+        }
+        AvibeScanBuffer(run, (const UBYTE *)contents, length, -1, path, label);
+    }
     else
     {
         ULONG count = AvibeCountMatches(run, (const UBYTE *)contents, length);
@@ -583,6 +596,9 @@ static void AvibeWalkFolder(struct AvibeFindRun *run, CONST_STRPTR folder,
 
         snprintf(full, sizeof(full), "%s", folder);
         if (!AddPart(full, data->Name, sizeof(full)))
+            continue;
+
+        if (run->projectMode && AvibeProjectSkipSearchName(data->Name))
             continue;
 
         if (EXD_IS_DIRECTORY(data))
@@ -691,6 +707,7 @@ Object *AvibeFindAllCreateWindow(struct AvibeFindAll *fa)
         "Aktuelles Dokument",
         "Offene Dokumente",
         "Dateien auf Platte",
+        "Projektordner",
         NULL
     };
     Object *findString;
@@ -825,6 +842,26 @@ void AvibeFindAllAttach(struct AvibeFindAll *fa, Object *app)
         DoMethod(fa->resultList, MUIM_Notify, MUIA_NList_DoubleClick,
                  MUIV_EveryTime, app, 2, MUIM_Application_ReturnID,
                  AVIBE_ID_FINDALL_JUMP);
+}
+
+void AvibeFindAllSetProjectDir(struct AvibeFindAll *fa, CONST_STRPTR dir)
+{
+    snprintf(fa->projectDir, sizeof(fa->projectDir), "%s",
+             dir != NULL ? dir : "");
+}
+
+void AvibeFindAllShowProject(struct AvibeFindAll *fa, struct AvibeWorkspace *ws)
+{
+    if (fa->window == NULL)
+        return;
+    if (fa->projectDir[0] == '\0')
+    {
+        AvibeUiShowMessage(fa->app, NULL, "Im Projekt suchen",
+                           "Es ist kein Projekt geoeffnet.");
+        return;
+    }
+    set(fa->scopeRadio, MUIA_Radio_Active, AVIBE_FINDALL_SCOPE_PROJECT);
+    AvibeFindAllShow(fa, ws);
 }
 
 void AvibeFindAllShow(struct AvibeFindAll *fa, struct AvibeWorkspace *ws)
@@ -972,13 +1009,21 @@ static BOOL AvibeFindAllPrepare(struct AvibeFindAll *fa, struct AvibeFindRun *ru
     GetAttr(MUIA_Radio_Active, fa->scopeRadio, scope);
 
     folder[0] = '\0';
-    if (*scope == 2)
+    if (*scope == AVIBE_FINDALL_SCOPE_PROJECT)
     {
-        AvibeFindAllString(fa->folderString, folder, folderSize);
+        run->projectMode = TRUE;
+        snprintf(folder, folderSize, "%s", fa->projectDir);
+    }
+    if (*scope == 2 || *scope == AVIBE_FINDALL_SCOPE_PROJECT)
+    {
+        if (*scope == 2)
+            AvibeFindAllString(fa->folderString, folder, folderSize);
         if (folder[0] == '\0')
         {
             AvibeUiShowMessage(fa->app, fa->window, "Suchen in Dateien",
-                               "Bitte einen Ordner angeben.");
+                               *scope == AVIBE_FINDALL_SCOPE_PROJECT
+                                   ? "Es ist kein Projekt geoeffnet."
+                                   : "Bitte einen Ordner angeben.");
             return FALSE;
         }
         AvibeFindAllString(fa->patternString, pattern, sizeof(pattern));
@@ -1014,7 +1059,8 @@ static void AvibeFindAllRun(struct AvibeFindRun *run, ULONG scope,
             AvibeProcessOpenDocument(run, run->ws->docs[i]);
     }
     else
-        AvibeWalkFolder(run, folder, run->filePattern, subdirs, 0);
+        AvibeWalkFolder(run, folder, run->filePattern,
+                        subdirs || scope == AVIBE_FINDALL_SCOPE_PROJECT, 0);
 }
 
 static void AvibeFindAllSearch(struct AvibeFindAll *fa, struct AvibeWorkspace *ws)
@@ -1091,8 +1137,8 @@ static void AvibeFindAllReplace(struct AvibeFindAll *fa,
                     "_Ersetzen|*_Abbrechen",
                     "%lu Treffer in %lu %s durch \"%s\" ersetzen?%s",
                     (unsigned long)run->matches, (unsigned long)run->files,
-                    scope != 2 ? "Dokumenten" : "Dateien", run->replacement,
-                    scope == 2 && run->backup
+                    scope < 2 ? "Dokumenten" : "Dateien", run->replacement,
+                    scope >= 2 && run->backup
                         ? "\nVon Dateien auf Platte wird eine .bak-Kopie angelegt."
                         : "\nDie Aenderungen lassen sich in den Dokumenten "
                           "rueckgaengig machen.") != 1)

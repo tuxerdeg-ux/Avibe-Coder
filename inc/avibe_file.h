@@ -31,6 +31,9 @@ void AvibeFileRestoreBackup(CONST_STRPTR path);
 BOOL AvibeFileMakeDir(CONST_STRPTR path);
 BOOL AvibeFileDelete(CONST_STRPTR path);
 
+/* Benennt eine Datei oder einen Ordner um (auch in einen anderen Ordner). */
+BOOL AvibeFileRename(CONST_STRPTR oldPath, CONST_STRPTR newPath);
+
 void AvibeFileFree(APTR buffer);
 
 #endif /* AVIBE_FILE_H */

@@ -54,6 +54,49 @@ int main(void)
         AvibeProjectInfoParse(&back, buf, (ULONG)strlen(buf));
         CHECK(strcmp(back.name, "Test") == 0 && strcmp(back.make, "make -j4") == 0);
     }
+    /* Projektsuche und Dateioperationen */
+    CHECK(AvibeProjectSkipSearchName("main.o") && AvibeProjectSkipSearchName("a.d"));
+    CHECK(AvibeProjectSkipSearchName("x.info") && AvibeProjectSkipSearchName("main.c.bak"));
+    CHECK(AvibeProjectSkipSearchName("build.log") && !AvibeProjectSkipSearchName("main.c"));
+    CHECK(!AvibeProjectSkipSearchName("Makefile"));
+    CHECK(AvibeProjectValidName("main.c") && AvibeProjectValidName("Mein Ordner"));
+    CHECK(!AvibeProjectValidName("") && !AvibeProjectValidName(".") && !AvibeProjectValidName(".."));
+    CHECK(!AvibeProjectValidName("a/b") && !AvibeProjectValidName("a:b") && !AvibeProjectValidName("a#b"));
+    CHECK(!AvibeProjectValidName(" a") && !AvibeProjectValidName("a ") && !AvibeProjectValidName("a\tb"));
+    CHECK(!AvibeProjectValidName("a?b") && !AvibeProjectValidName("a*b") && !AvibeProjectValidName("a%b"));
+    {
+        char long101[102];
+
+        memset(long101, 'x', 101);
+        long101[101] = '\0';
+        CHECK(!AvibeProjectValidName(long101));
+        long101[100] = '\0';
+        CHECK(AvibeProjectValidName(long101));
+    }
+    CHECK(AvibeProjectIsInside("Work:Proj/src/main.c", "Work:Proj"));
+    CHECK(AvibeProjectIsInside("work:proj/src", "Work:Proj/"));
+    CHECK(!AvibeProjectIsInside("Work:Proj", "Work:Proj"));
+    CHECK(!AvibeProjectIsInside("Work:ProjX/a", "Work:Proj"));
+    CHECK(AvibeProjectIsInside("Work:a", "Work:"));
+    CHECK(!AvibeProjectIsInside("Work:a", ""));
+    {
+        char parent[64];
+
+        AvibeProjectParentPath(parent, sizeof parent, "Work:Proj/src/main.c");
+        CHECK(strcmp(parent, "Work:Proj/src") == 0);
+        AvibeProjectParentPath(parent, sizeof parent, "Work:Proj");
+        CHECK(strcmp(parent, "Work:") == 0);
+        AvibeProjectParentPath(parent, sizeof parent, "Work:Proj/");
+        CHECK(strcmp(parent, "Work:") == 0);
+        AvibeProjectParentPath(parent, sizeof parent, "Proj/src");
+        CHECK(strcmp(parent, "Proj") == 0);
+        AvibeProjectParentPath(parent, 5, "Work:Proj/src/main.c");
+        CHECK(strlen(parent) == 4);
+    }
+    CHECK(strcmp(AvibeProjectBaseName("Work:Proj/src/main.c"), "main.c") == 0);
+    CHECK(strcmp(AvibeProjectBaseName("Work:Proj"), "Proj") == 0);
+    CHECK(strcmp(AvibeProjectBaseName("main.c"), "main.c") == 0);
+
     /* compiler= und stdflags= */
     {
         struct AvibeProjectInfo back;

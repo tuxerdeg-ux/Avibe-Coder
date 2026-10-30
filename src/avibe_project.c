@@ -634,6 +634,28 @@ BOOL AvibeProjectHandle(struct AvibeProject *project, struct AvibeWorkspace *ws,
     return TRUE;
 }
 
+BOOL AvibeProjectActiveEntry(struct AvibeProject *project, char *path,
+                             ULONG size, BOOL *isDir)
+{
+    ULONG node = 0;
+    ULONG index;
+
+    if (project->dir[0] == '\0')
+        return FALSE;
+    GetAttr(MUIA_NListtree_Active, project->tree, &node);
+    if (node == 0 || (LONG)node < 0)
+        return FALSE;
+    for (index = 0; index < project->count; index++)
+        if (project->nodes[index] == (APTR)node)
+            break;
+    if (index >= project->count)
+        return FALSE;
+    snprintf(path, size, "%s", project->paths[index]);
+    if (isDir != NULL)
+        *isDir = project->isDir[index];
+    return TRUE;
+}
+
 BOOL AvibeProjectChooseFolder(Object *app, Object *window, CONST_STRPTR initial,
                               char *out, ULONG size)
 {
