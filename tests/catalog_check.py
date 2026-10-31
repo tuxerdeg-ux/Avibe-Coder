@@ -44,6 +44,13 @@ for ct in sorted(glob.glob('catalogs/*.ct')):
         num, ln = struct.unpack('>II', data[p:p + 8]); p += 8 + ((ln + 3) & ~3); count += 1
     if count != len(msgs):
         fail(f'{lang}: {count} statt {len(msgs)} Eintraege')
+    # IFF-Aufbau: Chunks mit gerader Auffuellung, Reihenfolge FVER LANG CSET STRS
+    q, tags = 12, []
+    while q < len(data):
+        tag = data[q:q + 4]; n = struct.unpack('>I', data[q + 4:q + 8])[0]
+        tags.append(tag); q += 8 + ((n + 1) & ~1)
+    if tags != [b'FVER', b'LANG', b'CSET', b'STRS'] or q != len(data):
+        fail(f'{lang}: IFF-Aufbau falsch {tags} Ende {q}/{len(data)}')
     print(f'{ct}: {len(msgs)} Texte geprueft')
 print('Alle Pruefungen bestanden.' if not bad else f'{bad} Fehler')
 sys.exit(1 if bad else 0)

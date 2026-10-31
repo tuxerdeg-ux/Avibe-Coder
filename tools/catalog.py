@@ -92,16 +92,20 @@ def write_table(msgs):
         f.write('};\n')
 
 
-def pad4(n):
+def pad2(n):
+    return (n + 1) & ~1   # IFF-Chunks: auf gerade Laenge
+
+
+def pad4(n):  # Eintraege innerhalb von STRS
     return (n + 3) & ~3
 
 
 def write_catalog(msgs, lang, version, tr, path):
     body = b''
     ver = (version or '$VER: avibe.catalog 1.0 (1.1.2026)').encode('latin-1') + b'\0'
-    body += b'FVER' + struct.pack('>I', len(ver)) + ver + b'\0' * (pad4(len(ver)) - len(ver))
+    body += b'FVER' + struct.pack('>I', len(ver)) + ver + b'\0' * (pad2(len(ver)) - len(ver))
     lg = lang.encode('latin-1') + b'\0'
-    body += b'LANG' + struct.pack('>I', len(lg)) + lg + b'\0' * (pad4(len(lg)) - len(lg))
+    body += b'LANG' + struct.pack('>I', len(lg)) + lg + b'\0' * (pad2(len(lg)) - len(lg))
     cs = struct.pack('>8I', 0, 0, 0, 0, 0, 0, 0, 0)
     body += b'CSET' + struct.pack('>I', len(cs)) + cs
     strs = b''
