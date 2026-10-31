@@ -26,21 +26,21 @@ BOOL AvibeLocaleInit(void)
         return TRUE;
     }
 
-    LocaleBase = IExec->OpenLibrary("locale.library", 38);
+    LocaleBase = OpenLibrary("locale.library", 38);
     if (LocaleBase == NULL)
     {
         return FALSE;
     }
-    ILocale = (struct LocaleIFace *)IExec->GetInterface(LocaleBase, "main", 1, NULL);
+    ILocale = (struct LocaleIFace *)GetInterface(LocaleBase, "main", 1, NULL);
     if (ILocale == NULL)
     {
-        IExec->CloseLibrary(LocaleBase);
+        CloseLibrary(LocaleBase);
         LocaleBase = NULL;
         return FALSE;
     }
 
     /* Katalog suchen: zuerst neben dem Programm, dann in LOCALE: */
-    gCatalog = ILocale->OpenCatalog(NULL, "avibe.catalog",
+    gCatalog = OpenCatalog(NULL, "avibe.catalog",
                                     OC_BuiltInLanguage, "english",
                                     TAG_DONE);
     return TRUE;
@@ -50,17 +50,17 @@ void AvibeLocaleFree(void)
 {
     if (gCatalog != NULL)
     {
-        ILocale->CloseCatalog(gCatalog);
+        CloseCatalog(gCatalog);
         gCatalog = NULL;
     }
     if (ILocale != NULL)
     {
-        IExec->DropInterface((struct Interface *)ILocale);
+        DropInterface((struct Interface *)ILocale);
         ILocale = NULL;
     }
     if (LocaleBase != NULL)
     {
-        IExec->CloseLibrary(LocaleBase);
+        CloseLibrary(LocaleBase);
         LocaleBase = NULL;
     }
 }
@@ -91,7 +91,7 @@ CONST_STRPTR AvibeMsg(ULONG id)
 
     if (gCatalog != NULL && ILocale != NULL)
     {
-        return ILocale->GetCatalogStr(gCatalog, (LONG)id, text);
+        return GetCatalogStr(gCatalog, (LONG)id, text);
     }
     return text;
 }

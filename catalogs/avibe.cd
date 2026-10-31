@@ -716,10 +716,7 @@ MSG_CHOOSE_FIXED_WIDTH_FONT (237//)
 Choose fixed-width font
 ;
 MSG_THE_SETTINGS_COULD_NOT_BE (238//)
-The settings could not be written to 
-;
-MSG_TEXT (239//)
-.
+The settings could not be written to %s.
 ;
 MSG_REFRESH (240//)
 Refresh

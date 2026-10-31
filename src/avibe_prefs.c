@@ -1640,9 +1640,13 @@ enum AvibePrefsResult AvibePrefsHandle(struct AvibePrefsWindow *pw,
             AvibePrefsToEditor(&pw->shellPrefs, &AvibeCurrentShellSettings);
             if (returnID == AVIBE_ID_PREFS_SAVE &&
                 !AvibePrefsSave(&pw->prefs, &pw->shellPrefs))
-                AvibeUiShowMessage(pw->app, pw->window, MSG(MSG_SAVE),
-                                   MSG(MSG_THE_SETTINGS_COULD_NOT_BE)
-                                   AVIBE_PREFS_FILE MSG(MSG_TEXT));
+            {
+                char text[256];
+
+                snprintf(text, sizeof(text),
+                         MSG(MSG_THE_SETTINGS_COULD_NOT_BE), AVIBE_PREFS_FILE);
+                AvibeUiShowMessage(pw->app, pw->window, MSG(MSG_SAVE), text);
+            }
             return AVIBE_PREFS_APPLY;
 
         case AVIBE_ID_PREFS_RESET:

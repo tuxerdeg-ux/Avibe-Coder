@@ -951,12 +951,8 @@ Festbreitenschrift wählen
 ; Choose fixed-width font
 ;
 MSG_THE_SETTINGS_COULD_NOT_BE
-Die Einstellungen konnten nicht nach 
-; The settings could not be written to 
-;
-MSG_TEXT
- geschrieben werden.
-; .
+Die Einstellungen konnten nicht nach %s geschrieben werden.
+; The settings could not be written to %s.
 ;
 MSG_REFRESH
 Aktualisieren
