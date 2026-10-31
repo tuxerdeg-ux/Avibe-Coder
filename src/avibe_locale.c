@@ -5,6 +5,7 @@
  */
 #define __USE_INLINE__
 
+#include <stdio.h>
 #include <string.h>
 #include <exec/types.h>
 #include <libraries/locale.h>
@@ -13,6 +14,7 @@
 #include <proto/dos.h>
 #include <utility/tagitem.h>
 #include <dos/var.h>
+#include <dos/dos.h>
 
 #include "avibe_locale.h"
 #include "avibe_msg.h"
@@ -22,6 +24,32 @@ struct Library *LocaleBase = NULL;
 struct LocaleIFace *ILocale = NULL;
 
 static struct Catalog *gCatalog = NULL;
+
+#ifdef AVIBE_DEV
+/* Diagnose: liegt die Katalogdatei dort, wo OpenCatalog sucht, und ist sie lesbar? */
+static void ProbeCatalog(const char *path)
+{
+    char line[200];
+    UBYTE head[12];
+    BPTR fh = Open(path, MODE_OLDFILE);
+    LONG got = 0;
+
+    if (fh == 0)
+    {
+        snprintf(line, sizeof(line), "Locale: %s: nicht vorhanden (DOS-Fehler %ld)\n",
+                 path, (long)IoErr());
+    }
+    else
+    {
+        memset(head, 0, sizeof(head));
+        got = Read(fh, head, sizeof(head));
+        Close(fh);
+        snprintf(line, sizeof(line), "Locale: %s: gelesen %ld Bytes, Kopf %.4s/%.4s\n",
+                 path, (long)got, (const char *)head, (const char *)head + 8);
+    }
+    AvibeLog(line, (ULONG)strlen(line));
+}
+#endif
 
 BOOL AvibeLocaleInit(void)
 {
@@ -51,7 +79,15 @@ BOOL AvibeLocaleInit(void)
      */
     {
         char forced[40];
+        char loc2[40];
         struct Locale *loc = OpenLocale(NULL);
+
+        loc2[0] = '\0';
+        if (loc != NULL && loc->loc_PrefLanguages[0] != NULL)
+        {
+            strncpy(loc2, loc->loc_PrefLanguages[0], sizeof(loc2) - 1);
+            loc2[sizeof(loc2) - 1] = '\0';
+        }
 
         forced[0] = '\0';
         if (GetVar("AvibeLanguage", forced, sizeof(forced), GVF_GLOBAL_ONLY) <= 0)
@@ -78,6 +114,24 @@ BOOL AvibeLocaleInit(void)
             gCatalog = OpenCatalog(NULL, "avibe.catalog",
                                    OC_BuiltInLanguage, "english",
                                    TAG_DONE);
+        /* Zweiter Versuch mit der Sprache aus den Einstellungen ausdruecklich genannt. */
+        if (gCatalog == NULL && loc2[0] != '\0')
+            gCatalog = OpenCatalog(NULL, "avibe.catalog",
+                                   OC_BuiltInLanguage, "english",
+                                   OC_Language, loc2,
+                                   TAG_DONE);
+#ifdef AVIBE_DEV
+        {
+            char path[160];
+
+            snprintf(path, sizeof(path), "PROGDIR:Catalogs/%s/avibe.catalog",
+                     loc2[0] != '\0' ? loc2 : "german");
+            ProbeCatalog(path);
+            snprintf(path, sizeof(path), "LOCALE:Catalogs/%s/avibe.catalog",
+                     loc2[0] != '\0' ? loc2 : "german");
+            ProbeCatalog(path);
+        }
+#endif
         if (gCatalog != NULL)
             AVIBE_LOG("Locale: Katalog geladen\n");
         else
