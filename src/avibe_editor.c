@@ -237,6 +237,7 @@ Object *AvibeEditorCreate(Object **editorOut)
     /* Waagerechte Leiste fuer Zeilen, die breiter sind als der Editor (kein
        Umbruch; der Editor schaltet sie bei Bedarf frei). */
     horizontalSlider = ScrollbarObject,
+        MUIA_Group_Horiz, TRUE,     /* Scrollbar.mui wird damit waagerecht */
         MUIA_Prop_Horiz, TRUE,
         MUIA_HorizWeight, 100,
         MUIA_VertWeight, 0,
