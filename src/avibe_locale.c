@@ -49,6 +49,66 @@ static void ProbeCatalog(const char *path)
     }
     AvibeLog(line, (ULONG)strlen(line));
 }
+
+/* Hexdump der ersten Bytes (fuer den Vergleich mit einem System-Katalog). */
+static void DumpHead(const char *path, ULONG count)
+{
+    UBYTE buf[160];
+    char line[200];
+    BPTR fh = Open(path, MODE_OLDFILE);
+    LONG got, i, n;
+
+    if (fh == 0)
+        return;
+    got = Read(fh, buf, count > sizeof(buf) ? (LONG)sizeof(buf) : (LONG)count);
+    Close(fh);
+    snprintf(line, sizeof(line), "Locale: Kopf von %s:\n", path);
+    AvibeLog(line, (ULONG)strlen(line));
+    for (i = 0; i < got; i += 24)
+    {
+        char *o = line;
+
+        for (n = i; n < i + 24 && n < got; n++)
+            o += sprintf(o, "%02x ", (unsigned)buf[n]);
+        *o++ = ' ';
+        for (n = i; n < i + 24 && n < got; n++)
+            *o++ = (buf[n] >= 32 && buf[n] < 127) ? (char)buf[n] : '.';
+        *o++ = '\n';
+        *o = '\0';
+        AvibeLog(line, (ULONG)strlen(line));
+    }
+}
+
+/* Erste fremde .catalog-Datei in LOCALE:Catalogs/<Sprache>/ vergleichsweise ausgeben. */
+static void DumpSystemCatalog(const char *language)
+{
+    char dir[120];
+    char full[200];
+    BPTR lock;
+    struct ExamineData *ed;
+    APTR ctx;
+
+    snprintf(dir, sizeof(dir), "LOCALE:Catalogs/%s", language);
+    lock = Lock(dir, SHARED_LOCK);
+    if (lock == 0)
+        return;
+    ctx = ObtainDirContextTags(EX_FileLockInput, lock, EX_DataFields, EXF_NAME | EXF_TYPE, TAG_END);
+    if (ctx != NULL)
+    {
+        while ((ed = ExamineDir(ctx)) != NULL)
+        {
+            if (EXD_IS_FILE(ed) && strstr(ed->Name, ".catalog") != NULL &&
+                strcmp(ed->Name, "avibe.catalog") != 0)
+            {
+                snprintf(full, sizeof(full), "%s/%s", dir, ed->Name);
+                DumpHead(full, 128);
+                break;
+            }
+        }
+        ReleaseDirContext(ctx);
+    }
+    UnLock(lock);
+}
 #endif
 
 BOOL AvibeLocaleInit(void)
@@ -130,6 +190,8 @@ BOOL AvibeLocaleInit(void)
             snprintf(path, sizeof(path), "LOCALE:Catalogs/%s/avibe.catalog",
                      loc2[0] != '\0' ? loc2 : "german");
             ProbeCatalog(path);
+            DumpSystemCatalog(loc2[0] != '\0' ? loc2 : "german");
+            DumpHead(path, 128);
         }
 #endif
         if (gCatalog != NULL)
