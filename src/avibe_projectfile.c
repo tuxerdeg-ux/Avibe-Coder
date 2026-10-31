@@ -93,6 +93,9 @@ void AvibeProjectInfoParse(struct AvibeProjectInfo *info, const char *text,
             else if (KeyIs(text + pos, eq - pos, "stdflags"))
                 AvibeProjectCleanText(info->stdflags, sizeof(info->stdflags),
                                       value);
+            else if (KeyIs(text + pos, eq - pos, "include"))
+                AvibeProjectCleanText(info->include, sizeof(info->include),
+                                      value);
             else if (KeyIs(text + pos, eq - pos, "exclude"))
                 AvibeProjectCleanText(info->exclude, sizeof(info->exclude),
                                       value);
@@ -107,7 +110,7 @@ ULONG AvibeProjectInfoFormat(const struct AvibeProjectInfo *info, char *out,
 {
     ULONG used = 0;
     ULONG i;
-    const char *parts[18];
+    const char *parts[20];
     ULONG count = 0;
 
     if (size == 0)
@@ -148,6 +151,11 @@ ULONG AvibeProjectInfoFormat(const struct AvibeProjectInfo *info, char *out,
     {
         parts[count++] = "\nstdflags=";
         parts[count++] = info->stdflags;
+    }
+    if (info->include[0] != '\0')
+    {
+        parts[count++] = "\ninclude=";
+        parts[count++] = info->include;
     }
     if (info->exclude[0] != '\0')
     {
@@ -424,4 +432,32 @@ BOOL AvibeProjectHasMain(const char *text, ULONG length)
             return TRUE;
     }
     return FALSE;
+}
+
+ULONG AvibeProjectSplitList(const char *list, char *out, ULONG entrySize,
+                            ULONG max)
+{
+    ULONG count = 0;
+
+    while (list != NULL && *list != '\0' && count < max)
+    {
+        const char *start, *end;
+        ULONG n;
+
+        while (*list == ' ' || *list == ',')
+            list++;
+        start = list;
+        while (*list != '\0' && *list != ',')
+            list++;
+        end = list;
+        while (end > start && (end[-1] == ' ' || end[-1] == '/'))
+            end--;
+        n = (ULONG)(end - start);
+        if (n == 0 || n >= entrySize)
+            continue;
+        memcpy(out + count * entrySize, start, n);
+        out[count * entrySize + n] = '\0';
+        count++;
+    }
+    return count;
 }

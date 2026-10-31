@@ -653,6 +653,31 @@ void AvibeProjectScanImport(CONST_STRPTR dir, CONST_STRPTR exclude,
               CompareSourceNames);
 }
 
+/* include= aus Avibe.project: zusaetzliche Include-Ordner (auch aus
+   ausgelassenen Ordnern), ohne Doppelte. */
+static void AddExtraIncludes(struct AvibeImportScan *scan, const char *list)
+{
+    char entries[16][AVIBE_IMPORT_PATHLEN];
+    ULONG n = AvibeProjectSplitList(list, &entries[0][0],
+                                    AVIBE_IMPORT_PATHLEN, 16);
+    ULONG i, k;
+
+    for (i = 0; i < n; i++)
+    {
+        BOOL known = FALSE;
+
+        if (!AvibeGenSafeMakePath(entries[i]))
+            continue;
+        for (k = 0; k < scan->incCount; k++)
+            if (strcmp(scan->incDirs[k], entries[i]) == 0)
+                known = TRUE;
+        if (known || scan->incCount >= AVIBE_IMPORT_MAX_DIRS)
+            continue;
+        snprintf(scan->incDirs[scan->incCount++], AVIBE_IMPORT_PATHLEN, "%s",
+                 entries[i]);
+    }
+}
+
 /* Makefile eines importierten Ordners: alle *.c rekursiv. */
 static BOOL WriteImportMakefile(CONST_STRPTR path, CONST_STRPTR dir,
                                 const struct AvibeProjectInfo *info)
@@ -678,6 +703,7 @@ static BOOL WriteImportMakefile(CONST_STRPTR path, CONST_STRPTR dir,
         goto done;
 
     AvibeProjectScanImport(dir, info->exclude, &scan);
+    AddExtraIncludes(&scan, info->include);
     for (i = 0; i < scan.sourceCount; i++)
         sources[i] = scan.sources[i];
     for (i = 0; i < scan.incCount; i++)

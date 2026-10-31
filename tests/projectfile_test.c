@@ -195,5 +195,16 @@ int main(void)
         CHECK(strcmp(ex.exclude, "tests,library") == 0);
     }
 
+    {
+        char parts[4][16];
+        ULONG n = AvibeProjectSplitList(" a/b/ ,, c ,verylongentryname12345,d", &parts[0][0], 16, 4);
+
+        CHECK(n == 3);
+        CHECK(strcmp(parts[0], "a/b") == 0 && strcmp(parts[1], "c") == 0 &&
+              strcmp(parts[2], "d") == 0);
+        CHECK(AvibeProjectSplitList("", &parts[0][0], 16, 4) == 0);
+        CHECK(AvibeProjectSplitList(NULL, &parts[0][0], 16, 4) == 0);
+    }
+
     return failures != 0;
 }

@@ -34,6 +34,7 @@ struct AvibeProjectInfo
     char ldflags[AVIBE_PROJECT_FLAGSLEN];
     char compiler[AVIBE_PROJECT_TARGETLEN]; /* leer = globale Einstellung */
     char stdflags[AVIBE_PROJECT_FLAGSLEN];  /* leer = globale Einstellung */
+    char include[AVIBE_PROJECT_FLAGSLEN];   /* importierte Projekte: zusaetzliche Include-Ordner (auch aus ausgelassenen Ordnern), durch Komma getrennt */
     char exclude[AVIBE_PROJECT_FLAGSLEN];   /* importierte Projekte: auszulassende Ordner/Dateien, durch Komma getrennt */
 };
 
@@ -86,6 +87,12 @@ BOOL AvibeProjectIsExcludeCandidate(const char *name);
 /* TRUE, wenn der C-Text eine Funktion main( definiert (Heuristik: "main",
    davor int oder void, danach "("; Kommentare und Strings werden nicht
    ausgewertet). */
+/* Zerlegt eine Liste "a,b/c" in einzelne Eintraege (ohne Leerzeichen an den
+   Enden, ohne '/' am Ende, ohne leere Eintraege) in out[max][entrySize].
+   Rueckgabe: Anzahl; zu lange Eintraege entfallen. */
+ULONG AvibeProjectSplitList(const char *list, char *out, ULONG entrySize,
+                            ULONG max);
+
 BOOL AvibeProjectHasMain(const char *text, ULONG length);
 
 /* Uebergeordneter Pfad: "Work:a/b" -> "Work:a", "Work:a" -> "Work:". */
