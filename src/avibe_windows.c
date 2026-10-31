@@ -19,6 +19,7 @@
 #include "avibe_symlist.h"
 #include "avibe_project.h"
 #include "avibe_build.h"
+#include "avibe_ui_state.h"
 
 Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
                                 Object **statusTextOut, struct AvibeShell *shell,
@@ -47,6 +48,7 @@ Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
 
     Object *layout;
     Object *statusText = NULL;
+    Object *statusLamp = NULL;
     Object *projectTree = NULL;
     Object *projectTreeView = NULL;
     Object *tabsGroup = NULL;
@@ -82,6 +84,9 @@ Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
     resultsLayout = AvibeFindAllCreateResults(findAll);
     if (resultsLayout == NULL)
         return NULL;
+
+    /* Vor dem Layout anlegen: die Reihenfolge der Tags ist nicht festgelegt. */
+    statusLamp = AvibeUiCreateStatusLamp();
 
     layout = VGroup,
         Child, HGroup,
@@ -187,10 +192,15 @@ Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
         MUIA_Weight, 100,
 
         /* Statusanzeige bleibt unterhalb der gesamten Aufteilung */
-        Child, statusText = TextObject,
-            MUIA_Text_Contents,
-            "Bereit  |  Zeile 1  |  Spalte 1",
+        Child, HGroup,
+            MUIA_Group_Spacing, 4,
             MUIA_Weight, 0,
+            Child, statusLamp,
+            Child, statusText = TextObject,
+                MUIA_Text_Contents,
+                AvibeUiInitialStatusText(),
+                MUIA_Weight, 100,
+            End,
         End,
     End;
 

@@ -34,6 +34,7 @@ struct AvibeProject
     Object *tree;                       /* NListtree */
     Object *treeView;                   /* NListview darum */
     Object *app;
+    Object *contextMenu;                /* Kontextmenue des Baums (Rechtsklick) */
 
     char dir[AVIBE_PROJECT_PATHLEN];    /* leer = kein Projekt */
     struct AvibeProjectInfo info;       /* aus der Projektdatei */
@@ -48,6 +49,11 @@ struct AvibeProject
 
 /* tree und treeView stammen aus dem Layout (AvibeCreateEditorLayout). */
 void AvibeProjectInit(struct AvibeProject *project);
+
+/* Kontextmenue (Rechtsklick) fuer den Baum einrichten: Neue Datei, Neuer
+   Ordner, Umbenennen, Loeschen, Aktualisieren; das eigene NList-Menue ist
+   dann abgeschaltet. Nach AvibeProjectAttach() aufrufen. */
+void AvibeProjectCreateContextMenu(struct AvibeProject *project);
 
 /* Doppelklick-Benachrichtigung einrichten. */
 void AvibeProjectAttach(struct AvibeProject *project, Object *app);

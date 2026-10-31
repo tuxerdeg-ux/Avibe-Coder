@@ -25,6 +25,7 @@
 
 #include "avibe_file.h"
 #include "avibe_log.h"
+#include "avibe_menu.h"
 #include "avibe_prefs.h"
 #include "avibe_project.h"
 #include "avibe_projectgen.h"
@@ -74,6 +75,68 @@ void AvibeProjectAttach(struct AvibeProject *project, Object *app)
         DoMethod(project->tree, MUIM_Notify, MUIA_NListtree_DoubleClick,
                  MUIV_EveryTime, app, 2,
                  MUIM_Application_ReturnID, AVIBE_ID_PROJECT_JUMP);
+}
+
+static Object *ContextItem(struct AvibeProject *project, CONST_STRPTR title,
+                           ULONG id)
+{
+    Object *item = MenuitemObject,
+        MUIA_Menuitem_Title, title,
+        MUIA_UserData, id,
+    End;
+
+    if (item != NULL && project->app != NULL)
+        DoMethod(item, MUIM_Notify, MUIA_Menuitem_Trigger, MUIV_EveryTime,
+                 project->app, 2, MUIM_Application_ReturnID, id);
+    return item;
+}
+
+void AvibeProjectCreateContextMenu(struct AvibeProject *project)
+{
+    Object *strip, *menu;
+    Object *newFile, *newDir, *renameItem, *deleteItem, *refresh, *search;
+
+    if (project->tree == NULL || project->app == NULL ||
+        project->contextMenu != NULL)
+        return;
+
+    newFile = ContextItem(project, "Neue Datei...", AVIBE_MENU_TREE_NEWFILE);
+    newDir = ContextItem(project, "Neuer Ordner...", AVIBE_MENU_TREE_NEWDIR);
+    renameItem = ContextItem(project, "Umbenennen...", AVIBE_MENU_TREE_RENAME);
+    deleteItem = ContextItem(project, "Loeschen...", AVIBE_MENU_TREE_DELETE);
+    refresh = ContextItem(project, "Aktualisieren", AVIBE_MENU_PROJECT_REFRESH);
+    search = ContextItem(project, "Im Projekt suchen...", AVIBE_MENU_FINDPROJECT);
+    menu = MenuObjectT("Projekt"),
+        End;
+    if (newFile == NULL || newDir == NULL || renameItem == NULL || deleteItem == NULL ||
+        refresh == NULL || search == NULL || menu == NULL)
+    {
+        Object *all[] = { newFile, newDir, renameItem, deleteItem, refresh, search, menu };
+        ULONG i;
+
+        for (i = 0; i < sizeof(all) / sizeof(all[0]); i++)
+            if (all[i] != NULL)
+                MUI_DisposeObject(all[i]);
+        return;
+    }
+    DoMethod(menu, OM_ADDMEMBER, newFile);
+    DoMethod(menu, OM_ADDMEMBER, newDir);
+    DoMethod(menu, OM_ADDMEMBER, renameItem);
+    DoMethod(menu, OM_ADDMEMBER, deleteItem);
+    DoMethod(menu, OM_ADDMEMBER, refresh);
+    DoMethod(menu, OM_ADDMEMBER, search);
+
+    strip = MenustripObject,
+        End;
+    if (strip == NULL)
+    {
+        MUI_DisposeObject(menu);
+        return;
+    }
+    DoMethod(strip, OM_ADDMEMBER, menu);
+
+    project->contextMenu = strip;
+    set(project->tree, MUIA_ContextMenu, strip);
 }
 
 static void FreeEntries(struct AvibeProject *project)
@@ -907,6 +970,12 @@ BOOL AvibeProjectChooseFolder(Object *app, Object *window, CONST_STRPTR initial,
 void AvibeProjectFree(struct AvibeProject *project)
 {
     FreeEntries(project);
+    if (project->contextMenu != NULL)
+    {
+        /* Der Baum ist mit dem Fenster schon weg. */
+        MUI_DisposeObject(project->contextMenu);
+        project->contextMenu = NULL;
+    }
 }
 
 BOOL AvibeProjectFileExists(CONST_STRPTR path)

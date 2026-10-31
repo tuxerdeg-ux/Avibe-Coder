@@ -10,6 +10,15 @@ void AvibeUiShowFileError(Object *app, Object *window, CONST_STRPTR action,
                           CONST_STRPTR path, LONG dosError);
 void AvibeUiUpdateWindowTitle(Object *window, CONST_STRPTR documentPath,
                               BOOL changed);
+/* Statuslampe vor der Statuszeile: Lamp.mcc (gruen = bereit), wenn die Klasse
+   installiert ist; sonst ein leerer Platzhalter, und die Statuszeile beginnt
+   wieder mit dem Text "Bereit". Vor AvibeUiInitialStatusText() und
+   AvibeUiUpdateStatusLine() aufrufen. */
+Object *AvibeUiCreateStatusLamp(void);
+
+/* Text der Statuszeile direkt nach dem Start. */
+CONST_STRPTR AvibeUiInitialStatusText(void);
+
 void AvibeUiUpdateStatusLine(Object *status, Object *editor, BOOL changed,
                              CONST_STRPTR lineEnding);
 

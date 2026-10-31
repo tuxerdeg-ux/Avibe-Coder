@@ -9,6 +9,7 @@
 #include <proto/muimaster.h>
 
 #include "../editor_mcc/include/mui/AvibeEditor_mcc.h"
+#include "avibe_lamp.h"
 #include "avibe_ui_state.h"
 
 static ULONG AvibeUiAppendNumber(char *buffer, ULONG offset, ULONG value)
@@ -81,11 +82,41 @@ void AvibeUiUpdateWindowTitle(Object *window, CONST_STRPTR documentPath,
     set(window, MUIA_Window_Title, title);
 }
 
+static BOOL AvibeUiLampActive = FALSE;
+
+Object *AvibeUiCreateStatusLamp(void)
+{
+    struct IClass *probe = MUI_GetClass(MUIC_Lamp);
+    Object *lamp = NULL;
+
+    if (probe != NULL)
+    {
+        MUI_FreeClass(probe);
+        lamp = MUI_NewObject(MUIC_Lamp,
+                             MUIA_Lamp_Type, MUIV_Lamp_Type_Small,
+                             MUIA_Lamp_ColorType, MUIV_Lamp_ColorType_Color,
+                             MUIA_Lamp_Color, MUIV_Lamp_Color_Ok,
+                             MUIA_FixWidth, 14,
+                             MUIA_FixHeight, 14,
+                             TAG_DONE);
+    }
+    AvibeUiLampActive = lamp != NULL;
+    if (lamp == NULL)
+        lamp = HSpace(0);
+    return lamp;
+}
+
+CONST_STRPTR AvibeUiInitialStatusText(void)
+{
+    return AvibeUiLampActive ? "Zeile 1  |  Spalte 1"
+                             : "Bereit  |  Zeile 1  |  Spalte 1";
+}
+
 void AvibeUiUpdateStatusLine(Object *status, Object *editor, BOOL changed,
                              CONST_STRPTR lineEnding)
 {
     static char line[128];
-    static const char prefix[] = "Bereit  |  Zeile ";
+    const char *prefix = AvibeUiLampActive ? "Zeile " : "Bereit  |  Zeile ";
     static const char middle[] = "  |  Spalte ";
     static const char modified[] = "  |  Geaendert";
     static const char saved[] = "  |  Unveraendert";

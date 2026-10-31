@@ -589,6 +589,7 @@ int main(void)
     AvibeFindAllAttach(&findAll, app);
     AvibeSymListAttach(&symList, app);
     AvibeProjectAttach(&project, app);
+    AvibeProjectCreateContextMenu(&project);
 
     /* Einstellungsfenster */
     prefsWnd = AvibePrefsCreateWindow(&prefsWin);
