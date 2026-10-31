@@ -21,6 +21,8 @@
 #include "avibe_req.h"
 #include "avibe_ui_state.h"
 #include "avibe_workspace.h"
+#include "avibe_locale.h"
+#include "avibe_msg.h"
 
 /* ---- Hilfsfunktionen -------------------------------------------------- */
 
@@ -63,7 +65,7 @@ static void AvibeWorkspaceBuildLabel(const struct AvibeDocument *doc,
     }
     else
     {
-        static const char untitled[] = "Unbenannt";
+        const char *untitled = MSG(MSG_UNTITLED);
         ULONG i;
 
         for (i = 0; untitled[i] != '\0'; i++)
@@ -180,9 +182,8 @@ static struct AvibeDocument *AvibeWorkspaceCreate(struct AvibeWorkspace *ws)
 
     if (ws->count >= AVIBE_MAX_DOCUMENTS)
     {
-        AvibeUiShowMessage(ws->app, ws->window, "Dokument oeffnen",
-                           "Es sind bereits die maximal moegliche Zahl von "
-                           "Dokumenten geoeffnet.");
+        AvibeUiShowMessage(ws->app, ws->window, MSG(MSG_OPEN_DOCUMENT),
+                           MSG(MSG_THE_MAXIMUM_NUMBER_OF_OPEN));
         return NULL;
     }
 
@@ -455,7 +456,7 @@ BOOL AvibeWorkspaceOpenPath(struct AvibeWorkspace *ws, CONST_STRPTR path,
     {
         if (!quiet)
             AvibeUiShowFileError(ws->app, ws->window,
-                                 "Die Datei konnte nicht gelesen werden.",
+                                 MSG(MSG_THE_FILE_COULD_NOT_BE_3),
                                  path, dosError);
         return FALSE;
     }
@@ -471,15 +472,14 @@ BOOL AvibeWorkspaceOpenPath(struct AvibeWorkspace *ws, CONST_STRPTR path,
     }
 
     if (!AvibeEditorSetText(doc->editor, contents))
-        AvibeUiShowMessage(ws->app, ws->window, "Datei oeffnen",
-                           "Der Dokumenttext konnte nicht in den Editor "
-                           "geladen werden.");
+        AvibeUiShowMessage(ws->app, ws->window, MSG(MSG_OPEN_FILE),
+                           MSG(MSG_THE_DOCUMENT_TEXT_COULD_NOT_2));
     AvibeDocumentDetectEol(doc, contents, length);
     AvibeFileFree(contents);
 
     if (!AvibeDocumentSetPath(doc, path))
-        AvibeUiShowMessage(ws->app, ws->window, "Datei oeffnen",
-                           "Zu wenig Speicher fuer den Dateipfad.");
+        AvibeUiShowMessage(ws->app, ws->window, MSG(MSG_OPEN_FILE),
+                           MSG(MSG_NOT_ENOUGH_MEMORY_FOR_THE_2));
     return TRUE;
 }
 
@@ -597,10 +597,9 @@ BOOL AvibeWorkspaceConfirmQuit(struct AvibeWorkspace *ws)
         AvibeWorkspaceActivateIndex(ws, (LONG)i);
         AvibeWorkspaceBuildLabel(doc, FALSE, name, sizeof(name));
         choice = MUI_Request(ws->app, ws->window, 0,
-                             "Ungespeicherte Aenderungen",
-                             "_Ja|_Nein|*_Abbrechen",
-                             "Das Dokument \"%s\" wurde geaendert.\n"
-                             "Sollen die Aenderungen gespeichert werden?",
+                             MSG(MSG_UNSAVED_CHANGES),
+                             MSG(MSG_YES_NO_CANCEL),
+                             MSG(MSG_THE_DOCUMENT_S_HAS_BEEN),
                              name);
         if (choice == 1)
         {
@@ -612,8 +611,8 @@ BOOL AvibeWorkspaceConfirmQuit(struct AvibeWorkspace *ws)
     }
 
     choice = MUI_Request(ws->app, ws->window, 0,
-                         "Programm beenden", "_Beenden|*_Abbrechen",
-                         "Soll Avibe Coder beendet werden?");
+                         MSG(MSG_QUIT_PROGRAM), MSG(MSG_QUIT_CANCEL),
+                         MSG(MSG_DO_YOU_WANT_TO_QUIT));
     return choice == 1;
 }
 

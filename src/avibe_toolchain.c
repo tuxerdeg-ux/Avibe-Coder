@@ -2,6 +2,8 @@
 #include <string.h>
 
 #include "avibe_toolchain.h"
+#include "avibe_locale.h"
+#include "avibe_msg.h"
 
 /* Suchlisten relativ zum SDK-Ordner (erster Treffer gewinnt). */
 static const char *const IncludeCandidates[] = {
@@ -114,13 +116,12 @@ void AvibeToolchainReport(const struct AvibeSdkInfo *sdk, char *out,
         return;
     if (!sdk->found)
     {
-        snprintf(out, size, "%s nicht gefunden.\n"
-                 "Pfade bitte von Hand eintragen.", sdk->root);
+        snprintf(out, size, MSG(MSG_S_NOT_FOUND_PLEASE_ENTER), sdk->root);
         return;
     }
-    snprintf(out, size, "%s gefunden.\nCompiler: %s\nInclude: %s\nLib: %s",
+    snprintf(out, size, MSG(MSG_S_FOUND_COMPILER_S_INCLUDE),
              sdk->root,
-             sdk->compiler[0] != '\0' ? sdk->compiler : "(nicht gefunden)",
-             sdk->incDir[0] != '\0' ? sdk->incDir : "(nicht gefunden)",
-             sdk->libDir[0] != '\0' ? sdk->libDir : "(nicht gefunden)");
+             sdk->compiler[0] != '\0' ? sdk->compiler : MSG(MSG_NOT_FOUND),
+             sdk->incDir[0] != '\0' ? sdk->incDir : MSG(MSG_NOT_FOUND),
+             sdk->libDir[0] != '\0' ? sdk->libDir : MSG(MSG_NOT_FOUND));
 }

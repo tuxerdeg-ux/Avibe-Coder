@@ -31,8 +31,6 @@
 #define AVIBE_GEN_MAKEFILE "Makefile"
 #define AVIBE_GEN_MAKEFILE_USER "Makefile.user"
 
-/* Anzeigenamen fuer die Auswahl im Assistenten (NULL-terminiert). */
-extern const char *const AvibeTemplateNames[AVIBE_TEMPLATE_COUNT + 1];
 
 /* Schluessel fuer Avibe.project ("leer", "shell", "mui", "lib", "amilib") und zurueck
    (unbekannt -> -1). */

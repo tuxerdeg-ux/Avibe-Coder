@@ -30,6 +30,8 @@
 #include "avibe_prefs.h"
 #include "avibe_log.h"
 #include "../editor_mcc/include/mui/AvibeEditor_mcc.h"
+#include "avibe_locale.h"
+#include "avibe_msg.h"
 
 /* Groesse eines Lesestuecks der Befehlsausgabe. */
 #define AVIBE_SHELL_BUFSIZE   8192UL
@@ -194,7 +196,7 @@ static void AvibeShellPrint(struct AvibeShell *shell, const char *text)
         set(shell->output, MUIA_TextEditor_Contents, "");
         shell->lines = 0;
         DoMethod(shell->output, MUIM_TextEditor_InsertText,
-                 (STRPTR)"[aeltere Ausgabe verworfen]\n",
+                 (STRPTR)MSG(MSG_OLDER_OUTPUT_DISCARDED),
                  MUIV_TextEditor_InsertText_Bottom);
         shell->atLineStart = TRUE;
     }
@@ -253,8 +255,8 @@ static void AvibeShellUpdateCwd(struct AvibeShell *shell)
     if (shell->cwdText == NULL)
         return;
 
-    snprintf(shell->cwdLabel, sizeof(shell->cwdLabel), "Ordner: %s",
-             shell->cwd[0] != 0 ? shell->cwd : "(Standard)");
+    snprintf(shell->cwdLabel, sizeof(shell->cwdLabel), MSG(MSG_FOLDER_S),
+             shell->cwd[0] != 0 ? shell->cwd : MSG(MSG_DEFAULT));
     set(shell->cwdText, MUIA_Text_Contents, shell->cwdLabel);
 }
 
@@ -311,8 +313,7 @@ Object *AvibeShellCreateLayout(struct AvibeShell *shell)
         /* Begruessung als Startinhalt: vor dem Oeffnen des Fensters darf der
            Editor noch nicht per Methode beschrieben werden. */
         MUIA_TextEditor_Contents,
-        "Avibe Shell - Befehl eingeben und Return druecken.\n"
-        "Pfeil hoch/runter: Verlauf, Ctrl-C: Abbrechen, cd, cls.\n",
+        MSG(MSG_AVIBE_SHELL_ENTER_A_COMMAND),
         MUIA_TextEditor_ReadOnly, TRUE,
         MUIA_AvibeEditor_Folding, FALSE,
         MUIA_AvibeEditor_LineNumbers, FALSE,
@@ -335,12 +336,12 @@ Object *AvibeShellCreateLayout(struct AvibeShell *shell)
         TAG_DONE);
 
     cwdText = TextObject,
-        MUIA_Text_Contents, "Ordner: (Standard)",
+        MUIA_Text_Contents, MSG(MSG_FOLDER_DEFAULT),
         MUIA_Weight, 0,
     End;
 
-    stopButton = SimpleButton("Abbrechen");
-    clearButton = SimpleButton("Leeren");
+    stopButton = SimpleButton(MSG(MSG_CANCEL));
+    clearButton = SimpleButton(MSG(MSG_CLEAR));
 
     if (slider == NULL || output == NULL || input == NULL || cwdText == NULL ||
         stopButton == NULL || clearButton == NULL)
@@ -445,12 +446,11 @@ void AvibeShellPoll(struct AvibeShell *shell)
     {
         AvibeShellLineStart(shell);
         if (failed)
-            AvibeShellPrint(shell, "[Befehl konnte nicht gestartet werden "
-                                   "(PIPE: verfuegbar?)]\n");
+            AvibeShellPrint(shell, MSG(MSG_THE_COMMAND_COULD_NOT_BE_3));
         else if (aborted)
-            AvibeShellPrint(shell, "[abgebrochen]\n");
+            AvibeShellPrint(shell, MSG(MSG_ABORTED_2));
         else
-            AvibeShellPrint(shell, "[beendet]\n");
+            AvibeShellPrint(shell, MSG(MSG_FINISHED));
         AvibeRunnerFree(shell->run);
         shell->run = NULL;
         set(shell->stopButton, MUIA_Disabled, TRUE);
@@ -539,8 +539,7 @@ void AvibeShellRun(struct AvibeShell *shell, CONST_STRPTR documentPath)
     if (shell->run != NULL)
     {
         AvibeShellLineStart(shell);
-        AvibeShellPrint(shell, "[Es laeuft noch ein Befehl: warten oder "
-                               "Abbrechen]\n");
+        AvibeShellPrint(shell, MSG(MSG_A_COMMAND_IS_STILL_RUNNING));
         return;
     }
 
@@ -602,7 +601,7 @@ void AvibeShellRun(struct AvibeShell *shell, CONST_STRPTR documentPath)
 
         if (path[0] == 0)
         {
-            AvibeShellPrint(shell, shell->cwd[0] != 0 ? shell->cwd : "(Standard)");
+            AvibeShellPrint(shell, shell->cwd[0] != 0 ? shell->cwd : MSG(MSG_DEFAULT));
             AvibeShellPrint(shell, "\n");
         }
         else if (AvibeShellChangeDir(shell, path))
@@ -611,7 +610,7 @@ void AvibeShellRun(struct AvibeShell *shell, CONST_STRPTR documentPath)
             AvibeShellUpdateCwd(shell);
         }
         else
-            AvibeShellPrint(shell, "cd: Ordner nicht gefunden\n");
+            AvibeShellPrint(shell, MSG(MSG_CD_FOLDER_NOT_FOUND));
         return;
     }
 
@@ -621,7 +620,7 @@ void AvibeShellRun(struct AvibeShell *shell, CONST_STRPTR documentPath)
                                   AvibePrefsShellPath());
     if (shell->run == NULL)
     {
-        AvibeShellPrint(shell, "[Befehl konnte nicht gestartet werden]\n");
+        AvibeShellPrint(shell, MSG(MSG_THE_COMMAND_COULD_NOT_BE_4));
         return;
     }
     set(shell->stopButton, MUIA_Disabled, FALSE);

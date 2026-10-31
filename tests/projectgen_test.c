@@ -1,5 +1,6 @@
 /* Test des Projektgenerators auf dem Entwicklungsrechner:
- *   gcc -Wall -Wextra -Itests/stub -Iinc -o /tmp/pg tests/projectgen_test.c src/avibe_projectgen.c src/avibe_projectfile.c && /tmp/pg [ausgabeordner]
+ *   gcc -Wall -Wextra -Itests/stub -Iinc -o /tmp/pg tests/projectgen_test.c src/avibe_projectgen.c src/avibe_projectfile.c \
+ *       src/avibe_toolchain.c src/avibe_msg.c tests/stub/locale_stub.c && /tmp/pg [ausgabeordner]
  * Mit Ausgabeordner schreibt der Test die erzeugten Dateien dorthin (zum
  * Uebersetzen von Hand). */
 #include <stdio.h>
@@ -49,7 +50,6 @@ int main(int argc, char **argv)
     CHECK(AvibeTemplateFromKey("xyz") == -1);
     CHECK(AvibeTemplateFromKey(NULL) == -1);
     CHECK(strcmp(AvibeTemplateKey(AVIBE_TEMPLATE_LIB), "lib") == 0);
-    CHECK(AvibeTemplateNames[AVIBE_TEMPLATE_COUNT] == NULL);
 
     memset(&info, 0, sizeof info);
     strcpy(info.name, "Demo");

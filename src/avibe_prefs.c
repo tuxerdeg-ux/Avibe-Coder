@@ -20,6 +20,8 @@
 #include "avibe_projectfile.h"
 #include "avibe_prefs.h"
 #include "avibe_ui_state.h"
+#include "avibe_locale.h"
+#include "avibe_msg.h"
 
 /* Einstellungen, die neue Editoren bzw. die Shell-Ausgabe erhalten. */
 static struct AvibeEditorSettings AvibeCurrentEditorSettings;
@@ -34,38 +36,36 @@ static char AvibeProjectMake[AVIBE_PROJECT_MAKELEN];
 static char AvibeProjectCompiler[AVIBE_PROJECT_TARGETLEN];
 static char AvibeProjectStdFlags[AVIBE_PROJECT_FLAGSLEN];
 
-static STRPTR AvibePrefsBottomPages[] =
-{
-    (STRPTR)"Info",
-    (STRPTR)"Ausgaben",
-    (STRPTR)"Debugging Infos",
-    (STRPTR)"Terminal (Shell)",
-    NULL
-};
+/* Die Texte stehen erst nach dem Laden des Katalogs fest: Felder werden
+   zur Laufzeit gefuellt (AvibePrefsInitTexts). */
+static STRPTR AvibePrefsBottomPages[5];
+static STRPTR AvibePrefsEolNames[3];
+static STRPTR AvibePrefsDirModes[3];
+static STRPTR AvibePrefsPageNames[6];
 
-static STRPTR AvibePrefsEolNames[] =
+static void AvibePrefsInitTexts(void)
 {
-    (STRPTR)"LF (Amiga, Unix)",
-    (STRPTR)"CRLF (Windows)",
-    NULL
-};
+    AvibePrefsBottomPages[0] = (STRPTR)MSG(MSG_INFO);
+    AvibePrefsBottomPages[1] = (STRPTR)MSG(MSG_OUTPUT);
+    AvibePrefsBottomPages[2] = (STRPTR)MSG(MSG_DEBUGGING_INFO);
+    AvibePrefsBottomPages[3] = (STRPTR)MSG(MSG_TERMINAL_SHELL);
+    AvibePrefsBottomPages[4] = NULL;
 
-static STRPTR AvibePrefsDirModes[] =
-{
-    (STRPTR)"zuletzt benutzten Ordner",
-    (STRPTR)"festen Ordner",
-    NULL
-};
+    AvibePrefsEolNames[0] = (STRPTR)MSG(MSG_LF_AMIGA_UNIX);
+    AvibePrefsEolNames[1] = (STRPTR)MSG(MSG_CRLF_WINDOWS);
+    AvibePrefsEolNames[2] = NULL;
 
-static STRPTR AvibePrefsPageNames[] =
-{
-    (STRPTR)"Allgemein",
-    (STRPTR)"Editor",
-    (STRPTR)"Shell",
-    (STRPTR)"Syntax",
-    (STRPTR)"Development",
-    NULL
-};
+    AvibePrefsDirModes[0] = (STRPTR)MSG(MSG_LAST_USED_FOLDER);
+    AvibePrefsDirModes[1] = (STRPTR)MSG(MSG_FIXED_FOLDER);
+    AvibePrefsDirModes[2] = NULL;
+
+    AvibePrefsPageNames[0] = (STRPTR)MSG(MSG_GENERAL);
+    AvibePrefsPageNames[1] = (STRPTR)MSG(MSG_EDITOR);
+    AvibePrefsPageNames[2] = (STRPTR)MSG(MSG_SHELL);
+    AvibePrefsPageNames[3] = (STRPTR)MSG(MSG_SYNTAX);
+    AvibePrefsPageNames[4] = (STRPTR)MSG(MSG_DEVELOPMENT);
+    AvibePrefsPageNames[5] = NULL;
+}
 
 #define AVIBE_PREFS_PAGE_GENERAL 0
 #define AVIBE_PREFS_PAGE_EDITOR 1
@@ -79,12 +79,21 @@ static STRPTR AvibePrefsPageNames[] =
  * Datei, Standardfarbe (mittlere Helligkeit: lesbar auf hellem und dunklem
  * Hintergrund).
  */
-static const char *const AvibeSyntaxLabels[AVIBE_SYN_COLORS] =
+static const char *AvibeSyntaxLabels[AVIBE_SYN_COLORS];
+
+static void AvibePrefsInitSyntaxLabels(void)
 {
-    "Schluesselwort", "Typ / Register", "Zahl", "Zeichenkette", "Kommentar",
-    "Praeprozessor", "Funktion / Befehl", "Variable", "Marke / Make-Ziel",
-    "Konstante"
-};
+    AvibeSyntaxLabels[0] = MSG(MSG_KEYWORD);
+    AvibeSyntaxLabels[1] = MSG(MSG_TYPE_REGISTER);
+    AvibeSyntaxLabels[2] = MSG(MSG_NUMBER);
+    AvibeSyntaxLabels[3] = MSG(MSG_STRING);
+    AvibeSyntaxLabels[4] = MSG(MSG_COMMENT);
+    AvibeSyntaxLabels[5] = MSG(MSG_PREPROCESSOR);
+    AvibeSyntaxLabels[6] = MSG(MSG_FUNCTION_COMMAND);
+    AvibeSyntaxLabels[7] = MSG(MSG_VARIABLE);
+    AvibeSyntaxLabels[8] = MSG(MSG_LABEL_MAKE_TARGET);
+    AvibeSyntaxLabels[9] = MSG(MSG_CONSTANT);
+}
 
 static const char *const AvibeSyntaxKeys[AVIBE_SYN_COLORS] =
 {
@@ -764,37 +773,37 @@ static Object *AvibePrefsBuildPage(struct AvibePrefsControls *c, BOOL withTab,
         c->tabSlider = AvibePrefsNewSlider(2, 12, 4);
     c->fontSizeSlider = AvibePrefsNewSlider(4, 48, 8);
     c->cursorSlider = AvibePrefsNewSlider(1, 6, 6);
-    c->textPen = AvibePrefsNewPen("Textfarbe");
-    c->backgroundPen = AvibePrefsNewPen("Hintergrundfarbe");
-    c->markedPen = AvibePrefsNewPen("Farbe der Auswahl");
+    c->textPen = AvibePrefsNewPen(MSG(MSG_TEXT_COLOR));
+    c->backgroundPen = AvibePrefsNewPen(MSG(MSG_BACKGROUND_COLOR));
+    c->markedPen = AvibePrefsNewPen(MSG(MSG_SELECTION_COLOR));
     if (withTab)
-        tabRowLabel = Label("Tabbreite:");
+        tabRowLabel = Label(MSG(MSG_TAB_WIDTH));
 
     page = VGroup,
         GroupFrame,
         Child, ColGroup(2),
             Child, withTab ? tabRowLabel : (Object *)HSpace(0),
             Child, withTab ? c->tabSlider : (Object *)HSpace(0),
-            Child, Label("Schriftart:"),
+            Child, Label(MSG(MSG_FONT_2)),
             Child, HGroup,
                 Child, c->fontString = StringObject,
                     StringFrame,
                     MUIA_String_MaxLen, AVIBE_PREFS_FONTLEN,
                     MUIA_CycleChain, TRUE,
                 End,
-                Child, *fontButton = SimpleButton("Waehlen..."),
+                Child, *fontButton = SimpleButton(MSG(MSG_CHOOSE)),
             End,
-            Child, Label("Schriftgroesse:"),
+            Child, Label(MSG(MSG_FONT_SIZE)),
             Child, c->fontSizeSlider,
-            Child, Label("Textfarbe:"),
+            Child, Label(MSG(MSG_TEXT_COLOR_2)),
             Child, c->textPen,
-            Child, Label("Hintergrund:"),
+            Child, Label(MSG(MSG_BACKGROUND)),
             Child, c->backgroundPen,
-            Child, Label("Auswahl:"),
+            Child, Label(MSG(MSG_SELECTION)),
             Child, c->markedPen,
-            Child, Label("Cursorbreite:"),
+            Child, Label(MSG(MSG_CURSOR_WIDTH)),
             Child, c->cursorSlider,
-            Child, Label("Cursor blinkt:"),
+            Child, Label(MSG(MSG_CURSOR_BLINKS)),
             Child, HGroup,
                 Child, c->blinkCheck = CheckMark(FALSE),
                 Child, HSpace(0),
@@ -815,17 +824,17 @@ static Object *AvibePrefsBuildGeneralPage(struct AvibeGeneralControls *c)
         GroupFrame,
         Child, VGroup,
             Child, VGroup,
-                GroupFrameT("Start"),
+                GroupFrameT(MSG(MSG_START)),
                 Child, HGroup,
                     Child, c->restoreCheck = CheckMark(TRUE),
-                    Child, LLabel("Offene Dokumente merken und wieder oeffnen"),
+                    Child, LLabel(MSG(MSG_REMEMBER_AND_REOPEN_OPEN_DOCUMENTS)),
                 End,
                 Child, HGroup,
                     Child, c->rememberCheck = CheckMark(FALSE),
-                    Child, LLabel("Fensterposition und -groesse merken"),
+                    Child, LLabel(MSG(MSG_REMEMBER_WINDOW_POSITION_AND_SIZE)),
                 End,
                 Child, HGroup,
-                    Child, Label("Seite unten:"),
+                    Child, Label(MSG(MSG_PAGE_BOTTOM)),
                     Child, c->bottomCycle = CycleObject,
                         MUIA_Cycle_Entries, AvibePrefsBottomPages,
                         MUIA_CycleChain, TRUE,
@@ -833,34 +842,34 @@ static Object *AvibePrefsBuildGeneralPage(struct AvibeGeneralControls *c)
                 End,
                 Child, HGroup,
                     Child, c->lineNumbersCheck = CheckMark(FALSE),
-                    Child, LLabel("Zeilennummern anzeigen"),
+                    Child, LLabel(MSG(MSG_SHOW_LINE_NUMBERS)),
                 End,
                 Child, HGroup,
                     Child, c->whitespaceCheck = CheckMark(FALSE),
-                    Child, LLabel("Leerzeichen und Tabs sichtbar machen"),
+                    Child, LLabel(MSG(MSG_MAKE_SPACES_AND_TABS_VISIBLE)),
                 End,
                 Child, HGroup,
                     Child, c->foldingCheck = CheckMark(TRUE),
-                    Child, LLabel("Code-Folding einschalten"),
+                    Child, LLabel(MSG(MSG_ENABLE_CODE_FOLDING)),
                 End,
             End,
             Child, VGroup,
-                GroupFrameT("Beenden und Sichern"),
+                GroupFrameT(MSG(MSG_QUIT_AND_SAVE)),
                 Child, HGroup,
                     Child, c->quitCheck = CheckMark(FALSE),
-                    Child, LLabel("Beim Beenden ohne Nachfrage speichern"),
+                    Child, LLabel(MSG(MSG_SAVE_WITHOUT_ASKING_WHEN_QUITTING)),
                 End,
                 Child, HGroup,
-                    Child, Label("Automatisch sichern (Minuten, 0 = aus):"),
+                    Child, Label(MSG(MSG_AUTOSAVE_MINUTES_0_OFF)),
                     Child, c->autosaveSlider = AvibePrefsNewSlider(0, 60, 0),
                 End,
             End,
         End,
         Child, VGroup,
             Child, VGroup,
-                GroupFrameT("Dateien"),
+                GroupFrameT(MSG(MSG_FILES)),
                 Child, HGroup,
-                    Child, Label("Zeilenende neuer Dokumente:"),
+                    Child, Label(MSG(MSG_NEW_DOCUMENT_LINE_ENDING)),
                     Child, c->eolCycle = CycleObject,
                         MUIA_Cycle_Entries, AvibePrefsEolNames,
                         MUIA_CycleChain, TRUE,
@@ -868,21 +877,21 @@ static Object *AvibePrefsBuildGeneralPage(struct AvibeGeneralControls *c)
                 End,
                 Child, HGroup,
                     Child, c->backupCheck = CheckMark(FALSE),
-                    Child, LLabel("Beim Speichern Sicherungskopie (.bak)"),
+                    Child, LLabel(MSG(MSG_CREATE_A_BACKUP_COPY_BAK)),
                 End,
                 Child, HGroup,
                     Child, c->trimCheck = CheckMark(FALSE),
-                    Child, LLabel("Leerzeichen am Zeilenende entfernen"),
+                    Child, LLabel(MSG(MSG_REMOVE_TRAILING_WHITESPACE)),
                 End,
                 Child, HGroup,
                     Child, c->finalNewlineCheck = CheckMark(FALSE),
-                    Child, LLabel("Datei mit Zeilenumbruch abschliessen"),
+                    Child, LLabel(MSG(MSG_END_FILE_WITH_A_LINE)),
                 End,
             End,
             Child, VGroup,
-                GroupFrameT("Dateidialog"),
+                GroupFrameT(MSG(MSG_FILE_REQUESTER)),
                 Child, HGroup,
-                    Child, Label("Startet im:"),
+                    Child, Label(MSG(MSG_STARTS_IN)),
                     Child, c->dirCycle = CycleObject,
                         MUIA_Cycle_Entries, AvibePrefsDirModes,
                         MUIA_CycleChain, TRUE,
@@ -891,7 +900,7 @@ static Object *AvibePrefsBuildGeneralPage(struct AvibeGeneralControls *c)
                 Child, PopaslObject,
                     MUIA_Popasl_Type, ASL_FileRequest,
                     ASLFR_DrawersOnly, TRUE,
-                    ASLFR_TitleText, "Ordner waehlen",
+                    ASLFR_TitleText, MSG(MSG_CHOOSE_FOLDER),
                     MUIA_Popstring_String, c->dirString = StringObject,
                         StringFrame,
                         MUIA_String_MaxLen, AVIBE_PREFS_DIRLEN,
@@ -913,13 +922,13 @@ static Object *AvibePrefsBuildDevPage(struct AvibeDevControls *c)
     return VGroup,
         GroupFrame,
         Child, VGroup,
-            GroupFrameT("Projekt"),
+            GroupFrameT(MSG(MSG_PROJECT)),
             Child, ColGroup(2),
-                Child, Label("Projektordner:"),
+                Child, Label(MSG(MSG_PROJECT_FOLDER_2)),
                 Child, PopaslObject,
                     MUIA_Popasl_Type, ASL_FileRequest,
                     ASLFR_DrawersOnly, TRUE,
-                    ASLFR_TitleText, "Projektordner waehlen",
+                    ASLFR_TitleText, MSG(MSG_CHOOSE_PROJECT_FOLDER),
                     MUIA_Popstring_String, c->projectString = StringObject,
                         StringFrame,
                         MUIA_String_MaxLen, AVIBE_PREFS_DIRLEN,
@@ -927,25 +936,25 @@ static Object *AvibePrefsBuildDevPage(struct AvibeDevControls *c)
                     End,
                     MUIA_Popstring_Button, PopButton(MUII_PopDrawer),
                 End,
-                Child, Label("Projektname:"),
+                Child, Label(MSG(MSG_PROJECT_NAME)),
                 Child, c->nameString = StringObject,
                     StringFrame,
                     MUIA_String_MaxLen, AVIBE_PROJECT_NAMELEN,
                     MUIA_CycleChain, TRUE,
                 End,
-                Child, Label("Make-Befehl:"),
+                Child, Label(MSG(MSG_MAKE_COMMAND)),
                 Child, c->makeString = StringObject,
                     StringFrame,
                     MUIA_String_MaxLen, AVIBE_PROJECT_MAKELEN,
                     MUIA_CycleChain, TRUE,
                 End,
-                Child, Label("Compiler (Projekt):"),
+                Child, Label(MSG(MSG_COMPILER_PROJECT)),
                 Child, c->projCompilerString = StringObject,
                     StringFrame,
                     MUIA_String_MaxLen, AVIBE_PROJECT_TARGETLEN,
                     MUIA_CycleChain, TRUE,
                 End,
-                Child, Label("Optionen (Projekt):"),
+                Child, Label(MSG(MSG_OPTIONS_PROJECT)),
                 Child, c->projFlagsString = StringObject,
                     StringFrame,
                     MUIA_String_MaxLen, AVIBE_PROJECT_FLAGSLEN,
@@ -954,17 +963,13 @@ static Object *AvibePrefsBuildDevPage(struct AvibeDevControls *c)
             End,
             Child, TextObject,
                 MUIA_Text_Contents,
-                "Der Projektbaum zeigt den Projektordner. Name, Make-Befehl und\n"
-                "die Felder fuer Compiler und Optionen dieses Projekts stehen\n"
-                "in der Datei Avibe.project in diesem Ordner (leer = die\n"
-                "globalen Einstellungen unten). Ein leerer Projektordner\n"
-                "schliesst das Projekt.",
+                MSG(MSG_THE_PROJECT_TREE_SHOWS_THE),
             End,
         End,
         Child, VGroup,
-            GroupFrameT("Shell"),
+            GroupFrameT(MSG(MSG_SHELL)),
             Child, ColGroup(2),
-                Child, Label("Zusaetzliche Pfade:"),
+                Child, Label(MSG(MSG_ADDITIONAL_PATHS)),
                 Child, c->pathString = StringObject,
                     StringFrame,
                     MUIA_String_MaxLen, AVIBE_PREFS_DIRLEN,
@@ -973,33 +978,31 @@ static Object *AvibePrefsBuildDevPage(struct AvibeDevControls *c)
             End,
             Child, TextObject,
                 MUIA_Text_Contents,
-                "Verzeichnisse mit Befehlen (z. B. make, gcc), durch Komma\n"
-                "getrennt, z. B. SDK:C, SDK:gcc/bin. Sie werden bei jedem\n"
-                "Befehl der eingebauten Shell an den Suchpfad angehaengt.",
+                MSG(MSG_DIRECTORIES_WITH_COMMANDS_E_G),
             End,
         End,
         Child, VGroup,
-            GroupFrameT("Compiler und SDK"),
+            GroupFrameT(MSG(MSG_COMPILER_AND_SDK)),
             Child, ColGroup(2),
-                Child, Label("Compiler:"),
+                Child, Label(MSG(MSG_COMPILER)),
                 Child, c->compilerString = StringObject,
                     StringFrame,
                     MUIA_String_MaxLen, 64,
                     MUIA_CycleChain, TRUE,
                 End,
-                Child, Label("Standardoptionen:"),
+                Child, Label(MSG(MSG_DEFAULT_OPTIONS)),
                 Child, c->flagsString = StringObject,
                     StringFrame,
                     MUIA_String_MaxLen, 96,
                     MUIA_CycleChain, TRUE,
                 End,
-                Child, Label("Include-Ordner:"),
+                Child, Label(MSG(MSG_INCLUDE_FOLDERS)),
                 Child, c->incString = StringObject,
                     StringFrame,
                     MUIA_String_MaxLen, AVIBE_PREFS_DIRLEN,
                     MUIA_CycleChain, TRUE,
                 End,
-                Child, Label("Bibliotheksordner:"),
+                Child, Label(MSG(MSG_LIBRARY_FOLDERS)),
                 Child, c->libString = StringObject,
                     StringFrame,
                     MUIA_String_MaxLen, AVIBE_PREFS_DIRLEN,
@@ -1007,21 +1010,15 @@ static Object *AvibePrefsBuildDevPage(struct AvibeDevControls *c)
                 End,
             End,
             Child, HGroup,
-                Child, c->detectButton = SimpleButton("SDK erkennen"),
+                Child, c->detectButton = SimpleButton(MSG(MSG_DETECT_SDK)),
                 Child, c->sdkText = TextObject,
                     TextFrame,
-                    MUIA_Text_Contents, "SDK: noch nicht geprueft",
+                    MUIA_Text_Contents, MSG(MSG_SDK_NOT_CHECKED_YET),
                 End,
             End,
             Child, TextObject,
                 MUIA_Text_Contents,
-                "Der Compiler und die Standardoptionen gelten fuer alle vom\n"
-                "Assistenten erzeugten Makefiles; ein Projekt kann sie in\n"
-                "Avibe.project mit compiler= und stdflags= ueberschreiben.\n"
-                "Include-/Bibliotheksordner bleiben leer, wenn der Compiler\n"
-                "das SDK selbst findet. \"SDK erkennen\" sucht in SDK: und\n"
-                "traegt gefundene Ordner ein; sie koennen danach geaendert\n"
-                "werden. Wirkt beim naechsten Bauen.",
+                MSG(MSG_THE_COMPILER_AND_THE_DEFAULT),
             End,
         End,
         Child, HVSpace,
@@ -1036,7 +1033,7 @@ static Object *AvibePrefsBuildSyntaxPage(struct AvibeSyntaxControls *c)
     memset(c, 0, sizeof(*c));
 
     colors = ColGroup(4),
-        GroupFrameT("Farben"),
+        GroupFrameT(MSG(MSG_COLORS)),
     End;
     if (colors == NULL)
         return NULL;
@@ -1058,7 +1055,7 @@ static Object *AvibePrefsBuildSyntaxPage(struct AvibeSyntaxControls *c)
         GroupFrame,
         Child, HGroup,
             Child, c->enabledCheck = CheckMark(TRUE),
-            Child, LLabel("Syntax-Hervorhebung nach Dateiendung einschalten"),
+            Child, LLabel(MSG(MSG_ENABLE_SYNTAX_HIGHLIGHTING_BY_FILE)),
         End,
         Child, colors,
         Child, HVSpace,
@@ -1114,6 +1111,9 @@ Object *AvibePrefsCreateWindow(struct AvibePrefsWindow *pw)
     Object *closeButton;
     Object *resetButton;
 
+    AvibePrefsInitTexts();
+    AvibePrefsInitSyntaxLabels();
+
     generalPage = AvibePrefsBuildGeneralPage(&pw->generalControls);
     editorPage = AvibePrefsBuildPage(&pw->editorControls, TRUE,
                                      &editorFontButton);
@@ -1155,7 +1155,7 @@ Object *AvibePrefsCreateWindow(struct AvibePrefsWindow *pw)
     }
 
     window = WindowObject,
-        MUIA_Window_Title, "Avibe Einstellungen",
+        MUIA_Window_Title, MSG(MSG_AVIBE_SETTINGS),
         MUIA_Window_Width, 860,
         MUIA_Window_Height, 460,
         WindowContents, VGroup,
@@ -1164,7 +1164,7 @@ Object *AvibePrefsCreateWindow(struct AvibePrefsWindow *pw)
                 TextFrame,
                 MUIA_Background, MUII_TextBack,
                 MUIA_Text_PreParse, "\33c\33b",
-                MUIA_Text_Contents, "Avibe Einstellungen",
+                MUIA_Text_Contents, MSG(MSG_AVIBE_SETTINGS),
                 MUIA_VertWeight, 0,
             End,
             /* links die Seitenliste, rechts die gewaehlte Seite */
@@ -1192,11 +1192,11 @@ Object *AvibePrefsCreateWindow(struct AvibePrefsWindow *pw)
             End,
             /* Knopfleiste */
             Child, HGroup,
-                Child, applyButton = SimpleButton("Anwenden"),
-                Child, saveButton = SimpleButton("Speichern"),
-                Child, closeButton = SimpleButton("Schliessen"),
+                Child, applyButton = SimpleButton(MSG(MSG_APPLY)),
+                Child, saveButton = SimpleButton(MSG(MSG_SAVE)),
+                Child, closeButton = SimpleButton(MSG(MSG_CLOSE)),
                 Child, HSpace(0),
-                Child, resetButton = SimpleButton("Zuruecksetzen"),
+                Child, resetButton = SimpleButton(MSG(MSG_RESET)),
             End,
         End,
     End;
@@ -1569,15 +1569,15 @@ static void AvibePrefsChooseFont(struct AvibePrefsWindow *pw,
         TAG_DONE);
     if (requester == NULL)
     {
-        AvibeUiShowMessage(pw->app, pw->window, "Schriftart",
-                           "Der Schriftdialog konnte nicht erstellt werden.");
+        AvibeUiShowMessage(pw->app, pw->window, MSG(MSG_FONT),
+                           MSG(MSG_THE_FONT_REQUESTER_COULD_NOT));
         return;
     }
 
     if (MUI_AslRequestTags(requester,
             ASLFO_Window, rawWindow,
             ASLFO_SleepWindow, TRUE,
-            ASLFO_TitleText, "Festbreitenschrift waehlen",
+            ASLFO_TitleText, MSG(MSG_CHOOSE_FIXED_WIDTH_FONT),
             ASLFO_FixedWidthOnly, TRUE,
             ASLFO_InitialName, name,
             ASLFO_InitialSize, (LONG)size,
@@ -1640,9 +1640,9 @@ enum AvibePrefsResult AvibePrefsHandle(struct AvibePrefsWindow *pw,
             AvibePrefsToEditor(&pw->shellPrefs, &AvibeCurrentShellSettings);
             if (returnID == AVIBE_ID_PREFS_SAVE &&
                 !AvibePrefsSave(&pw->prefs, &pw->shellPrefs))
-                AvibeUiShowMessage(pw->app, pw->window, "Speichern",
-                                   "Die Einstellungen konnten nicht nach "
-                                   AVIBE_PREFS_FILE " geschrieben werden.");
+                AvibeUiShowMessage(pw->app, pw->window, MSG(MSG_SAVE),
+                                   MSG(MSG_THE_SETTINGS_COULD_NOT_BE)
+                                   AVIBE_PREFS_FILE MSG(MSG_TEXT));
             return AVIBE_PREFS_APPLY;
 
         case AVIBE_ID_PREFS_RESET:

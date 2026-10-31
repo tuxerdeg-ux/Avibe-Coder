@@ -11,6 +11,8 @@
 #include "../editor_mcc/include/mui/AvibeEditor_mcc.h"
 #include "avibe_lamp.h"
 #include "avibe_ui_state.h"
+#include "avibe_locale.h"
+#include "avibe_msg.h"
 
 static ULONG AvibeUiAppendNumber(char *buffer, ULONG offset, ULONG value)
 {
@@ -32,21 +34,21 @@ static ULONG AvibeUiAppendNumber(char *buffer, ULONG offset, ULONG value)
 void AvibeUiShowMessage(Object *app, Object *window, CONST_STRPTR title,
                         CONST_STRPTR message)
 {
-    MUI_Request(app, window, 0, title, "OK", "%s", message);
+    MUI_Request(app, window, 0, title, MSG(MSG_OK), "%s", message);
 }
 
 void AvibeUiShowFileError(Object *app, Object *window, CONST_STRPTR action,
                           CONST_STRPTR path, LONG dosError)
 {
-    MUI_Request(app, window, 0, "Dateifehler", "OK",
-                "%s\n%s\nDOS-Fehler: %ld", action, path, dosError);
+    MUI_Request(app, window, 0, MSG(MSG_FILE_ERROR), MSG(MSG_OK),
+                MSG(MSG_S_S_DOS_ERROR_LD), action, path, dosError);
 }
 
 void AvibeUiUpdateWindowTitle(Object *window, CONST_STRPTR documentPath,
                               BOOL changed)
 {
     static char title[256];
-    static const char suffix[] = "Avibe Coder";
+    const char *suffix = MSG(MSG_AVIBE_CODER);
     CONST_STRPTR fileName = documentPath;
     ULONG index;
     ULONG start = 0;
@@ -55,7 +57,7 @@ void AvibeUiUpdateWindowTitle(Object *window, CONST_STRPTR documentPath,
     if (window == NULL)
         return;
     if (fileName == NULL)
-        fileName = "Unbenannt";
+        fileName = MSG(MSG_UNTITLED);
 
     for (index = 0; fileName[index] != '\0'; index++)
     {
@@ -118,20 +120,20 @@ void AvibeUiSetStatusBusy(BOOL busy)
 
 CONST_STRPTR AvibeUiInitialStatusText(void)
 {
-    return AvibeUiLampActive ? "Zeile 1  |  Spalte 1"
-                             : "Bereit  |  Zeile 1  |  Spalte 1";
+    return AvibeUiLampActive ? MSG(MSG_LINE_1_COLUMN_1)
+                             : MSG(MSG_READY_LINE_1_COLUMN_1);
 }
 
 void AvibeUiUpdateStatusLine(Object *status, Object *editor, BOOL changed,
                              CONST_STRPTR lineEnding)
 {
     static char line[128];
-    const char *prefix = AvibeUiLampActive ? "Zeile " : "Bereit  |  Zeile ";
-    static const char middle[] = "  |  Spalte ";
-    static const char modified[] = "  |  Geaendert";
-    static const char saved[] = "  |  Unveraendert";
+    const char *prefix = AvibeUiLampActive ? MSG(MSG_LINE) : MSG(MSG_READY_LINE);
+    const char *middle = MSG(MSG_COLUMN);
+    const char *modified = MSG(MSG_MODIFIED);
+    const char *saved = MSG(MSG_UNMODIFIED);
     static const char eolPrefix[] = "  |  ";
-    static const char foldedSuffix[] = " gefaltet";
+    const char *foldedSuffix = MSG(MSG_FOLDED);
     ULONG cursorX = 0;
     ULONG cursorY = 0;
     ULONG folded = 0;

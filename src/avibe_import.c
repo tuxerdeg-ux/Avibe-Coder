@@ -26,6 +26,8 @@
 #include "avibe_projectfile.h"
 #include "avibe_projectgen.h"
 #include "avibe_ui_state.h"
+#include "avibe_locale.h"
+#include "avibe_msg.h"
 
 #define AVIBE_IMPORT_LOGLEN 8192
 
@@ -146,25 +148,22 @@ BOOL AvibeImportFolder(Object *app, Object *window, CONST_STRPTR dir)
         !AvibeProjectJoinPath(makePath, sizeof(makePath), clean,
                               AVIBE_GEN_MAKEFILE))
     {
-        AvibeUiShowMessage(app, window, "Ordner importieren",
-                           "Der Ordner existiert nicht oder der Pfad ist "
-                           "zu lang.");
+        AvibeUiShowMessage(app, window, MSG(MSG_IMPORT_FOLDER),
+                           MSG(MSG_THE_FOLDER_DOES_NOT_EXIST));
         return FALSE;
     }
     if (AvibeFileExists(infoPath))
     {
-        AvibeUiShowMessage(app, window, "Ordner importieren",
-                           "In diesem Ordner gibt es schon eine "
-                           "Avibe.project. Bitte \"Projekt oeffnen...\" "
-                           "benutzen.");
+        AvibeUiShowMessage(app, window, MSG(MSG_IMPORT_FOLDER),
+                           MSG(MSG_THIS_FOLDER_ALREADY_CONTAINS_AN));
         return FALSE;
     }
 
     memset(&log, 0, sizeof(log));
     if (!AvibeImportScanAlloc(&scan))
     {
-        AvibeUiShowMessage(app, window, "Ordner importieren",
-                           "Nicht genug Speicher.");
+        AvibeUiShowMessage(app, window, MSG(MSG_IMPORT_FOLDER),
+                           MSG(MSG_NOT_ENOUGH_MEMORY));
         return FALSE;
     }
     log.text = (char *)AllocVecTags(AVIBE_IMPORT_LOGLEN, AVT_Type,
@@ -172,8 +171,8 @@ BOOL AvibeImportFolder(Object *app, Object *window, CONST_STRPTR dir)
     if (log.text == NULL)
     {
         AvibeImportScanFree(&scan);
-        AvibeUiShowMessage(app, window, "Ordner importieren",
-                           "Nicht genug Speicher.");
+        AvibeUiShowMessage(app, window, MSG(MSG_IMPORT_FOLDER),
+                           MSG(MSG_NOT_ENOUGH_MEMORY));
         return FALSE;
     }
     log.text[0] = '\0';
@@ -199,22 +198,17 @@ BOOL AvibeImportFolder(Object *app, Object *window, CONST_STRPTR dir)
         }
     }
 
-    if (MUI_Request(app, window, 0, "Ordner importieren",
-                    "_Importieren|*_Abbrechen",
-                    "\"%s\" als Avibe-Projekt importieren?\n\n"
-                    "%lu C-Dateien, %lu Ordner mit Headern gefunden.\n"
-                    "%s%s%s%s"
-                    "%s\n"
-                    "Es werden keine Quelldateien veraendert oder verschoben.",
+    if (MUI_Request(app, window, 0, MSG(MSG_IMPORT_FOLDER),
+                    MSG(MSG_IMPORT_CANCEL),
+                    MSG(MSG_IMPORT_S_AS_AN_AVIBE),
                     clean, (unsigned long)scan.sourceCount,
                     (unsigned long)scan.incCount,
-                    suggest[0] != '\0' ? "Ausgelassen (exclude in Avibe.project): " : "",
+                    suggest[0] != '\0' ? MSG(MSG_SKIPPED_EXCLUDE_IN_AVIBE_PROJECT) : "",
                     suggest, suggest[0] != '\0' ? "\n" : "",
-                    mainCount > 1 ? "ACHTUNG: mehrere Dateien mit main(); das Makefile baut ein Programm. Ordner bitte in Avibe.project unter exclude eintragen.\n" : "",
-                    !haveMake ? "Es gibt noch kein Makefile; Avibe erzeugt eines."
-                    : oursMake ? "Das vorhandene Avibe-Makefile wird neu erzeugt."
-                               : "Das vorhandene Makefile wird zu Makefile.old "
-                                 "umbenannt, Avibe erzeugt ein neues.") != 1)
+                    mainCount > 1 ? MSG(MSG_WARNING_SEVERAL_FILES_CONTAIN_MAIN) : "",
+                    !haveMake ? MSG(MSG_THERE_IS_NO_MAKEFILE_YET)
+                    : oursMake ? MSG(MSG_THE_EXISTING_AVIBE_MAKEFILE_WILL)
+                               : MSG(MSG_THE_EXISTING_MAKEFILE_WILL_BE)) != 1)
         goto done;
 
     AvibeProjectFolderName(folder, sizeof(folder), clean);
@@ -225,9 +219,9 @@ BOOL AvibeImportFolder(Object *app, Object *window, CONST_STRPTR dir)
     AvibeProjectCleanText(info.exclude, sizeof(info.exclude), suggest);
     AvibeGenTargetName(info.target, sizeof(info.target), folder);
 
-    LogLine(&log, "Avibe Coder - Import des Ordners");
-    LogLine(&log, "Ordner: %s", clean);
-    LogLine(&log, "Projektname: %s (Ziel: %s)", info.name, info.target);
+    LogLine(&log, MSG(MSG_AVIBE_CODER_FOLDER_IMPORT));
+    LogLine(&log, MSG(MSG_FOLDER_S), clean);
+    LogLine(&log, MSG(MSG_PROJECT_NAME_S_TARGET_S), info.name, info.target);
     LogLine(&log, "%s", "");
 
     if (haveMake && !oursMake)
@@ -235,89 +229,73 @@ BOOL AvibeImportFolder(Object *app, Object *window, CONST_STRPTR dir)
         if (!BackupName(clean, backup, sizeof(backup)) ||
             !AvibeFileRename(makePath, backup))
         {
-            LogLine(&log, "FEHLER: Das vorhandene Makefile konnte nicht "
-                          "umbenannt werden. Nichts wurde veraendert.");
-            AvibeUiShowMessage(app, window, "Ordner importieren",
-                               "Das vorhandene Makefile konnte nicht "
-                               "umbenannt werden. Es wurde nichts "
-                               "veraendert.");
+            LogLine(&log, MSG(MSG_ERROR_THE_EXISTING_MAKEFILE_COULD));
+            AvibeUiShowMessage(app, window, MSG(MSG_IMPORT_FOLDER),
+                               MSG(MSG_THE_EXISTING_MAKEFILE_COULD_NOT));
             WriteLog(&log, clean);
             goto done;
         }
         moved = TRUE;
-        LogLine(&log, "Makefile umbenannt: %s", AvibeProjectBaseName(backup));
+        LogLine(&log, MSG(MSG_MAKEFILE_RENAMED_S), AvibeProjectBaseName(backup));
     }
     else if (haveMake)
-        LogLine(&log, "Vorhandenes Avibe-Makefile wird ersetzt.");
+        LogLine(&log, MSG(MSG_EXISTING_AVIBE_MAKEFILE_IS_REPLACE));
     else
-        LogLine(&log, "Es gab kein Makefile.");
+        LogLine(&log, MSG(MSG_THERE_WAS_NO_MAKEFILE));
 
     AvibeProjectInfoFormat(&info, text, sizeof(text));
     if (!AvibeFileWrite(infoPath, text, &dosError))
     {
-        LogLine(&log, "FEHLER: Avibe.project konnte nicht geschrieben werden "
-                      "(Fehler %ld).", (long)dosError);
+        LogLine(&log, MSG(MSG_ERROR_AVIBE_PROJECT_COULD_NOT), (long)dosError);
         goto failed;
     }
-    LogLine(&log, "Avibe.project angelegt (Typ import, make-Befehl make).");
+    LogLine(&log, MSG(MSG_AVIBE_PROJECT_CREATED_TYPE_IMPORT));
 
     /* Das neue Makefile ersetzt ein altes Avibe-Makefile; ein fremdes ist
        inzwischen weg, die Schreibfunktion fasst nur Avibe-Makefiles an. */
     if (!AvibeProjectWriteMakefile(clean, &info) ||
         !AvibeFileExists(makePath))
     {
-        LogLine(&log, "FEHLER: Das Makefile konnte nicht erzeugt werden.");
+        LogLine(&log, MSG(MSG_ERROR_THE_MAKEFILE_COULD_NOT));
         goto failed;
     }
-    LogLine(&log, "Makefile erzeugt: %lu C-Dateien.",
+    LogLine(&log, MSG(MSG_MAKEFILE_CREATED_LU_C_FILES),
             (unsigned long)scan.sourceCount);
     for (i = 0; i < scan.sourceCount; i++)
         LogLine(&log, "  %s", scan.sources[i]);
     if (suggest[0] != '\0')
-        LogLine(&log, "Ausgelassen (exclude=%s): %lu Ordner/Dateien nicht "
-                      "durchsucht. Aenderbar in Avibe.project.", suggest,
+        LogLine(&log, MSG(MSG_SKIPPED_EXCLUDE_S_LU_FOLDERS), suggest,
                 (unsigned long)scan.excluded);
     else
-        LogLine(&log, "Nichts ausgelassen (exclude= in Avibe.project, durch "
-                      "Komma getrennt, schliesst Ordner aus).");
+        LogLine(&log, MSG(MSG_NOTHING_SKIPPED_EXCLUDE_IN_AVIBE));
     if (mainCount > 1)
     {
         ULONG shown = mainCount < 6 ? mainCount : 6;
 
-        LogLine(&log, "ACHTUNG: %lu Dateien definieren main(); das Makefile "
-                      "baut daraus ein Programm und der Linker wird "
-                      "scheitern. Ordner mit eigenen Programmen bitte in "
-                      "Avibe.project unter exclude eintragen und "
-                      "\"Projektbaum aktualisieren\" waehlen:",
+        LogLine(&log, MSG(MSG_WARNING_LU_FILES_DEFINE_MAIN),
                 (unsigned long)mainCount);
         for (i = 0; i < shown; i++)
             LogLine(&log, "  %s", mains[i]);
         if (mainCount > shown)
-            LogLine(&log, "  ... und %lu weitere", (unsigned long)(mainCount - shown));
+            LogLine(&log, MSG(MSG_AND_LU_MORE), (unsigned long)(mainCount - shown));
     }
-    LogLine(&log, "Include-Ordner (-I): %lu", (unsigned long)scan.incCount);
+    LogLine(&log, MSG(MSG_INCLUDE_FOLDERS_I_LU), (unsigned long)scan.incCount);
     for (i = 0; i < scan.incCount; i++)
         LogLine(&log, "  %s", scan.incDirs[i]);
     if (scan.skipped > 0)
-        LogLine(&log, "Uebersprungen: %lu Namen mit Leerzeichen oder "
-                      "Sonderzeichen (passen nicht in ein Makefile).",
+        LogLine(&log, MSG(MSG_SKIPPED_LU_NAMES_WITH_SPACES),
                 (unsigned long)scan.skipped);
     if (scan.truncated)
-        LogLine(&log, "Hinweis: Grenzen erreicht (hoechstens %lu C-Dateien, "
-                      "%lu Include-Ordner, Tiefe %lu); der Rest fehlt im "
-                      "Makefile.", (unsigned long)AVIBE_IMPORT_MAX_SOURCES,
+        LogLine(&log, MSG(MSG_NOTE_LIMITS_REACHED_AT_MOST), (unsigned long)AVIBE_IMPORT_MAX_SOURCES,
                 (unsigned long)AVIBE_IMPORT_MAX_DIRS,
                 (unsigned long)AVIBE_IMPORT_MAX_DEPTH);
     if (scan.sourceCount == 0)
-        LogLine(&log, "Hinweis: Keine C-Dateien gefunden; das Makefile baut "
-                      "nichts.");
+        LogLine(&log, MSG(MSG_NOTE_NO_C_FILES_FOUND));
     LogLine(&log, "%s", "");
-    LogLine(&log, "Hinweise: Eigene Einstellungen gehoeren in Makefile.user "
-                  "und in Avibe.project (cflags, ldflags).");
-    LogLine(&log, "\"Projektbaum aktualisieren\" erzeugt das Makefile neu, "
-                  "wenn Dateien dazukommen.");
+    LogLine(&log, MSG(MSG_NOTES_YOUR_OWN_SETTINGS_BELONG));
+    LogLine(&log, MSG(MSG_REFRESH_PROJECT_TREE_RECREATES_THE));
     if (moved)
-        LogLine(&log, "Das alte Makefile liegt als %s im Ordner.",
+        LogLine(&log, MSG(MSG_THE_OLD_MAKEFILE_IS_IN),
                 AvibeProjectBaseName(backup));
     WriteLog(&log, clean);
     ok = TRUE;
@@ -332,12 +310,11 @@ failed:
         if (AvibeFileExists(makePath))
             (void)AvibeFileDelete(makePath);
         if (AvibeFileRename(backup, makePath))
-            LogLine(&log, "Das alte Makefile wurde wiederhergestellt.");
+            LogLine(&log, MSG(MSG_THE_OLD_MAKEFILE_WAS_RESTORED));
     }
     WriteLog(&log, clean);
-    AvibeUiShowMessage(app, window, "Ordner importieren",
-                       "Der Import ist fehlgeschlagen und wurde "
-                       "zurueckgenommen. Details in Avibe-Import.log.");
+    AvibeUiShowMessage(app, window, MSG(MSG_IMPORT_FOLDER),
+                       MSG(MSG_THE_IMPORT_FAILED_AND_WAS));
 
 done:
     FreeVec(log.text);

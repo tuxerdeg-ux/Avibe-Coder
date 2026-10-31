@@ -20,6 +20,8 @@
 #include "avibe_project.h"
 #include "avibe_build.h"
 #include "avibe_ui_state.h"
+#include "avibe_locale.h"
+#include "avibe_msg.h"
 
 Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
                                 Object **statusTextOut, struct AvibeShell *shell,
@@ -28,23 +30,20 @@ Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
                                 struct AvibeProject *project,
                                 struct AvibeBuild *build)
 {
-    static STRPTR rightTabs[] =
-    {
-        "Fkt",
-        "Str",
-        "Sym",
-        NULL
-    };
+    static STRPTR rightTabs[4];
+    static STRPTR bottomTabs[6];
 
-    static STRPTR bottomTabs[] =
-    {
-        "Info",
-        "Ausgaben",
-        "Debugging Infos",
-        "Terminal (Shell)",
-        "Build",
-        NULL
-    };
+    rightTabs[0] = (STRPTR)MSG(MSG_FN);
+    rightTabs[1] = (STRPTR)MSG(MSG_STR);
+    rightTabs[2] = (STRPTR)MSG(MSG_SYM);
+    rightTabs[3] = NULL;
+
+    bottomTabs[0] = (STRPTR)MSG(MSG_INFO);
+    bottomTabs[1] = (STRPTR)MSG(MSG_OUTPUT);
+    bottomTabs[2] = (STRPTR)MSG(MSG_DEBUGGING_INFO);
+    bottomTabs[3] = (STRPTR)MSG(MSG_TERMINAL_SHELL);
+    bottomTabs[4] = (STRPTR)MSG(MSG_BUILD_2);
+    bottomTabs[5] = NULL;
 
     Object *layout;
     Object *statusText = NULL;
@@ -93,7 +92,7 @@ Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
 
             /* Linke Seitenleiste: Projekt und Dateien */
             Child, VGroup,
-                GroupFrameT("Projekt"),
+                GroupFrameT(MSG(MSG_PROJECT)),
                 Child, projectTreeView = NListviewObject,
                     MUIA_NListview_NList, projectTree = NListtreeObject,
                         /* Namen werden vom Baum kopiert und wieder freigegeben. */
@@ -120,7 +119,7 @@ Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
             Child, VGroup,
 
                 Child, VGroup,
-                    GroupFrameT("Editor"),
+                    GroupFrameT(MSG(MSG_EDITOR)),
 
                     /* Reiterleiste: ein Reiter pro offenem Dokument; die
                        Reiter werden zur Laufzeit eingefuegt. */
@@ -151,11 +150,11 @@ Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
                 End,
 
                 Child, VGroup,
-                    GroupFrameT("Ausgabe"),
+                    GroupFrameT(MSG(MSG_OUTPUT_2)),
                     Child, bottomPages = RegisterGroup(bottomTabs),
                         Child, VGroup,
                             Child, TextObject,
-                                MUIA_Text_Contents, "Bereit",
+                                MUIA_Text_Contents, MSG(MSG_READY),
                             End,
                             Child, RectangleObject,
                                 MUIA_Weight, 100,
@@ -177,7 +176,7 @@ Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
 
             /* Rechte Seitenleiste: Informationen */
             Child, VGroup,
-                GroupFrameT("Informationen"),
+                GroupFrameT(MSG(MSG_INFORMATION)),
                 Child, rightPages = RegisterGroup(rightTabs),
                     Child, symList->views[0],
                     Child, symList->views[1],
@@ -260,10 +259,8 @@ Object *AvibeCreateAboutWindow(void)
      * erst nach dem Erzeugen der Anwendung per OM_ADDMEMBER angefuegt werden.
      * Format und Zeichensatz (ISO Latin1) siehe MCC_Aboutbox.doc.
      */
-    static CONST_STRPTR credits =
-        "\33b%a\33n\n"
-        "\tAvibeEditor.mcc\n"
-        "\tNList.mcc, NListview.mcc, NListtree.mcc";
+    CONST_STRPTR credits =
+        MSG(MSG_B_A_N_AVIBEEDITOR_MCC);
 
     return AboutboxObject,
         MUIA_Aboutbox_Credits, credits,

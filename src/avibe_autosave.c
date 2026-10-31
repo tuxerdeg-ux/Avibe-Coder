@@ -19,6 +19,8 @@
 #include "avibe_file.h"
 #include "avibe_log.h"
 #include "avibe_workspace.h"
+#include "avibe_locale.h"
+#include "avibe_msg.h"
 
 /* ------------------------------------------------------------------------ */
 /* Takt                                                                     */
@@ -261,12 +263,9 @@ BOOL AvibeAutosaveRecover(struct AvibeWorkspace *ws)
         return FALSE;
     }
 
-    choice = MUI_Request(ws->app, ws->window, 0, "Wiederherstellung",
-                         "_Wiederherstellen|*_Verwerfen",
-                         "Avibe Coder wurde nicht ordnungsgemaess beendet.\n"
-                         "Es gibt %ld gesicherte Dokumente mit\n"
-                         "ungespeicherten Aenderungen.\n"
-                         "Sollen sie wiederhergestellt werden?",
+    choice = MUI_Request(ws->app, ws->window, 0, MSG(MSG_RECOVERY),
+                         MSG(MSG_RESTORE_DISCARD),
+                         MSG(MSG_AVIBE_CODER_WAS_NOT_CLOSED),
                          (long)count);
     if (choice != 1)
     {

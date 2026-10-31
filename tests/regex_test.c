@@ -1,5 +1,5 @@
 /* Test der Regex-Engine auf dem Entwicklungsrechner:
- *   gcc -Wall -Wextra -Iinc -Itests/stub -o /tmp/regex_test tests/regex_test.c src/avibe_regex.c && /tmp/regex_test
+ *   gcc -Wall -Wextra -Iinc -Itests/stub -o /tmp/regex_test tests/regex_test.c src/avibe_regex.c src/avibe_msg.c tests/stub/locale_stub.c && /tmp/regex_test
  */
 #include <stdio.h>
 #include <string.h>
@@ -88,13 +88,13 @@ int main(void)
     check("\"[^\"]*\"", FALSE, "say \"hi\" now", "4:8");
     check("[A-Z]+", TRUE, "abc", "0:3");
     check("[a-z]+", TRUE, "ABC", "0:3");
-    check("(", FALSE, "", "ERR:) fehlt");
-    check(")", FALSE, "", "ERR:( fehlt");
-    check("[a", FALSE, "", "ERR:] fehlt");
-    check("*a", FALSE, "", "ERR:Nichts vor dem Wiederholungszeichen");
-    check("a\\", FALSE, "", "ERR:Muster endet mit \\");
-    check("[z-a]", FALSE, "", "ERR:Ungueltiger Bereich");
-    check("a{3,2}", FALSE, "", "ERR:Ungueltiger Zaehler {n,m}");
+    check("(", FALSE, "", "ERR:) missing");
+    check(")", FALSE, "", "ERR:( missing");
+    check("[a", FALSE, "", "ERR:] missing");
+    check("*a", FALSE, "", "ERR:Nothing before the repeat operator");
+    check("a\\", FALSE, "", "ERR:Pattern ends with \\");
+    check("[z-a]", FALSE, "", "ERR:Invalid range");
+    check("a{3,2}", FALSE, "", "ERR:Invalid count {n,m}");
     check("(a*)*b", FALSE, "aaaaaaaaaaaaaaaaaaaaaaaa", "limit");
 
     /* Lange Zeile ohne Rekursion */

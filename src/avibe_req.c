@@ -14,11 +14,13 @@
 
 #include "avibe_req.h"
 #include "avibe_log.h"
+#include "avibe_locale.h"
+#include "avibe_msg.h"
 
 static void AvibeRequestShowError(Object *app, Object *parentWindow,
                                   CONST_STRPTR message)
 {
-    MUI_Request(app, parentWindow, 0, "Dateiauswahl", "OK", "%s", message);
+    MUI_Request(app, parentWindow, 0, MSG(MSG_FILE_SELECTION), MSG(MSG_OK), "%s", message);
 }
 
 BOOL AvibeRequestFile(Object *app, Object *parentWindow, BOOL save,
@@ -46,7 +48,7 @@ BOOL AvibeRequestFile(Object *app, Object *parentWindow, BOOL save,
                  (ULONG *)(void *)&rawWindow) || rawWindow == NULL)
     {
         AvibeRequestShowError(app, parentWindow,
-                              "Das Anwendungsfenster ist nicht verfuegbar.");
+                              MSG(MSG_THE_APPLICATION_WINDOW_IS_NOT));
         return FALSE;
     }
 
@@ -79,7 +81,7 @@ BOOL AvibeRequestFile(Object *app, Object *parentWindow, BOOL save,
             {
                 AvibeRequestShowError(
                     app, parentWindow,
-                    "Nicht genug Speicher fuer den Dateipfad.");
+                    MSG(MSG_NOT_ENOUGH_MEMORY_FOR_THE));
                 return FALSE;
             }
 
@@ -97,7 +99,7 @@ BOOL AvibeRequestFile(Object *app, Object *parentWindow, BOOL save,
             FreeVec(initialDrawer);
         AvibeRequestShowError(
             app, parentWindow,
-            "Der Dateiauswahldialog konnte nicht erstellt werden.");
+            MSG(MSG_THE_FILE_REQUESTER_COULD_NOT_2));
         return FALSE;
     }
 
@@ -105,7 +107,7 @@ BOOL AvibeRequestFile(Object *app, Object *parentWindow, BOOL save,
     accepted = MUI_AslRequestTags(requester,
         ASLFR_Window, rawWindow,
         ASLFR_SleepWindow, TRUE,
-        ASLFR_TitleText, save ? "Datei speichern" : "Datei oeffnen",
+        ASLFR_TitleText, save ? MSG(MSG_SAVE_FILE) : MSG(MSG_OPEN_FILE),
         ASLFR_InitialWidth, 800,
         ASLFR_InitialHeight, 500,
         ASLFR_DoSaveMode, save,
@@ -136,7 +138,7 @@ BOOL AvibeRequestFile(Object *app, Object *parentWindow, BOOL save,
             {
                 AvibeRequestShowError(
                     app, parentWindow,
-                    "Nicht genug Speicher fuer den Dateipfad.");
+                    MSG(MSG_NOT_ENOUGH_MEMORY_FOR_THE));
                 accepted = FALSE;
             }
             else

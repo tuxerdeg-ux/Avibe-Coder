@@ -7,16 +7,6 @@
 
 #include "avibe_projectgen.h"
 
-const char *const AvibeTemplateNames[AVIBE_TEMPLATE_COUNT + 1] =
-{
-    "Leeres Projekt",
-    "C-Programm (Shell)",
-    "MUI-Anwendung",
-    "Bibliothek (statisch)",
-    "AmigaOS-Bibliothek (.library)",
-    NULL
-};
-
 static const char *const TemplateKeys[AVIBE_TEMPLATE_COUNT] =
 {
     "leer", "shell", "mui", "lib", "amilib"

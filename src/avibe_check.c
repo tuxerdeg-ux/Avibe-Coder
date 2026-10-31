@@ -14,6 +14,8 @@
 
 #include "avibe_check.h"
 #include "avibe_log.h"
+#include "avibe_locale.h"
+#include "avibe_msg.h"
 
 /*
  * MUI_GetClass()/MUI_FreeClass() sind im SDK als veraltet markiert, sind aber
@@ -25,20 +27,16 @@
 struct AvibeRequiredClass
 {
     CONST_STRPTR name;       /* z.B. "NList.mcc" */
-    CONST_STRPTR hint;       /* was zu tun ist, wenn die Klasse fehlt */
+    ULONG hintId;            /* Text-ID: was zu tun ist, wenn die Klasse fehlt */
 };
 
 static const struct AvibeRequiredClass requiredClasses[] =
 {
-    { "AvibeEditor.mcc",
-      "liegt dem Avibe-Archiv bei: nach MUI:Libs/MUI/ kopieren" },
-    { "NList.mcc",
-      "Paket MCC_NList (OS4Depot) installieren" },
-    { "NListview.mcc",
-      "gehoert zum Paket MCC_NList" },
-    { "NListtree.mcc",
-      "gehoert zum Paket MCC_NListtree (OS4Depot)" },
-    { NULL, NULL }
+    { "AvibeEditor.mcc", MSG_IS_PART_OF_THE_AVIBE },
+    { "NList.mcc",       MSG_INSTALL_THE_PACKAGE_MCC_NLIST },
+    { "NListview.mcc",   MSG_IS_PART_OF_THE_PACKAGE },
+    { "NListtree.mcc",   MSG_IS_PART_OF_THE_PACKAGE_2 },
+    { NULL, 0 }
 };
 
 BOOL AvibeCheckClasses(void)
@@ -67,14 +65,13 @@ BOOL AvibeCheckClasses(void)
         AVIBE_LOG("\n");
 
         if (missing == 0)
-            used = (ULONG)snprintf(message, sizeof(message),
-                                   "Avibe Coder kann nicht starten.\n"
-                                   "Es fehlen MUI-Klassen:\n\n");
+            used = (ULONG)snprintf(message, sizeof(message), "%s",
+                                   MSG(MSG_AVIBE_CODER_CANNOT_START_MUI));
         if (used < sizeof(message))
             used += (ULONG)snprintf(message + used, sizeof(message) - used,
                                     "  %s\n    -> %s\n",
                                     requiredClasses[i].name,
-                                    requiredClasses[i].hint);
+                                    MSG(requiredClasses[i].hintId));
         missing++;
     }
 
@@ -82,19 +79,17 @@ BOOL AvibeCheckClasses(void)
         return TRUE;
 
     if (used < sizeof(message))
-        snprintf(message + used, sizeof(message) - used,
-                 "\nNach der Installation Avibe Coder erneut starten.\n"
-                 "Die Klassen gehoeren nach MUI:Libs/MUI/ (oder in den\n"
-                 "von MUI verwendeten Klassenordner).");
+        snprintf(message + used, sizeof(message) - used, "%s",
+                 MSG(MSG_PLEASE_RESTART_AVIBE_CODER_AFTER));
 
     {
         struct EasyStruct request =
         {
             sizeof(struct EasyStruct),
             0,
-            "Avibe Coder: Klassen fehlen",
-            "%s",
-            "OK",
+            (STRPTR)MSG(MSG_AVIBE_CODER_CLASSES_MISSING),
+            (STRPTR)"%s",
+            (STRPTR)MSG(MSG_OK),
             NULL,
             NULL
         };
