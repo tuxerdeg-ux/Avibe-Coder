@@ -61,7 +61,7 @@ static void DumpHead(const char *path, ULONG offset, ULONG count)
     if (fh == 0)
         return;
     if (offset > 0)
-        Seek(fh, (LONG)offset, OFFSET_BEGINNING);
+        ChangeFilePosition(fh, (int64)offset, OFFSET_BEGINNING);
     got = Read(fh, buf, count > sizeof(buf) ? (LONG)sizeof(buf) : (LONG)count);
     Close(fh);
     snprintf(line, sizeof(line), "Locale: Bytes ab %lu von %s:\n", (unsigned long)offset, path);
