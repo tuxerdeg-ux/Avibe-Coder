@@ -22,7 +22,7 @@ cd = open('catalogs/avibe.cd', encoding='utf-8').read()
 used = set(re.findall(r'^(MSG_\w+) \(', cd, re.M))
 num = max(int(n) for n in re.findall(r'\((\d+)//\)', cd))
 ids = {}
-with open('catalogs/avibe.cd', 'a', encoding='utf-8') as f, open('catalogs/german.ct', 'a', encoding='utf-8') as g:
+with open('catalogs/avibe.cd', 'a', encoding='utf-8') as f, open('catalogs/deutsch.ct', 'a', encoding='utf-8') as g:
     for de, en in EXTRA:
         num += 1
         name = slug(en, used)

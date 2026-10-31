@@ -32,7 +32,7 @@ for ct in sorted(glob.glob('catalogs/*.ct')):
     for k in tr:
         if k not in names:
             fail(f'{ct}: unbekannter Name {k}')
-    data = open(f'dist/Catalogs/{lang}/avibe.catalog', 'rb').read()
+    data = open(f'dist/Catalogs/{(alias or [lang])[0]}/avibe.catalog', 'rb').read()
     if data[:4] != b'FORM' or data[8:12] != b'CTLG' or struct.unpack('>I', data[4:8])[0] != len(data) - 8:
         fail(f'{lang}: kein gueltiges FORM CTLG')
     if data.count(b'STRS') < 1:
