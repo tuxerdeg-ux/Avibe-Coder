@@ -5,14 +5,18 @@
  */
 #define __USE_INLINE__
 
+#include <string.h>
 #include <exec/types.h>
 #include <libraries/locale.h>
 #include <proto/exec.h>
 #include <proto/locale.h>
+#include <proto/dos.h>
 #include <utility/tagitem.h>
+#include <dos/var.h>
 
 #include "avibe_locale.h"
 #include "avibe_msg.h"
+#include "avibe_log.h"
 
 struct Library *LocaleBase = NULL;
 struct LocaleIFace *ILocale = NULL;
@@ -39,10 +43,46 @@ BOOL AvibeLocaleInit(void)
         return FALSE;
     }
 
-    /* Katalog suchen: zuerst neben dem Programm, dann in LOCALE: */
-    gCatalog = OpenCatalog(NULL, "avibe.catalog",
-                                    OC_BuiltInLanguage, "english",
-                                    TAG_DONE);
+    /*
+     * Katalog suchen: PROGDIR:Catalogs/<Sprache>/ und LOCALE:Catalogs/<Sprache>/.
+     * Die Sprache kommt aus den Locale-Einstellungen; zum Ausprobieren
+     * erzwingt die Umgebungsvariable AvibeLanguage (z. B. "deutsch") eine Sprache
+     * (Shell: SetEnv AvibeLanguage deutsch).
+     */
+    {
+        char forced[40];
+        struct Locale *loc = OpenLocale(NULL);
+
+        forced[0] = '\0';
+        if (GetVar("AvibeLanguage", forced, sizeof(forced), GVF_GLOBAL_ONLY) <= 0)
+            forced[0] = '\0';
+
+        AVIBE_LOG("Locale: Sprache laut Einstellungen:\n");
+        if (loc != NULL)
+        {
+#ifdef AVIBE_DEV
+            if (loc->loc_PrefLanguages[0] != NULL)
+                AvibeLog(loc->loc_PrefLanguages[0],
+                         (ULONG)strlen(loc->loc_PrefLanguages[0]));
+#endif
+            AVIBE_LOG("\n");
+            CloseLocale(loc);
+        }
+
+        if (forced[0] != '\0')
+            gCatalog = OpenCatalog(NULL, "avibe.catalog",
+                                   OC_BuiltInLanguage, "english",
+                                   OC_Language, forced,
+                                   TAG_DONE);
+        else
+            gCatalog = OpenCatalog(NULL, "avibe.catalog",
+                                   OC_BuiltInLanguage, "english",
+                                   TAG_DONE);
+        if (gCatalog != NULL)
+            AVIBE_LOG("Locale: Katalog geladen\n");
+        else
+            AVIBE_LOG("Locale: kein Katalog gefunden (englisch eingebaut)\n");
+    }
     return TRUE;
 }
 
