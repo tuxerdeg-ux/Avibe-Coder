@@ -51,7 +51,7 @@ static void ProbeCatalog(const char *path)
 }
 
 /* Hexdump der ersten Bytes (fuer den Vergleich mit einem System-Katalog). */
-static void DumpHead(const char *path, ULONG count)
+static void DumpHead(const char *path, ULONG offset, ULONG count)
 {
     UBYTE buf[160];
     char line[200];
@@ -60,9 +60,11 @@ static void DumpHead(const char *path, ULONG count)
 
     if (fh == 0)
         return;
+    if (offset > 0)
+        Seek(fh, (LONG)offset, OFFSET_BEGINNING);
     got = Read(fh, buf, count > sizeof(buf) ? (LONG)sizeof(buf) : (LONG)count);
     Close(fh);
-    snprintf(line, sizeof(line), "Locale: Kopf von %s:\n", path);
+    snprintf(line, sizeof(line), "Locale: Bytes ab %lu von %s:\n", (unsigned long)offset, path);
     AvibeLog(line, (ULONG)strlen(line));
     for (i = 0; i < got; i += 24)
     {
@@ -101,7 +103,22 @@ static void DumpSystemCatalog(const char *language)
                 strcmp(ed->Name, "avibe.catalog") != 0)
             {
                 snprintf(full, sizeof(full), "%s/%s", dir, ed->Name);
-                DumpHead(full, 128);
+                DumpHead(full, 0, 64);
+                DumpHead(full, 96, 128);
+                {
+                    /* Kontrolle: laedt OpenCatalog diesen System-Katalog? */
+                    char name[100];
+                    struct Catalog *test;
+
+                    snprintf(name, sizeof(name), "%s", ed->Name);
+                    test = OpenCatalog(NULL, name, OC_BuiltInLanguage, "english", TAG_DONE);
+                    if (test != NULL)
+                        AVIBE_LOG("Locale: Kontrolle: System-Katalog wird geladen\n");
+                    else
+                        AVIBE_LOG("Locale: Kontrolle: System-Katalog wird NICHT geladen\n");
+                    if (test != NULL)
+                        CloseCatalog(test);
+                }
                 break;
             }
         }
@@ -191,7 +208,7 @@ BOOL AvibeLocaleInit(void)
                      loc2[0] != '\0' ? loc2 : "german");
             ProbeCatalog(path);
             DumpSystemCatalog(loc2[0] != '\0' ? loc2 : "german");
-            DumpHead(path, 128);
+            DumpHead(path, 96, 128);
         }
 #endif
         if (gCatalog != NULL)
