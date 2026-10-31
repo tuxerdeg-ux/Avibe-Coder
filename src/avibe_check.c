@@ -60,8 +60,10 @@ BOOL AvibeCheckClasses(void)
         }
 
         AVIBE_LOG("FEHLER: benoetigte MUI-Klasse fehlt\n");
+#ifdef AVIBE_DEV
         AvibeLog(requiredClasses[i].name,
                  (ULONG)strlen(requiredClasses[i].name));
+#endif
         AVIBE_LOG("\n");
 
         if (missing == 0)
