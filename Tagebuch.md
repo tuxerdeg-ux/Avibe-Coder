@@ -589,3 +589,4 @@ folding-stufe3
 - 31.10.2026: avibe_check.c: AvibeLog() nur noch im DEV-Build (ohne -DAVIBE_DEV fehlte das Symbol beim Linken; fiel beim Bauen des importierten Projekts ueber den erzeugten Makefile auf). Import: Test mit Avibe Coder selbst: Bauen laeuft bis zum Linken durch (exclude=tests,library,editor_mcc,build).
 - 31.10.2026: Import: include= in Avibe.project (zusaetzliche -I-Ordner trotz exclude, AvibeProjectSplitList), Test mit Avibe Coder selbst.
 - 31.10.2026: Version 0.7: avibe_version.h (0.7, 31.10.2026), LIESMICH.txt (Abschnitt 'Neu in 0.7': Import, Projektsuche, Dateioperationen, amilib-Vorlage), README.md angepasst.
+- 31.10.2026: Version 0.8 (in Arbeit), Schoenheitsfehler: Editor bekommt eine waagerechte Scrollleiste (MUIA_TextEditor_HorizontalSlider) fuer Zeilen, die breiter sind als das Fenster (z. B. lange SRC-Zeilen im Makefile). Ungeprueft auf dem Amiga.

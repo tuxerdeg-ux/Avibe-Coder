@@ -215,7 +215,9 @@ BOOL AvibeEditorShutdown(void)
 Object *AvibeEditorCreate(Object **editorOut)
 {
     Object *verticalSlider;
+    Object *horizontalSlider;
     Object *editor;
+    Object *textRow;
     Object *editorLayout;
 
     if (editorOut != NULL)
@@ -232,6 +234,19 @@ Object *AvibeEditorCreate(Object **editorOut)
     if (verticalSlider == NULL)
         return NULL;
 
+    /* Waagerechte Leiste fuer Zeilen, die breiter sind als der Editor (kein
+       Umbruch; der Editor schaltet sie bei Bedarf frei). */
+    horizontalSlider = ScrollbarObject,
+        MUIA_Prop_Horiz, TRUE,
+        MUIA_HorizWeight, 100,
+        MUIA_VertWeight, 0,
+    End;
+    if (horizontalSlider == NULL)
+    {
+        MUI_DisposeObject(verticalSlider);
+        return NULL;
+    }
+
     editor = NewObject(AvibeTextEditorClass->mcc_Class, NULL,
         MUIA_TextEditor_Contents, "",
         MUIA_TextEditor_FixedFont, TRUE,
@@ -239,6 +254,7 @@ Object *AvibeEditorCreate(Object **editorOut)
         MUIA_TextEditor_ExportHook, &AvibeExportTextHookStatic,
         MUIA_TextEditor_WrapMode, MUIV_TextEditor_WrapMode_NoWrap,
         MUIA_TextEditor_Slider, verticalSlider,
+        MUIA_TextEditor_HorizontalSlider, horizontalSlider,
         /* Tabs im Text erhalten statt in Leerzeichen umzuwandeln. */
         MUIA_TextEditor_ConvertTabs, FALSE,
         MUIA_AvibeEditor_LineNumbers, FALSE,
@@ -250,18 +266,36 @@ Object *AvibeEditorCreate(Object **editorOut)
         TAG_DONE);
     if (editor == NULL)
     {
+        MUI_DisposeObject(horizontalSlider);
         MUI_DisposeObject(verticalSlider);
         return NULL;
     }
 
-    editorLayout = HGroup,
+    textRow = HGroup,
         MUIA_Group_Spacing, 0,
         Child, editor,
         Child, verticalSlider,
         MUIA_Weight, 100,
     End;
-    if (editorLayout == NULL)
+    if (textRow == NULL)
+    {
+        MUI_DisposeObject(editor);
+        MUI_DisposeObject(horizontalSlider);
+        MUI_DisposeObject(verticalSlider);
         return NULL;
+    }
+
+    editorLayout = VGroup,
+        MUIA_Group_Spacing, 0,
+        Child, textRow,
+        Child, horizontalSlider,
+        MUIA_Weight, 100,
+    End;
+    if (editorLayout == NULL)
+    {
+        MUI_DisposeObject(textRow);
+        return NULL;
+    }
 
     if (editorOut != NULL)
         *editorOut = editor;
