@@ -1,4 +1,4 @@
-Avibe Coder 0.7 (Testversion)
+Avibe Coder 0.8 (Testversion)
 =============================
 
 Avibe Coder ist eine Entwicklungsumgebung fuer AmigaOS 4.1 (MUI, Texteditor
@@ -9,6 +9,19 @@ Fehler nachvollzogen werden koennen.
 ACHTUNG: Das ist eine fruehe Testversion. Sichert wichtige Dateien, bevor ihr
 sie mit Avibe Coder bearbeitet oder per "Alle ersetzen" auf der Platte aendert
 (dabei kann auf Wunsch eine .bak-Kopie angelegt werden).
+
+
+Neu in 0.8
+----------
+- Editor: waagerechte Scrollleiste fuer Zeilen, die breiter sind als das
+  Fenster (z. B. lange Zeilen in einem Makefile).
+- Statuszeile: Statuslampe (Lamp.mcc, optional) statt des Worts "Bereit";
+  gruen im Leerlauf, rot, solange Bauen, ein Programm oder ein Shell-Befehl
+  laeuft. Fehlt Lamp.mcc, bleibt der Text "Bereit".
+- Projektbaum: Rechtsklick zeigt ein eigenes Menue (Neue Datei, Neuer Ordner,
+  Umbenennen, Loeschen, Aktualisieren, Im Projekt suchen).
+- Linienstil des Projektbaums (z. B. "Glow") stellt ihr in den MUI-
+  Einstellungen von NListtree ein; Avibe Coder kann ihn nicht selbst setzen.
 
 
 Neu in 0.7

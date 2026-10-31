@@ -346,7 +346,7 @@ Menue `Projekt > Ordner importieren...` (ID 59; `src/avibe_import.c`, `inc/avibe
 
 ## Roadmap
 
-Stand 31.10.2026 (Version 0.7). Die Grundlage ist `festlegeung_Avibe.txt` (Makefile mit `make dev`/`make prod`, eigene Funktionen in `avibe.library`, eigene Header in `inc/`, Quelltexte in `src/`).
+Stand 31.10.2026 (Version 0.8). Die Grundlage ist `festlegeung_Avibe.txt` (Makefile mit `make dev`/`make prod`, eigene Funktionen in `avibe.library`, eigene Header in `inc/`, Quelltexte in `src/`).
 
 ### Erledigt
 
@@ -524,6 +524,10 @@ Der linke Seitenbereich (vorher Platzhalter) ist jetzt der Projektbaum. Ein Proj
 - **Projektdatei:** Textdatei mit `name=...` und `make=...` (weitere Zeilen werden ignoriert). Der Make-Befehl wird noch nicht ausgefuehrt; er ist fuer den spaeteren Build vorgesehen.
 - **Technik:** `src/avibe_project.c`/`inc/avibe_project.h` (Ordner lesen mit `ObtainDirContext`/`ExamineDir`, Baum fuellen mit `MUIM_NListtree_Insert`, Knoten merkt sich `project->nodes`, `tn_User` bleibt 0, weil der String-Konstruktor/-Destruktor des Baums den User-Wert als Zeiger behandelt; Namen kopiert der Baum selbst, `MUIV_NListtree_ConstructHook_String`; Ordner stehen blau und fett, Makro `AVIBE_FOLDER_STYLE`). Die reinen Teile (Projektdatei lesen/schreiben, Sortierung, Pfade zusammensetzen, Ausblendregel) stehen in `src/avibe_projectfile.c` und sind auf dem Linux-Rechner getestet: `tests/projectfile_test.c` (Aufruf im Kopf der Datei).
 - Nicht gebaut/getestet auf dem Amiga. Die NListtree-Aufrufe (`MUIM_NListtree_Insert`, `_Clear`, `MUIA_NListtree_Active`, `MUIA_NListtree_DoubleClick`) konnten hier mangels Header nicht einmal auf Syntax geprueft werden; bei einem Uebersetzungsfehler bitte die Meldung schicken.
+
+## Version 0.8
+
+Aktuelle Programmversion 0.8 (`AVIBE_VERSION_MAJOR/MINOR` in `inc/avibe_version.h`, Datum 31.10.2026): Schoenheitsfehler. Neu sind die waagerechte Scrollleiste im Editor (`MUIA_TextEditor_HorizontalSlider`, `MUIA_Group_Horiz` fuer die Leiste), die Statuslampe `Lamp.mcc` (optional; gruen im Leerlauf, rot bei laufendem Befehl; `AvibeUiSetStatusBusy`) und das Kontextmenue im Projektbaum (Rechtsklick; `AvibeProjectCreateContextMenu`). Der Linienstil des Baums laesst sich nur in den MUI-Einstellungen von NListtree waehlen. `make release` erzeugt `release/Avibe_Coder_0.8`.
 
 ## Version 0.7
 

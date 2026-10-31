@@ -594,3 +594,4 @@ folding-stufe3
 - 31.10.2026: Statuslampe: Lamp.mcc ohne MUI_GetClass/MUI_FreeClass (veraltet) angelegt; fehlt die Klasse, liefert MUI_NewObject NULL.
 - 31.10.2026: Editor: waagerechte Leiste war senkrecht (Scrollbar.mui braucht MUIA_Group_Horiz) und presste den Editor auf ~75 Pixel Breite; MUIA_Group_Horiz ergaenzt.
 - 31.10.2026: Statuslampe wird rot, solange Bauen/Aufraeumen, ein gestartetes Programm oder ein Shell-Befehl laeuft (AvibeUiSetStatusBusy), sonst gruen.
+- 31.10.2026: Version 0.8: avibe_version.h (0.8), LIESMICH.txt (Abschnitt 'Neu in 0.8'), README.md angepasst. Der Tag v0.8 stand zuerst auf einem Stand mit Version 0.7 und wurde danach auf diesen Commit gesetzt.
