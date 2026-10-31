@@ -1,4 +1,4 @@
-Avibe Coder 0.6 (Testversion)
+Avibe Coder 0.7 (Testversion)
 =============================
 
 Avibe Coder ist eine Entwicklungsumgebung fuer AmigaOS 4.1 (MUI, Texteditor
@@ -11,13 +11,31 @@ sie mit Avibe Coder bearbeitet oder per "Alle ersetzen" auf der Platte aendert
 (dabei kann auf Wunsch eine .bak-Kopie angelegt werden).
 
 
-Neu seit 0.6 (in Arbeit)
-------------------------
+Neu in 0.7
+----------
+- Menue Projekt > "Ordner importieren...": macht einen vorhandenen Quellcode-
+  Ordner zum Avibe-Projekt, ohne Dateien zu verschieben. Ein fremdes Makefile
+  wird zu Makefile.old, Avibe erzeugt ein neues aus allen *.c im Ordner (mit
+  den Ordnern, die Header enthalten, als Include-Pfade). In Avibe.project
+  lassen sich mit exclude= Ordner auslassen (tests, docs ... schlaegt der
+  Import selbst vor, bei mehreren main() warnt er) und mit include= weitere
+  Include-Ordner angeben. Im Ordner liegt danach Avibe-Import.log.
+- Suchen im ganzen Projekt: im Such-Fenster der Bereich "Projektordner" (auch
+  Bearbeiten > "Im Projekt suchen..."); durchsucht alle Dateien des Projekts
+  ausser *.info, *.o, *.d, *.bak und build.log.
+- Projektbaum: Menue Projekt > "Neue Datei...", "Neuer Ordner...",
+  "Umbenennen..." und "Loeschen..." fuer den im Baum gewaehlten Eintrag.
+  Offene Dateien und nicht leere Ordner werden dabei nicht angefasst.
+- Behoben: Avibe Coder liess sich ohne DEV-Flag nicht linken (AvibeLog).
+- Projektassistent: neue Vorlage "AmigaOS-Bibliothek (.library)" (Interface
+  "main", ROMTag, Vektortabelle; Beispiel-Funktion Add). Ergebnis ist
+  <name>.library; zum Testen nach LIBS: kopieren und "Avail FLUSH".
 - Projektassistent: neue Vorlage "AmigaOS-Bibliothek (.library)" (Interface
   "main", ROMTag, Vektortabelle; Beispiel-Funktion Add). Ergebnis ist
   <name>.library; zum Testen nach LIBS: kopieren und "Avail FLUSH".
 - Einstellungen > Development > "Projekt": Compiler und Optionen nur fuer das
   geoeffnete Projekt (stehen in Avibe.project; leer = globale Einstellung).
+- build.log: Bauen schreibt die komplette Ausgabe in den Projektordner.
 
 
 Neu in 0.6

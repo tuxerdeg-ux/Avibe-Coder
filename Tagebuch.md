@@ -588,3 +588,4 @@ folding-stufe3
 - 30.10.2026: Import: exclude= in Avibe.project (AvibeProjectIsExcluded), Kandidaten tests/test/example(s)/stub(s)/build/doc(s) werden vorgeschlagen und eingetragen, Warnung bei mehreren main( (AvibeProjectHasMain); Ergebnis des ersten Tests: Avibe Coder selbst importiert, baut wegen mehrerer Programme im Ordner nicht ohne exclude.
 - 31.10.2026: avibe_check.c: AvibeLog() nur noch im DEV-Build (ohne -DAVIBE_DEV fehlte das Symbol beim Linken; fiel beim Bauen des importierten Projekts ueber den erzeugten Makefile auf). Import: Test mit Avibe Coder selbst: Bauen laeuft bis zum Linken durch (exclude=tests,library,editor_mcc,build).
 - 31.10.2026: Import: include= in Avibe.project (zusaetzliche -I-Ordner trotz exclude, AvibeProjectSplitList), Test mit Avibe Coder selbst.
+- 31.10.2026: Version 0.7: avibe_version.h (0.7, 31.10.2026), LIESMICH.txt (Abschnitt 'Neu in 0.7': Import, Projektsuche, Dateioperationen, amilib-Vorlage), README.md angepasst.
