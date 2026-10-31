@@ -23,6 +23,8 @@
 #include "avibe_prefs.h"
 #include "avibe_syntax.h"
 #include "avibe_workspace.h"
+#include "avibe_locale.h"
+#include "avibe_msg.h"
 
 /* Pause nach der letzten Aenderung, bevor neu gefaerbt wird. */
 #define AVIBE_SYNTAX_DELAY_US 300000UL
@@ -146,7 +148,7 @@ ULONG AvibeSyntaxScanSymbols(ULONG lang, CONST_STRPTR text, ULONG length,
 CONST_STRPTR AvibeSyntaxLanguageName(const struct AvibeDocument *doc)
 {
     if (syn.iface == NULL || doc == NULL || !AvibePrefsSyntaxEnabled())
-        return "Text";
+        return MSG(MSG_TEXT_2);
     return syn.iface->HighlightLanguageName(doc->language);
 }
 

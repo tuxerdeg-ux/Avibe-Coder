@@ -40,6 +40,8 @@
 #include "avibe_projectgen.h"
 #include "avibe_windows.h"
 #include "avibe_workspace.h"
+#include "avibe_locale.h"
+#include "avibe_msg.h"
 
 #ifdef AVIBE_DEV
 /* Haengt die Dezimaldarstellung einer Zahl an das Debug-Protokoll an. */
@@ -265,8 +267,8 @@ static void AvibeStartBuild(struct AvibeBuild *build,
 
     if (project->dir[0] == '\0')
     {
-        AvibeUiShowMessage(app, wnd, "Bauen",
-                           "Es ist kein Projekt geoeffnet.");
+        AvibeUiShowMessage(app, wnd, MSG(MSG_BUILD),
+                           MSG(MSG_NO_PROJECT_IS_OPEN));
         return;
     }
     if (AvibeBuildIsRunning(build))
@@ -282,7 +284,7 @@ static void AvibeStartBuild(struct AvibeBuild *build,
     if (bottomPages != NULL)
         set(bottomPages, MUIA_Group_ActivePage, 4);
     AvibeBuildStart(build, project->dir, command,
-                    clean ? "Aufraeumen" : "Bauen", AvibePrefsShellPath());
+                    clean ? MSG(MSG_CLEAN) : MSG(MSG_BUILD), AvibePrefsShellPath());
 }
 
 /*
@@ -299,8 +301,8 @@ static void AvibeStartProgram(struct AvibeBuild *build,
 
     if (project->dir[0] == '\0')
     {
-        AvibeUiShowMessage(app, wnd, "Starten",
-                           "Es ist kein Projekt geoeffnet.");
+        AvibeUiShowMessage(app, wnd, MSG(MSG_RUN),
+                           MSG(MSG_NO_PROJECT_IS_OPEN));
         return;
     }
     if (AvibeBuildIsRunning(build))
@@ -308,9 +310,8 @@ static void AvibeStartProgram(struct AvibeBuild *build,
 
     if (!AvibeGenProgramPath(&project->info, project->dir, path, sizeof(path)))
     {
-        AvibeUiShowMessage(app, wnd, "Starten",
-                           "Dieses Projekt hat kein startbares Programm "
-                           "(Bibliothek oder Pfad zu lang).");
+        AvibeUiShowMessage(app, wnd, MSG(MSG_RUN),
+                           MSG(MSG_THIS_PROJECT_HAS_NO_RUNNABLE));
         return;
     }
     if (!AvibeProjectFileExists(path))
@@ -318,11 +319,8 @@ static void AvibeStartProgram(struct AvibeBuild *build,
         char text[AVIBE_PROJECT_PATHLEN + 256];
 
         snprintf(text, sizeof(text),
-                 "Das Programm \"%s\" gibt es noch nicht.\n"
-                 "Zuerst bauen (Projekt > Bauen). Der Name des Programms "
-                 "steht im Makefile (TARGET) und als target= in "
-                 "Avibe.project.", path);
-        AvibeUiShowMessage(app, wnd, "Starten", text);
+                 MSG(MSG_THE_PROGRAM_S_DOES_NOT), path);
+        AvibeUiShowMessage(app, wnd, MSG(MSG_RUN), text);
         return;
     }
 
@@ -438,6 +436,9 @@ int main(void)
 #endif
     AVIBE_LOG("Avibe Coder " AVIBE_VERSION_STRING " gestartet\n");
 
+    /* Katalog fuer die Sprache des Benutzers; ohne locale.library bleibt es Englisch. */
+    (void)AvibeLocaleInit();
+
     /* Betriebssystem-Libraries und Interfaces initialisieren. */
     {
         enum AvibeSetupError setupError = AvibeSetupOpen();
@@ -475,9 +476,9 @@ int main(void)
         {
             sizeof(struct EasyStruct),
             0,
-            "Avibe Coder",
-            "AvibeEditor.mcc konnte nicht geladen werden.",
-            "OK",
+            (STRPTR)MSG(MSG_AVIBE_CODER),
+            (STRPTR)MSG(MSG_AVIBEEDITOR_MCC_COULD_NOT_BE),
+            (STRPTR)MSG(MSG_OK),
             NULL,
             NULL
         };
@@ -556,7 +557,7 @@ int main(void)
 
     /* MUI-Oberflaeche erstellen. */
     app = ApplicationObject,
-        MUIA_Application_Title, "Avibe Coder",
+        MUIA_Application_Title, MSG(MSG_AVIBE_CODER),
         MUIA_Application_Version, AVIBE_VER_STRING,
         MUIA_Application_Author, AVIBE_AUTHOR,
         MUIA_Application_Copyright, AVIBE_COPYRIGHT,
@@ -991,35 +992,35 @@ int main(void)
 
             case AVIBE_MENU_UNDO:
                 if (editor != NULL)
-                    DoMethod(editor, MUIM_TextEditor_ARexxCmd, "Undo");
+                    DoMethod(editor, MUIM_TextEditor_ARexxCmd, MSG(MSG_UNDO_2));
                 AvibeDrainAfterDialog(app, AVIBE_MENU_UNDO, &sigs,
                                       &pendingReturnID, &hasPendingReturnID);
                 break;
 
             case AVIBE_MENU_REDO:
                 if (editor != NULL)
-                    DoMethod(editor, MUIM_TextEditor_ARexxCmd, "Redo");
+                    DoMethod(editor, MUIM_TextEditor_ARexxCmd, MSG(MSG_REDO_2));
                 AvibeDrainAfterDialog(app, AVIBE_MENU_REDO, &sigs,
                                       &pendingReturnID, &hasPendingReturnID);
                 break;
 
             case AVIBE_MENU_CUT:
                 if (editor != NULL)
-                    DoMethod(editor, MUIM_TextEditor_ARexxCmd, "Cut");
+                    DoMethod(editor, MUIM_TextEditor_ARexxCmd, MSG(MSG_CUT_2));
                 AvibeDrainAfterDialog(app, AVIBE_MENU_CUT, &sigs,
                                       &pendingReturnID, &hasPendingReturnID);
                 break;
 
             case AVIBE_MENU_COPY:
                 if (editor != NULL)
-                    DoMethod(editor, MUIM_TextEditor_ARexxCmd, "Copy");
+                    DoMethod(editor, MUIM_TextEditor_ARexxCmd, MSG(MSG_COPY_2));
                 AvibeDrainAfterDialog(app, AVIBE_MENU_COPY, &sigs,
                                       &pendingReturnID, &hasPendingReturnID);
                 break;
 
             case AVIBE_MENU_PASTE:
                 if (editor != NULL)
-                    DoMethod(editor, MUIM_TextEditor_ARexxCmd, "Paste");
+                    DoMethod(editor, MUIM_TextEditor_ARexxCmd, MSG(MSG_PASTE_2));
                 AvibeDrainAfterDialog(app, AVIBE_MENU_PASTE, &sigs,
                                       &pendingReturnID, &hasPendingReturnID);
                 break;
@@ -1039,9 +1040,8 @@ int main(void)
                     IDoMethod(aboutWnd, MUIM_Window_ToFront);
                 }
                 else
-                    AvibeUiShowMessage(app, wnd, "Ueber Avibe Coder",
-                                     "Die Klasse Aboutbox.mcc ist nicht "
-                                     "installiert.");
+                    AvibeUiShowMessage(app, wnd, MSG(MSG_ABOUT_AVIBE_CODER_2),
+                                     MSG(MSG_THE_CLASS_ABOUTBOX_MCC_IS));
                 break;
 
             case AVIBE_MENU_FINDALL:
@@ -1070,8 +1070,8 @@ int main(void)
                         AvibePrefsRefreshDevelopment(&prefsWin);
                     }
                     else
-                        AvibeUiShowMessage(app, wnd, "Projekt oeffnen",
-                                           "Der Ordner kann nicht gelesen werden.");
+                        AvibeUiShowMessage(app, wnd, MSG(MSG_OPEN_PROJECT_2),
+                                           MSG(MSG_THE_FOLDER_CANNOT_BE_READ));
                 }
                 AvibeDrainAfterDialog(app, AVIBE_MENU_PROJECT_OPEN, &sigs,
                                       &pendingReturnID, &hasPendingReturnID);
@@ -1122,9 +1122,8 @@ int main(void)
                         AvibePrefsRefreshDevelopment(&prefsWin);
                     }
                     else
-                        AvibeUiShowMessage(app, wnd, "Neues Projekt",
-                                           "Das neue Projekt kann nicht "
-                                           "geoeffnet werden.");
+                        AvibeUiShowMessage(app, wnd, MSG(MSG_NEW_PROJECT_2),
+                                           MSG(MSG_THE_NEW_PROJECT_CANNOT_BE));
                 }
                 break;
             }
@@ -1152,9 +1151,8 @@ int main(void)
                         AvibePrefsRefreshDevelopment(&prefsWin);
                     }
                     else
-                        AvibeUiShowMessage(app, wnd, "Ordner importieren",
-                                           "Das importierte Projekt kann "
-                                           "nicht geoeffnet werden.");
+                        AvibeUiShowMessage(app, wnd, MSG(MSG_IMPORT_FOLDER),
+                                           MSG(MSG_THE_IMPORTED_PROJECT_CANNOT_BE));
                 }
                 AvibeDrainAfterDialog(app, AVIBE_MENU_PROJECT_IMPORT, &sigs,
                                       &pendingReturnID, &hasPendingReturnID);
@@ -1182,9 +1180,8 @@ int main(void)
                 if (project.dir[0] != '\0' && project.info.type[0] != '\0')
                     AvibeProjectWriteMakefile(project.dir, &project.info);
                 if (project.dir[0] != '\0' && !AvibeProjectRefresh(&project))
-                    AvibeUiShowMessage(app, wnd, "Projektbaum",
-                                       "Der Projektordner kann nicht mehr "
-                                       "gelesen werden.");
+                    AvibeUiShowMessage(app, wnd, MSG(MSG_PROJECT_TREE),
+                                       MSG(MSG_THE_PROJECT_FOLDER_CAN_NO));
                 break;
 
             case AVIBE_MENU_TOGGLE_LINE_NUMBERS:
@@ -1299,16 +1296,14 @@ int main(void)
                     {
                         if (!AvibeProjectOpen(&project, AvibePrefsProjectDir()))
                         {
-                            AvibeUiShowMessage(app, prefsWnd, "Projektordner",
-                                               "Der Projektordner kann nicht "
-                                               "gelesen werden.");
+                            AvibeUiShowMessage(app, prefsWnd, MSG(MSG_PROJECT_FOLDER),
+                                               MSG(MSG_THE_PROJECT_FOLDER_CANNOT_BE_2));
                             AvibePrefsSetProjectDir(project.dir);
                         }
                     }
                     else if (!AvibeProjectSetInfo(&project, &devInfo))
-                        AvibeUiShowMessage(app, prefsWnd, "Projektdatei",
-                                           "Avibe.project konnte nicht "
-                                           "geschrieben werden.");
+                        AvibeUiShowMessage(app, prefsWnd, MSG(MSG_PROJECT_FILE),
+                                           MSG(MSG_AVIBE_PROJECT_COULD_NOT_BE));
                     AvibePrefsSetProjectDir(project.dir);
                     AvibePrefsSetProjectInfo(&project.info);
                     AvibePrefsRefreshDevelopment(&prefsWin);
@@ -1470,6 +1465,7 @@ cleanup:
     }
 
     AvibeSetupClose();
+    AvibeLocaleFree();
 
     AVIBE_LOG("Avibe Coder beendet\n");
 #ifdef AVIBE_DEV

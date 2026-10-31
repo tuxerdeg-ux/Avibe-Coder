@@ -525,6 +525,25 @@ Der linke Seitenbereich (vorher Platzhalter) ist jetzt der Projektbaum. Ein Proj
 - **Technik:** `src/avibe_project.c`/`inc/avibe_project.h` (Ordner lesen mit `ObtainDirContext`/`ExamineDir`, Baum fuellen mit `MUIM_NListtree_Insert`, Knoten merkt sich `project->nodes`, `tn_User` bleibt 0, weil der String-Konstruktor/-Destruktor des Baums den User-Wert als Zeiger behandelt; Namen kopiert der Baum selbst, `MUIV_NListtree_ConstructHook_String`; Ordner stehen blau und fett, Makro `AVIBE_FOLDER_STYLE`). Die reinen Teile (Projektdatei lesen/schreiben, Sortierung, Pfade zusammensetzen, Ausblendregel) stehen in `src/avibe_projectfile.c` und sind auf dem Linux-Rechner getestet: `tests/projectfile_test.c` (Aufruf im Kopf der Datei).
 - Nicht gebaut/getestet auf dem Amiga. Die NListtree-Aufrufe (`MUIM_NListtree_Insert`, `_Clear`, `MUIA_NListtree_Active`, `MUIA_NListtree_DoubleClick`) konnten hier mangels Header nicht einmal auf Syntax geprueft werden; bei einem Uebersetzungsfehler bitte die Meldung schicken.
 
+## Mehrsprachigkeit (Branch `mehrsprachig`)
+
+Alle Texte der Oberflaeche kommen aus AmigaOS-Katalogen (locale.library). Eingebaut ist **Englisch**; ein deutscher Katalog liegt bei. Welche Sprache gilt, bestimmt die Locale-Einstellung des Systems.
+
+- `catalogs/avibe.cd`: Beschreibung (Name, Nummer, englischer Text), Format wie bei FlexCat.
+- `catalogs/deutsch.ct`: deutsche Uebersetzung (mit echten Umlauten, Latin-1 im Katalog).
+- `inc/avibe_msg.h` und `src/avibe_msg.c`: **erzeugt** (`make catalogs` oder `python3 tools/catalog.py`) und mit eingecheckt, damit der Bau auf dem Amiga/Debian kein Python braucht. Nicht von Hand aendern.
+- `dist/Catalogs/german/avibe.catalog` (Sprachname in der Datei: deutsch; auch `deutsch/`, gleicher Inhalt, falls das System die Sprache so nennt): der fertige Katalog (IFF `FORM CTLG`), ohne FlexCat erzeugt. Alternativ: `FlexCat catalogs/avibe.cd catalogs/deutsch.ct CATALOG dist/Catalogs/german/avibe.catalog`.
+- Der Sprachname ist der des Systems (Locale-Einstellung, bei dir `german`; `AvibeLanguage` in ENV: erzwingt eine Sprache zum Testen). Der Katalog wird in `PROGDIR:Catalogs/<Sprache>/avibe.catalog` oder `LOCALE:Catalogs/<Sprache>/avibe.catalog` gesucht. `make release` legt `Catalogs/` neben das Programm.
+- Im Code: `MSG(MSG_NAME)` (`avibe_locale.h`). Texte in statischen Feldern werden zur Laufzeit gefuellt (Einstellungen, Tabtitel, Suchfenster, Assistent).
+- Neue Sprache: `catalogs/<sprache>.ct` aus `german.ct` kopieren (`## language <sprache>`), uebersetzen, `make catalogs`. Pruefung der Platzhalter: `python3 tests/catalog_check.py`.
+- Neuer Text: Eintrag mit neuer Nummer an `avibe.cd` haengen (Nummern nie wiederverwenden), in allen `.ct` ergaenzen.
+- Nicht uebersetzt: Dev-Logs, Inhalt der erzeugten Projektdateien (Makefile-Kommentare, Vorlagenquelltexte) und die Dateien `Avibe.project`/`Avibe-Import.log`-Schluessel. Das Import-Log wird in der Sprache des Katalogs geschrieben.
+- Ungeprueft auf dem Amiga (nur Katalog-Format und Hostteile wurden hier getestet).
+
+## Version 0.9
+
+Aktuelle Programmversion 0.9 (`AVIBE_VERSION_MAJOR/MINOR` in `inc/avibe_version.h`, Datum 31.10.2026): Mehrsprachigkeit ueber AmigaOS-Kataloge (siehe Abschnitt "Mehrsprachigkeit"). Englisch ist eingebaut, Deutsch liegt als Katalog bei (`Catalogs/german/avibe.catalog`, auch unter `deutsch/`). `make release` erzeugt `release/Avibe_Coder_0.9` mit `Catalogs/`.
+
 ## Version 0.8
 
 Aktuelle Programmversion 0.8 (`AVIBE_VERSION_MAJOR/MINOR` in `inc/avibe_version.h`, Datum 31.10.2026): Schoenheitsfehler. Neu sind die waagerechte Scrollleiste im Editor (`MUIA_TextEditor_HorizontalSlider`, `MUIA_Group_Horiz` fuer die Leiste), die Statuslampe `Lamp.mcc` (optional; gruen im Leerlauf, rot bei laufendem Befehl; `AvibeUiSetStatusBusy`) und das Kontextmenue im Projektbaum (Rechtsklick; `AvibeProjectCreateContextMenu`). Der Linienstil des Baums laesst sich nur in den MUI-Einstellungen von NListtree waehlen. `make release` erzeugt `release/Avibe_Coder_0.8`.

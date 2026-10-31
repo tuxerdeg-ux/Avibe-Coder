@@ -1,0 +1,1542 @@
+## version $VER: avibe.catalog 1.0 (31.10.2026)
+## codeset 0
+## language deutsch
+## dir german
+## dir deutsch
+;
+MSG_RECOVERY
+Wiederherstellung
+; Recovery
+;
+MSG_RESTORE_DISCARD
+_Wiederherstellen|*_Verwerfen
+; _Restore|*_Discard
+;
+MSG_AVIBE_CODER_WAS_NOT_CLOSED
+Avibe Coder wurde nicht ordnungsgemäß beendet.\nEs gibt %ld gesicherte Dokumente mit\nungespeicherten Änderungen.\nSollen sie wiederhergestellt werden?
+; Avibe Coder was not closed properly.\nThere are %ld saved documents with\nunsaved changes.\nDo you want to restore them?
+;
+MSG_NO_MESSAGES_YET
+Noch keine Meldungen
+; No messages yet
+;
+MSG_BUILD
+Bauen
+; Build
+;
+MSG_RUN
+Starten
+; Run
+;
+MSG_CLEAN
+Aufräumen
+; Clean
+;
+MSG_STOP
+Stopp
+; Stop
+;
+MSG_CLEAR
+Leeren
+; Clear
+;
+MSG_AVIBE_CODER_S_S_FOLDER
+Avibe Coder %s - %s\nOrdner: %s\nBefehl: %s\n----------------------------------------\n
+; Avibe Coder %s - %s\nFolder: %s\nCommand: %s\n----------------------------------------\n
+;
+MSG_ERROR
+Fehler
+; Error
+;
+MSG_WARNING
+Warnung
+; Warning
+;
+MSG_S_S_S_LINE_LU
+%s%s  %s Zeile %lu, Spalte %lu:  %s
+; %s%s  %s line %lu, column %lu:  %s
+;
+MSG_S_S_S_LINE_LU_2
+%s%s  %s Zeile %lu:  %s
+; %s%s  %s line %lu:  %s
+;
+MSG_S_LU_ERRORS_LU_WARNINGS
+%s ...  %lu Fehler, %lu Warnungen, %lu Zeilen
+; %s ...  %lu errors, %lu warnings, %lu lines
+;
+MSG_OUTPUT_TRUNCATED
+... Ausgabe gekürzt
+; ... output truncated
+;
+MSG_THE_COMMAND_COULD_NOT_BE
+Befehl konnte nicht gestartet werden (PIPE: verfügbar? Make-Befehl gesetzt?)
+; The command could not be started (is PIPE: available? Is the make command set?)
+;
+MSG_ABORTED
+Abgebrochen
+; Aborted
+;
+MSG_S_FINISHED_LU_LINES_OF
+%s: beendet  (%lu Zeilen Ausgabe)
+; %s: finished  (%lu lines of output)
+;
+MSG_S_S_LU_ERRORS_LU
+%s: %s  %lu Fehler, %lu Warnungen  (%lu Zeilen Ausgabe)%s
+; %s: %s  %lu errors, %lu warnings  (%lu lines of output)%s
+;
+MSG_ERROR_2
+FEHLER
+; ERROR
+;
+MSG_DOUBLE_CLICK_JUMPS_TO_THE
+  Doppelklick springt zur Stelle
+;   Double-click jumps to the location
+;
+MSG_THE_COMMAND_COULD_NOT_BE_2
+Der Befehl konnte nicht gestartet werden.
+; The command could not be started.
+;
+MSG_STARTING
+Starte ...
+; Starting ...
+;
+MSG_BUILD_2
+Build
+; Build
+;
+MSG_THE_FILE_CANNOT_BE_OPENED
+Die Datei kann nicht geöffnet werden.
+; The file cannot be opened.
+;
+MSG_READY
+Bereit
+; Ready
+;
+MSG_ABORTED_AVIBE_WAS_CLOSED
+Abgebrochen (Avibe wurde beendet)
+; Aborted (Avibe was closed)
+;
+MSG_IS_PART_OF_THE_AVIBE
+liegt dem Avibe-Archiv bei: nach MUI:Libs/MUI/ kopieren
+; is part of the Avibe archive: copy to MUI:Libs/MUI/
+;
+MSG_INSTALL_THE_PACKAGE_MCC_NLIST
+Paket MCC_NList (OS4Depot) installieren
+; Install the package MCC_NList (OS4Depot)
+;
+MSG_IS_PART_OF_THE_PACKAGE
+gehört zum Paket MCC_NList
+; is part of the package MCC_NList
+;
+MSG_IS_PART_OF_THE_PACKAGE_2
+gehört zum Paket MCC_NListtree (OS4Depot)
+; is part of the package MCC_NListtree (OS4Depot)
+;
+MSG_AVIBE_CODER_CANNOT_START_MUI
+Avibe Coder kann nicht starten.\nEs fehlen MUI-Klassen:\n\n
+; Avibe Coder cannot start.\nMUI classes are missing:\n\n
+;
+MSG_PLEASE_RESTART_AVIBE_CODER_AFTER
+\nNach der Installation Avibe Coder erneut starten.\nDie Klassen gehören nach MUI:Libs/MUI/ (oder in den\nvon MUI verwendeten Klassenordner).
+; \nPlease restart Avibe Coder after the installation.\nThe classes belong in MUI:Libs/MUI/ (or in the class\nfolder used by MUI).
+;
+MSG_AVIBE_CODER_CLASSES_MISSING
+Avibe Coder: Klassen fehlen
+; Avibe Coder: classes missing
+;
+MSG_OK
+OK
+; OK
+;
+MSG_CRLF_MIXED
+CRLF (gemischt)
+; CRLF (mixed)
+;
+MSG_CRLF
+CRLF
+; CRLF
+;
+MSG_CR_MIXED
+CR (gemischt)
+; CR (mixed)
+;
+MSG_CR
+CR
+; CR
+;
+MSG_LF_MIXED
+LF (gemischt)
+; LF (mixed)
+;
+MSG_LF
+LF
+; LF
+;
+MSG_SAVE_FILE
+Datei speichern
+; Save file
+;
+MSG_THE_DOCUMENT_TEXT_COULD_NOT
+Der Dokumenttext konnte nicht exportiert werden.
+; The document text could not be exported.
+;
+MSG_NOT_ENOUGH_MEMORY_TO_SAVE
+Zu wenig Speicher zum Speichern.
+; Not enough memory to save.
+;
+MSG_THE_FILE_COULD_NOT_BE
+Die Datei konnte nicht gespeichert werden.
+; The file could not be saved.
+;
+MSG_UNSAVED_CHANGES
+Ungespeicherte Änderungen
+; Unsaved changes
+;
+MSG_SAVE_DISCARD_CANCEL
+_Speichern|_Verwerfen|*_Abbrechen
+; _Save|_Discard|*_Cancel
+;
+MSG_THE_DOCUMENT_S_HAS_BEEN
+Das Dokument "%s" wurde geändert.\nSollen die Änderungen gespeichert werden?
+; The document "%s" has been changed.\nDo you want to save the changes?
+;
+MSG_NO_SEARCH_IN_MULTIPLE_FILES
+Noch keine Suche in mehreren Dateien
+; No search in multiple files yet
+;
+MSG_NORMAL
+Normal
+; Normal
+;
+MSG_REGULAR_EXPRESSION
+Regulärer Ausdruck
+; Regular expression
+;
+MSG_DOS_PATTERN_SEARCH_ONLY
+DOS-Muster (nur Suchen)
+; DOS pattern (search only)
+;
+MSG_CURRENT_DOCUMENT
+Aktuelles Dokument
+; Current document
+;
+MSG_OPEN_DOCUMENTS
+Offene Dokumente
+; Open documents
+;
+MSG_FILES_ON_DISK
+Dateien auf Platte
+; Files on disk
+;
+MSG_PROJECT_FOLDER
+Projektordner
+; Project folder
+;
+MSG_FIND_AND_REPLACE
+Suchen und Ersetzen
+; Find and Replace
+;
+MSG_FIND
+Suchen nach:
+; Find:
+;
+MSG_REPLACE_WITH
+Ersetzen durch:
+; Replace with:
+;
+MSG_CHOOSE_FOLDER
+Ordner wählen
+; Choose folder
+;
+MSG_MATCH_CASE
+Groß-/Kleinschreibung beachten
+; Match case
+;
+MSG_INCLUDE_SUBFOLDERS
+Unterordner einschließen
+; Include subfolders
+;
+MSG_SEARCH_MODE
+Suchmodus
+; Search mode
+;
+MSG_CREATE_A_BACKUP_BAK_WHEN
+Beim Ersetzen auf Platte Sicherung (.bak) anlegen
+; Create a backup (.bak) when replacing on disk
+;
+MSG_FIND_ALL
+Alle suchen
+; Find all
+;
+MSG_REPLACE_ALL
+Alle ersetzen
+; Replace all
+;
+MSG_CLOSE
+Schließen
+; Close
+;
+MSG_SEARCH_IN_PROJECT
+Im Projekt suchen
+; Search in project
+;
+MSG_NO_PROJECT_IS_OPEN
+Es ist kein Projekt geöffnet.
+; No project is open.
+;
+MSG_SEARCH_40S_LU_MATCHES_IN
+Suche "%.40s": %lu Treffer in %lu Dateien%s%s
+; Search "%.40s": %lu matches in %lu files%s%s
+;
+MSG_LIST_TRUNCATED
+ (Liste gekürzt)
+;  (list truncated)
+;
+MSG_BINARY_LARGE_FILES_SKIPPED
+ (Binär-/Großdateien übersprungen)
+;  (binary/large files skipped)
+;
+MSG_SEARCH_IN_FILES
+Suchen in Dateien
+; Search in files
+;
+MSG_PLEASE_ENTER_A_SEARCH_TEXT
+Bitte einen Suchtext eingeben.
+; Please enter a search text.
+;
+MSG_REPLACING_ONLY_WORKS_WITH_NORMAL
+Ersetzen funktioniert nur mit normalem Suchtext, nicht mit DOS-Muster.
+; Replacing only works with normal search text, not with a DOS pattern.
+;
+MSG_INVALID_REGULAR_EXPRESSION_S
+Regulärer Ausdruck ungültig: %s
+; Invalid regular expression: %s
+;
+MSG_THE_DOS_PATTERN_60S_IS
+Das DOS-Muster "%.60s" ist ungültig.
+; The DOS pattern "%.60s" is invalid.
+;
+MSG_PLEASE_SPECIFY_A_FOLDER
+Bitte einen Ordner angeben.
+; Please specify a folder.
+;
+MSG_THE_FILE_PATTERN_IS_INVALID
+Das Dateimuster ist ungültig.
+; The file pattern is invalid.
+;
+MSG_THE_EXPRESSION_IS_TOO_COMPLEX
+Der Ausdruck ist für diesen Text zu aufwendig; die Suche wurde abgebrochen.
+; The expression is too complex for this text; the search was aborted.
+;
+MSG_THE_SEARCH_TEXT_WAS_NOT
+Der Suchtext wurde nicht gefunden.
+; The search text was not found.
+;
+MSG_THE_EXPRESSION_IS_TOO_COMPLEX_2
+Der Ausdruck ist für diesen Text zu aufwendig; es wurde nichts ersetzt.
+; The expression is too complex for this text; nothing was replaced.
+;
+MSG_REPLACE_CANCEL
+_Ersetzen|*_Abbrechen
+; _Replace|*_Cancel
+;
+MSG_REPLACE_LU_MATCHES_IN_LU
+%lu Treffer in %lu %s durch "%s" ersetzen?%s
+; Replace %lu matches in %lu %s with "%s"?%s
+;
+MSG_DOCUMENTS
+Dokumenten
+; documents
+;
+MSG_FILES
+Dateien
+; files
+;
+MSG_A_BAK_COPY_IS_CREATED
+\nVon Dateien auf Platte wird eine .bak-Kopie angelegt.
+; \nA .bak copy is created for files on disk.
+;
+MSG_THE_CHANGES_CAN_BE_UNDONE
+\nDie Änderungen lassen sich in den Dokumenten rückgängig machen.
+; \nThe changes can be undone in the documents.
+;
+MSG_LU_OF_LU_MATCHES_REPLACED
+%lu von %lu Treffern in %lu Dateien ersetzt.%s
+; %lu of %lu matches replaced in %lu files.%s
+;
+MSG_THERE_WERE_ERRORS_PLEASE_CHECK
+\nEs gab Fehler: Prüfen Sie die Trefferliste und die betroffenen Dateien.
+; \nThere were errors: please check the result list and the affected files.
+;
+MSG_THE_DOCUMENT_IS_NO_LONGER
+Das Dokument ist nicht mehr offen.
+; The document is no longer open.
+;
+MSG_IMPORT_FOLDER
+Ordner importieren
+; Import folder
+;
+MSG_THE_FOLDER_DOES_NOT_EXIST
+Der Ordner existiert nicht oder der Pfad ist zu lang.
+; The folder does not exist or the path is too long.
+;
+MSG_THIS_FOLDER_ALREADY_CONTAINS_AN
+In diesem Ordner gibt es schon eine Avibe.project. Bitte "Projekt öffnen..." benutzen.
+; This folder already contains an Avibe.project. Please use "Open project...".
+;
+MSG_NOT_ENOUGH_MEMORY
+Nicht genug Speicher.
+; Not enough memory.
+;
+MSG_IMPORT_CANCEL
+_Importieren|*_Abbrechen
+; _Import|*_Cancel
+;
+MSG_IMPORT_S_AS_AN_AVIBE
+"%s" als Avibe-Projekt importieren?\n\n%lu C-Dateien, %lu Ordner mit Headern gefunden.\n%s%s%s%s%s\nEs werden keine Quelldateien verändert oder verschoben.
+; Import "%s" as an Avibe project?\n\nFound %lu C files, %lu folders with headers.\n%s%s%s%s%s\nNo source files will be changed or moved.
+;
+MSG_SKIPPED_EXCLUDE_IN_AVIBE_PROJECT
+Ausgelassen (exclude in Avibe.project): 
+; Skipped (exclude in Avibe.project): 
+;
+MSG_WARNING_SEVERAL_FILES_CONTAIN_MAIN
+ACHTUNG: mehrere Dateien mit main(); das Makefile baut ein Programm. Ordner bitte in Avibe.project unter exclude eintragen.\n
+; WARNING: several files contain main(); the makefile builds one program. Please list folders under exclude in Avibe.project.\n
+;
+MSG_THERE_IS_NO_MAKEFILE_YET
+Es gibt noch kein Makefile; Avibe erzeugt eines.
+; There is no makefile yet; Avibe creates one.
+;
+MSG_THE_EXISTING_AVIBE_MAKEFILE_WILL
+Das vorhandene Avibe-Makefile wird neu erzeugt.
+; The existing Avibe makefile will be recreated.
+;
+MSG_THE_EXISTING_MAKEFILE_WILL_BE
+Das vorhandene Makefile wird zu Makefile.old umbenannt, Avibe erzeugt ein neues.
+; The existing makefile will be renamed to Makefile.old, Avibe creates a new one.
+;
+MSG_AVIBE_CODER_FOLDER_IMPORT
+Avibe Coder - Import des Ordners
+; Avibe Coder - folder import
+;
+MSG_FOLDER_S
+Ordner: %s
+; Folder: %s
+;
+MSG_PROJECT_NAME_S_TARGET_S
+Projektname: %s (Ziel: %s)
+; Project name: %s (target: %s)
+;
+MSG_ERROR_THE_EXISTING_MAKEFILE_COULD
+FEHLER: Das vorhandene Makefile konnte nicht umbenannt werden. Nichts wurde verändert.
+; ERROR: The existing makefile could not be renamed. Nothing was changed.
+;
+MSG_THE_EXISTING_MAKEFILE_COULD_NOT
+Das vorhandene Makefile konnte nicht umbenannt werden. Es wurde nichts verändert.
+; The existing makefile could not be renamed. Nothing was changed.
+;
+MSG_MAKEFILE_RENAMED_S
+Makefile umbenannt: %s
+; Makefile renamed: %s
+;
+MSG_EXISTING_AVIBE_MAKEFILE_IS_REPLACE
+Vorhandenes Avibe-Makefile wird ersetzt.
+; Existing Avibe makefile is replaced.
+;
+MSG_THERE_WAS_NO_MAKEFILE
+Es gab kein Makefile.
+; There was no makefile.
+;
+MSG_ERROR_AVIBE_PROJECT_COULD_NOT
+FEHLER: Avibe.project konnte nicht geschrieben werden (Fehler %ld).
+; ERROR: Avibe.project could not be written (error %ld).
+;
+MSG_AVIBE_PROJECT_CREATED_TYPE_IMPORT
+Avibe.project angelegt (Typ import, make-Befehl make).
+; Avibe.project created (type import, make command make).
+;
+MSG_ERROR_THE_MAKEFILE_COULD_NOT
+FEHLER: Das Makefile konnte nicht erzeugt werden.
+; ERROR: The makefile could not be created.
+;
+MSG_MAKEFILE_CREATED_LU_C_FILES
+Makefile erzeugt: %lu C-Dateien.
+; Makefile created: %lu C files.
+;
+MSG_SKIPPED_EXCLUDE_S_LU_FOLDERS
+Ausgelassen (exclude=%s): %lu Ordner/Dateien nicht durchsucht. Änderbar in Avibe.project.
+; Skipped (exclude=%s): %lu folders/files not scanned. Can be changed in Avibe.project.
+;
+MSG_NOTHING_SKIPPED_EXCLUDE_IN_AVIBE
+Nichts ausgelassen (exclude= in Avibe.project, durch Komma getrennt, schließt Ordner aus).
+; Nothing skipped (exclude= in Avibe.project, comma separated, excludes folders).
+;
+MSG_WARNING_LU_FILES_DEFINE_MAIN
+ACHTUNG: %lu Dateien definieren main(); das Makefile baut daraus ein Programm und der Linker wird scheitern. Ordner mit eigenen Programmen bitte in Avibe.project unter exclude eintragen und "Projektbaum aktualisieren" wählen:
+; WARNING: %lu files define main(); the makefile builds a program from them and the linker will fail. Please list folders with their own programs under exclude in Avibe.project and choose "Refresh project tree":
+;
+MSG_AND_LU_MORE
+  ... und %lu weitere
+;   ... and %lu more
+;
+MSG_INCLUDE_FOLDERS_I_LU
+Include-Ordner (-I): %lu
+; Include folders (-I): %lu
+;
+MSG_SKIPPED_LU_NAMES_WITH_SPACES
+Übersprungen: %lu Namen mit Leerzeichen oder Sonderzeichen (passen nicht in ein Makefile).
+; Skipped: %lu names with spaces or special characters (they do not fit into a makefile).
+;
+MSG_NOTE_LIMITS_REACHED_AT_MOST
+Hinweis: Grenzen erreicht (höchstens %lu C-Dateien, %lu Include-Ordner, Tiefe %lu); der Rest fehlt im Makefile.
+; Note: limits reached (at most %lu C files, %lu include folders, depth %lu); the rest is missing from the makefile.
+;
+MSG_NOTE_NO_C_FILES_FOUND
+Hinweis: Keine C-Dateien gefunden; das Makefile baut nichts.
+; Note: No C files found; the makefile builds nothing.
+;
+MSG_NOTES_YOUR_OWN_SETTINGS_BELONG
+Hinweise: Eigene Einstellungen gehören in Makefile.user und in Avibe.project (cflags, ldflags).
+; Notes: Your own settings belong in Makefile.user and in Avibe.project (cflags, ldflags).
+;
+MSG_REFRESH_PROJECT_TREE_RECREATES_THE
+"Projektbaum aktualisieren" erzeugt das Makefile neu, wenn Dateien dazukommen.
+; "Refresh project tree" recreates the makefile when files are added.
+;
+MSG_THE_OLD_MAKEFILE_IS_IN
+Das alte Makefile liegt als %s im Ordner.
+; The old makefile is in the folder as %s.
+;
+MSG_THE_OLD_MAKEFILE_WAS_RESTORED
+Das alte Makefile wurde wiederhergestellt.
+; The old makefile was restored.
+;
+MSG_THE_IMPORT_FAILED_AND_WAS
+Der Import ist fehlgeschlagen und wurde zurückgenommen. Details in Avibe-Import.log.
+; The import failed and was rolled back. Details in Avibe-Import.log.
+;
+MSG_FILE
+Datei
+; File
+;
+MSG_NEW
+Neu
+; New
+;
+MSG_OPEN
+Öffnen...
+; Open...
+;
+MSG_SAVE
+Speichern
+; Save
+;
+MSG_SAVE_AS
+Speichern unter...
+; Save as...
+;
+MSG_SAVE_ALL
+Alle speichern
+; Save all
+;
+MSG_CLOSE_DOCUMENT
+Dokument schließen
+; Close document
+;
+MSG_QUIT
+Beenden
+; Quit
+;
+MSG_EDIT
+Bearbeiten
+; Edit
+;
+MSG_UNDO
+Rückgängig
+; Undo
+;
+MSG_REDO
+Wiederholen
+; Redo
+;
+MSG_CUT
+Ausschneiden
+; Cut
+;
+MSG_COPY
+Kopieren
+; Copy
+;
+MSG_PASTE
+Einfügen
+; Paste
+;
+MSG_SELECT_ALL
+Alles markieren
+; Select all
+;
+MSG_FIND_AND_REPLACE_2
+Suchen und Ersetzen...
+; Find and Replace...
+;
+MSG_SEARCH_IN_PROJECT_2
+Im Projekt suchen...
+; Search in project...
+;
+MSG_VIEW
+Ansicht
+; View
+;
+MSG_LINE_NUMBERS
+Zeilennummern
+; Line numbers
+;
+MSG_SHOW_SPACES_AND_TABS
+Leerzeichen und Tabs anzeigen
+; Show spaces and tabs
+;
+MSG_COLLAPSE_ALL
+Alles einklappen
+; Collapse all
+;
+MSG_EXPAND_ALL
+Alles ausklappen
+; Expand all
+;
+MSG_NEXT_DOCUMENT
+Nächstes Dokument
+; Next document
+;
+MSG_PREVIOUS_DOCUMENT
+Vorheriges Dokument
+; Previous document
+;
+MSG_SYNTAX_LANGUAGE
+Syntax-Sprache
+; Syntax language
+;
+MSG_AUTOMATIC_BY_FILE_EXTENSION
+Automatisch (nach Dateiendung)
+; Automatic (by file extension)
+;
+MSG_TEXT_NO_COLORING
+Text (keine Färbung)
+; Text (no coloring)
+;
+MSG_AMIGASHELL
+AmigaShell
+; AmigaShell
+;
+MSG_AREXX
+ARexx
+; ARexx
+;
+MSG_MAKEFILE
+Makefile
+; Makefile
+;
+MSG_ASSEMBLER
+Assembler
+; Assembler
+;
+MSG_LUA
+Lua
+; Lua
+;
+MSG_PROJECT
+Projekt
+; Project
+;
+MSG_OPEN_PROJECT
+Projekt öffnen...
+; Open project...
+;
+MSG_CLOSE_PROJECT
+Projekt schließen
+; Close project
+;
+MSG_REFRESH_PROJECT_TREE
+Projektbaum aktualisieren
+; Refresh project tree
+;
+MSG_NEW_FILE
+Neue Datei...
+; New file...
+;
+MSG_NEW_FOLDER
+Neuer Ordner...
+; New folder...
+;
+MSG_RENAME
+Umbenennen...
+; Rename...
+;
+MSG_DELETE
+Löschen...
+; Delete...
+;
+MSG_CANCEL_BUILD_PROGRAM
+Build/Programm abbrechen
+; Cancel build/program
+;
+MSG_NEW_PROJECT
+Neues Projekt...
+; New project...
+;
+MSG_IMPORT_FOLDER_2
+Ordner importieren...
+; Import folder...
+;
+MSG_SETTINGS
+Einstellungen
+; Settings
+;
+MSG_SETTINGS_2
+Einstellungen...
+; Settings...
+;
+MSG_HELP
+Hilfe
+; Help
+;
+MSG_ABOUT_AVIBE_CODER
+Über Avibe Coder...
+; About Avibe Coder...
+;
+MSG_INFO
+Info
+; Info
+;
+MSG_OUTPUT
+Ausgaben
+; Output
+;
+MSG_DEBUGGING_INFO
+Debugging Infos
+; Debugging info
+;
+MSG_TERMINAL_SHELL
+Terminal (Shell)
+; Terminal (shell)
+;
+MSG_LF_AMIGA_UNIX
+LF (Amiga, Unix)
+; LF (Amiga, Unix)
+;
+MSG_CRLF_WINDOWS
+CRLF (Windows)
+; CRLF (Windows)
+;
+MSG_LAST_USED_FOLDER
+zuletzt benutzten Ordner
+; last used folder
+;
+MSG_FIXED_FOLDER
+festen Ordner
+; fixed folder
+;
+MSG_GENERAL
+Allgemein
+; General
+;
+MSG_EDITOR
+Editor
+; Editor
+;
+MSG_SHELL
+Shell
+; Shell
+;
+MSG_SYNTAX
+Syntax
+; Syntax
+;
+MSG_DEVELOPMENT
+Development
+; Development
+;
+MSG_KEYWORD
+Schlüsselwort
+; Keyword
+;
+MSG_TYPE_REGISTER
+Typ / Register
+; Type / register
+;
+MSG_NUMBER
+Zahl
+; Number
+;
+MSG_STRING
+Zeichenkette
+; String
+;
+MSG_COMMENT
+Kommentar
+; Comment
+;
+MSG_PREPROCESSOR
+Präprozessor
+; Preprocessor
+;
+MSG_FUNCTION_COMMAND
+Funktion / Befehl
+; Function / command
+;
+MSG_VARIABLE
+Variable
+; Variable
+;
+MSG_LABEL_MAKE_TARGET
+Marke / Make-Ziel
+; Label / make target
+;
+MSG_CONSTANT
+Konstante
+; Constant
+;
+MSG_TEXT_COLOR
+Textfarbe
+; Text color
+;
+MSG_BACKGROUND_COLOR
+Hintergrundfarbe
+; Background color
+;
+MSG_SELECTION_COLOR
+Farbe der Auswahl
+; Selection color
+;
+MSG_CHOOSE
+Wählen...
+; Choose...
+;
+MSG_CURSOR_BLINKS
+Cursor blinkt:
+; Cursor blinks:
+;
+MSG_START
+Start
+; Start
+;
+MSG_REMEMBER_AND_REOPEN_OPEN_DOCUMENTS
+Offene Dokumente merken und wieder öffnen
+; Remember and reopen open documents
+;
+MSG_REMEMBER_WINDOW_POSITION_AND_SIZE
+Fensterposition und -größe merken
+; Remember window position and size
+;
+MSG_PAGE_BOTTOM
+Seite unten:
+; Page bottom:
+;
+MSG_SHOW_LINE_NUMBERS
+Zeilennummern anzeigen
+; Show line numbers
+;
+MSG_MAKE_SPACES_AND_TABS_VISIBLE
+Leerzeichen und Tabs sichtbar machen
+; Make spaces and tabs visible
+;
+MSG_ENABLE_CODE_FOLDING
+Code-Folding einschalten
+; Enable code folding
+;
+MSG_QUIT_AND_SAVE
+Beenden und Sichern
+; Quit and Save
+;
+MSG_SAVE_WITHOUT_ASKING_WHEN_QUITTING
+Beim Beenden ohne Nachfrage speichern
+; Save without asking when quitting
+;
+MSG_AUTOSAVE_MINUTES_0_OFF
+Automatisch sichern (Minuten, 0 = aus):
+; Autosave (minutes, 0 = off):
+;
+MSG_NEW_DOCUMENT_LINE_ENDING
+Zeilenende neuer Dokumente:
+; New document line ending:
+;
+MSG_CREATE_A_BACKUP_COPY_BAK
+Beim Speichern Sicherungskopie (.bak)
+; Create a backup copy (.bak) when saving
+;
+MSG_REMOVE_TRAILING_WHITESPACE
+Leerzeichen am Zeilenende entfernen
+; Remove trailing whitespace
+;
+MSG_END_FILE_WITH_A_LINE
+Datei mit Zeilenumbruch abschließen
+; End file with a line break
+;
+MSG_FILE_REQUESTER
+Dateidialog
+; File requester
+;
+MSG_STARTS_IN
+Startet im:
+; Starts in:
+;
+MSG_CHOOSE_PROJECT_FOLDER
+Projektordner wählen
+; Choose project folder
+;
+MSG_COMPILER_PROJECT
+Compiler (Projekt):
+; Compiler (project):
+;
+MSG_OPTIONS_PROJECT
+Optionen (Projekt):
+; Options (project):
+;
+MSG_THE_PROJECT_TREE_SHOWS_THE
+Der Projektbaum zeigt den Projektordner. Name, Make-Befehl und\ndie Felder für Compiler und Optionen dieses Projekts stehen\nin der Datei Avibe.project in diesem Ordner (leer = die\nglobalen Einstellungen unten). Ein leerer Projektordner\nschließt das Projekt.
+; The project tree shows the project folder. Name, make command and\nthe compiler and options fields of this project are stored\nin the file Avibe.project in this folder (empty = the\nglobal settings below). An empty project folder\ncloses the project.
+;
+MSG_ADDITIONAL_PATHS
+Zusätzliche Pfade:
+; Additional paths:
+;
+MSG_DIRECTORIES_WITH_COMMANDS_E_G
+Verzeichnisse mit Befehlen (z. B. make, gcc), durch Komma\ngetrennt, z. B. SDK:C, SDK:gcc/bin. Sie werden bei jedem\nBefehl der eingebauten Shell an den Suchpfad angehängt.
+; Directories with commands (e.g. make, gcc), separated by commas,\ne.g. SDK:C, SDK:gcc/bin. They are appended to the search path\nof every command of the built-in shell.
+;
+MSG_COMPILER_AND_SDK
+Compiler und SDK
+; Compiler and SDK
+;
+MSG_DETECT_SDK
+SDK erkennen
+; Detect SDK
+;
+MSG_SDK_NOT_CHECKED_YET
+SDK: noch nicht geprüft
+; SDK: not checked yet
+;
+MSG_THE_COMPILER_AND_THE_DEFAULT
+Der Compiler und die Standardoptionen gelten für alle vom\nAssistenten erzeugten Makefiles; ein Projekt kann sie in\nAvibe.project mit compiler= und stdflags= überschreiben.\nInclude-/Bibliotheksordner bleiben leer, wenn der Compiler\ndas SDK selbst findet. "SDK erkennen" sucht in SDK: und\nträgt gefundene Ordner ein; sie können danach geändert\nwerden. Wirkt beim nächsten Bauen.
+; The compiler and the default options apply to all makefiles\ncreated by the wizard; a project can override them in\nAvibe.project with compiler= and stdflags=.\nInclude/library folders stay empty if the compiler\nfinds the SDK itself. "Detect SDK" searches SDK: and\nenters the folders it finds; they can be changed afterwards.\nTakes effect on the next build.
+;
+MSG_COLORS
+Farben
+; Colors
+;
+MSG_ENABLE_SYNTAX_HIGHLIGHTING_BY_FILE
+Syntax-Hervorhebung nach Dateiendung einschalten
+; Enable syntax highlighting by file extension
+;
+MSG_AVIBE_SETTINGS
+Avibe Einstellungen
+; Avibe Settings
+;
+MSG_APPLY
+Anwenden
+; Apply
+;
+MSG_RESET
+Zurücksetzen
+; Reset
+;
+MSG_FONT
+Schriftart
+; Font
+;
+MSG_THE_FONT_REQUESTER_COULD_NOT
+Der Schriftdialog konnte nicht erstellt werden.
+; The font requester could not be created.
+;
+MSG_CHOOSE_FIXED_WIDTH_FONT
+Festbreitenschrift wählen
+; Choose fixed-width font
+;
+MSG_THE_SETTINGS_COULD_NOT_BE
+Die Einstellungen konnten nicht nach %s geschrieben werden.
+; The settings could not be written to %s.
+;
+MSG_REFRESH
+Aktualisieren
+; Refresh
+;
+MSG_LIST_TRUNCATED_2
+... (Liste gekürzt)
+; ... (list truncated)
+;
+MSG_OPEN_PROJECT_2
+Projekt öffnen
+; Open project
+;
+MSG_THE_FILE_REQUESTER_COULD_NOT
+Der Dateidialog konnte nicht erstellt werden.
+; The file requester could not be created.
+;
+MSG_EMPTY_PROJECT
+Leeres Projekt
+; Empty project
+;
+MSG_C_PROGRAM_SHELL
+C-Programm (Shell)
+; C program (shell)
+;
+MSG_MUI_APPLICATION
+MUI-Anwendung
+; MUI application
+;
+MSG_LIBRARY_STATIC
+Bibliothek (statisch)
+; Library (static)
+;
+MSG_AMIGAOS_LIBRARY_LIBRARY
+AmigaOS-Bibliothek (.library)
+; AmigaOS library (.library)
+;
+MSG_EXPRESSION_TOO_LARGE
+Ausdruck zu groß
+; Expression too large
+;
+MSG_TOO_MANY_CHARACTER_CLASSES
+Zu viele Zeichenklassen
+; Too many character classes
+;
+MSG_PATTERN_ENDS_WITH
+Muster endet mit \\
+; Pattern ends with \\
+;
+MSG_X_EXPECTS_TWO_HEX_DIGITS
+\\x erwartet zwei Hexziffern
+; \\x expects two hex digits
+;
+MSG_MISSING
+] fehlt
+; ] missing
+;
+MSG_INVALID_RANGE
+Ungültiger Bereich
+; Invalid range
+;
+MSG_REPEAT_COUNT_TOO_LARGE
+Wiederholungszahl zu groß
+; Repeat count too large
+;
+MSG_NOT_ENOUGH_MEMORY_2
+Zu wenig Speicher
+; Not enough memory
+;
+MSG_INVALID_COUNT_N_M
+Ungültiger Zähler {n,m}
+; Invalid count {n,m}
+;
+MSG_AT_MOST_9_GROUPS
+Höchstens 9 Gruppen
+; At most 9 groups
+;
+MSG_MISSING_2
+) fehlt
+; ) missing
+;
+MSG_NOTHING_BEFORE_THE_REPEAT_OPERATOR
+Nichts vor dem Wiederholungszeichen
+; Nothing before the repeat operator
+;
+MSG_MISSING_3
+( fehlt
+; ( missing
+;
+MSG_FILE_SELECTION
+Dateiauswahl
+; File selection
+;
+MSG_THE_APPLICATION_WINDOW_IS_NOT
+Das Anwendungsfenster ist nicht verfügbar.
+; The application window is not available.
+;
+MSG_NOT_ENOUGH_MEMORY_FOR_THE
+Nicht genug Speicher für den Dateipfad.
+; Not enough memory for the file path.
+;
+MSG_THE_FILE_REQUESTER_COULD_NOT_2
+Der Dateiauswahldialog konnte nicht erstellt werden.
+; The file requester could not be created.
+;
+MSG_OPEN_FILE
+Datei öffnen
+; Open file
+;
+MSG_OLDER_OUTPUT_DISCARDED
+[ältere Ausgabe verworfen]\n
+; [older output discarded]\n
+;
+MSG_DEFAULT
+(Standard)
+; (default)
+;
+MSG_AVIBE_SHELL_ENTER_A_COMMAND
+Avibe Shell - Befehl eingeben und Return drücken.\nPfeil hoch/runter: Verlauf, Ctrl-C: Abbrechen, cd, cls.\n
+; Avibe Shell - enter a command and press Return.\nUp/Down arrow: history, Ctrl-C: abort, cd, cls.\n
+;
+MSG_FOLDER_DEFAULT
+Ordner: (Standard)
+; Folder: (default)
+;
+MSG_CANCEL
+Abbrechen
+; Cancel
+;
+MSG_THE_COMMAND_COULD_NOT_BE_3
+[Befehl konnte nicht gestartet werden (PIPE: verfügbar?)]\n
+; [The command could not be started (is PIPE: available?)]\n
+;
+MSG_ABORTED_2
+[abgebrochen]\n
+; [aborted]\n
+;
+MSG_FINISHED
+[beendet]\n
+; [finished]\n
+;
+MSG_A_COMMAND_IS_STILL_RUNNING
+[Es läuft noch ein Befehl: warten oder Abbrechen]\n
+; [A command is still running: wait or cancel]\n
+;
+MSG_CD_FOLDER_NOT_FOUND
+cd: Ordner nicht gefunden\n
+; cd: folder not found\n
+;
+MSG_THE_COMMAND_COULD_NOT_BE_4
+[Befehl konnte nicht gestartet werden]\n
+; [The command could not be started]\n
+;
+MSG_AVIBE_LIBRARY_1_2_MISSING
+avibe.library 1.2 fehlt
+; avibe.library 1.2 missing
+;
+MSG_NO_SYNTAX_LANGUAGE
+Keine Syntax-Sprache
+; No syntax language
+;
+MSG_FILE_TOO_LARGE_FOR_THE
+Datei zu groß für die Listen
+; File too large for the lists
+;
+MSG_TEXT_NOT_READABLE
+Text nicht lesbar
+; Text not readable
+;
+MSG_LU_FN_LU_STR_LU
+%lu Fkt, %lu Str, %lu Sym%s
+; %lu Fn, %lu Str, %lu Sym%s
+;
+MSG_TEXT_2
+Text
+; Text
+;
+MSG_S_NOT_FOUND_PLEASE_ENTER
+%s nicht gefunden.\nPfade bitte von Hand eintragen.
+; %s not found.\nPlease enter the paths by hand.
+;
+MSG_S_FOUND_COMPILER_S_INCLUDE
+%s gefunden.\nCompiler: %s\nInclude: %s\nLib: %s
+; %s found.\nCompiler: %s\nInclude: %s\nLib: %s
+;
+MSG_NOT_FOUND
+(nicht gefunden)
+; (not found)
+;
+MSG_PROJECT_TREE
+Projektbaum
+; Project tree
+;
+MSG_RENAME_2
+Umbenennen
+; Rename
+;
+MSG_PLEASE_SELECT_AN_ENTRY_IN
+Bitte zuerst im Projektbaum einen Eintrag wählen.
+; Please select an entry in the project tree first.
+;
+MSG_RENAME_FOLDER
+Ordner umbenennen
+; Rename folder
+;
+MSG_RENAME_FILE
+Datei umbenennen
+; Rename file
+;
+MSG_NEW_NAME_FOR_S
+Neuer Name für "%s":
+; New name for "%s":
+;
+MSG_NEW_FILE_2
+Neue Datei
+; New file
+;
+MSG_NEW_FOLDER_2
+Neuer Ordner
+; New folder
+;
+MSG_S_IN_S
+%s in %s:
+; %s in %s:
+;
+MSG_NAME_OF_THE_NEW_FILE
+Name der neuen Datei
+; Name of the new file
+;
+MSG_NAME_OF_THE_NEW_FOLDER
+Name des neuen Ordners
+; Name of the new folder
+;
+MSG_THE_PATH_IS_TOO_LONG
+Der Pfad ist zu lang.
+; The path is too long.
+;
+MSG_A_FILE_OR_FOLDER_WITH
+Es gibt dort schon eine Datei oder einen Ordner mit diesem Namen.
+; A file or folder with this name already exists there.
+;
+MSG_THE_FOLDER_COULD_NOT_BE
+Der Ordner konnte nicht angelegt werden.
+; The folder could not be created.
+;
+MSG_THE_FILE_OR_A_FILE
+Die Datei (oder eine Datei darin) ist im Editor offen. Bitte zuerst schließen.
+; The file (or a file inside it) is open in the editor. Please close it first.
+;
+MSG_RENAMING_FAILED
+Das Umbenennen ist fehlgeschlagen.
+; Renaming failed.
+;
+MSG_THE_NAME_IS_INVALID_ALLOWED
+Der Name ist ungültig. Erlaubt sind 1 bis 100 Zeichen ohne : / " # ? * ( ) | % und ohne Leerzeichen am Rand.
+; The name is invalid. Allowed are 1 to 100 characters without : / " # ? * ( ) | % and without spaces at the ends.
+;
+MSG_DELETE_2
+Löschen
+; Delete
+;
+MSG_DELETE_CANCEL
+_Löschen|*_Abbrechen
+; _Delete|*_Cancel
+;
+MSG_PERMANENTLY_DELETE_S_S
+%s "%s" endgültig löschen?
+; Permanently delete %s "%s"?
+;
+MSG_FOLDER
+Ordner
+; Folder
+;
+MSG_THE_FOLDER_COULD_NOT_BE_2
+Der Ordner konnte nicht gelöscht werden. Er muss leer sein.
+; The folder could not be deleted. It must be empty.
+;
+MSG_THE_FILE_COULD_NOT_BE_2
+Die Datei konnte nicht gelöscht werden.
+; The file could not be deleted.
+;
+MSG_FILE_ERROR
+Dateifehler
+; File error
+;
+MSG_S_S_DOS_ERROR_LD
+%s\n%s\nDOS-Fehler: %ld
+; %s\n%s\nDOS error: %ld
+;
+MSG_AVIBE_CODER
+Avibe Coder
+; Avibe Coder
+;
+MSG_UNTITLED
+Unbenannt
+; Untitled
+;
+MSG_LINE_1_COLUMN_1
+Zeile 1  |  Spalte 1
+; Line 1  |  Column 1
+;
+MSG_READY_LINE_1_COLUMN_1
+Bereit  |  Zeile 1  |  Spalte 1
+; Ready  |  Line 1  |  Column 1
+;
+MSG_LINE
+Zeile 
+; Line 
+;
+MSG_READY_LINE
+Bereit  |  Zeile 
+; Ready  |  Line 
+;
+MSG_COLUMN
+  |  Spalte 
+;   |  Column 
+;
+MSG_MODIFIED
+  |  Geändert
+;   |  Modified
+;
+MSG_UNMODIFIED
+  |  Unverändert
+;   |  Unmodified
+;
+MSG_FOLDED
+ gefaltet
+;  folded
+;
+MSG_FN
+Fkt
+; Fn
+;
+MSG_STR
+Str
+; Str
+;
+MSG_SYM
+Sym
+; Sym
+;
+MSG_OUTPUT_2
+Ausgabe
+; Output
+;
+MSG_INFORMATION
+Informationen
+; Information
+;
+MSG_B_A_N_AVIBEEDITOR_MCC
+\eb%a\en\n\tAvibeEditor.mcc\n\tNList.mcc, NListview.mcc, NListtree.mcc
+; \eb%a\en\n\tAvibeEditor.mcc\n\tNList.mcc, NListview.mcc, NListtree.mcc
+;
+MSG_NEW_PROJECT_2
+Neues Projekt
+; New project
+;
+MSG_CREATE_NEW_PROJECT
+Neues Projekt anlegen
+; Create new project
+;
+MSG_CREATE_IN
+Anlegen in:
+; Create in:
+;
+MSG_CHOOSE_PARENT_FOLDER
+Übergeordneten Ordner wählen
+; Choose parent folder
+;
+MSG_A_FOLDER_WITH_THE_PROJECT
+Im gewählten Ordner entsteht ein Ordner mit dem Projektnamen\n(mit src/, inc/, Avibe.project und einem erzeugten Makefile).
+; A folder with the project name is created in the chosen folder\n(with src/, inc/, Avibe.project and a generated makefile).
+;
+MSG_CREATE
+Anlegen
+; Create
+;
+MSG_PLEASE_ENTER_A_PROJECT_NAME
+Bitte einen Projektnamen eingeben.
+; Please enter a project name.
+;
+MSG_THE_FOLDER_IN_WHICH_THE
+Der Ordner, in dem das Projekt entstehen soll, existiert nicht.
+; The folder in which the project is to be created does not exist.
+;
+MSG_THERE_IS_ALREADY_A_PROJECT
+In diesem Ordner gibt es schon ein Projekt.
+; There is already a project in this folder.
+;
+MSG_THE_PROJECT_FOLDER_CANNOT_BE
+Der Projektordner kann nicht angelegt werden.
+; The project folder cannot be created.
+;
+MSG_SRC_AND_INC_CANNOT_BE
+src/ und inc/ können nicht angelegt werden.
+; src/ and inc/ cannot be created.
+;
+MSG_AVIBE_PROJECT_CANNOT_BE_WRITTEN
+Avibe.project kann nicht geschrieben werden.
+; Avibe.project cannot be written.
+;
+MSG_A_SOURCE_FILE_OF_THE
+Eine Quelldatei der Vorlage kann nicht geschrieben werden.
+; A source file of the template cannot be written.
+;
+MSG_THE_MAKEFILE_CANNOT_BE_WRITTEN
+Das Makefile kann nicht geschrieben werden.
+; The makefile cannot be written.
+;
+MSG_OPEN_DOCUMENT
+Dokument öffnen
+; Open document
+;
+MSG_THE_MAXIMUM_NUMBER_OF_OPEN
+Es sind bereits die maximal mögliche Zahl von Dokumenten geöffnet.
+; The maximum number of open documents has already been reached.
+;
+MSG_THE_FILE_COULD_NOT_BE_3
+Die Datei konnte nicht gelesen werden.
+; The file could not be read.
+;
+MSG_THE_DOCUMENT_TEXT_COULD_NOT_2
+Der Dokumenttext konnte nicht in den Editor geladen werden.
+; The document text could not be loaded into the editor.
+;
+MSG_NOT_ENOUGH_MEMORY_FOR_THE_2
+Zu wenig Speicher für den Dateipfad.
+; Not enough memory for the file path.
+;
+MSG_YES_NO_CANCEL
+_Ja|_Nein|*_Abbrechen
+; _Yes|_No|*_Cancel
+;
+MSG_QUIT_PROGRAM
+Programm beenden
+; Quit program
+;
+MSG_QUIT_CANCEL
+_Beenden|*_Abbrechen
+; _Quit|*_Cancel
+;
+MSG_DO_YOU_WANT_TO_QUIT
+Soll Avibe Coder beendet werden?
+; Do you want to quit Avibe Coder?
+;
+MSG_THIS_PROJECT_HAS_NO_RUNNABLE
+Dieses Projekt hat kein startbares Programm (Bibliothek oder Pfad zu lang).
+; This project has no runnable program (library or path too long).
+;
+MSG_THE_PROGRAM_S_DOES_NOT
+Das Programm "%s" gibt es noch nicht.\nZuerst bauen (Projekt > Bauen). Der Name des Programms steht im Makefile (TARGET) und als target= in Avibe.project.
+; The program "%s" does not exist yet.\nBuild first (Project > Build). The name of the program is in the makefile (TARGET) and as target= in Avibe.project.
+;
+MSG_AVIBEEDITOR_MCC_COULD_NOT_BE
+AvibeEditor.mcc konnte nicht geladen werden.
+; AvibeEditor.mcc could not be loaded.
+;
+MSG_UNDO_2
+Undo
+; Undo
+;
+MSG_REDO_2
+Redo
+; Redo
+;
+MSG_CUT_2
+Cut
+; Cut
+;
+MSG_COPY_2
+Copy
+; Copy
+;
+MSG_PASTE_2
+Paste
+; Paste
+;
+MSG_ABOUT_AVIBE_CODER_2
+Über Avibe Coder
+; About Avibe Coder
+;
+MSG_THE_CLASS_ABOUTBOX_MCC_IS
+Die Klasse Aboutbox.mcc ist nicht installiert.
+; The class Aboutbox.mcc is not installed.
+;
+MSG_THE_FOLDER_CANNOT_BE_READ
+Der Ordner kann nicht gelesen werden.
+; The folder cannot be read.
+;
+MSG_THE_NEW_PROJECT_CANNOT_BE
+Das neue Projekt kann nicht geöffnet werden.
+; The new project cannot be opened.
+;
+MSG_THE_IMPORTED_PROJECT_CANNOT_BE
+Das importierte Projekt kann nicht geöffnet werden.
+; The imported project cannot be opened.
+;
+MSG_THE_PROJECT_FOLDER_CAN_NO
+Der Projektordner kann nicht mehr gelesen werden.
+; The project folder can no longer be read.
+;
+MSG_THE_PROJECT_FOLDER_CANNOT_BE_2
+Der Projektordner kann nicht gelesen werden.
+; The project folder cannot be read.
+;
+MSG_PROJECT_FILE
+Projektdatei
+; Project file
+;
+MSG_AVIBE_PROJECT_COULD_NOT_BE
+Avibe.project konnte nicht geschrieben werden.
+; Avibe.project could not be written.
+;
+MSG_SCOPE
+Bereich:
+; Scope:
+;
+MSG_FOLDER_2
+Ordner:
+; Folder:
+;
+MSG_FILE_PATTERN
+Dateimuster:
+; File pattern:
+;
+MSG_TAB_WIDTH
+Tabbreite:
+; Tab width:
+;
+MSG_FONT_2
+Schriftart:
+; Font:
+;
+MSG_FONT_SIZE
+Schriftgröße:
+; Font size:
+;
+MSG_TEXT_COLOR_2
+Textfarbe:
+; Text color:
+;
+MSG_BACKGROUND
+Hintergrund:
+; Background:
+;
+MSG_SELECTION
+Auswahl:
+; Selection:
+;
+MSG_CURSOR_WIDTH
+Cursorbreite:
+; Cursor width:
+;
+MSG_PROJECT_FOLDER_2
+Projektordner:
+; Project folder:
+;
+MSG_PROJECT_NAME
+Projektname:
+; Project name:
+;
+MSG_MAKE_COMMAND
+Make-Befehl:
+; Make command:
+;
+MSG_COMPILER
+Compiler:
+; Compiler:
+;
+MSG_DEFAULT_OPTIONS
+Standardoptionen:
+; Default options:
+;
+MSG_INCLUDE_FOLDERS
+Include-Ordner:
+; Include folders:
+;
+MSG_LIBRARY_FOLDERS
+Bibliotheksordner:
+; Library folders:
+;
+MSG_TEMPLATE
+Vorlage:
+; Template:
+;

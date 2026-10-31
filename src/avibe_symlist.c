@@ -26,6 +26,8 @@
 #include "avibe_symlist.h"
 #include "avibe_syntax.h"
 #include "avibe_workspace.h"
+#include "avibe_locale.h"
+#include "avibe_msg.h"
 
 BOOL AvibeSymListInit(struct AvibeSymList *sl)
 {
@@ -124,26 +126,26 @@ static void Refresh(struct AvibeSymList *sl, struct AvibeDocument *doc)
 
     if (!AvibeSyntaxSymbolsAvailable())
     {
-        SetSummary(sl, "avibe.library 1.2 fehlt");
+        SetSummary(sl, MSG(MSG_AVIBE_LIBRARY_1_2_MISSING));
         return;
     }
     if (doc->language == AVIBE_LANG_NONE)
     {
-        SetSummary(sl, "Keine Syntax-Sprache");
+        SetSummary(sl, MSG(MSG_NO_SYNTAX_LANGUAGE));
         return;
     }
 
     get(doc->editor, MUIA_TextEditor_Prop_Entries, &lines);
     if (lines > AVIBE_SYMLIST_MAX_LINES)
     {
-        SetSummary(sl, "Datei zu gross fuer die Listen");
+        SetSummary(sl, MSG(MSG_FILE_TOO_LARGE_FOR_THE));
         return;
     }
 
     text = AvibeEditorExportText(doc->editor);
     if (text == NULL)
     {
-        SetSummary(sl, "Text nicht lesbar");
+        SetSummary(sl, MSG(MSG_TEXT_NOT_READABLE));
         return;
     }
 
@@ -153,7 +155,7 @@ static void Refresh(struct AvibeSymList *sl, struct AvibeDocument *doc)
     if (sl->syms == NULL)
     {
         FreeVec(text);
-        SetSummary(sl, "Zu wenig Speicher");
+        SetSummary(sl, MSG(MSG_NOT_ENOUGH_MEMORY_2));
         return;
     }
 
@@ -178,7 +180,7 @@ static void Refresh(struct AvibeSymList *sl, struct AvibeDocument *doc)
         sl->index[2] == NULL)
     {
         ClearLists(sl);
-        SetSummary(sl, "Zu wenig Speicher");
+        SetSummary(sl, MSG(MSG_NOT_ENOUGH_MEMORY_2));
         return;
     }
 
@@ -209,10 +211,10 @@ static void Refresh(struct AvibeSymList *sl, struct AvibeDocument *doc)
     for (kind = 0; kind < AVIBE_SYMLIST_KINDS; kind++)
         set(sl->lists[kind], MUIA_NList_Quiet, FALSE);
 
-    snprintf(message, sizeof(message), "%lu Fkt, %lu Str, %lu Sym%s",
+    snprintf(message, sizeof(message), MSG(MSG_LU_FN_LU_STR_LU),
              (unsigned long)counts[0], (unsigned long)counts[1],
              (unsigned long)counts[2],
-             total > found ? " (Liste gekuerzt)" : "");
+             total > found ? MSG(MSG_LIST_TRUNCATED) : "");
     SetSummary(sl, message);
 }
 

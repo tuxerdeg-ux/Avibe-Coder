@@ -5,7 +5,7 @@ SRC := src/main.c src/avibe_menu.c src/avibe_windows.c src/avibe_editor.c \
 	src/avibe_ui_state.c src/avibe_debounce.c \
 	src/avibe_workspace.c src/avibe_shell.c src/avibe_findall.c src/avibe_regex.c src/avibe_check.c src/avibe_prefs.c src/avibe_autosave.c \
 	src/avibe_syntax.c src/avibe_symlist.c \
-	src/avibe_project.c src/avibe_projectfile.c src/avibe_projectgen.c src/avibe_toolchain.c src/avibe_wizard.c src/avibe_buildparse.c src/avibe_runner.c src/avibe_build.c src/avibe_treeops.c src/avibe_import.c
+	src/avibe_project.c src/avibe_projectfile.c src/avibe_projectgen.c src/avibe_toolchain.c src/avibe_wizard.c src/avibe_buildparse.c src/avibe_runner.c src/avibe_build.c src/avibe_treeops.c src/avibe_import.c src/avibe_locale.c src/avibe_msg.c
 TARGET := Avibe_Coder
 CFLAGS := -Wall -Wextra -O2 -Iinc -Ilibrary/include
 LDFLAGS := -L$(SDK_LIBDIR) -lauto
@@ -14,7 +14,7 @@ TIMESTAMP := $(shell date +%Y%m%d_%H%M%S)
 DEV_BIN := $(TARGET)_$(TIMESTAMP)
 DEV_LOG := $(DEV_BIN).log
 
-.PHONY: dev prod release clean
+.PHONY: dev prod release clean catalogs
 
 dev:
 	@printf '%s\n' "Avibe Coder DEV Build $(TIMESTAMP)" > build.log
@@ -34,6 +34,12 @@ REL_DIR := release/Avibe_Coder_$(VERSION)
 MCC_BIN := editor_mcc/mcc/bin_os4/AvibeEditor.mcc
 LIB_BIN := library/bin/avibe.library
 
+# Kataloge neu erzeugen (aendert inc/avibe_msg.h, src/avibe_msg.c, dist/Catalogs/*):
+# noetig nach Aenderungen in catalogs/avibe.cd oder catalogs/*.ct. Braucht python3.
+catalogs:
+	python3 tools/catalog.py
+	python3 tests/catalog_check.py
+
 release:
 	@printf '%s\n' "Avibe Coder Release $(VERSION)" > build.log
 	@rm -rf "$(REL_DIR)"
@@ -45,6 +51,7 @@ release:
 	@cat build.log
 	@cp dist/LIESMICH.txt "$(REL_DIR)/LIESMICH.txt"
 	@cp editor_mcc/COPYING "$(REL_DIR)/COPYING"
+	@cp -r dist/Catalogs "$(REL_DIR)/Catalogs"
 	@if [ -f "$(MCC_BIN)" ]; then cp "$(MCC_BIN)" "$(REL_DIR)/"; \
 	else echo "HINWEIS: $(MCC_BIN) fehlt: erst 'make OS=os4' in editor_mcc/mcc"; fi
 	@if [ -f "$(LIB_BIN)" ]; then cp "$(LIB_BIN)" "$(REL_DIR)/"; \

@@ -1,0 +1,3590 @@
+[
+{
+"file": "src/avibe_autosave.c",
+"line": 129,
+"de": "%s/doc%ld.txt",
+"ctx": "snprintf(out, size, \"%s/doc%ld.txt\", AVIBE_RECOVER_DIR, (long)slot);"
+},
+{
+"file": "src/avibe_autosave.c",
+"line": 264,
+"de": "Wiederherstellung",
+"ctx": "choice = MUI_Request(ws->app, ws->window, 0, \"Wiederherstellung\","
+},
+{
+"file": "src/avibe_autosave.c",
+"line": 266,
+"de": "Avibe Coder wurde nicht ordnungsgemaess beendet.\\nEs gibt %ld gesicherte Dokumente mit\\nungespeicherten Aenderungen.\\nSollen sie wiederhergestellt werden?",
+"ctx": "\"Avibe Coder wurde nicht ordnungsgemaess beendet.\\n\""
+},
+{
+"file": "src/avibe_build.c",
+"line": 73,
+"de": "Noch keine Meldungen",
+"ctx": "\"Noch keine Meldungen\");"
+},
+{
+"file": "src/avibe_build.c",
+"line": 92,
+"de": "Bauen",
+"ctx": "Child, run = SimpleButton(\"Bauen\"),"
+},
+{
+"file": "src/avibe_build.c",
+"line": 93,
+"de": "Starten",
+"ctx": "Child, start = SimpleButton(\"Starten\"),"
+},
+{
+"file": "src/avibe_build.c",
+"line": 94,
+"de": "Aufraeumen",
+"ctx": "Child, clean = SimpleButton(\"Aufraeumen\"),"
+},
+{
+"file": "src/avibe_build.c",
+"line": 95,
+"de": "Stopp",
+"ctx": "Child, stop = SimpleButton(\"Stopp\"),"
+},
+{
+"file": "src/avibe_build.c",
+"line": 96,
+"de": "Leeren",
+"ctx": "Child, clear = SimpleButton(\"Leeren\"),"
+},
+{
+"file": "src/avibe_build.c",
+"line": 215,
+"de": "Avibe Coder %s - %s\\nOrdner: %s\\nBefehl: %s\\n----------------------------------------\\n",
+"ctx": "fprintf(file, \"Avibe Coder %s - %s\\nOrdner: %s\\nBefehl: %s\\n\""
+},
+{
+"file": "src/avibe_build.c",
+"line": 274,
+"de": "Noch keine Meldungen",
+"ctx": "snprintf(build->diagText, sizeof(build->diagText), \"Noch keine Meldungen\");"
+},
+{
+"file": "src/avibe_build.c",
+"line": 286,
+"de": "Fehler",
+"ctx": "const char *word = kind == AVIBE_BUILD_ERROR ? \"Fehler\" : \"Warnung\";"
+},
+{
+"file": "src/avibe_build.c",
+"line": 286,
+"de": "Warnung",
+"ctx": "const char *word = kind == AVIBE_BUILD_ERROR ? \"Fehler\" : \"Warnung\";"
+},
+{
+"file": "src/avibe_build.c",
+"line": 297,
+"de": "%s%s  %s Zeile %lu, Spalte %lu:  %s",
+"ctx": "snprintf(text, sizeof(text), \"%s%s  %s Zeile %lu, Spalte %lu:  %s\","
+},
+{
+"file": "src/avibe_build.c",
+"line": 302,
+"de": "%s%s  %s Zeile %lu:  %s",
+"ctx": "snprintf(text, sizeof(text), \"%s%s  %s Zeile %lu:  %s\", style,"
+},
+{
+"file": "src/avibe_build.c",
+"line": 510,
+"de": "%s ...  %lu Fehler, %lu Warnungen, %lu Zeilen",
+"ctx": "snprintf(text, sizeof(text), \"%s ...  %lu Fehler, %lu Warnungen, \""
+},
+{
+"file": "src/avibe_build.c",
+"line": 519,
+"de": "... Ausgabe gekuerzt",
+"ctx": "AddLine(build, \"... Ausgabe gekuerzt\");"
+},
+{
+"file": "src/avibe_build.c",
+"line": 522,
+"de": "Befehl konnte nicht gestartet werden (PIPE: verfuegbar? Make-Befehl gesetzt?)",
+"ctx": "SetSummary(build, \"Befehl konnte nicht gestartet werden \""
+},
+{
+"file": "src/avibe_build.c",
+"line": 525,
+"de": "Abgebrochen",
+"ctx": "SetSummary(build, \"Abgebrochen\");"
+},
+{
+"file": "src/avibe_build.c",
+"line": 528,
+"de": "%s: beendet  (%lu Zeilen Ausgabe)",
+"ctx": "snprintf(text, sizeof(text), \"%s: beendet  (%lu Zeilen Ausgabe)\","
+},
+{
+"file": "src/avibe_build.c",
+"line": 535,
+"de": "%s: %s  %lu Fehler, %lu Warnungen  (%lu Zeilen Ausgabe)%s",
+"ctx": "\"%s: %s  %lu Fehler, %lu Warnungen  (%lu Zeilen Ausgabe)%s\","
+},
+{
+"file": "src/avibe_build.c",
+"line": 536,
+"de": "FEHLER",
+"ctx": "build->label, build->errors > 0 ? \"FEHLER\" : \"fertig\","
+},
+{
+"file": "src/avibe_build.c",
+"line": 539,
+"de": "  Doppelklick springt zur Stelle",
+"ctx": "build->diagRows > 0 ? \"  Doppelklick springt zur Stelle\" : \"\");"
+},
+{
+"file": "src/avibe_build.c",
+"line": 588,
+"de": "Der Befehl konnte nicht gestartet werden.",
+"ctx": "SetSummary(build, \"Der Befehl konnte nicht gestartet werden.\");"
+},
+{
+"file": "src/avibe_build.c",
+"line": 589,
+"de": "Der Befehl konnte nicht gestartet werden.",
+"ctx": "CloseBuildLog(build, \"Der Befehl konnte nicht gestartet werden.\");"
+},
+{
+"file": "src/avibe_build.c",
+"line": 592,
+"de": "Starte ...",
+"ctx": "SetSummary(build, \"Starte ...\");"
+},
+{
+"file": "src/avibe_build.c",
+"line": 607,
+"de": "Starten",
+"ctx": "return StartRun(build, dir, command, \"Starten\", paths, TRUE);"
+},
+{
+"file": "src/avibe_build.c",
+"line": 629,
+"de": "Build",
+"ctx": "AvibeUiShowMessage(build->app, NULL, \"Build\","
+},
+{
+"file": "src/avibe_build.c",
+"line": 630,
+"de": "Die Datei kann nicht geoeffnet werden.",
+"ctx": "\"Die Datei kann nicht geoeffnet werden.\");"
+},
+{
+"file": "src/avibe_build.c",
+"line": 681,
+"de": "Bereit",
+"ctx": "SetSummary(build, \"Bereit\");"
+},
+{
+"file": "src/avibe_build.c",
+"line": 696,
+"de": "Abgebrochen (Avibe wurde beendet)",
+"ctx": "CloseBuildLog(build, \"Abgebrochen (Avibe wurde beendet)\");"
+},
+{
+"file": "src/avibe_buildparse.c",
+"line": 120,
+"de": "fatal error:",
+"ctx": "if (StartsWith(rest, \"fatal error:\"))"
+},
+{
+"file": "src/avibe_buildparse.c",
+"line": 140,
+"de": "undefined reference",
+"ctx": "else if (Contains(rest, \"undefined reference\") ||"
+},
+{
+"file": "src/avibe_buildparse.c",
+"line": 151,
+"de": "undefined reference",
+"ctx": "if (Contains(text, \"undefined reference\") || Contains(text, \"***\") ||"
+},
+{
+"file": "src/avibe_buildparse.c",
+"line": 152,
+"de": "make: ",
+"ctx": "StartsWith(text, \"make: \") || Contains(text, \"ld returned\") ||"
+},
+{
+"file": "src/avibe_buildparse.c",
+"line": 152,
+"de": "ld returned",
+"ctx": "StartsWith(text, \"make: \") || Contains(text, \"ld returned\") ||"
+},
+{
+"file": "src/avibe_buildparse.c",
+"line": 153,
+"de": "fatal error",
+"ctx": "Contains(text, \"fatal error\") || Contains(text, \"No such file\") ||"
+},
+{
+"file": "src/avibe_buildparse.c",
+"line": 153,
+"de": "No such file",
+"ctx": "Contains(text, \"fatal error\") || Contains(text, \"No such file\") ||"
+},
+{
+"file": "src/avibe_buildparse.c",
+"line": 154,
+"de": "command not found",
+"ctx": "Contains(text, \"command not found\") ||"
+},
+{
+"file": "src/avibe_buildparse.c",
+"line": 155,
+"de": "Unknown command",
+"ctx": "Contains(text, \"Unknown command\"))"
+},
+{
+"file": "src/avibe_buildparse.c",
+"line": 157,
+"de": " warning:",
+"ctx": "else if (Contains(text, \" warning:\"))"
+},
+{
+"file": "src/avibe_check.c",
+"line": 23,
+"de": "-Wdeprecated-declarations",
+"ctx": "#pragma GCC diagnostic ignored \"-Wdeprecated-declarations\""
+},
+{
+"file": "src/avibe_check.c",
+"line": 34,
+"de": "liegt dem Avibe-Archiv bei: nach MUI:Libs/MUI/ kopieren",
+"ctx": "\"liegt dem Avibe-Archiv bei: nach MUI:Libs/MUI/ kopieren\" },"
+},
+{
+"file": "src/avibe_check.c",
+"line": 36,
+"de": "Paket MCC_NList (OS4Depot) installieren",
+"ctx": "\"Paket MCC_NList (OS4Depot) installieren\" },"
+},
+{
+"file": "src/avibe_check.c",
+"line": 38,
+"de": "gehoert zum Paket MCC_NList",
+"ctx": "\"gehoert zum Paket MCC_NList\" },"
+},
+{
+"file": "src/avibe_check.c",
+"line": 40,
+"de": "gehoert zum Paket MCC_NListtree (OS4Depot)",
+"ctx": "\"gehoert zum Paket MCC_NListtree (OS4Depot)\" },"
+},
+{
+"file": "src/avibe_check.c",
+"line": 71,
+"de": "Avibe Coder kann nicht starten.\\nEs fehlen MUI-Klassen:\\n\\n",
+"ctx": "\"Avibe Coder kann nicht starten.\\n\""
+},
+{
+"file": "src/avibe_check.c",
+"line": 86,
+"de": "\\nNach der Installation Avibe Coder erneut starten.\\nDie Klassen gehoeren nach MUI:Libs/MUI/ (oder in den\\nvon MUI verwendeten Klassenordner).",
+"ctx": "\"\\nNach der Installation Avibe Coder erneut starten.\\n\""
+},
+{
+"file": "src/avibe_check.c",
+"line": 95,
+"de": "Avibe Coder: Klassen fehlen",
+"ctx": "\"Avibe Coder: Klassen fehlen\","
+},
+{
+"file": "src/avibe_check.c",
+"line": 97,
+"de": "OK",
+"ctx": "\"OK\","
+},
+{
+"file": "src/avibe_document.c",
+"line": 46,
+"de": "CRLF (gemischt)",
+"ctx": "return mixed ? \"CRLF (gemischt)\" : \"CRLF\";"
+},
+{
+"file": "src/avibe_document.c",
+"line": 46,
+"de": "CRLF",
+"ctx": "return mixed ? \"CRLF (gemischt)\" : \"CRLF\";"
+},
+{
+"file": "src/avibe_document.c",
+"line": 48,
+"de": "CR (gemischt)",
+"ctx": "return mixed ? \"CR (gemischt)\" : \"CR\";"
+},
+{
+"file": "src/avibe_document.c",
+"line": 48,
+"de": "CR",
+"ctx": "return mixed ? \"CR (gemischt)\" : \"CR\";"
+},
+{
+"file": "src/avibe_document.c",
+"line": 50,
+"de": "LF (gemischt)",
+"ctx": "return mixed ? \"LF (gemischt)\" : \"LF\";"
+},
+{
+"file": "src/avibe_document.c",
+"line": 50,
+"de": "LF",
+"ctx": "return mixed ? \"LF (gemischt)\" : \"LF\";"
+},
+{
+"file": "src/avibe_document.c",
+"line": 288,
+"de": "Datei speichern",
+"ctx": "\"Datei speichern\","
+},
+{
+"file": "src/avibe_document.c",
+"line": 289,
+"de": "Der Dokumenttext konnte nicht exportiert werden.",
+"ctx": "\"Der Dokumenttext konnte nicht exportiert werden.\");"
+},
+{
+"file": "src/avibe_document.c",
+"line": 302,
+"de": "Datei speichern",
+"ctx": "\"Datei speichern\","
+},
+{
+"file": "src/avibe_document.c",
+"line": 303,
+"de": "Zu wenig Speicher zum Speichern.",
+"ctx": "\"Zu wenig Speicher zum Speichern.\");"
+},
+{
+"file": "src/avibe_document.c",
+"line": 338,
+"de": "Die Datei konnte nicht gespeichert werden.",
+"ctx": "\"Die Datei konnte nicht gespeichert werden.\","
+},
+{
+"file": "src/avibe_document.c",
+"line": 375,
+"de": "Ungespeicherte Aenderungen",
+"ctx": "\"Ungespeicherte Aenderungen\","
+},
+{
+"file": "src/avibe_document.c",
+"line": 377,
+"de": "Das Dokument \\\"%s\\\" wurde geaendert.\\nSollen die Aenderungen gespeichert werden?",
+"ctx": "\"Das Dokument \\\"%s\\\" wurde geaendert.\\n\""
+},
+{
+"file": "src/avibe_editor.c",
+"line": 84,
+"de": "-Wdeprecated-declarations",
+"ctx": "#pragma GCC diagnostic ignored \"-Wdeprecated-declarations\""
+},
+{
+"file": "src/avibe_file.c",
+"line": 342,
+"de": ".bak",
+"ctx": "CopyMem(\".bak\", name + length, 5);"
+},
+{
+"file": "src/avibe_findall.c",
+"line": 557,
+"de": "%s.bak",
+"ctx": "snprintf(backup, sizeof(backup), \"%s.bak\", path);"
+},
+{
+"file": "src/avibe_findall.c",
+"line": 647,
+"de": "Noch keine Suche in mehreren Dateien",
+"ctx": "\"Noch keine Suche in mehreren Dateien\");"
+},
+{
+"file": "src/avibe_findall.c",
+"line": 700,
+"de": "Normal",
+"ctx": "\"Normal\","
+},
+{
+"file": "src/avibe_findall.c",
+"line": 701,
+"de": "Regulaerer Ausdruck",
+"ctx": "\"Regulaerer Ausdruck\","
+},
+{
+"file": "src/avibe_findall.c",
+"line": 702,
+"de": "DOS-Muster (nur Suchen)",
+"ctx": "\"DOS-Muster (nur Suchen)\","
+},
+{
+"file": "src/avibe_findall.c",
+"line": 707,
+"de": "Aktuelles Dokument",
+"ctx": "\"Aktuelles Dokument\","
+},
+{
+"file": "src/avibe_findall.c",
+"line": 708,
+"de": "Offene Dokumente",
+"ctx": "\"Offene Dokumente\","
+},
+{
+"file": "src/avibe_findall.c",
+"line": 709,
+"de": "Dateien auf Platte",
+"ctx": "\"Dateien auf Platte\","
+},
+{
+"file": "src/avibe_findall.c",
+"line": 710,
+"de": "Projektordner",
+"ctx": "\"Projektordner\","
+},
+{
+"file": "src/avibe_findall.c",
+"line": 728,
+"de": "Suchen und Ersetzen",
+"ctx": "MUIA_Window_Title, \"Suchen und Ersetzen\","
+},
+{
+"file": "src/avibe_findall.c",
+"line": 732,
+"de": "Suchen nach:",
+"ctx": "Child, Label(\"Suchen nach:\"),"
+},
+{
+"file": "src/avibe_findall.c",
+"line": 738,
+"de": "Ersetzen durch:",
+"ctx": "Child, Label(\"Ersetzen durch:\"),"
+},
+{
+"file": "src/avibe_findall.c",
+"line": 754,
+"de": "Ordner waehlen",
+"ctx": "ASLFR_TitleText, \"Ordner waehlen\","
+},
+{
+"file": "src/avibe_findall.c",
+"line": 765,
+"de": "#?.(c|h|md|txt)",
+"ctx": "MUIA_String_Contents, \"#?.(c|h|md|txt)\","
+},
+{
+"file": "src/avibe_findall.c",
+"line": 772,
+"de": "Gross-/Kleinschreibung beachten",
+"ctx": "Child, Label(\"Gross-/Kleinschreibung beachten\"),"
+},
+{
+"file": "src/avibe_findall.c",
+"line": 776,
+"de": "Unterordner einschliessen",
+"ctx": "Child, Label(\"Unterordner einschliessen\"),"
+},
+{
+"file": "src/avibe_findall.c",
+"line": 779,
+"de": "Suchmodus",
+"ctx": "GroupFrameT(\"Suchmodus\"),"
+},
+{
+"file": "src/avibe_findall.c",
+"line": 788,
+"de": "Beim Ersetzen auf Platte Sicherung (.bak) anlegen",
+"ctx": "Child, Label(\"Beim Ersetzen auf Platte Sicherung (.bak) anlegen\"),"
+},
+{
+"file": "src/avibe_findall.c",
+"line": 791,
+"de": "Alle suchen",
+"ctx": "Child, searchButton = SimpleButton(\"Alle suchen\"),"
+},
+{
+"file": "src/avibe_findall.c",
+"line": 792,
+"de": "Alle ersetzen",
+"ctx": "Child, replaceButton = SimpleButton(\"Alle ersetzen\"),"
+},
+{
+"file": "src/avibe_findall.c",
+"line": 793,
+"de": "Schliessen",
+"ctx": "Child, closeButton = SimpleButton(\"Schliessen\"),"
+},
+{
+"file": "src/avibe_findall.c",
+"line": 859,
+"de": "Im Projekt suchen",
+"ctx": "AvibeUiShowMessage(fa->app, NULL, \"Im Projekt suchen\","
+},
+{
+"file": "src/avibe_findall.c",
+"line": 860,
+"de": "Es ist kein Projekt geoeffnet.",
+"ctx": "\"Es ist kein Projekt geoeffnet.\");"
+},
+{
+"file": "src/avibe_findall.c",
+"line": 909,
+"de": "Suche \\\"%.40s\\\": %lu Treffer in %lu Dateien%s%s",
+"ctx": "\"Suche \\\"%.40s\\\": %lu Treffer in %lu Dateien%s%s\","
+},
+{
+"file": "src/avibe_findall.c",
+"line": 912,
+"de": " (Liste gekuerzt)",
+"ctx": "fa->truncated ? \" (Liste gekuerzt)\" : \"\","
+},
+{
+"file": "src/avibe_findall.c",
+"line": 913,
+"de": " (Binaer-/Grossdateien uebersprungen)",
+"ctx": "run->skipped > 0 ? \" (Binaer-/Grossdateien uebersprungen)\" : \"\");"
+},
+{
+"file": "src/avibe_findall.c",
+"line": 946,
+"de": "Suchen in Dateien",
+"ctx": "AvibeUiShowMessage(fa->app, fa->window, \"Suchen in Dateien\","
+},
+{
+"file": "src/avibe_findall.c",
+"line": 947,
+"de": "Bitte einen Suchtext eingeben.",
+"ctx": "\"Bitte einen Suchtext eingeben.\");"
+},
+{
+"file": "src/avibe_findall.c",
+"line": 964,
+"de": "Alle ersetzen",
+"ctx": "AvibeUiShowMessage(fa->app, fa->window, \"Alle ersetzen\","
+},
+{
+"file": "src/avibe_findall.c",
+"line": 965,
+"de": "Ersetzen funktioniert nur mit normalem Suchtext, nicht mit DOS-Muster.",
+"ctx": "\"Ersetzen funktioniert nur mit normalem Suchtext, \""
+},
+{
+"file": "src/avibe_findall.c",
+"line": 979,
+"de": "Regulaerer Ausdruck ungueltig: %s",
+"ctx": "\"Regulaerer Ausdruck ungueltig: %s\", error);"
+},
+{
+"file": "src/avibe_findall.c",
+"line": 980,
+"de": "Suchen und Ersetzen",
+"ctx": "AvibeUiShowMessage(fa->app, fa->window, \"Suchen und Ersetzen\","
+},
+{
+"file": "src/avibe_findall.c",
+"line": 998,
+"de": "Das DOS-Muster \\\"%.60s\\\" ist ungueltig.",
+"ctx": "\"Das DOS-Muster \\\"%.60s\\\" ist ungueltig.\", run->needle);"
+},
+{
+"file": "src/avibe_findall.c",
+"line": 999,
+"de": "Suchen in Dateien",
+"ctx": "AvibeUiShowMessage(fa->app, fa->window, \"Suchen in Dateien\", message);"
+},
+{
+"file": "src/avibe_findall.c",
+"line": 1023,
+"de": "Suchen in Dateien",
+"ctx": "AvibeUiShowMessage(fa->app, fa->window, \"Suchen in Dateien\","
+},
+{
+"file": "src/avibe_findall.c",
+"line": 1025,
+"de": "Es ist kein Projekt geoeffnet.",
+"ctx": "? \"Es ist kein Projekt geoeffnet.\""
+},
+{
+"file": "src/avibe_findall.c",
+"line": 1026,
+"de": "Bitte einen Ordner angeben.",
+"ctx": ": \"Bitte einen Ordner angeben.\");"
+},
+{
+"file": "src/avibe_findall.c",
+"line": 1035,
+"de": "Suchen in Dateien",
+"ctx": "AvibeUiShowMessage(fa->app, fa->window, \"Suchen in Dateien\","
+},
+{
+"file": "src/avibe_findall.c",
+"line": 1036,
+"de": "Das Dateimuster ist ungueltig.",
+"ctx": "\"Das Dateimuster ist ungueltig.\");"
+},
+{
+"file": "src/avibe_findall.c",
+"line": 1087,
+"de": "Suchen und Ersetzen",
+"ctx": "AvibeUiShowMessage(fa->app, fa->window, \"Suchen und Ersetzen\","
+},
+{
+"file": "src/avibe_findall.c",
+"line": 1088,
+"de": "Der Ausdruck ist fuer diesen Text zu aufwendig; die Suche wurde abgebrochen.",
+"ctx": "\"Der Ausdruck ist fuer diesen Text zu \""
+},
+{
+"file": "src/avibe_findall.c",
+"line": 1091,
+"de": "Suchen in Dateien",
+"ctx": "AvibeUiShowMessage(fa->app, fa->window, \"Suchen in Dateien\","
+},
+{
+"file": "src/avibe_findall.c",
+"line": 1092,
+"de": "Der Suchtext wurde nicht gefunden.",
+"ctx": "\"Der Suchtext wurde nicht gefunden.\");"
+},
+{
+"file": "src/avibe_findall.c",
+"line": 1127,
+"de": "Alle ersetzen",
+"ctx": "AvibeUiShowMessage(fa->app, fa->window, \"Alle ersetzen\","
+},
+{
+"file": "src/avibe_findall.c",
+"line": 1129,
+"de": "Der Ausdruck ist fuer diesen Text zu aufwendig; es wurde nichts ersetzt.",
+"ctx": "? \"Der Ausdruck ist fuer diesen Text zu \""
+},
+{
+"file": "src/avibe_findall.c",
+"line": 1131,
+"de": "Der Suchtext wurde nicht gefunden.",
+"ctx": ": \"Der Suchtext wurde nicht gefunden.\");"
+},
+{
+"file": "src/avibe_findall.c",
+"line": 1136,
+"de": "Alle ersetzen",
+"ctx": "if (MUI_Request(fa->app, fa->window, 0, \"Alle ersetzen\","
+},
+{
+"file": "src/avibe_findall.c",
+"line": 1138,
+"de": "%lu Treffer in %lu %s durch \\\"%s\\\" ersetzen?%s",
+"ctx": "\"%lu Treffer in %lu %s durch \\\"%s\\\" ersetzen?%s\","
+},
+{
+"file": "src/avibe_findall.c",
+"line": 1140,
+"de": "Dokumenten",
+"ctx": "scope < 2 ? \"Dokumenten\" : \"Dateien\", run->replacement,"
+},
+{
+"file": "src/avibe_findall.c",
+"line": 1140,
+"de": "Dateien",
+"ctx": "scope < 2 ? \"Dokumenten\" : \"Dateien\", run->replacement,"
+},
+{
+"file": "src/avibe_findall.c",
+"line": 1142,
+"de": "\\nVon Dateien auf Platte wird eine .bak-Kopie angelegt.",
+"ctx": "? \"\\nVon Dateien auf Platte wird eine .bak-Kopie angelegt.\""
+},
+{
+"file": "src/avibe_findall.c",
+"line": 1143,
+"de": "\\nDie Aenderungen lassen sich in den Dokumenten rueckgaengig machen.",
+"ctx": ": \"\\nDie Aenderungen lassen sich in den Dokumenten \""
+},
+{
+"file": "src/avibe_findall.c",
+"line": 1166,
+"de": "%lu von %lu Treffern in %lu Dateien ersetzt.%s",
+"ctx": "\"%lu von %lu Treffern in %lu Dateien ersetzt.%s\","
+},
+{
+"file": "src/avibe_findall.c",
+"line": 1169,
+"de": "\\nEs gab Fehler: Pruefen Sie die Trefferliste und die betroffenen Dateien.",
+"ctx": "run->errors > 0 ? \"\\nEs gab Fehler: Pruefen Sie die Trefferliste \""
+},
+{
+"file": "src/avibe_findall.c",
+"line": 1172,
+"de": "Alle ersetzen",
+"ctx": "AvibeUiShowMessage(fa->app, fa->window, \"Alle ersetzen\", message);"
+},
+{
+"file": "src/avibe_findall.c",
+"line": 1204,
+"de": "Suchen in Dateien",
+"ctx": "AvibeUiShowMessage(fa->app, NULL, \"Suchen in Dateien\","
+},
+{
+"file": "src/avibe_findall.c",
+"line": 1205,
+"de": "Das Dokument ist nicht mehr offen.",
+"ctx": "\"Das Dokument ist nicht mehr offen.\");"
+},
+{
+"file": "src/avibe_import.c",
+"line": 82,
+"de": "Makefile.old%lu",
+"ctx": "snprintf(name, sizeof(name), \"Makefile.old%lu\", (unsigned long)i);"
+},
+{
+"file": "src/avibe_import.c",
+"line": 149,
+"de": "Ordner importieren",
+"ctx": "AvibeUiShowMessage(app, window, \"Ordner importieren\","
+},
+{
+"file": "src/avibe_import.c",
+"line": 150,
+"de": "Der Ordner existiert nicht oder der Pfad ist zu lang.",
+"ctx": "\"Der Ordner existiert nicht oder der Pfad ist \""
+},
+{
+"file": "src/avibe_import.c",
+"line": 156,
+"de": "Ordner importieren",
+"ctx": "AvibeUiShowMessage(app, window, \"Ordner importieren\","
+},
+{
+"file": "src/avibe_import.c",
+"line": 157,
+"de": "In diesem Ordner gibt es schon eine Avibe.project. Bitte \\\"Projekt oeffnen...\\\" benutzen.",
+"ctx": "\"In diesem Ordner gibt es schon eine \""
+},
+{
+"file": "src/avibe_import.c",
+"line": 166,
+"de": "Ordner importieren",
+"ctx": "AvibeUiShowMessage(app, window, \"Ordner importieren\","
+},
+{
+"file": "src/avibe_import.c",
+"line": 167,
+"de": "Nicht genug Speicher.",
+"ctx": "\"Nicht genug Speicher.\");"
+},
+{
+"file": "src/avibe_import.c",
+"line": 175,
+"de": "Ordner importieren",
+"ctx": "AvibeUiShowMessage(app, window, \"Ordner importieren\","
+},
+{
+"file": "src/avibe_import.c",
+"line": 176,
+"de": "Nicht genug Speicher.",
+"ctx": "\"Nicht genug Speicher.\");"
+},
+{
+"file": "src/avibe_import.c",
+"line": 202,
+"de": "Ordner importieren",
+"ctx": "if (MUI_Request(app, window, 0, \"Ordner importieren\","
+},
+{
+"file": "src/avibe_import.c",
+"line": 204,
+"de": "\\\"%s\\\" als Avibe-Projekt importieren?\\n\\n%lu C-Dateien, %lu Ordner mit Headern gefunden.\\n%s%s%s%s%s\\nEs werden keine Quelldateien veraendert oder verschoben.",
+"ctx": "\"\\\"%s\\\" als Avibe-Projekt importieren?\\n\\n\""
+},
+{
+"file": "src/avibe_import.c",
+"line": 211,
+"de": "Ausgelassen (exclude in Avibe.project): ",
+"ctx": "suggest[0] != '\\0' ? \"Ausgelassen (exclude in Avibe.project): \" : \"\","
+},
+{
+"file": "src/avibe_import.c",
+"line": 213,
+"de": "ACHTUNG: mehrere Dateien mit main(); das Makefile baut ein Programm. Ordner bitte in Avibe.project unter exclude eintragen.\\n",
+"ctx": "mainCount > 1 ? \"ACHTUNG: mehrere Dateien mit main(); das Makefile baut ein Programm. Ordner bitte i"
+},
+{
+"file": "src/avibe_import.c",
+"line": 214,
+"de": "Es gibt noch kein Makefile; Avibe erzeugt eines.",
+"ctx": "!haveMake ? \"Es gibt noch kein Makefile; Avibe erzeugt eines.\""
+},
+{
+"file": "src/avibe_import.c",
+"line": 215,
+"de": "Das vorhandene Avibe-Makefile wird neu erzeugt.",
+"ctx": ": oursMake ? \"Das vorhandene Avibe-Makefile wird neu erzeugt.\""
+},
+{
+"file": "src/avibe_import.c",
+"line": 216,
+"de": "Das vorhandene Makefile wird zu Makefile.old umbenannt, Avibe erzeugt ein neues.",
+"ctx": ": \"Das vorhandene Makefile wird zu Makefile.old \""
+},
+{
+"file": "src/avibe_import.c",
+"line": 228,
+"de": "Avibe Coder - Import des Ordners",
+"ctx": "LogLine(&log, \"Avibe Coder - Import des Ordners\");"
+},
+{
+"file": "src/avibe_import.c",
+"line": 229,
+"de": "Ordner: %s",
+"ctx": "LogLine(&log, \"Ordner: %s\", clean);"
+},
+{
+"file": "src/avibe_import.c",
+"line": 230,
+"de": "Projektname: %s (Ziel: %s)",
+"ctx": "LogLine(&log, \"Projektname: %s (Ziel: %s)\", info.name, info.target);"
+},
+{
+"file": "src/avibe_import.c",
+"line": 238,
+"de": "FEHLER: Das vorhandene Makefile konnte nicht umbenannt werden. Nichts wurde veraendert.",
+"ctx": "LogLine(&log, \"FEHLER: Das vorhandene Makefile konnte nicht \""
+},
+{
+"file": "src/avibe_import.c",
+"line": 240,
+"de": "Ordner importieren",
+"ctx": "AvibeUiShowMessage(app, window, \"Ordner importieren\","
+},
+{
+"file": "src/avibe_import.c",
+"line": 241,
+"de": "Das vorhandene Makefile konnte nicht umbenannt werden. Es wurde nichts veraendert.",
+"ctx": "\"Das vorhandene Makefile konnte nicht \""
+},
+{
+"file": "src/avibe_import.c",
+"line": 248,
+"de": "Makefile umbenannt: %s",
+"ctx": "LogLine(&log, \"Makefile umbenannt: %s\", AvibeProjectBaseName(backup));"
+},
+{
+"file": "src/avibe_import.c",
+"line": 251,
+"de": "Vorhandenes Avibe-Makefile wird ersetzt.",
+"ctx": "LogLine(&log, \"Vorhandenes Avibe-Makefile wird ersetzt.\");"
+},
+{
+"file": "src/avibe_import.c",
+"line": 253,
+"de": "Es gab kein Makefile.",
+"ctx": "LogLine(&log, \"Es gab kein Makefile.\");"
+},
+{
+"file": "src/avibe_import.c",
+"line": 258,
+"de": "FEHLER: Avibe.project konnte nicht geschrieben werden (Fehler %ld).",
+"ctx": "LogLine(&log, \"FEHLER: Avibe.project konnte nicht geschrieben werden \""
+},
+{
+"file": "src/avibe_import.c",
+"line": 262,
+"de": "Avibe.project angelegt (Typ import, make-Befehl make).",
+"ctx": "LogLine(&log, \"Avibe.project angelegt (Typ import, make-Befehl make).\");"
+},
+{
+"file": "src/avibe_import.c",
+"line": 269,
+"de": "FEHLER: Das Makefile konnte nicht erzeugt werden.",
+"ctx": "LogLine(&log, \"FEHLER: Das Makefile konnte nicht erzeugt werden.\");"
+},
+{
+"file": "src/avibe_import.c",
+"line": 272,
+"de": "Makefile erzeugt: %lu C-Dateien.",
+"ctx": "LogLine(&log, \"Makefile erzeugt: %lu C-Dateien.\","
+},
+{
+"file": "src/avibe_import.c",
+"line": 277,
+"de": "Ausgelassen (exclude=%s): %lu Ordner/Dateien nicht durchsucht. Aenderbar in Avibe.project.",
+"ctx": "LogLine(&log, \"Ausgelassen (exclude=%s): %lu Ordner/Dateien nicht \""
+},
+{
+"file": "src/avibe_import.c",
+"line": 281,
+"de": "Nichts ausgelassen (exclude= in Avibe.project, durch Komma getrennt, schliesst Ordner aus).",
+"ctx": "LogLine(&log, \"Nichts ausgelassen (exclude= in Avibe.project, durch \""
+},
+{
+"file": "src/avibe_import.c",
+"line": 287,
+"de": "ACHTUNG: %lu Dateien definieren main(); das Makefile baut daraus ein Programm und der Linker wird scheitern. Ordner mit eigenen Programmen bitte in Avibe.project unter exclude eintragen und \\\"Projektbaum aktualisieren\\\" waehlen:",
+"ctx": "LogLine(&log, \"ACHTUNG: %lu Dateien definieren main(); das Makefile \""
+},
+{
+"file": "src/avibe_import.c",
+"line": 296,
+"de": "  ... und %lu weitere",
+"ctx": "LogLine(&log, \"  ... und %lu weitere\", (unsigned long)(mainCount - shown));"
+},
+{
+"file": "src/avibe_import.c",
+"line": 298,
+"de": "Include-Ordner (-I): %lu",
+"ctx": "LogLine(&log, \"Include-Ordner (-I): %lu\", (unsigned long)scan.incCount);"
+},
+{
+"file": "src/avibe_import.c",
+"line": 302,
+"de": "Uebersprungen: %lu Namen mit Leerzeichen oder Sonderzeichen (passen nicht in ein Makefile).",
+"ctx": "LogLine(&log, \"Uebersprungen: %lu Namen mit Leerzeichen oder \""
+},
+{
+"file": "src/avibe_import.c",
+"line": 306,
+"de": "Hinweis: Grenzen erreicht (hoechstens %lu C-Dateien, %lu Include-Ordner, Tiefe %lu); der Rest fehlt im Makefile.",
+"ctx": "LogLine(&log, \"Hinweis: Grenzen erreicht (hoechstens %lu C-Dateien, \""
+},
+{
+"file": "src/avibe_import.c",
+"line": 312,
+"de": "Hinweis: Keine C-Dateien gefunden; das Makefile baut nichts.",
+"ctx": "LogLine(&log, \"Hinweis: Keine C-Dateien gefunden; das Makefile baut \""
+},
+{
+"file": "src/avibe_import.c",
+"line": 315,
+"de": "Hinweise: Eigene Einstellungen gehoeren in Makefile.user und in Avibe.project (cflags, ldflags).",
+"ctx": "LogLine(&log, \"Hinweise: Eigene Einstellungen gehoeren in Makefile.user \""
+},
+{
+"file": "src/avibe_import.c",
+"line": 317,
+"de": "\\\"Projektbaum aktualisieren\\\" erzeugt das Makefile neu, wenn Dateien dazukommen.",
+"ctx": "LogLine(&log, \"\\\"Projektbaum aktualisieren\\\" erzeugt das Makefile neu, \""
+},
+{
+"file": "src/avibe_import.c",
+"line": 320,
+"de": "Das alte Makefile liegt als %s im Ordner.",
+"ctx": "LogLine(&log, \"Das alte Makefile liegt als %s im Ordner.\","
+},
+{
+"file": "src/avibe_import.c",
+"line": 335,
+"de": "Das alte Makefile wurde wiederhergestellt.",
+"ctx": "LogLine(&log, \"Das alte Makefile wurde wiederhergestellt.\");"
+},
+{
+"file": "src/avibe_import.c",
+"line": 338,
+"de": "Ordner importieren",
+"ctx": "AvibeUiShowMessage(app, window, \"Ordner importieren\","
+},
+{
+"file": "src/avibe_import.c",
+"line": 339,
+"de": "Der Import ist fehlgeschlagen und wurde zurueckgenommen. Details in Avibe-Import.log.",
+"ctx": "\"Der Import ist fehlgeschlagen und wurde \""
+},
+{
+"file": "src/avibe_menu.c",
+"line": 43,
+"de": "Datei",
+"ctx": "Child, MenuObjectT(\"Datei\"),"
+},
+{
+"file": "src/avibe_menu.c",
+"line": 45,
+"de": "Neu",
+"ctx": "MUIA_Menuitem_Title, \"Neu\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 50,
+"de": "Oeffnen...",
+"ctx": "MUIA_Menuitem_Title, \"Oeffnen...\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 55,
+"de": "Speichern",
+"ctx": "MUIA_Menuitem_Title, \"Speichern\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 60,
+"de": "Speichern unter...",
+"ctx": "MUIA_Menuitem_Title, \"Speichern unter...\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 65,
+"de": "Alle speichern",
+"ctx": "MUIA_Menuitem_Title, \"Alle speichern\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 69,
+"de": "Dokument schliessen",
+"ctx": "MUIA_Menuitem_Title, \"Dokument schliessen\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 74,
+"de": "Beenden",
+"ctx": "MUIA_Menuitem_Title, \"Beenden\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 79,
+"de": "Bearbeiten",
+"ctx": "Child, MenuObjectT(\"Bearbeiten\"),"
+},
+{
+"file": "src/avibe_menu.c",
+"line": 81,
+"de": "Rueckgaengig",
+"ctx": "MUIA_Menuitem_Title, \"Rueckgaengig\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 86,
+"de": "Wiederholen",
+"ctx": "MUIA_Menuitem_Title, \"Wiederholen\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 91,
+"de": "Ausschneiden",
+"ctx": "MUIA_Menuitem_Title, \"Ausschneiden\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 96,
+"de": "Kopieren",
+"ctx": "MUIA_Menuitem_Title, \"Kopieren\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 101,
+"de": "Einfuegen",
+"ctx": "MUIA_Menuitem_Title, \"Einfuegen\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 106,
+"de": "Alles markieren",
+"ctx": "MUIA_Menuitem_Title, \"Alles markieren\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 114,
+"de": "Suchen und Ersetzen...",
+"ctx": "MUIA_Menuitem_Title, \"Suchen und Ersetzen...\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 119,
+"de": "Im Projekt suchen...",
+"ctx": "MUIA_Menuitem_Title, \"Im Projekt suchen...\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 123,
+"de": "Ansicht",
+"ctx": "Child, MenuObjectT(\"Ansicht\"),"
+},
+{
+"file": "src/avibe_menu.c",
+"line": 125,
+"de": "Zeilennummern",
+"ctx": "MUIA_Menuitem_Title, \"Zeilennummern\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 132,
+"de": "Leerzeichen und Tabs anzeigen",
+"ctx": "MUIA_Menuitem_Title, \"Leerzeichen und Tabs anzeigen\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 139,
+"de": "Alles einklappen",
+"ctx": "MUIA_Menuitem_Title, \"Alles einklappen\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 143,
+"de": "Alles ausklappen",
+"ctx": "MUIA_Menuitem_Title, \"Alles ausklappen\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 150,
+"de": "Naechstes Dokument",
+"ctx": "MUIA_Menuitem_Title, \"Naechstes Dokument\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 155,
+"de": "Vorheriges Dokument",
+"ctx": "MUIA_Menuitem_Title, \"Vorheriges Dokument\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 163,
+"de": "Syntax-Sprache",
+"ctx": "MUIA_Menuitem_Title, \"Syntax-Sprache\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 165,
+"de": "Automatisch (nach Dateiendung)",
+"ctx": "MUIA_Menuitem_Title, \"Automatisch (nach Dateiendung)\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 172,
+"de": "Text (keine Faerbung)",
+"ctx": "MUIA_Menuitem_Title, \"Text (keine Faerbung)\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 186,
+"de": "AmigaShell",
+"ctx": "MUIA_Menuitem_Title, \"AmigaShell\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 193,
+"de": "ARexx",
+"ctx": "MUIA_Menuitem_Title, \"ARexx\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 200,
+"de": "Makefile",
+"ctx": "MUIA_Menuitem_Title, \"Makefile\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 207,
+"de": "Assembler",
+"ctx": "MUIA_Menuitem_Title, \"Assembler\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 214,
+"de": "Lua",
+"ctx": "MUIA_Menuitem_Title, \"Lua\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 222,
+"de": "Projekt",
+"ctx": "Child, MenuObjectT(\"Projekt\"),"
+},
+{
+"file": "src/avibe_menu.c",
+"line": 224,
+"de": "Projekt oeffnen...",
+"ctx": "MUIA_Menuitem_Title, \"Projekt oeffnen...\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 228,
+"de": "Projekt schliessen",
+"ctx": "MUIA_Menuitem_Title, \"Projekt schliessen\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 232,
+"de": "Projektbaum aktualisieren",
+"ctx": "MUIA_Menuitem_Title, \"Projektbaum aktualisieren\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 239,
+"de": "Neue Datei...",
+"ctx": "MUIA_Menuitem_Title, \"Neue Datei...\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 243,
+"de": "Neuer Ordner...",
+"ctx": "MUIA_Menuitem_Title, \"Neuer Ordner...\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 247,
+"de": "Umbenennen...",
+"ctx": "MUIA_Menuitem_Title, \"Umbenennen...\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 251,
+"de": "Loeschen...",
+"ctx": "MUIA_Menuitem_Title, \"Loeschen...\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 258,
+"de": "Bauen",
+"ctx": "MUIA_Menuitem_Title, \"Bauen\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 263,
+"de": "Starten",
+"ctx": "MUIA_Menuitem_Title, \"Starten\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 268,
+"de": "Aufraeumen",
+"ctx": "MUIA_Menuitem_Title, \"Aufraeumen\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 272,
+"de": "Build/Programm abbrechen",
+"ctx": "MUIA_Menuitem_Title, \"Build/Programm abbrechen\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 279,
+"de": "Neues Projekt...",
+"ctx": "MUIA_Menuitem_Title, \"Neues Projekt...\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 283,
+"de": "Ordner importieren...",
+"ctx": "MUIA_Menuitem_Title, \"Ordner importieren...\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 287,
+"de": "Einstellungen",
+"ctx": "Child, MenuObjectT(\"Einstellungen\"),"
+},
+{
+"file": "src/avibe_menu.c",
+"line": 289,
+"de": "Einstellungen...",
+"ctx": "MUIA_Menuitem_Title, \"Einstellungen...\","
+},
+{
+"file": "src/avibe_menu.c",
+"line": 293,
+"de": "Hilfe",
+"ctx": "Child, MenuObjectT(\"Hilfe\"),"
+},
+{
+"file": "src/avibe_menu.c",
+"line": 295,
+"de": "Ueber Avibe Coder...",
+"ctx": "MUIA_Menuitem_Title, \"Ueber Avibe Coder...\","
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 39,
+"de": "Info",
+"ctx": "(STRPTR)\"Info\","
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 40,
+"de": "Ausgaben",
+"ctx": "(STRPTR)\"Ausgaben\","
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 41,
+"de": "Debugging Infos",
+"ctx": "(STRPTR)\"Debugging Infos\","
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 42,
+"de": "Terminal (Shell)",
+"ctx": "(STRPTR)\"Terminal (Shell)\","
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 48,
+"de": "LF (Amiga, Unix)",
+"ctx": "(STRPTR)\"LF (Amiga, Unix)\","
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 49,
+"de": "CRLF (Windows)",
+"ctx": "(STRPTR)\"CRLF (Windows)\","
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 55,
+"de": "zuletzt benutzten Ordner",
+"ctx": "(STRPTR)\"zuletzt benutzten Ordner\","
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 56,
+"de": "festen Ordner",
+"ctx": "(STRPTR)\"festen Ordner\","
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 62,
+"de": "Allgemein",
+"ctx": "(STRPTR)\"Allgemein\","
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 63,
+"de": "Editor",
+"ctx": "(STRPTR)\"Editor\","
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 64,
+"de": "Shell",
+"ctx": "(STRPTR)\"Shell\","
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 65,
+"de": "Syntax",
+"ctx": "(STRPTR)\"Syntax\","
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 66,
+"de": "Development",
+"ctx": "(STRPTR)\"Development\","
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 84,
+"de": "Schluesselwort",
+"ctx": "\"Schluesselwort\", \"Typ / Register\", \"Zahl\", \"Zeichenkette\", \"Kommentar\","
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 84,
+"de": "Typ / Register",
+"ctx": "\"Schluesselwort\", \"Typ / Register\", \"Zahl\", \"Zeichenkette\", \"Kommentar\","
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 84,
+"de": "Zahl",
+"ctx": "\"Schluesselwort\", \"Typ / Register\", \"Zahl\", \"Zeichenkette\", \"Kommentar\","
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 84,
+"de": "Zeichenkette",
+"ctx": "\"Schluesselwort\", \"Typ / Register\", \"Zahl\", \"Zeichenkette\", \"Kommentar\","
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 84,
+"de": "Kommentar",
+"ctx": "\"Schluesselwort\", \"Typ / Register\", \"Zahl\", \"Zeichenkette\", \"Kommentar\","
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 85,
+"de": "Praeprozessor",
+"ctx": "\"Praeprozessor\", \"Funktion / Befehl\", \"Variable\", \"Marke / Make-Ziel\","
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 85,
+"de": "Funktion / Befehl",
+"ctx": "\"Praeprozessor\", \"Funktion / Befehl\", \"Variable\", \"Marke / Make-Ziel\","
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 85,
+"de": "Variable",
+"ctx": "\"Praeprozessor\", \"Funktion / Befehl\", \"Variable\", \"Marke / Make-Ziel\","
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 85,
+"de": "Marke / Make-Ziel",
+"ctx": "\"Praeprozessor\", \"Funktion / Befehl\", \"Variable\", \"Marke / Make-Ziel\","
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 86,
+"de": "Konstante",
+"ctx": "\"Konstante\""
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 424,
+"de": "%stabsize=%lu\\n",
+"ctx": "fprintf(file, \"%stabsize=%lu\\n\", prefix, (unsigned long)prefs->tabSize);"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 425,
+"de": "%sfontname=%s\\n",
+"ctx": "fprintf(file, \"%sfontname=%s\\n\", prefix, prefs->fontName);"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 426,
+"de": "%sfontsize=%lu\\n",
+"ctx": "fprintf(file, \"%sfontsize=%lu\\n\", prefix, (unsigned long)prefs->fontSize);"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 427,
+"de": "%stextcolor=%s\\n",
+"ctx": "fprintf(file, \"%stextcolor=%s\\n\", prefix, prefs->textColor);"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 428,
+"de": "%sbackgroundcolor=%s\\n",
+"ctx": "fprintf(file, \"%sbackgroundcolor=%s\\n\", prefix, prefs->backgroundColor);"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 429,
+"de": "%smarkedcolor=%s\\n",
+"ctx": "fprintf(file, \"%smarkedcolor=%s\\n\", prefix, prefs->markedColor);"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 430,
+"de": "%scursorwidth=%lu\\n",
+"ctx": "fprintf(file, \"%scursorwidth=%lu\\n\", prefix,"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 432,
+"de": "%scursorblink=%lu\\n",
+"ctx": "fprintf(file, \"%scursorblink=%lu\\n\", prefix,"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 440,
+"de": "restoresession=%lu\\n",
+"ctx": "fprintf(file, \"restoresession=%lu\\n\", (unsigned long)g->restoreSession);"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 441,
+"de": "rememberwindow=%lu\\n",
+"ctx": "fprintf(file, \"rememberwindow=%lu\\n\", (unsigned long)g->rememberWindow);"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 442,
+"de": "bottompage=%lu\\n",
+"ctx": "fprintf(file, \"bottompage=%lu\\n\", (unsigned long)g->bottomPage);"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 443,
+"de": "startlinenumbers=%lu\\n",
+"ctx": "fprintf(file, \"startlinenumbers=%lu\\n\", (unsigned long)g->startLineNumbers);"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 444,
+"de": "startwhitespace=%lu\\n",
+"ctx": "fprintf(file, \"startwhitespace=%lu\\n\", (unsigned long)g->startWhitespace);"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 445,
+"de": "startfolding=%lu\\n",
+"ctx": "fprintf(file, \"startfolding=%lu\\n\", (unsigned long)g->startFolding);"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 446,
+"de": "neweol=%lu\\n",
+"ctx": "fprintf(file, \"neweol=%lu\\n\", (unsigned long)g->newEol);"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 447,
+"de": "backup=%lu\\n",
+"ctx": "fprintf(file, \"backup=%lu\\n\", (unsigned long)g->backupOnSave);"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 448,
+"de": "trimtrailing=%lu\\n",
+"ctx": "fprintf(file, \"trimtrailing=%lu\\n\", (unsigned long)g->trimTrailing);"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 449,
+"de": "finalnewline=%lu\\n",
+"ctx": "fprintf(file, \"finalnewline=%lu\\n\", (unsigned long)g->finalNewline);"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 450,
+"de": "opendirmode=%lu\\n",
+"ctx": "fprintf(file, \"opendirmode=%lu\\n\", (unsigned long)g->openDirMode);"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 451,
+"de": "opendir=%s\\n",
+"ctx": "fprintf(file, \"opendir=%s\\n\", g->openDir);"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 452,
+"de": "lastdir=%s\\n",
+"ctx": "fprintf(file, \"lastdir=%s\\n\", g->lastDir);"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 453,
+"de": "projectdir=%s\\n",
+"ctx": "fprintf(file, \"projectdir=%s\\n\", g->projectDir);"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 454,
+"de": "shellpath=%s\\n",
+"ctx": "fprintf(file, \"shellpath=%s\\n\", g->shellPath);"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 455,
+"de": "compiler=%s\\n",
+"ctx": "fprintf(file, \"compiler=%s\\n\", g->compiler);"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 456,
+"de": "stdflags=%s\\n",
+"ctx": "fprintf(file, \"stdflags=%s\\n\", g->stdFlags);"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 457,
+"de": "sdkinclude=%s\\n",
+"ctx": "fprintf(file, \"sdkinclude=%s\\n\", g->incDir);"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 458,
+"de": "sdklib=%s\\n",
+"ctx": "fprintf(file, \"sdklib=%s\\n\", g->libDir);"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 459,
+"de": "saveallonquit=%lu\\n",
+"ctx": "fprintf(file, \"saveallonquit=%lu\\n\", (unsigned long)g->saveAllOnQuit);"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 460,
+"de": "autosave=%lu\\n",
+"ctx": "fprintf(file, \"autosave=%lu\\n\", (unsigned long)g->autosaveMinutes);"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 461,
+"de": "winleft=%ld\\n",
+"ctx": "fprintf(file, \"winleft=%ld\\n\", (long)g->winLeft);"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 462,
+"de": "wintop=%ld\\n",
+"ctx": "fprintf(file, \"wintop=%ld\\n\", (long)g->winTop);"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 463,
+"de": "winwidth=%ld\\n",
+"ctx": "fprintf(file, \"winwidth=%ld\\n\", (long)g->winWidth);"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 464,
+"de": "winheight=%ld\\n",
+"ctx": "fprintf(file, \"winheight=%ld\\n\", (long)g->winHeight);"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 465,
+"de": "syn_enabled=%lu\\n",
+"ctx": "fprintf(file, \"syn_enabled=%lu\\n\", (unsigned long)g->syntaxEnabled);"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 767,
+"de": "Textfarbe",
+"ctx": "c->textPen = AvibePrefsNewPen(\"Textfarbe\");"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 768,
+"de": "Hintergrundfarbe",
+"ctx": "c->backgroundPen = AvibePrefsNewPen(\"Hintergrundfarbe\");"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 769,
+"de": "Farbe der Auswahl",
+"ctx": "c->markedPen = AvibePrefsNewPen(\"Farbe der Auswahl\");"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 785,
+"de": "Waehlen...",
+"ctx": "Child, *fontButton = SimpleButton(\"Waehlen...\"),"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 797,
+"de": "Cursor blinkt:",
+"ctx": "Child, Label(\"Cursor blinkt:\"),"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 818,
+"de": "Start",
+"ctx": "GroupFrameT(\"Start\"),"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 821,
+"de": "Offene Dokumente merken und wieder oeffnen",
+"ctx": "Child, LLabel(\"Offene Dokumente merken und wieder oeffnen\"),"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 825,
+"de": "Fensterposition und -groesse merken",
+"ctx": "Child, LLabel(\"Fensterposition und -groesse merken\"),"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 828,
+"de": "Seite unten:",
+"ctx": "Child, Label(\"Seite unten:\"),"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 836,
+"de": "Zeilennummern anzeigen",
+"ctx": "Child, LLabel(\"Zeilennummern anzeigen\"),"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 840,
+"de": "Leerzeichen und Tabs sichtbar machen",
+"ctx": "Child, LLabel(\"Leerzeichen und Tabs sichtbar machen\"),"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 844,
+"de": "Code-Folding einschalten",
+"ctx": "Child, LLabel(\"Code-Folding einschalten\"),"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 848,
+"de": "Beenden und Sichern",
+"ctx": "GroupFrameT(\"Beenden und Sichern\"),"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 851,
+"de": "Beim Beenden ohne Nachfrage speichern",
+"ctx": "Child, LLabel(\"Beim Beenden ohne Nachfrage speichern\"),"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 854,
+"de": "Automatisch sichern (Minuten, 0 = aus):",
+"ctx": "Child, Label(\"Automatisch sichern (Minuten, 0 = aus):\"),"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 861,
+"de": "Dateien",
+"ctx": "GroupFrameT(\"Dateien\"),"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 863,
+"de": "Zeilenende neuer Dokumente:",
+"ctx": "Child, Label(\"Zeilenende neuer Dokumente:\"),"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 871,
+"de": "Beim Speichern Sicherungskopie (.bak)",
+"ctx": "Child, LLabel(\"Beim Speichern Sicherungskopie (.bak)\"),"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 875,
+"de": "Leerzeichen am Zeilenende entfernen",
+"ctx": "Child, LLabel(\"Leerzeichen am Zeilenende entfernen\"),"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 879,
+"de": "Datei mit Zeilenumbruch abschliessen",
+"ctx": "Child, LLabel(\"Datei mit Zeilenumbruch abschliessen\"),"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 883,
+"de": "Dateidialog",
+"ctx": "GroupFrameT(\"Dateidialog\"),"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 885,
+"de": "Startet im:",
+"ctx": "Child, Label(\"Startet im:\"),"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 894,
+"de": "Ordner waehlen",
+"ctx": "ASLFR_TitleText, \"Ordner waehlen\","
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 916,
+"de": "Projekt",
+"ctx": "GroupFrameT(\"Projekt\"),"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 922,
+"de": "Projektordner waehlen",
+"ctx": "ASLFR_TitleText, \"Projektordner waehlen\","
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 942,
+"de": "Compiler (Projekt):",
+"ctx": "Child, Label(\"Compiler (Projekt):\"),"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 948,
+"de": "Optionen (Projekt):",
+"ctx": "Child, Label(\"Optionen (Projekt):\"),"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 957,
+"de": "Der Projektbaum zeigt den Projektordner. Name, Make-Befehl und\\ndie Felder fuer Compiler und Optionen dieses Projekts stehen\\nin der Datei Avibe.project in diesem Ordner (leer = die\\nglobalen Einstellungen unten). Ein leerer Projektordner\\nschliesst das Projekt.",
+"ctx": "\"Der Projektbaum zeigt den Projektordner. Name, Make-Befehl und\\n\""
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 965,
+"de": "Shell",
+"ctx": "GroupFrameT(\"Shell\"),"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 967,
+"de": "Zusaetzliche Pfade:",
+"ctx": "Child, Label(\"Zusaetzliche Pfade:\"),"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 976,
+"de": "Verzeichnisse mit Befehlen (z. B. make, gcc), durch Komma\\ngetrennt, z. B. SDK:C, SDK:gcc/bin. Sie werden bei jedem\\nBefehl der eingebauten Shell an den Suchpfad angehaengt.",
+"ctx": "\"Verzeichnisse mit Befehlen (z. B. make, gcc), durch Komma\\n\""
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 982,
+"de": "Compiler und SDK",
+"ctx": "GroupFrameT(\"Compiler und SDK\"),"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 1010,
+"de": "SDK erkennen",
+"ctx": "Child, c->detectButton = SimpleButton(\"SDK erkennen\"),"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 1013,
+"de": "SDK: noch nicht geprueft",
+"ctx": "MUIA_Text_Contents, \"SDK: noch nicht geprueft\","
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 1018,
+"de": "Der Compiler und die Standardoptionen gelten fuer alle vom\\nAssistenten erzeugten Makefiles; ein Projekt kann sie in\\nAvibe.project mit compiler= und stdflags= ueberschreiben.\\nInclude-/Bibliotheksordner bleiben leer, wenn der Compiler\\ndas SDK selbst findet. \\\"SDK erkennen\\\" sucht in SDK: und\\ntraegt gefundene Ordner ein; sie koennen danach geaendert\\nwerden. Wirkt beim naechsten Bauen.",
+"ctx": "\"Der Compiler und die Standardoptionen gelten fuer alle vom\\n\""
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 1039,
+"de": "Farben",
+"ctx": "GroupFrameT(\"Farben\"),"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 1061,
+"de": "Syntax-Hervorhebung nach Dateiendung einschalten",
+"ctx": "Child, LLabel(\"Syntax-Hervorhebung nach Dateiendung einschalten\"),"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 1158,
+"de": "Avibe Einstellungen",
+"ctx": "MUIA_Window_Title, \"Avibe Einstellungen\","
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 1167,
+"de": "Avibe Einstellungen",
+"ctx": "MUIA_Text_Contents, \"Avibe Einstellungen\","
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 1195,
+"de": "Anwenden",
+"ctx": "Child, applyButton = SimpleButton(\"Anwenden\"),"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 1196,
+"de": "Speichern",
+"ctx": "Child, saveButton = SimpleButton(\"Speichern\"),"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 1197,
+"de": "Schliessen",
+"ctx": "Child, closeButton = SimpleButton(\"Schliessen\"),"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 1199,
+"de": "Zuruecksetzen",
+"ctx": "Child, resetButton = SimpleButton(\"Zuruecksetzen\"),"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 1497,
+"de": ".font",
+"ctx": "if (length > 5 && strcmp(name + length - 5, \".font\") == 0)"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 1564,
+"de": "%s.font",
+"ctx": "snprintf(name, sizeof(name), \"%s.font\","
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 1572,
+"de": "Schriftart",
+"ctx": "AvibeUiShowMessage(pw->app, pw->window, \"Schriftart\","
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 1573,
+"de": "Der Schriftdialog konnte nicht erstellt werden.",
+"ctx": "\"Der Schriftdialog konnte nicht erstellt werden.\");"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 1580,
+"de": "Festbreitenschrift waehlen",
+"ctx": "ASLFO_TitleText, \"Festbreitenschrift waehlen\","
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 1594,
+"de": ".font",
+"ctx": "if (length > 5 && strcmp(chosen + length - 5, \".font\") == 0)"
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 1643,
+"de": "Speichern",
+"ctx": "AvibeUiShowMessage(pw->app, pw->window, \"Speichern\","
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 1644,
+"de": "Die Einstellungen konnten nicht nach ",
+"ctx": "\"Die Einstellungen konnten nicht nach \""
+},
+{
+"file": "src/avibe_prefs.c",
+"line": 1645,
+"de": " geschrieben werden.",
+"ctx": "AVIBE_PREFS_FILE \" geschrieben werden.\");"
+},
+{
+"file": "src/avibe_project.c",
+"line": 49,
+"de": "\\33P[3C78FF]\\33b",
+"ctx": "#define AVIBE_FOLDER_STYLE \"\\33P[3C78FF]\\33b\""
+},
+{
+"file": "src/avibe_project.c",
+"line": 103,
+"de": "Neue Datei...",
+"ctx": "newFile = ContextItem(project, \"Neue Datei...\", AVIBE_MENU_TREE_NEWFILE);"
+},
+{
+"file": "src/avibe_project.c",
+"line": 104,
+"de": "Neuer Ordner...",
+"ctx": "newDir = ContextItem(project, \"Neuer Ordner...\", AVIBE_MENU_TREE_NEWDIR);"
+},
+{
+"file": "src/avibe_project.c",
+"line": 105,
+"de": "Umbenennen...",
+"ctx": "renameItem = ContextItem(project, \"Umbenennen...\", AVIBE_MENU_TREE_RENAME);"
+},
+{
+"file": "src/avibe_project.c",
+"line": 106,
+"de": "Loeschen...",
+"ctx": "deleteItem = ContextItem(project, \"Loeschen...\", AVIBE_MENU_TREE_DELETE);"
+},
+{
+"file": "src/avibe_project.c",
+"line": 107,
+"de": "Aktualisieren",
+"ctx": "refresh = ContextItem(project, \"Aktualisieren\", AVIBE_MENU_PROJECT_REFRESH);"
+},
+{
+"file": "src/avibe_project.c",
+"line": 108,
+"de": "Im Projekt suchen...",
+"ctx": "search = ContextItem(project, \"Im Projekt suchen...\", AVIBE_MENU_FINDPROJECT);"
+},
+{
+"file": "src/avibe_project.c",
+"line": 109,
+"de": "Projekt",
+"ctx": "menu = MenuObjectT(\"Projekt\"),"
+},
+{
+"file": "src/avibe_project.c",
+"line": 440,
+"de": "... (Liste gekuerzt)",
+"ctx": "InsertNode(project, \"... (Liste gekuerzt)\", root, NULL, 0);"
+},
+{
+"file": "src/avibe_project.c",
+"line": 856,
+"de": "src/%s",
+"ctx": "snprintf(names[count], AVIBE_MAKE_SOURCELEN, \"src/%s\","
+},
+{
+"file": "src/avibe_project.c",
+"line": 946,
+"de": "Projekt oeffnen",
+"ctx": "AvibeUiShowMessage(app, window, \"Projekt oeffnen\","
+},
+{
+"file": "src/avibe_project.c",
+"line": 947,
+"de": "Der Dateidialog konnte nicht erstellt werden.",
+"ctx": "\"Der Dateidialog konnte nicht erstellt werden.\");"
+},
+{
+"file": "src/avibe_project.c",
+"line": 954,
+"de": "Projektordner waehlen",
+"ctx": "ASLFR_TitleText, \"Projektordner waehlen\","
+},
+{
+"file": "src/avibe_projectfile.c",
+"line": 119,
+"de": "name=",
+"ctx": "parts[count++] = \"name=\";"
+},
+{
+"file": "src/avibe_projectfile.c",
+"line": 121,
+"de": "\\nmake=",
+"ctx": "parts[count++] = \"\\nmake=\";"
+},
+{
+"file": "src/avibe_projectfile.c",
+"line": 127,
+"de": "\\ntype=",
+"ctx": "parts[count++] = \"\\ntype=\";"
+},
+{
+"file": "src/avibe_projectfile.c",
+"line": 132,
+"de": "\\ntarget=",
+"ctx": "parts[count++] = \"\\ntarget=\";"
+},
+{
+"file": "src/avibe_projectfile.c",
+"line": 137,
+"de": "\\ncflags=",
+"ctx": "parts[count++] = \"\\ncflags=\";"
+},
+{
+"file": "src/avibe_projectfile.c",
+"line": 142,
+"de": "\\nldflags=",
+"ctx": "parts[count++] = \"\\nldflags=\";"
+},
+{
+"file": "src/avibe_projectfile.c",
+"line": 147,
+"de": "\\ncompiler=",
+"ctx": "parts[count++] = \"\\ncompiler=\";"
+},
+{
+"file": "src/avibe_projectfile.c",
+"line": 152,
+"de": "\\nstdflags=",
+"ctx": "parts[count++] = \"\\nstdflags=\";"
+},
+{
+"file": "src/avibe_projectfile.c",
+"line": 157,
+"de": "\\ninclude=",
+"ctx": "parts[count++] = \"\\ninclude=\";"
+},
+{
+"file": "src/avibe_projectfile.c",
+"line": 162,
+"de": "\\nexclude=",
+"ctx": "parts[count++] = \"\\nexclude=\";"
+},
+{
+"file": "src/avibe_projectfile.c",
+"line": 224,
+"de": ".info",
+"ctx": "return HasSuffix(name, \".info\") || HasSuffix(name, \".o\") ||"
+},
+{
+"file": "src/avibe_projectfile.c",
+"line": 230,
+"de": ".bak",
+"ctx": "return AvibeProjectSkipName(name) || HasSuffix(name, \".bak\") ||"
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 12,
+"de": "Leeres Projekt",
+"ctx": "\"Leeres Projekt\","
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 13,
+"de": "C-Programm (Shell)",
+"ctx": "\"C-Programm (Shell)\","
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 14,
+"de": "MUI-Anwendung",
+"ctx": "\"MUI-Anwendung\","
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 15,
+"de": "Bibliothek (statisch)",
+"ctx": "\"Bibliothek (statisch)\","
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 16,
+"de": "AmigaOS-Bibliothek (.library)",
+"ctx": "\"AmigaOS-Bibliothek (.library)\","
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 195,
+"de": "# %s von Avibe Coder - nicht von Hand aendern!\\n",
+"ctx": "ADD(\"# %s von Avibe Coder - nicht von Hand aendern!\\n\", AVIBE_GEN_MARKER);"
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 197,
+"de": "# Der Assistent schreibt diese Datei aus allen *.c im Projektordner neu.\\n",
+"ctx": "ADD(\"# Der Assistent schreibt diese Datei aus allen *.c im Projektordner neu.\\n\");"
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 199,
+"de": "# Der Assistent schreibt diese Datei aus den Quelldateien in src/ neu.\\n",
+"ctx": "ADD(\"# Der Assistent schreibt diese Datei aus den Quelldateien in src/ neu.\\n\");"
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 200,
+"de": "# Eigene Einstellungen und Regeln gehoeren in %s,\\n",
+"ctx": "ADD(\"# Eigene Einstellungen und Regeln gehoeren in %s,\\n\","
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 202,
+"de": "# Compiler- und Linkeroptionen auch in Avibe.project (cflags, ldflags).\\n",
+"ctx": "ADD(\"# Compiler- und Linkeroptionen auch in Avibe.project (cflags, ldflags).\\n\");"
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 203,
+"de": "# Wer dieses Makefile selbst pflegen will, loescht die erste Zeile.\\n\\n",
+"ctx": "ADD(\"# Wer dieses Makefile selbst pflegen will, loescht die erste Zeile.\\n\\n\");"
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 205,
+"de": "CC := %s\\n",
+"ctx": "ADD(\"CC := %s\\n\", tc.compiler);"
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 206,
+"de": "RM := Delete\\n",
+"ctx": "ADD(\"RM := Delete\\n\");"
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 207,
+"de": "RMFLAGS := QUIET FORCE\\n",
+"ctx": "ADD(\"RMFLAGS := QUIET FORCE\\n\");"
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 208,
+"de": "TARGET := %s%s%s\\n",
+"ctx": "ADD(\"TARGET := %s%s%s\\n\", isLib ? \"lib\" : \"\", target,"
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 209,
+"de": ".library",
+"ctx": "isLib ? \".a\" : (isAmiLib ? \".library\" : \"\"));"
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 212,
+"de": "CFLAGS := %s -Iinc -MMD -MP%s",
+"ctx": "ADD(\"CFLAGS := %s -Iinc -MMD -MP%s\", tc.stdFlags, incFlag);"
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 215,
+"de": " -fno-tree-loop-distribute-patterns",
+"ctx": "ADD(\"%s%s%s\\n\", isAmiLib ? \" -fno-tree-loop-distribute-patterns\" : \"\","
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 218,
+"de": "LDFLAGS :=%s%s%s%s\\n",
+"ctx": "ADD(\"LDFLAGS :=%s%s%s%s\\n\", libFlag, isMui ? \" -lauto\" : \"\","
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 218,
+"de": " -lauto",
+"ctx": "ADD(\"LDFLAGS :=%s%s%s%s\\n\", libFlag, isMui ? \" -lauto\" : \"\","
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 222,
+"de": "SRC :=\\n",
+"ctx": "ADD(\"SRC :=\\n\");"
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 225,
+"de": "SRC :=",
+"ctx": "ADD(\"SRC :=\");"
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 230,
+"de": "OBJ := $(SRC:.c=.o)\\n\\n",
+"ctx": "ADD(\"OBJ := $(SRC:.c=.o)\\n\\n\");"
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 231,
+"de": "-include %s\\n\\n",
+"ctx": "ADD(\"-include %s\\n\\n\", AVIBE_GEN_MAKEFILE_USER);"
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 233,
+"de": ".PHONY: all clean\\n\\n",
+"ctx": "ADD(\".PHONY: all clean\\n\\n\");"
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 236,
+"de": "all:\\n\\t@echo \\\"Keine Quelldateien in src/\\\"\\n\\n",
+"ctx": "ADD(\"all:\\n\\t@echo \\\"Keine Quelldateien in src/\\\"\\n\\n\");"
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 240,
+"de": "all: $(TARGET)\\n\\n",
+"ctx": "ADD(\"all: $(TARGET)\\n\\n\");"
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 242,
+"de": "$(TARGET): $(OBJ)\\n\\tar rcs $@ $(OBJ)\\n\\n",
+"ctx": "ADD(\"$(TARGET): $(OBJ)\\n\\tar rcs $@ $(OBJ)\\n\\n\");"
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 244,
+"de": "$(TARGET): $(OBJ)\\n\\t$(CC) -nostartfiles -o $@ $(OBJ) $(LDFLAGS)\\n\\n",
+"ctx": "ADD(\"$(TARGET): $(OBJ)\\n\\t$(CC) -nostartfiles -o $@ $(OBJ) $(LDFLAGS)\\n\\n\");"
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 246,
+"de": "$(TARGET): $(OBJ)\\n\\t$(CC) -o $@ $(OBJ) $(LDFLAGS)\\n\\n",
+"ctx": "ADD(\"$(TARGET): $(OBJ)\\n\\t$(CC) -o $@ $(OBJ) $(LDFLAGS)\\n\\n\");"
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 247,
+"de": "%%.o: %%.c\\n\\t$(CC) $(CFLAGS) -c -o $@ $<\\n\\n",
+"ctx": "ADD(\"%%.o: %%.c\\n\\t$(CC) $(CFLAGS) -c -o $@ $<\\n\\n\");"
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 249,
+"de": "clean:\\n\\t-$(RM) $(OBJ) $(OBJ:.o=.d) $(TARGET) $(RMFLAGS)\\n\\n",
+"ctx": "ADD(\"clean:\\n\\t-$(RM) $(OBJ) $(OBJ:.o=.d) $(TARGET) $(RMFLAGS)\\n\\n\");"
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 250,
+"de": "-include $(OBJ:.o=.d)\\n",
+"ctx": "ADD(\"-include $(OBJ:.o=.d)\\n\");"
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 274,
+"de": "/* %s - C-Programm fuer die Shell */\\n\\n#include <stdio.h>\\n\\nint main(int argc, char **argv)\\n{\\n    int i;\\n\\n    printf(\\\"%s\\\\n\\\");\\n    for (i = 1; i < argc; i++)\\n        printf(\\\"Argument %%d: %%s\\\\n\\\", i, argv[i]);\\n    return 0;\\n}\\n",
+"ctx": "\"/* %s - C-Programm fuer die Shell */\\n\""
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 289,
+"de": "/* %s - MUI-Anwendung mit einem Fenster */\\n\\n#define __USE_INLINE__\\n\\n#include <exec/types.h>\\n#include <libraries/mui.h>\\n\\n#include <interfaces/muimaster.h>\\n#include <proto/exec.h>\\n#include <proto/intuition.h>\\n#include <proto/muimaster.h>\\n\\n/* muimaster.library oeffnet -lauto nicht selbst. */\\nstruct Library *MUIMasterBase = NULL;\\nstruct MUIMasterIFace *IMUIMaster = NULL;\\n\\nint main(void)\\n{\\n    Object *app, *window, *quit;\\n    ULONG signals = 0;\\n\\n    MUIMasterBase = OpenLibrary(\\\"muimaster.library\\\", 19);\\n    if (MUIMasterBase != NULL)\\n        IMUIMaster = (struct MUIMasterIFace *)\\n            GetInterface(MUIMasterBase, \\\"main\\\", 1, NULL);\\n    if (IMUIMaster == NULL)\\n    {\\n        if (MUIMasterBase != NULL)\\n            CloseLibrary(MUIMasterBase);\\n        return 20;\\n    }\\n\\n    app = ApplicationObject,\\n        MUIA_Application_Title, \\\"%s\\\",\\n        MUIA_Application_Base, \\\"%s\\\",\\n        SubWindow, window = WindowObject,\\n            MUIA_Window_Title, \\\"%s\\\",\\n            MUIA_Window_ID, 0x4D41494E,   /* 'MAIN' */\\n            WindowContents, VGroup,\\n                Child, TextObject,\\n                    TextFrame,\\n                    MUIA_Text_Contents, \\\"Hallo von %s\\\",\\n                End,\\n                Child, quit = SimpleButton(\\\"Beenden\\\"),\\n            End,\\n        End,\\n    End;\\n\\n    if (app == NULL)\\n    {\\n        DropInterface((struct Interface *)IMUIMaster);\\n        CloseLibrary(MUIMasterBase);\\n        return 20;\\n    }\\n\\n    DoMethod(window, MUIM_Notify, MUIA_Window_CloseRequest, TRUE, app, 2,\\n             MUIM_Application_ReturnID, MUIV_Application_ReturnID_Quit);\\n    DoMethod(quit, MUIM_Notify, MUIA_Pressed, FALSE, app, 2,\\n             MUIM_Application_ReturnID, MUIV_Application_ReturnID_Quit);\\n\\n    set(window, MUIA_Window_Open, TRUE);\\n\\n    while ((ULONG)DoMethod(app, MUIM_Application_NewInput, &signals) !=\\n           (ULONG)MUIV_Application_ReturnID_Quit)\\n    {\\n        if (signals != 0)\\n        {\\n            signals = Wait(signals | SIGBREAKF_CTRL_C);\\n            if (signals & SIGBREAKF_CTRL_C)\\n                break;\\n        }\\n    }\\n\\n    MUI_DisposeObject(app);\\n    DropInterface((struct Interface *)IMUIMaster);\\n    CloseLibrary(MUIMasterBase);\\n    return 0;\\n}\\n",
+"ctx": "\"/* %s - MUI-Anwendung mit einem Fenster */\\n\""
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 369,
+"de": "/* %s - statische Bibliothek */\\n\\n#include \\\"%s.h\\\"\\n\\nint %s_add(int a, int b)\\n{\\n    return a + b;\\n}\\n",
+"ctx": "\"/* %s - statische Bibliothek */\\n\""
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 379,
+"de": "#ifndef %s_H\\n#define %s_H\\n\\n/* %s - statische Bibliothek */\\n\\nint %s_add(int a, int b);\\n\\n#endif /* %s_H */\\n",
+"ctx": "\"#ifndef %s_H\\n\""
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 422,
+"de": "@NAME@",
+"ctx": "if (strncmp(tpl, \"@NAME@\", 6) == 0)"
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 454,
+"de": "/*\\n * @NAME@ - AmigaOS-4-Bibliothek (@T@.library)\\n *\\n * Bauen: Projekt > Bauen. Installieren: @T@.library nach LIBS: kopieren und\\n * \\\"Avail FLUSH\\\" ausfuehren. Eigene Funktionen:\\n *   inc/@T@_lib.h      Schnittstelle (Funktionen der Bibliothek)\\n *   inc/@T@_vectors.h  Vektortabelle (gleiche Reihenfolge wie die Schnittstelle)\\n *   src/@T@_main.c     der Code der Funktionen\\n * Die Datei folgt dem Muster der Bibliotheken aus dem SDK (idltool).\\n */\\n\\n#include <exec/exec.h>\\n#include <exec/exectags.h>\\n#include <exec/interfaces.h>\\n#include <proto/exec.h>\\n#include <dos/dos.h>\\n\\n#include \\\"@T@_rev.h\\\"\\n#include \\\"@T@_lib.h\\\"\\n\\nSTATIC CONST UBYTE\\n#ifdef __GNUC__\\n__attribute__((used))\\n#endif\\nverstag[] = VERSTAG;\\n\\nstruct @C@LibBase\\n{\\n    struct Library libNode;\\n    BPTR segList;\\n    /* weitere Felder der Bibliothek hier */\\n};\\n\\n/*\\n * Das System erwartet ein Symbol _start. Die Bibliothek ist nicht\\n * ausfuehrbar; wer sie startet, bekommt einen Fehlercode.\\n */\\nint32 _start(void);\\n\\nint32 _start(void)\\n{\\n    return 100;\\n}\\n\\n/* Bibliothek oeffnen */\\nSTATIC struct Library *libOpen(struct LibraryManagerInterface *Self, ULONG version)\\n{\\n    struct @C@LibBase *libBase = (struct @C@LibBase *)Self->Data.LibBase;\\n\\n    if (version > VERSION)\\n        return NULL;\\n\\n    /* Eigener Code beim Oeffnen: hier; bei Fehler vor dem Zaehlen NULL geben. */\\n\\n    libBase->libNode.lib_OpenCnt++;\\n    return (struct Library *)libBase;\\n}\\n\\n/* Bibliothek schliessen */\\nSTATIC APTR libClose(struct LibraryManagerInterface *Self)\\n{\\n    struct @C@LibBase *libBase = (struct @C@LibBase *)Self->Data.LibBase;\\n\\n    /* Rueckgaengig machen, was libOpen getan hat. */\\n    libBase->libNode.lib_OpenCnt--;\\n    return 0;\\n}\\n\\n/* Bibliothek entfernen */\\nSTATIC APTR libExpunge(struct LibraryManagerInterface *Self)\\n{\\n    struct ExecIFace *IExec\\n        = (struct ExecIFace *)(*(struct ExecBase **)4)->MainInterface;\\n    APTR result = (APTR)0;\\n    struct @C@LibBase *libBase = (struct @C@LibBase *)Self->Data.LibBase;\\n\\n    if (libBase->libNode.lib_OpenCnt == 0)\\n    {\\n        result = (APTR)libBase->segList;\\n        /* Rueckgaengig machen, was libInit getan hat. */\\n        IExec->Remove((struct Node *)libBase);\\n        IExec->DeleteLibrary(&libBase->libNode);\\n    }\\n    else\\n    {\\n        result = (APTR)0;\\n        libBase->libNode.lib_Flags |= LIBF_DELEXP;\\n    }\\n    return result;\\n}\\n\\n/* Init-Funktion des ROMTag */\\nSTATIC struct Library *libInit(struct Library *LibraryBase, APTR seglist, struct Interface *exec)\\n{\\n    struct @C@LibBase *libBase = (struct @C@LibBase *)LibraryBase;\\n    struct ExecIFace *IExec\\n#ifdef __GNUC__\\n        __attribute__((unused))\\n#endif\\n        = (struct ExecIFace *)exec;\\n\\n    libBase->libNode.lib_Node.ln_Type = NT_LIBRARY;\\n    libBase->libNode.lib_Node.ln_Pri  = 0;\\n    libBase->libNode.lib_Node.ln_Name = \\\"@T@.library\\\";\\n    libBase->libNode.lib_Flags        = LIBF_SUMUSED|LIBF_CHANGED;\\n    libBase->libNode.lib_Version      = VERSION;\\n    libBase->libNode.lib_Revision     = REVISION;\\n    libBase->libNode.lib_IdString     = VSTRING;\\n\\n    libBase->segList = (BPTR)seglist;\\n\\n    /* Weitere Bibliotheken oeffnen: hier, mit IExec->OpenLibrary(...). */\\n\\n    return (struct Library *)libBase;\\n}\\n\\n/* ------------------- Manager-Schnittstelle ------------------------ */\\nSTATIC LONG _manager_Obtain(struct LibraryManagerInterface *Self)\\n{\\n    return Self->Data.RefCount++;\\n}\\n\\nSTATIC ULONG _manager_Release(struct LibraryManagerInterface *Self)\\n{\\n    return Self->Data.RefCount--;\\n}\\n\\nSTATIC CONST APTR lib_manager_vectors[] =\\n{\\n    _manager_Obtain,\\n    _manager_Release,\\n    NULL,\\n    NULL,\\n    libOpen,\\n    libClose,\\n    libExpunge,\\n    NULL,\\n    (APTR)-1\\n};\\n\\nSTATIC CONST struct TagItem lib_managerTags[] =\\n{\\n    { MIT_Name,        (Tag)\\\"__library\\\"       },\\n    { MIT_VectorTable, (Tag)lib_manager_vectors },\\n    { MIT_Version,     1                        },\\n    { TAG_DONE,        0                        }\\n};\\n\\n/* ------------------- Schnittstelle \\\"main\\\" ------------------------ */\\n\\n#include \\\"@T@_vectors.h\\\"\\n\\nSTATIC CONST struct TagItem mainTags[] =\\n{\\n    { MIT_Name,        (Tag)\\\"main\\\" },\\n    { MIT_VectorTable, (Tag)main_vectors },\\n    { MIT_Version,     1 },\\n    { TAG_DONE,        0 }\\n};\\n\\nSTATIC CONST CONST_APTR libInterfaces[] =\\n{\\n    lib_managerTags,\\n    mainTags,\\n    NULL\\n};\\n\\nSTATIC CONST struct TagItem libCreateTags[] =\\n{\\n    { CLT_DataSize,    sizeof(struct @C@LibBase) },\\n    { CLT_InitFunc,    (Tag)libInit },\\n    { CLT_Interfaces,  (Tag)libInterfaces },\\n    { TAG_DONE,        0 }\\n};\\n\\n/* ------------------- ROMTag ------------------------ */\\nSTATIC CONST struct Resident lib_res\\n#ifdef __GNUC__\\n__attribute__((used))\\n#endif\\n=\\n{\\n    RTC_MATCHWORD,\\n    (struct Resident *)&lib_res,\\n    (APTR)(&lib_res + 1),\\n    RTF_NATIVE|RTF_AUTOINIT,    /* RTF_COLDSTART, wenn sie resident sein soll */\\n    VERSION,\\n    NT_LIBRARY,\\n    0,\\n    \\\"@T@.library\\\",\\n    VSTRING,\\n    (APTR)libCreateTags\\n};\\n",
+"ctx": "\"/*\\n\""
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 649,
+"de": "/*\\n * @NAME@ - Funktionen der Schnittstelle \\\"main\\\" (@T@.library)\\n *\\n * Neue Funktion: hier schreiben, in inc/@T@_lib.h in struct @C@IFace und in\\n * inc/@T@_vectors.h in main_vectors an gleicher Stelle eintragen (immer vor\\n * dem letzten Eintrag, gleiche Reihenfolge).\\n */\\n\\n#include <exec/types.h>\\n#include <exec/interfaces.h>\\n\\n#include \\\"@T@_rev.h\\\"\\n#include \\\"@T@_lib.h\\\"\\n\\n/* Referenzzaehler der Schnittstelle */\\nULONG _@T@_Obtain(struct @C@IFace *Self)\\n{\\n    return Self->Data.RefCount++;\\n}\\n\\nULONG _@T@_Release(struct @C@IFace *Self)\\n{\\n    return Self->Data.RefCount--;\\n}\\n\\n/* Beispiel: zwei Zahlen addieren */\\nLONG _@T@_Add(struct @C@IFace *Self, LONG a, LONG b)\\n{\\n    (void)Self;\\n    return a + b;\\n}\\n\\n/* Version der Bibliothek */\\nULONG _@T@_GetVersion(struct @C@IFace *Self)\\n{\\n    (void)Self;\\n    return VERSION;\\n}\\n",
+"ctx": "\"/*\\n\""
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 689,
+"de": "#ifndef @U@_REV_H\\n#define @U@_REV_H\\n\\n/* Von Hand gepflegt: bei jeder Aenderung Revision (und Text) anpassen. */\\n#define VERSION 1\\n#define REVISION 0\\n#define VSTRING \\\"@T@.library 1.0\\\"\\n#define VERSTAG \\\"\\\\0$VER: @T@.library 1.0\\\"\\n\\n#endif /* @U@_REV_H */\\n",
+"ctx": "\"#ifndef @U@_REV_H\\n\""
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 701,
+"de": "#ifndef @U@_LIB_H\\n#define @U@_LIB_H\\n\\n/*\\n * Schnittstelle \\\"main\\\" von @T@.library (@NAME@).\\n *\\n * Benutzung in einem Programm (ohne #define __USE_INLINE__; der Compiler\\n * uebergibt den Interface-Zeiger \\\"Self\\\" beim Aufruf selbst, er steht\\n * NICHT in der Argumentliste des Aufrufs):\\n *\\n *   struct Library *base = IExec->OpenLibrary(\\\"@T@.library\\\", 1);\\n *   struct @C@IFace *I@C@ =\\n *       (struct @C@IFace *)IExec->GetInterface(base, \\\"main\\\", 1, NULL);\\n *   LONG sum = I@C@->Add(2, 3);\\n *   ULONG version = I@C@->GetVersion();\\n *   IExec->DropInterface((struct Interface *)I@C@);\\n *   IExec->CloseLibrary(base);\\n *\\n * Neue Funktionen immer VOR dem Ende anhaengen, damit alte Programme\\n * weiterlaufen (und in inc/@T@_vectors.h gleich eintragen).\\n */\\n\\n#ifndef EXEC_TYPES_H\\n#include <exec/types.h>\\n#endif\\n#ifndef EXEC_EXEC_H\\n#include <exec/exec.h>\\n#endif\\n#ifndef EXEC_INTERFACES_H\\n#include <exec/interfaces.h>\\n#endif\\n\\nstruct @C@IFace\\n{\\n    struct InterfaceData Data;\\n\\n    ULONG APICALL (*Obtain)(struct @C@IFace *Self);\\n    ULONG APICALL (*Release)(struct @C@IFace *Self);\\n    void APICALL (*Expunge)(struct @C@IFace *Self);\\n    struct Interface * APICALL (*Clone)(struct @C@IFace *Self);\\n    LONG APICALL (*Add)(struct @C@IFace *Self, LONG a, LONG b);\\n    ULONG APICALL (*GetVersion)(struct @C@IFace *Self);\\n};\\n\\n#endif /* @U@_LIB_H */\\n",
+"ctx": "\"#ifndef @U@_LIB_H\\n\""
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 748,
+"de": "/* Vektortabelle der Schnittstelle \\\"main\\\" (nur von init.c eingebunden). */\\n\\nextern ULONG VARARGS68K _@T@_Obtain(struct @C@IFace *);\\nextern ULONG VARARGS68K _@T@_Release(struct @C@IFace *);\\nextern LONG  VARARGS68K _@T@_Add(struct @C@IFace *, LONG a, LONG b);\\nextern ULONG VARARGS68K _@T@_GetVersion(struct @C@IFace *);\\n\\nSTATIC CONST APTR main_vectors[] =\\n{\\n    _@T@_Obtain,\\n    _@T@_Release,\\n    NULL,\\n    NULL,\\n    _@T@_Add,\\n    _@T@_GetVersion,\\n    (APTR)-1\\n};\\n",
+"ctx": "\"/* Vektortabelle der Schnittstelle \\\"main\\\" (nur von init.c eingebunden). */\\n\""
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 800,
+"de": "src/%s.c",
+"ctx": "n = snprintf(path, pathSize, \"src/%s.c\", target);"
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 807,
+"de": "inc/%s.h",
+"ctx": "n = snprintf(path, pathSize, \"inc/%s.h\", target);"
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 817,
+"de": "src/%s_main.c",
+"ctx": "static const char *const dirs[5] = { \"src/init.c\", \"src/%s_main.c\","
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 818,
+"de": "inc/%s_rev.h",
+"ctx": "\"inc/%s_rev.h\", \"inc/%s_lib.h\","
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 818,
+"de": "inc/%s_lib.h",
+"ctx": "\"inc/%s_rev.h\", \"inc/%s_lib.h\","
+},
+{
+"file": "src/avibe_projectgen.c",
+"line": 819,
+"de": "inc/%s_vectors.h",
+"ctx": "\"inc/%s_vectors.h\" };"
+},
+{
+"file": "src/avibe_regex.c",
+"line": 128,
+"de": "Ausdruck zu gross",
+"ctx": "Fail(re, \"Ausdruck zu gross\");"
+},
+{
+"file": "src/avibe_regex.c",
+"line": 143,
+"de": "Ausdruck zu gross",
+"ctx": "Fail(re, \"Ausdruck zu gross\");"
+},
+{
+"file": "src/avibe_regex.c",
+"line": 159,
+"de": "Zu viele Zeichenklassen",
+"ctx": "Fail(re, \"Zu viele Zeichenklassen\");"
+},
+{
+"file": "src/avibe_regex.c",
+"line": 191,
+"de": "Muster endet mit \\\\",
+"ctx": "Fail(re, \"Muster endet mit \\\\\");"
+},
+{
+"file": "src/avibe_regex.c",
+"line": 209,
+"de": "\\\\x erwartet zwei Hexziffern",
+"ctx": "Fail(re, \"\\\\x erwartet zwei Hexziffern\");"
+},
+{
+"file": "src/avibe_regex.c",
+"line": 277,
+"de": "] fehlt",
+"ctx": "Fail(re, \"] fehlt\");"
+},
+{
+"file": "src/avibe_regex.c",
+"line": 324,
+"de": "Ungueltiger Bereich",
+"ctx": "Fail(re, \"Ungueltiger Bereich\");"
+},
+{
+"file": "src/avibe_regex.c",
+"line": 332,
+"de": "Ungueltiger Bereich",
+"ctx": "Fail(re, \"Ungueltiger Bereich\");"
+},
+{
+"file": "src/avibe_regex.c",
+"line": 385,
+"de": "Wiederholungszahl zu gross",
+"ctx": "Fail(re, \"Wiederholungszahl zu gross\");"
+},
+{
+"file": "src/avibe_regex.c",
+"line": 390,
+"de": "Ausdruck zu gross",
+"ctx": "Fail(re, \"Ausdruck zu gross\");"
+},
+{
+"file": "src/avibe_regex.c",
+"line": 396,
+"de": "Zu wenig Speicher",
+"ctx": "Fail(re, \"Zu wenig Speicher\");"
+},
+{
+"file": "src/avibe_regex.c",
+"line": 477,
+"de": "Ungueltiger Zaehler {n,m}",
+"ctx": "Fail(re, \"Ungueltiger Zaehler {n,m}\");"
+},
+{
+"file": "src/avibe_regex.c",
+"line": 528,
+"de": "Hoechstens 9 Gruppen",
+"ctx": "Fail(re, \"Hoechstens 9 Gruppen\");"
+},
+{
+"file": "src/avibe_regex.c",
+"line": 537,
+"de": ") fehlt",
+"ctx": "Fail(re, \") fehlt\");"
+},
+{
+"file": "src/avibe_regex.c",
+"line": 546,
+"de": "Nichts vor dem Wiederholungszeichen",
+"ctx": "Fail(re, \"Nichts vor dem Wiederholungszeichen\");"
+},
+{
+"file": "src/avibe_regex.c",
+"line": 658,
+"de": "Zu wenig Speicher",
+"ctx": "snprintf(error, errorSize, \"Zu wenig Speicher\");"
+},
+{
+"file": "src/avibe_regex.c",
+"line": 668,
+"de": "( fehlt",
+"ctx": "Fail(re, \"( fehlt\");"
+},
+{
+"file": "src/avibe_req.c",
+"line": 21,
+"de": "Dateiauswahl",
+"ctx": "MUI_Request(app, parentWindow, 0, \"Dateiauswahl\", \"OK\", \"%s\", message);"
+},
+{
+"file": "src/avibe_req.c",
+"line": 21,
+"de": "OK",
+"ctx": "MUI_Request(app, parentWindow, 0, \"Dateiauswahl\", \"OK\", \"%s\", message);"
+},
+{
+"file": "src/avibe_req.c",
+"line": 49,
+"de": "Das Anwendungsfenster ist nicht verfuegbar.",
+"ctx": "\"Das Anwendungsfenster ist nicht verfuegbar.\");"
+},
+{
+"file": "src/avibe_req.c",
+"line": 82,
+"de": "Nicht genug Speicher fuer den Dateipfad.",
+"ctx": "\"Nicht genug Speicher fuer den Dateipfad.\");"
+},
+{
+"file": "src/avibe_req.c",
+"line": 100,
+"de": "Der Dateiauswahldialog konnte nicht erstellt werden.",
+"ctx": "\"Der Dateiauswahldialog konnte nicht erstellt werden.\");"
+},
+{
+"file": "src/avibe_req.c",
+"line": 108,
+"de": "Datei speichern",
+"ctx": "ASLFR_TitleText, save ? \"Datei speichern\" : \"Datei oeffnen\","
+},
+{
+"file": "src/avibe_req.c",
+"line": 108,
+"de": "Datei oeffnen",
+"ctx": "ASLFR_TitleText, save ? \"Datei speichern\" : \"Datei oeffnen\","
+},
+{
+"file": "src/avibe_req.c",
+"line": 139,
+"de": "Nicht genug Speicher fuer den Dateipfad.",
+"ctx": "\"Nicht genug Speicher fuer den Dateipfad.\");"
+},
+{
+"file": "src/avibe_runner.c",
+"line": 192,
+"de": "T:Avibe_%s_%08lx_%lu",
+"ctx": "snprintf(name, sizeof(name), \"T:Avibe_%s_%08lx_%lu\", tag,"
+},
+{
+"file": "src/avibe_runner.c",
+"line": 198,
+"de": "Path",
+"ctx": "fputs(\"Path\", file);"
+},
+{
+"file": "src/avibe_runner.c",
+"line": 221,
+"de": " ADD QUIET\\n%s\\n",
+"ctx": "fprintf(file, \" ADD QUIET\\n%s\\n\", command);"
+},
+{
+"file": "src/avibe_runner.c",
+"line": 230,
+"de": "Execute %s",
+"ctx": "snprintf(run->command, sizeof(run->command), \"Execute %s\", name);"
+},
+{
+"file": "src/avibe_runner.c",
+"line": 252,
+"de": "PIPE:avibe_%s_%08lx_%lu",
+"ctx": "snprintf(run->pipe, sizeof(run->pipe), \"PIPE:avibe_%s_%08lx_%lu\", tag,"
+},
+{
+"file": "src/avibe_runner.c",
+"line": 254,
+"de": "Avibe %s %08lx_%lu",
+"ctx": "snprintf(run->childName, sizeof(run->childName), \"Avibe %s %08lx_%lu\", tag,"
+},
+{
+"file": "src/avibe_runner.c",
+"line": 263,
+"de": "Avibe Build Reader",
+"ctx": "NP_Name, \"Avibe Build Reader\","
+},
+{
+"file": "src/avibe_shell.c",
+"line": 197,
+"de": "[aeltere Ausgabe verworfen]\\n",
+"ctx": "(STRPTR)\"[aeltere Ausgabe verworfen]\\n\","
+},
+{
+"file": "src/avibe_shell.c",
+"line": 256,
+"de": "Ordner: %s",
+"ctx": "snprintf(shell->cwdLabel, sizeof(shell->cwdLabel), \"Ordner: %s\","
+},
+{
+"file": "src/avibe_shell.c",
+"line": 257,
+"de": "(Standard)",
+"ctx": "shell->cwd[0] != 0 ? shell->cwd : \"(Standard)\");"
+},
+{
+"file": "src/avibe_shell.c",
+"line": 314,
+"de": "Avibe Shell - Befehl eingeben und Return druecken.\\nPfeil hoch/runter: Verlauf, Ctrl-C: Abbrechen, cd, cls.\\n",
+"ctx": "\"Avibe Shell - Befehl eingeben und Return druecken.\\n\""
+},
+{
+"file": "src/avibe_shell.c",
+"line": 338,
+"de": "Ordner: (Standard)",
+"ctx": "MUIA_Text_Contents, \"Ordner: (Standard)\","
+},
+{
+"file": "src/avibe_shell.c",
+"line": 342,
+"de": "Abbrechen",
+"ctx": "stopButton = SimpleButton(\"Abbrechen\");"
+},
+{
+"file": "src/avibe_shell.c",
+"line": 343,
+"de": "Leeren",
+"ctx": "clearButton = SimpleButton(\"Leeren\");"
+},
+{
+"file": "src/avibe_shell.c",
+"line": 448,
+"de": "[Befehl konnte nicht gestartet werden (PIPE: verfuegbar?)]\\n",
+"ctx": "AvibeShellPrint(shell, \"[Befehl konnte nicht gestartet werden \""
+},
+{
+"file": "src/avibe_shell.c",
+"line": 451,
+"de": "[abgebrochen]\\n",
+"ctx": "AvibeShellPrint(shell, \"[abgebrochen]\\n\");"
+},
+{
+"file": "src/avibe_shell.c",
+"line": 453,
+"de": "[beendet]\\n",
+"ctx": "AvibeShellPrint(shell, \"[beendet]\\n\");"
+},
+{
+"file": "src/avibe_shell.c",
+"line": 542,
+"de": "[Es laeuft noch ein Befehl: warten oder Abbrechen]\\n",
+"ctx": "AvibeShellPrint(shell, \"[Es laeuft noch ein Befehl: warten oder \""
+},
+{
+"file": "src/avibe_shell.c",
+"line": 605,
+"de": "(Standard)",
+"ctx": "AvibeShellPrint(shell, shell->cwd[0] != 0 ? shell->cwd : \"(Standard)\");"
+},
+{
+"file": "src/avibe_shell.c",
+"line": 614,
+"de": "cd: Ordner nicht gefunden\\n",
+"ctx": "AvibeShellPrint(shell, \"cd: Ordner nicht gefunden\\n\");"
+},
+{
+"file": "src/avibe_shell.c",
+"line": 624,
+"de": "[Befehl konnte nicht gestartet werden]\\n",
+"ctx": "AvibeShellPrint(shell, \"[Befehl konnte nicht gestartet werden]\\n\");"
+},
+{
+"file": "src/avibe_symlist.c",
+"line": 127,
+"de": "avibe.library 1.2 fehlt",
+"ctx": "SetSummary(sl, \"avibe.library 1.2 fehlt\");"
+},
+{
+"file": "src/avibe_symlist.c",
+"line": 132,
+"de": "Keine Syntax-Sprache",
+"ctx": "SetSummary(sl, \"Keine Syntax-Sprache\");"
+},
+{
+"file": "src/avibe_symlist.c",
+"line": 139,
+"de": "Datei zu gross fuer die Listen",
+"ctx": "SetSummary(sl, \"Datei zu gross fuer die Listen\");"
+},
+{
+"file": "src/avibe_symlist.c",
+"line": 146,
+"de": "Text nicht lesbar",
+"ctx": "SetSummary(sl, \"Text nicht lesbar\");"
+},
+{
+"file": "src/avibe_symlist.c",
+"line": 156,
+"de": "Zu wenig Speicher",
+"ctx": "SetSummary(sl, \"Zu wenig Speicher\");"
+},
+{
+"file": "src/avibe_symlist.c",
+"line": 181,
+"de": "Zu wenig Speicher",
+"ctx": "SetSummary(sl, \"Zu wenig Speicher\");"
+},
+{
+"file": "src/avibe_symlist.c",
+"line": 212,
+"de": "%lu Fkt, %lu Str, %lu Sym%s",
+"ctx": "snprintf(message, sizeof(message), \"%lu Fkt, %lu Str, %lu Sym%s\","
+},
+{
+"file": "src/avibe_symlist.c",
+"line": 215,
+"de": " (Liste gekuerzt)",
+"ctx": "total > found ? \" (Liste gekuerzt)\" : \"\");"
+},
+{
+"file": "src/avibe_syntax.c",
+"line": 149,
+"de": "Text",
+"ctx": "return \"Text\";"
+},
+{
+"file": "src/avibe_toolchain.c",
+"line": 117,
+"de": "%s nicht gefunden.\\nPfade bitte von Hand eintragen.",
+"ctx": "snprintf(out, size, \"%s nicht gefunden.\\n\""
+},
+{
+"file": "src/avibe_toolchain.c",
+"line": 121,
+"de": "%s gefunden.\\nCompiler: %s\\nInclude: %s\\nLib: %s",
+"ctx": "snprintf(out, size, \"%s gefunden.\\nCompiler: %s\\nInclude: %s\\nLib: %s\","
+},
+{
+"file": "src/avibe_toolchain.c",
+"line": 123,
+"de": "(nicht gefunden)",
+"ctx": "sdk->compiler[0] != '\\0' ? sdk->compiler : \"(nicht gefunden)\","
+},
+{
+"file": "src/avibe_toolchain.c",
+"line": 124,
+"de": "(nicht gefunden)",
+"ctx": "sdk->incDir[0] != '\\0' ? sdk->incDir : \"(nicht gefunden)\","
+},
+{
+"file": "src/avibe_toolchain.c",
+"line": 125,
+"de": "(nicht gefunden)",
+"ctx": "sdk->libDir[0] != '\\0' ? sdk->libDir : \"(nicht gefunden)\");"
+},
+{
+"file": "src/avibe_treeops.c",
+"line": 37,
+"de": "Projektbaum",
+"ctx": "MUIA_Window_Title, \"Projektbaum\","
+},
+{
+"file": "src/avibe_treeops.c",
+"line": 53,
+"de": "OK",
+"ctx": "Child, okButton = SimpleButton(\"OK\"),"
+},
+{
+"file": "src/avibe_treeops.c",
+"line": 55,
+"de": "Abbrechen",
+"ctx": "Child, cancelButton = SimpleButton(\"Abbrechen\"),"
+},
+{
+"file": "src/avibe_treeops.c",
+"line": 94,
+"de": "Projektbaum",
+"ctx": "AvibeUiShowMessage(ops->app, ops->window, \"Projektbaum\", message);"
+},
+{
+"file": "src/avibe_treeops.c",
+"line": 126,
+"de": "Projektbaum",
+"ctx": "AvibeUiShowMessage(ops->app, NULL, \"Projektbaum\","
+},
+{
+"file": "src/avibe_treeops.c",
+"line": 127,
+"de": "Es ist kein Projekt geoeffnet.",
+"ctx": "\"Es ist kein Projekt geoeffnet.\");"
+},
+{
+"file": "src/avibe_treeops.c",
+"line": 142,
+"de": "Umbenennen",
+"ctx": "AvibeUiShowMessage(ops->app, NULL, \"Umbenennen\","
+},
+{
+"file": "src/avibe_treeops.c",
+"line": 143,
+"de": "Bitte zuerst im Projektbaum einen Eintrag waehlen.",
+"ctx": "\"Bitte zuerst im Projektbaum einen Eintrag \""
+},
+{
+"file": "src/avibe_treeops.c",
+"line": 147,
+"de": "Ordner umbenennen",
+"ctx": "title = isDir ? \"Ordner umbenennen\" : \"Datei umbenennen\";"
+},
+{
+"file": "src/avibe_treeops.c",
+"line": 147,
+"de": "Datei umbenennen",
+"ctx": "title = isDir ? \"Ordner umbenennen\" : \"Datei umbenennen\";"
+},
+{
+"file": "src/avibe_treeops.c",
+"line": 149,
+"de": "Neuer Name fuer \\\"%s\\\":",
+"ctx": "snprintf(text, sizeof(text), \"Neuer Name fuer \\\"%s\\\":\", initial);"
+},
+{
+"file": "src/avibe_treeops.c",
+"line": 154,
+"de": "Neue Datei",
+"ctx": "title = mode == AVIBE_TREEOPS_NEWFILE ? \"Neue Datei\" : \"Neuer Ordner\";"
+},
+{
+"file": "src/avibe_treeops.c",
+"line": 154,
+"de": "Neuer Ordner",
+"ctx": "title = mode == AVIBE_TREEOPS_NEWFILE ? \"Neue Datei\" : \"Neuer Ordner\";"
+},
+{
+"file": "src/avibe_treeops.c",
+"line": 155,
+"de": "%s in %s:",
+"ctx": "snprintf(text, sizeof(text), \"%s in %s:\","
+},
+{
+"file": "src/avibe_treeops.c",
+"line": 156,
+"de": "Name der neuen Datei",
+"ctx": "mode == AVIBE_TREEOPS_NEWFILE ? \"Name der neuen Datei\""
+},
+{
+"file": "src/avibe_treeops.c",
+"line": 157,
+"de": "Name des neuen Ordners",
+"ctx": ": \"Name des neuen Ordners\","
+},
+{
+"file": "src/avibe_treeops.c",
+"line": 192,
+"de": "%s.info",
+"ctx": "snprintf(out, size, \"%s.info\", path);"
+},
+{
+"file": "src/avibe_treeops.c",
+"line": 210,
+"de": "Der Pfad ist zu lang.",
+"ctx": "Fail(ops, \"Der Pfad ist zu lang.\");"
+},
+{
+"file": "src/avibe_treeops.c",
+"line": 215,
+"de": "Es gibt dort schon eine Datei oder einen Ordner mit diesem Namen.",
+"ctx": "Fail(ops, \"Es gibt dort schon eine Datei oder einen Ordner mit \""
+},
+{
+"file": "src/avibe_treeops.c",
+"line": 224,
+"de": "Der Ordner konnte nicht angelegt werden.",
+"ctx": "Fail(ops, \"Der Ordner konnte nicht angelegt werden.\");"
+},
+{
+"file": "src/avibe_treeops.c",
+"line": 233,
+"de": "Neue Datei",
+"ctx": "AvibeUiShowFileError(ops->app, ops->window, \"Neue Datei\", path,"
+},
+{
+"file": "src/avibe_treeops.c",
+"line": 258,
+"de": "Der Pfad ist zu lang.",
+"ctx": "Fail(ops, \"Der Pfad ist zu lang.\");"
+},
+{
+"file": "src/avibe_treeops.c",
+"line": 263,
+"de": "Es gibt dort schon eine Datei oder einen Ordner mit diesem Namen.",
+"ctx": "Fail(ops, \"Es gibt dort schon eine Datei oder einen Ordner mit \""
+},
+{
+"file": "src/avibe_treeops.c",
+"line": 269,
+"de": "Die Datei (oder eine Datei darin) ist im Editor offen. Bitte zuerst schliessen.",
+"ctx": "Fail(ops, \"Die Datei (oder eine Datei darin) ist im Editor offen. \""
+},
+{
+"file": "src/avibe_treeops.c",
+"line": 277,
+"de": "Das Umbenennen ist fehlgeschlagen.",
+"ctx": "Fail(ops, \"Das Umbenennen ist fehlgeschlagen.\");"
+},
+{
+"file": "src/avibe_treeops.c",
+"line": 282,
+"de": "%s.info",
+"ctx": "snprintf(newInfo, sizeof(newInfo), \"%s.info\", path);"
+},
+{
+"file": "src/avibe_treeops.c",
+"line": 313,
+"de": "Der Name ist ungueltig. Erlaubt sind 1 bis 100 Zeichen ohne : / \\\" # ? * ( ) | % und ohne Leerzeichen am Rand.",
+"ctx": "Fail(ops, \"Der Name ist ungueltig. Erlaubt sind 1 bis 100 Zeichen \""
+},
+{
+"file": "src/avibe_treeops.c",
+"line": 342,
+"de": "Projektbaum",
+"ctx": "AvibeUiShowMessage(ops->app, NULL, \"Projektbaum\","
+},
+{
+"file": "src/avibe_treeops.c",
+"line": 343,
+"de": "Es ist kein Projekt geoeffnet.",
+"ctx": "\"Es ist kein Projekt geoeffnet.\");"
+},
+{
+"file": "src/avibe_treeops.c",
+"line": 348,
+"de": "Loeschen",
+"ctx": "AvibeUiShowMessage(ops->app, NULL, \"Loeschen\","
+},
+{
+"file": "src/avibe_treeops.c",
+"line": 349,
+"de": "Bitte zuerst im Projektbaum einen Eintrag waehlen.",
+"ctx": "\"Bitte zuerst im Projektbaum einen Eintrag waehlen.\");"
+},
+{
+"file": "src/avibe_treeops.c",
+"line": 354,
+"de": "Loeschen",
+"ctx": "AvibeUiShowMessage(ops->app, NULL, \"Loeschen\","
+},
+{
+"file": "src/avibe_treeops.c",
+"line": 355,
+"de": "Die Datei (oder eine Datei darin) ist im Editor offen. Bitte zuerst schliessen.",
+"ctx": "\"Die Datei (oder eine Datei darin) ist im Editor \""
+},
+{
+"file": "src/avibe_treeops.c",
+"line": 359,
+"de": "Loeschen",
+"ctx": "if (MUI_Request(ops->app, NULL, 0, \"Loeschen\", \"_Loeschen|*_Abbrechen\","
+},
+{
+"file": "src/avibe_treeops.c",
+"line": 360,
+"de": "%s \\\"%s\\\" endgueltig loeschen?",
+"ctx": "\"%s \\\"%s\\\" endgueltig loeschen?\","
+},
+{
+"file": "src/avibe_treeops.c",
+"line": 361,
+"de": "Ordner",
+"ctx": "isDir ? \"Ordner\" : \"Datei\","
+},
+{
+"file": "src/avibe_treeops.c",
+"line": 361,
+"de": "Datei",
+"ctx": "isDir ? \"Ordner\" : \"Datei\","
+},
+{
+"file": "src/avibe_treeops.c",
+"line": 368,
+"de": "Loeschen",
+"ctx": "AvibeUiShowMessage(ops->app, NULL, \"Loeschen\","
+},
+{
+"file": "src/avibe_treeops.c",
+"line": 369,
+"de": "Der Ordner konnte nicht geloescht werden. Er muss leer sein.",
+"ctx": "isDir ? \"Der Ordner konnte nicht geloescht werden. \""
+},
+{
+"file": "src/avibe_treeops.c",
+"line": 371,
+"de": "Die Datei konnte nicht geloescht werden.",
+"ctx": ": \"Die Datei konnte nicht geloescht werden.\");"
+},
+{
+"file": "src/avibe_ui_state.c",
+"line": 35,
+"de": "OK",
+"ctx": "MUI_Request(app, window, 0, title, \"OK\", \"%s\", message);"
+},
+{
+"file": "src/avibe_ui_state.c",
+"line": 41,
+"de": "Dateifehler",
+"ctx": "MUI_Request(app, window, 0, \"Dateifehler\", \"OK\","
+},
+{
+"file": "src/avibe_ui_state.c",
+"line": 41,
+"de": "OK",
+"ctx": "MUI_Request(app, window, 0, \"Dateifehler\", \"OK\","
+},
+{
+"file": "src/avibe_ui_state.c",
+"line": 42,
+"de": "%s\\n%s\\nDOS-Fehler: %ld",
+"ctx": "\"%s\\n%s\\nDOS-Fehler: %ld\", action, path, dosError);"
+},
+{
+"file": "src/avibe_ui_state.c",
+"line": 49,
+"de": "Avibe Coder",
+"ctx": "static const char suffix[] = \"Avibe Coder\";"
+},
+{
+"file": "src/avibe_ui_state.c",
+"line": 58,
+"de": "Unbenannt",
+"ctx": "fileName = \"Unbenannt\";"
+},
+{
+"file": "src/avibe_ui_state.c",
+"line": 121,
+"de": "Zeile 1  |  Spalte 1",
+"ctx": "return AvibeUiLampActive ? \"Zeile 1  |  Spalte 1\""
+},
+{
+"file": "src/avibe_ui_state.c",
+"line": 122,
+"de": "Bereit  |  Zeile 1  |  Spalte 1",
+"ctx": ": \"Bereit  |  Zeile 1  |  Spalte 1\";"
+},
+{
+"file": "src/avibe_ui_state.c",
+"line": 129,
+"de": "Zeile ",
+"ctx": "const char *prefix = AvibeUiLampActive ? \"Zeile \" : \"Bereit  |  Zeile \";"
+},
+{
+"file": "src/avibe_ui_state.c",
+"line": 129,
+"de": "Bereit  |  Zeile ",
+"ctx": "const char *prefix = AvibeUiLampActive ? \"Zeile \" : \"Bereit  |  Zeile \";"
+},
+{
+"file": "src/avibe_ui_state.c",
+"line": 130,
+"de": "  |  Spalte ",
+"ctx": "static const char middle[] = \"  |  Spalte \";"
+},
+{
+"file": "src/avibe_ui_state.c",
+"line": 131,
+"de": "  |  Geaendert",
+"ctx": "static const char modified[] = \"  |  Geaendert\";"
+},
+{
+"file": "src/avibe_ui_state.c",
+"line": 132,
+"de": "  |  Unveraendert",
+"ctx": "static const char saved[] = \"  |  Unveraendert\";"
+},
+{
+"file": "src/avibe_ui_state.c",
+"line": 134,
+"de": " gefaltet",
+"ctx": "static const char foldedSuffix[] = \" gefaltet\";"
+},
+{
+"file": "src/avibe_windows.c",
+"line": 33,
+"de": "Fkt",
+"ctx": "\"Fkt\","
+},
+{
+"file": "src/avibe_windows.c",
+"line": 34,
+"de": "Str",
+"ctx": "\"Str\","
+},
+{
+"file": "src/avibe_windows.c",
+"line": 35,
+"de": "Sym",
+"ctx": "\"Sym\","
+},
+{
+"file": "src/avibe_windows.c",
+"line": 41,
+"de": "Info",
+"ctx": "\"Info\","
+},
+{
+"file": "src/avibe_windows.c",
+"line": 42,
+"de": "Ausgaben",
+"ctx": "\"Ausgaben\","
+},
+{
+"file": "src/avibe_windows.c",
+"line": 43,
+"de": "Debugging Infos",
+"ctx": "\"Debugging Infos\","
+},
+{
+"file": "src/avibe_windows.c",
+"line": 44,
+"de": "Terminal (Shell)",
+"ctx": "\"Terminal (Shell)\","
+},
+{
+"file": "src/avibe_windows.c",
+"line": 45,
+"de": "Build",
+"ctx": "\"Build\","
+},
+{
+"file": "src/avibe_windows.c",
+"line": 96,
+"de": "Projekt",
+"ctx": "GroupFrameT(\"Projekt\"),"
+},
+{
+"file": "src/avibe_windows.c",
+"line": 123,
+"de": "Editor",
+"ctx": "GroupFrameT(\"Editor\"),"
+},
+{
+"file": "src/avibe_windows.c",
+"line": 154,
+"de": "Ausgabe",
+"ctx": "GroupFrameT(\"Ausgabe\"),"
+},
+{
+"file": "src/avibe_windows.c",
+"line": 158,
+"de": "Bereit",
+"ctx": "MUIA_Text_Contents, \"Bereit\","
+},
+{
+"file": "src/avibe_windows.c",
+"line": 180,
+"de": "Informationen",
+"ctx": "GroupFrameT(\"Informationen\"),"
+},
+{
+"file": "src/avibe_windows.c",
+"line": 264,
+"de": "\\33b%a\\33n\\n\\tAvibeEditor.mcc\\n\\tNList.mcc, NListview.mcc, NListtree.mcc",
+"ctx": "\"\\33b%a\\33n\\n\""
+},
+{
+"file": "src/avibe_wizard.c",
+"line": 43,
+"de": "Neues Projekt",
+"ctx": "MUIA_Window_Title, \"Neues Projekt\","
+},
+{
+"file": "src/avibe_wizard.c",
+"line": 51,
+"de": "Neues Projekt anlegen",
+"ctx": "MUIA_Text_Contents, \"Neues Projekt anlegen\","
+},
+{
+"file": "src/avibe_wizard.c",
+"line": 62,
+"de": "Anlegen in:",
+"ctx": "Child, Label(\"Anlegen in:\"),"
+},
+{
+"file": "src/avibe_wizard.c",
+"line": 66,
+"de": "Uebergeordneten Ordner waehlen",
+"ctx": "ASLFR_TitleText, \"Uebergeordneten Ordner waehlen\","
+},
+{
+"file": "src/avibe_wizard.c",
+"line": 82,
+"de": "Im gewaehlten Ordner entsteht ein Ordner mit dem Projektnamen\\n(mit src/, inc/, Avibe.project und einem erzeugten Makefile).",
+"ctx": "\"Im gewaehlten Ordner entsteht ein Ordner mit dem Projektnamen\\n\""
+},
+{
+"file": "src/avibe_wizard.c",
+"line": 87,
+"de": "Anlegen",
+"ctx": "Child, createButton = SimpleButton(\"Anlegen\"),"
+},
+{
+"file": "src/avibe_wizard.c",
+"line": 89,
+"de": "Abbrechen",
+"ctx": "Child, cancelButton = SimpleButton(\"Abbrechen\"),"
+},
+{
+"file": "src/avibe_wizard.c",
+"line": 164,
+"de": "Neues Projekt",
+"ctx": "AvibeUiShowMessage(wizard->app, wizard->window, \"Neues Projekt\", message);"
+},
+{
+"file": "src/avibe_wizard.c",
+"line": 214,
+"de": "Bitte einen Projektnamen eingeben.",
+"ctx": "Fail(wizard, \"Bitte einen Projektnamen eingeben.\");"
+},
+{
+"file": "src/avibe_wizard.c",
+"line": 219,
+"de": "Der Ordner, in dem das Projekt entstehen soll, existiert nicht.",
+"ctx": "Fail(wizard, \"Der Ordner, in dem das Projekt entstehen soll, \""
+},
+{
+"file": "src/avibe_wizard.c",
+"line": 229,
+"de": "Der Pfad ist zu lang.",
+"ctx": "Fail(wizard, \"Der Pfad ist zu lang.\");"
+},
+{
+"file": "src/avibe_wizard.c",
+"line": 234,
+"de": "In diesem Ordner gibt es schon ein Projekt.",
+"ctx": "Fail(wizard, \"In diesem Ordner gibt es schon ein Projekt.\");"
+},
+{
+"file": "src/avibe_wizard.c",
+"line": 241,
+"de": "Der Projektordner kann nicht angelegt werden.",
+"ctx": "Fail(wizard, \"Der Projektordner kann nicht angelegt werden.\");"
+},
+{
+"file": "src/avibe_wizard.c",
+"line": 250,
+"de": "src/ und inc/ koennen nicht angelegt werden.",
+"ctx": "Fail(wizard, \"src/ und inc/ koennen nicht angelegt werden.\");"
+},
+{
+"file": "src/avibe_wizard.c",
+"line": 264,
+"de": "Nicht genug Speicher.",
+"ctx": "Fail(wizard, \"Nicht genug Speicher.\");"
+},
+{
+"file": "src/avibe_wizard.c",
+"line": 271,
+"de": "Avibe.project kann nicht geschrieben werden.",
+"ctx": "Fail(wizard, \"Avibe.project kann nicht geschrieben werden.\");"
+},
+{
+"file": "src/avibe_wizard.c",
+"line": 283,
+"de": "Eine Quelldatei der Vorlage kann nicht geschrieben werden.",
+"ctx": "Fail(wizard, \"Eine Quelldatei der Vorlage kann nicht geschrieben \""
+},
+{
+"file": "src/avibe_wizard.c",
+"line": 292,
+"de": "Das Makefile kann nicht geschrieben werden.",
+"ctx": "Fail(wizard, \"Das Makefile kann nicht geschrieben werden.\");"
+},
+{
+"file": "src/avibe_workspace.c",
+"line": 66,
+"de": "Unbenannt",
+"ctx": "static const char untitled[] = \"Unbenannt\";"
+},
+{
+"file": "src/avibe_workspace.c",
+"line": 183,
+"de": "Dokument oeffnen",
+"ctx": "AvibeUiShowMessage(ws->app, ws->window, \"Dokument oeffnen\","
+},
+{
+"file": "src/avibe_workspace.c",
+"line": 184,
+"de": "Es sind bereits die maximal moegliche Zahl von Dokumenten geoeffnet.",
+"ctx": "\"Es sind bereits die maximal moegliche Zahl von \""
+},
+{
+"file": "src/avibe_workspace.c",
+"line": 458,
+"de": "Die Datei konnte nicht gelesen werden.",
+"ctx": "\"Die Datei konnte nicht gelesen werden.\","
+},
+{
+"file": "src/avibe_workspace.c",
+"line": 474,
+"de": "Datei oeffnen",
+"ctx": "AvibeUiShowMessage(ws->app, ws->window, \"Datei oeffnen\","
+},
+{
+"file": "src/avibe_workspace.c",
+"line": 475,
+"de": "Der Dokumenttext konnte nicht in den Editor geladen werden.",
+"ctx": "\"Der Dokumenttext konnte nicht in den Editor \""
+},
+{
+"file": "src/avibe_workspace.c",
+"line": 481,
+"de": "Datei oeffnen",
+"ctx": "AvibeUiShowMessage(ws->app, ws->window, \"Datei oeffnen\","
+},
+{
+"file": "src/avibe_workspace.c",
+"line": 482,
+"de": "Zu wenig Speicher fuer den Dateipfad.",
+"ctx": "\"Zu wenig Speicher fuer den Dateipfad.\");"
+},
+{
+"file": "src/avibe_workspace.c",
+"line": 600,
+"de": "Ungespeicherte Aenderungen",
+"ctx": "\"Ungespeicherte Aenderungen\","
+},
+{
+"file": "src/avibe_workspace.c",
+"line": 602,
+"de": "Das Dokument \\\"%s\\\" wurde geaendert.\\nSollen die Aenderungen gespeichert werden?",
+"ctx": "\"Das Dokument \\\"%s\\\" wurde geaendert.\\n\""
+},
+{
+"file": "src/avibe_workspace.c",
+"line": 615,
+"de": "Programm beenden",
+"ctx": "\"Programm beenden\", \"_Beenden|*_Abbrechen\","
+},
+{
+"file": "src/avibe_workspace.c",
+"line": 616,
+"de": "Soll Avibe Coder beendet werden?",
+"ctx": "\"Soll Avibe Coder beendet werden?\");"
+},
+{
+"file": "src/main.c",
+"line": 88,
+"de": ".old",
+"ctx": "(void)IDosLog->Delete(AVIBE_LOG_PATH \".old\");"
+},
+{
+"file": "src/main.c",
+"line": 89,
+"de": ".old",
+"ctx": "(void)IDosLog->Rename(AVIBE_LOG_PATH, AVIBE_LOG_PATH \".old\");"
+},
+{
+"file": "src/main.c",
+"line": 139,
+"de": "Fenstergroesse nach Oeffnen: ",
+"ctx": "const char *prefix = \"Fenstergroesse nach Oeffnen: \";"
+},
+{
+"file": "src/main.c",
+"line": 153,
+"de": "Bildschirmgroesse: ",
+"ctx": "prefix = \"Bildschirmgroesse: \";"
+},
+{
+"file": "src/main.c",
+"line": 173,
+"de": "MUI-Innenmass nach Oeffnen: ",
+"ctx": "const char *prefix = \"MUI-Innenmass nach Oeffnen: \";"
+},
+{
+"file": "src/main.c",
+"line": 178,
+"de": "FEHLER: MUI-Innenmass nicht abrufbar\\n",
+"ctx": "AvibeLog(\"FEHLER: MUI-Innenmass nicht abrufbar\\n\","
+},
+{
+"file": "src/main.c",
+"line": 179,
+"de": "FEHLER: MUI-Innenmass nicht abrufbar\\n",
+"ctx": "sizeof(\"FEHLER: MUI-Innenmass nicht abrufbar\\n\") - 1);"
+},
+{
+"file": "src/main.c",
+"line": 268,
+"de": "Bauen",
+"ctx": "AvibeUiShowMessage(app, wnd, \"Bauen\","
+},
+{
+"file": "src/main.c",
+"line": 269,
+"de": "Es ist kein Projekt geoeffnet.",
+"ctx": "\"Es ist kein Projekt geoeffnet.\");"
+},
+{
+"file": "src/main.c",
+"line": 280,
+"de": "%s clean",
+"ctx": "snprintf(command, sizeof(command), clean ? \"%s clean\" : \"%s\", base);"
+},
+{
+"file": "src/main.c",
+"line": 285,
+"de": "Aufraeumen",
+"ctx": "clean ? \"Aufraeumen\" : \"Bauen\", AvibePrefsShellPath());"
+},
+{
+"file": "src/main.c",
+"line": 285,
+"de": "Bauen",
+"ctx": "clean ? \"Aufraeumen\" : \"Bauen\", AvibePrefsShellPath());"
+},
+{
+"file": "src/main.c",
+"line": 302,
+"de": "Starten",
+"ctx": "AvibeUiShowMessage(app, wnd, \"Starten\","
+},
+{
+"file": "src/main.c",
+"line": 303,
+"de": "Es ist kein Projekt geoeffnet.",
+"ctx": "\"Es ist kein Projekt geoeffnet.\");"
+},
+{
+"file": "src/main.c",
+"line": 311,
+"de": "Starten",
+"ctx": "AvibeUiShowMessage(app, wnd, \"Starten\","
+},
+{
+"file": "src/main.c",
+"line": 312,
+"de": "Dieses Projekt hat kein startbares Programm (Bibliothek oder Pfad zu lang).",
+"ctx": "\"Dieses Projekt hat kein startbares Programm \""
+},
+{
+"file": "src/main.c",
+"line": 321,
+"de": "Das Programm \\\"%s\\\" gibt es noch nicht.\\nZuerst bauen (Projekt > Bauen). Der Name des Programms steht im Makefile (TARGET) und als target= in Avibe.project.",
+"ctx": "\"Das Programm \\\"%s\\\" gibt es noch nicht.\\n\""
+},
+{
+"file": "src/main.c",
+"line": 325,
+"de": "Starten",
+"ctx": "AvibeUiShowMessage(app, wnd, \"Starten\", text);"
+},
+{
+"file": "src/main.c",
+"line": 478,
+"de": "Avibe Coder",
+"ctx": "\"Avibe Coder\","
+},
+{
+"file": "src/main.c",
+"line": 479,
+"de": "AvibeEditor.mcc konnte nicht geladen werden.",
+"ctx": "\"AvibeEditor.mcc konnte nicht geladen werden.\","
+},
+{
+"file": "src/main.c",
+"line": 480,
+"de": "OK",
+"ctx": "\"OK\","
+},
+{
+"file": "src/main.c",
+"line": 559,
+"de": "Avibe Coder",
+"ctx": "MUIA_Application_Title, \"Avibe Coder\","
+},
+{
+"file": "src/main.c",
+"line": 910,
+"de": "Layout Min/Def/Max nach Oeffnen: ",
+"ctx": "AvibeLogMinMax(\"Layout Min/Def/Max nach Oeffnen: \", layout);"
+},
+{
+"file": "src/main.c",
+"line": 994,
+"de": "Undo",
+"ctx": "DoMethod(editor, MUIM_TextEditor_ARexxCmd, \"Undo\");"
+},
+{
+"file": "src/main.c",
+"line": 1001,
+"de": "Redo",
+"ctx": "DoMethod(editor, MUIM_TextEditor_ARexxCmd, \"Redo\");"
+},
+{
+"file": "src/main.c",
+"line": 1008,
+"de": "Cut",
+"ctx": "DoMethod(editor, MUIM_TextEditor_ARexxCmd, \"Cut\");"
+},
+{
+"file": "src/main.c",
+"line": 1015,
+"de": "Copy",
+"ctx": "DoMethod(editor, MUIM_TextEditor_ARexxCmd, \"Copy\");"
+},
+{
+"file": "src/main.c",
+"line": 1022,
+"de": "Paste",
+"ctx": "DoMethod(editor, MUIM_TextEditor_ARexxCmd, \"Paste\");"
+},
+{
+"file": "src/main.c",
+"line": 1042,
+"de": "Ueber Avibe Coder",
+"ctx": "AvibeUiShowMessage(app, wnd, \"Ueber Avibe Coder\","
+},
+{
+"file": "src/main.c",
+"line": 1043,
+"de": "Die Klasse Aboutbox.mcc ist nicht installiert.",
+"ctx": "\"Die Klasse Aboutbox.mcc ist nicht \""
+},
+{
+"file": "src/main.c",
+"line": 1073,
+"de": "Projekt oeffnen",
+"ctx": "AvibeUiShowMessage(app, wnd, \"Projekt oeffnen\","
+},
+{
+"file": "src/main.c",
+"line": 1074,
+"de": "Der Ordner kann nicht gelesen werden.",
+"ctx": "\"Der Ordner kann nicht gelesen werden.\");"
+},
+{
+"file": "src/main.c",
+"line": 1125,
+"de": "Neues Projekt",
+"ctx": "AvibeUiShowMessage(app, wnd, \"Neues Projekt\","
+},
+{
+"file": "src/main.c",
+"line": 1126,
+"de": "Das neue Projekt kann nicht geoeffnet werden.",
+"ctx": "\"Das neue Projekt kann nicht \""
+},
+{
+"file": "src/main.c",
+"line": 1155,
+"de": "Ordner importieren",
+"ctx": "AvibeUiShowMessage(app, wnd, \"Ordner importieren\","
+},
+{
+"file": "src/main.c",
+"line": 1156,
+"de": "Das importierte Projekt kann nicht geoeffnet werden.",
+"ctx": "\"Das importierte Projekt kann \""
+},
+{
+"file": "src/main.c",
+"line": 1185,
+"de": "Projektbaum",
+"ctx": "AvibeUiShowMessage(app, wnd, \"Projektbaum\","
+},
+{
+"file": "src/main.c",
+"line": 1186,
+"de": "Der Projektordner kann nicht mehr gelesen werden.",
+"ctx": "\"Der Projektordner kann nicht mehr \""
+},
+{
+"file": "src/main.c",
+"line": 1302,
+"de": "Projektordner",
+"ctx": "AvibeUiShowMessage(app, prefsWnd, \"Projektordner\","
+},
+{
+"file": "src/main.c",
+"line": 1303,
+"de": "Der Projektordner kann nicht gelesen werden.",
+"ctx": "\"Der Projektordner kann nicht \""
+},
+{
+"file": "src/main.c",
+"line": 1309,
+"de": "Projektdatei",
+"ctx": "AvibeUiShowMessage(app, prefsWnd, \"Projektdatei\","
+},
+{
+"file": "src/main.c",
+"line": 1310,
+"de": "Avibe.project konnte nicht geschrieben werden.",
+"ctx": "\"Avibe.project konnte nicht \""
+}
+]

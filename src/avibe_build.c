@@ -29,6 +29,8 @@
 #include "avibe_runner.h"
 #include "avibe_ui_state.h"
 #include "avibe_workspace.h"
+#include "avibe_locale.h"
+#include "avibe_msg.h"
 
 /* NList-Steuerzeichen vor Fehler- und Warnzeilen (ESC P[RRGGBB] = Farbe,
    ESC b = fett). Leer lassen = alle Zeilen gleich. */
@@ -70,7 +72,7 @@ BOOL AvibeBuildInit(struct AvibeBuild *build)
     }
 
     snprintf(build->diagText, sizeof(build->diagText),
-             "Noch keine Meldungen");
+             MSG(MSG_NO_MESSAGES_YET));
     build->ready = TRUE;
     return TRUE;
 }
@@ -89,11 +91,11 @@ Object *AvibeBuildCreateLayout(struct AvibeBuild *build)
 
     layout = VGroup,
         Child, HGroup,
-            Child, run = SimpleButton("Bauen"),
-            Child, start = SimpleButton("Starten"),
-            Child, clean = SimpleButton("Aufraeumen"),
-            Child, stop = SimpleButton("Stopp"),
-            Child, clear = SimpleButton("Leeren"),
+            Child, run = SimpleButton(MSG(MSG_BUILD)),
+            Child, start = SimpleButton(MSG(MSG_RUN)),
+            Child, clean = SimpleButton(MSG(MSG_CLEAN)),
+            Child, stop = SimpleButton(MSG(MSG_STOP)),
+            Child, clear = SimpleButton(MSG(MSG_CLEAR)),
             Child, HSpace(0),
         End,
         Child, view,
@@ -212,8 +214,7 @@ static void OpenBuildLog(struct AvibeBuild *build, CONST_STRPTR command)
     file = fopen(path, "w");
     if (file == NULL)
         return;
-    fprintf(file, "Avibe Coder %s - %s\nOrdner: %s\nBefehl: %s\n"
-                  "----------------------------------------\n",
+    fprintf(file, MSG(MSG_AVIBE_CODER_S_S_FOLDER),
             AVIBE_VERSION_STRING, build->label, build->dir, command);
     fflush(file);
     build->log = file;
@@ -271,7 +272,7 @@ static void ClearDiag(struct AvibeBuild *build)
         build->diagLines[i] = NULL;
     }
     build->diagRows = 0;
-    snprintf(build->diagText, sizeof(build->diagText), "Noch keine Meldungen");
+    snprintf(build->diagText, sizeof(build->diagText), "%s", MSG(MSG_NO_MESSAGES_YET));
     if (build->diagSummary != NULL)
         set(build->diagSummary, MUIA_Text_Contents, build->diagText);
 }
@@ -283,7 +284,7 @@ static void AddDiag(struct AvibeBuild *build, ULONG kind,
     char text[AVIBE_BUILD_LINELEN + AVIBE_BUILD_FILELEN];
     const char *style = kind == AVIBE_BUILD_ERROR ? AVIBE_BUILD_STYLE_ERROR
                                                   : AVIBE_BUILD_STYLE_WARNING;
-    const char *word = kind == AVIBE_BUILD_ERROR ? "Fehler" : "Warnung";
+    const char *word = kind == AVIBE_BUILD_ERROR ? MSG(MSG_ERROR) : MSG(MSG_WARNING);
     struct AvibeBuildLocation *loc;
     char *copy;
     size_t length;
@@ -294,12 +295,12 @@ static void AddDiag(struct AvibeBuild *build, ULONG kind,
     if (message->hasLocation)
     {
         if (message->column > 0)
-            snprintf(text, sizeof(text), "%s%s  %s Zeile %lu, Spalte %lu:  %s",
+            snprintf(text, sizeof(text), MSG(MSG_S_S_S_LINE_LU),
                      style, word, message->file,
                      (unsigned long)message->line,
                      (unsigned long)message->column, message->message);
         else
-            snprintf(text, sizeof(text), "%s%s  %s Zeile %lu:  %s", style,
+            snprintf(text, sizeof(text), MSG(MSG_S_S_S_LINE_LU_2), style,
                      word, message->file, (unsigned long)message->line,
                      message->message);
     }
@@ -507,8 +508,7 @@ void AvibeBuildPoll(struct AvibeBuild *build)
 
     if (!finished)
     {
-        snprintf(text, sizeof(text), "%s ...  %lu Fehler, %lu Warnungen, "
-                 "%lu Zeilen", build->label, (unsigned long)build->errors,
+        snprintf(text, sizeof(text), MSG(MSG_S_LU_ERRORS_LU_WARNINGS), build->label, (unsigned long)build->errors,
                  (unsigned long)build->warnings, (unsigned long)build->rows);
         SetSummary(build, text);
         return;
@@ -516,27 +516,26 @@ void AvibeBuildPoll(struct AvibeBuild *build)
 
     FinishLine(build);
     if (build->truncated)
-        AddLine(build, "... Ausgabe gekuerzt");
+        AddLine(build, MSG(MSG_OUTPUT_TRUNCATED));
 
     if (failed)
-        SetSummary(build, "Befehl konnte nicht gestartet werden "
-                          "(PIPE: verfuegbar? Make-Befehl gesetzt?)");
+        SetSummary(build, MSG(MSG_THE_COMMAND_COULD_NOT_BE));
     else if (aborted)
-        SetSummary(build, "Abgebrochen");
+        SetSummary(build, MSG(MSG_ABORTED));
     else if (build->program)
     {
-        snprintf(text, sizeof(text), "%s: beendet  (%lu Zeilen Ausgabe)",
+        snprintf(text, sizeof(text), MSG(MSG_S_FINISHED_LU_LINES_OF),
                  build->label, (unsigned long)build->rows);
         SetSummary(build, text);
     }
     else
     {
         snprintf(text, sizeof(text),
-                 "%s: %s  %lu Fehler, %lu Warnungen  (%lu Zeilen Ausgabe)%s",
-                 build->label, build->errors > 0 ? "FEHLER" : "fertig",
+                 MSG(MSG_S_S_LU_ERRORS_LU),
+                 build->label, build->errors > 0 ? MSG(MSG_ERROR_2) : "fertig",
                  (unsigned long)build->errors,
                  (unsigned long)build->warnings, (unsigned long)build->rows,
-                 build->diagRows > 0 ? "  Doppelklick springt zur Stelle" : "");
+                 build->diagRows > 0 ? MSG(MSG_DOUBLE_CLICK_JUMPS_TO_THE) : "");
         SetSummary(build, text);
     }
 
@@ -585,11 +584,11 @@ static BOOL StartRun(struct AvibeBuild *build, CONST_STRPTR dir,
                                   AvibeBuildSignalMask(build), "build", paths);
     if (build->run == NULL)
     {
-        SetSummary(build, "Der Befehl konnte nicht gestartet werden.");
-        CloseBuildLog(build, "Der Befehl konnte nicht gestartet werden.");
+        SetSummary(build, MSG(MSG_THE_COMMAND_COULD_NOT_BE_2));
+        CloseBuildLog(build, MSG(MSG_THE_COMMAND_COULD_NOT_BE_2));
         return FALSE;
     }
-    SetSummary(build, "Starte ...");
+    SetSummary(build, MSG(MSG_STARTING));
     set(build->stopButton, MUIA_Disabled, FALSE);
     return TRUE;
 }
@@ -604,7 +603,7 @@ BOOL AvibeBuildStart(struct AvibeBuild *build, CONST_STRPTR dir,
 BOOL AvibeBuildStartProgram(struct AvibeBuild *build, CONST_STRPTR dir,
                             CONST_STRPTR command, CONST_STRPTR paths)
 {
-    return StartRun(build, dir, command, "Starten", paths, TRUE);
+    return StartRun(build, dir, command, MSG(MSG_RUN), paths, TRUE);
 }
 
 void AvibeBuildAbort(struct AvibeBuild *build)
@@ -626,8 +625,8 @@ static void JumpTo(struct AvibeBuild *build, struct AvibeWorkspace *ws,
         return;
     if (!AvibeWorkspaceOpenPath(ws, path, FALSE))
     {
-        AvibeUiShowMessage(build->app, NULL, "Build",
-                           "Die Datei kann nicht geoeffnet werden.");
+        AvibeUiShowMessage(build->app, NULL, MSG(MSG_BUILD_2),
+                           MSG(MSG_THE_FILE_CANNOT_BE_OPENED));
         return;
     }
 
@@ -678,7 +677,7 @@ BOOL AvibeBuildHandle(struct AvibeBuild *build, struct AvibeWorkspace *ws,
             {
                 ClearRows(build);
                 ClearDiag(build);
-                SetSummary(build, "Bereit");
+                SetSummary(build, MSG(MSG_READY));
             }
             return TRUE;
         case AVIBE_ID_BUILD_JUMP:
@@ -693,7 +692,7 @@ BOOL AvibeBuildHandle(struct AvibeBuild *build, struct AvibeWorkspace *ws,
 
 void AvibeBuildFree(struct AvibeBuild *build)
 {
-    CloseBuildLog(build, "Abgebrochen (Avibe wurde beendet)");
+    CloseBuildLog(build, MSG(MSG_ABORTED_AVIBE_WAS_CLOSED));
     if (build->run != NULL)
     {
         AvibeRunnerFree(build->run);

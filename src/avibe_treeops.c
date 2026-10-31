@@ -21,6 +21,8 @@
 #include "avibe_projectfile.h"
 #include "avibe_treeops.h"
 #include "avibe_ui_state.h"
+#include "avibe_locale.h"
+#include "avibe_msg.h"
 
 #define AVIBE_TREEOPS_NAMELEN 100
 
@@ -34,7 +36,7 @@ Object *AvibeTreeOpsCreateWindow(struct AvibeTreeOps *ops)
     Object *window, *nameString, *prompt, *okButton, *cancelButton;
 
     window = WindowObject,
-        MUIA_Window_Title, "Projektbaum",
+        MUIA_Window_Title, MSG(MSG_PROJECT_TREE),
         MUIA_Window_ID, 0x5054524F /* 'PTRO' */,
         MUIA_Window_Width, 480,
         WindowContents, VGroup,
@@ -50,9 +52,9 @@ Object *AvibeTreeOpsCreateWindow(struct AvibeTreeOps *ops)
                 MUIA_CycleChain, TRUE,
             End,
             Child, HGroup,
-                Child, okButton = SimpleButton("OK"),
+                Child, okButton = SimpleButton(MSG(MSG_OK)),
                 Child, HSpace(0),
-                Child, cancelButton = SimpleButton("Abbrechen"),
+                Child, cancelButton = SimpleButton(MSG(MSG_CANCEL)),
             End,
         End,
     End;
@@ -91,7 +93,7 @@ void AvibeTreeOpsAttach(struct AvibeTreeOps *ops, Object *app)
 
 static void Fail(struct AvibeTreeOps *ops, CONST_STRPTR message)
 {
-    AvibeUiShowMessage(ops->app, ops->window, "Projektbaum", message);
+    AvibeUiShowMessage(ops->app, ops->window, MSG(MSG_PROJECT_TREE), message);
 }
 
 /* Zielordner fuer "Neu": gewaehlter Ordner, Ordner der gewaehlten Datei,
@@ -123,8 +125,8 @@ void AvibeTreeOpsBegin(struct AvibeTreeOps *ops, struct AvibeProject *project,
         return;
     if (project->dir[0] == '\0')
     {
-        AvibeUiShowMessage(ops->app, NULL, "Projektbaum",
-                           "Es ist kein Projekt geoeffnet.");
+        AvibeUiShowMessage(ops->app, NULL, MSG(MSG_PROJECT_TREE),
+                           MSG(MSG_NO_PROJECT_IS_OPEN));
         return;
     }
 
@@ -139,22 +141,21 @@ void AvibeTreeOpsBegin(struct AvibeTreeOps *ops, struct AvibeProject *project,
         if (!AvibeProjectActiveEntry(project, ops->oldPath,
                                      sizeof(ops->oldPath), &isDir))
         {
-            AvibeUiShowMessage(ops->app, NULL, "Umbenennen",
-                               "Bitte zuerst im Projektbaum einen Eintrag "
-                               "waehlen.");
+            AvibeUiShowMessage(ops->app, NULL, MSG(MSG_RENAME_2),
+                               MSG(MSG_PLEASE_SELECT_AN_ENTRY_IN));
             return;
         }
-        title = isDir ? "Ordner umbenennen" : "Datei umbenennen";
+        title = isDir ? MSG(MSG_RENAME_FOLDER) : MSG(MSG_RENAME_FILE);
         initial = AvibeProjectBaseName(ops->oldPath);
-        snprintf(text, sizeof(text), "Neuer Name fuer \"%s\":", initial);
+        snprintf(text, sizeof(text), MSG(MSG_NEW_NAME_FOR_S), initial);
     }
     else
     {
         TargetFolder(project, ops->folder, sizeof(ops->folder));
-        title = mode == AVIBE_TREEOPS_NEWFILE ? "Neue Datei" : "Neuer Ordner";
-        snprintf(text, sizeof(text), "%s in %s:",
-                 mode == AVIBE_TREEOPS_NEWFILE ? "Name der neuen Datei"
-                                               : "Name des neuen Ordners",
+        title = mode == AVIBE_TREEOPS_NEWFILE ? MSG(MSG_NEW_FILE_2) : MSG(MSG_NEW_FOLDER_2);
+        snprintf(text, sizeof(text), MSG(MSG_S_IN_S),
+                 mode == AVIBE_TREEOPS_NEWFILE ? MSG(MSG_NAME_OF_THE_NEW_FILE)
+                                               : MSG(MSG_NAME_OF_THE_NEW_FOLDER),
                  ops->folder);
     }
 
@@ -207,13 +208,12 @@ static BOOL DoCreate(struct AvibeTreeOps *ops, struct AvibeProject *project,
 
     if (!AvibeProjectJoinPath(path, sizeof(path), ops->folder, name))
     {
-        Fail(ops, "Der Pfad ist zu lang.");
+        Fail(ops, MSG(MSG_THE_PATH_IS_TOO_LONG));
         return FALSE;
     }
     if (AvibeFileExists(path))
     {
-        Fail(ops, "Es gibt dort schon eine Datei oder einen Ordner mit "
-                  "diesem Namen.");
+        Fail(ops, MSG(MSG_A_FILE_OR_FOLDER_WITH));
         return FALSE;
     }
 
@@ -221,7 +221,7 @@ static BOOL DoCreate(struct AvibeTreeOps *ops, struct AvibeProject *project,
     {
         if (!AvibeFileMakeDir(path))
         {
-            Fail(ops, "Der Ordner konnte nicht angelegt werden.");
+            Fail(ops, MSG(MSG_THE_FOLDER_COULD_NOT_BE));
             return FALSE;
         }
         RefreshTree(project);
@@ -230,7 +230,7 @@ static BOOL DoCreate(struct AvibeTreeOps *ops, struct AvibeProject *project,
     {
         if (!AvibeFileWrite(path, "", &dosError))
         {
-            AvibeUiShowFileError(ops->app, ops->window, "Neue Datei", path,
+            AvibeUiShowFileError(ops->app, ops->window, MSG(MSG_NEW_FILE_2), path,
                                  dosError);
             return FALSE;
         }
@@ -255,26 +255,24 @@ static BOOL DoRename(struct AvibeTreeOps *ops, struct AvibeProject *project,
     AvibeProjectParentPath(parent, sizeof(parent), ops->oldPath);
     if (!AvibeProjectJoinPath(path, sizeof(path), parent, name))
     {
-        Fail(ops, "Der Pfad ist zu lang.");
+        Fail(ops, MSG(MSG_THE_PATH_IS_TOO_LONG));
         return FALSE;
     }
     if (AvibeFileExists(path))
     {
-        Fail(ops, "Es gibt dort schon eine Datei oder einen Ordner mit "
-                  "diesem Namen.");
+        Fail(ops, MSG(MSG_A_FILE_OR_FOLDER_WITH));
         return FALSE;
     }
     if (AnyDocumentAffected(ws, ops->oldPath, TRUE))
     {
-        Fail(ops, "Die Datei (oder eine Datei darin) ist im Editor offen. "
-                  "Bitte zuerst schliessen.");
+        Fail(ops, MSG(MSG_THE_FILE_OR_A_FILE));
         return FALSE;
     }
 
     hasInfo = InfoPath(oldInfo, sizeof(oldInfo), ops->oldPath);
     if (!AvibeFileRename(ops->oldPath, path))
     {
-        Fail(ops, "Das Umbenennen ist fehlgeschlagen.");
+        Fail(ops, MSG(MSG_RENAMING_FAILED));
         return FALSE;
     }
     if (hasInfo)
@@ -310,8 +308,7 @@ BOOL AvibeTreeOpsHandle(struct AvibeTreeOps *ops, struct AvibeProject *project,
     snprintf(name, sizeof(name), "%s", contents != NULL ? contents : "");
     if (!AvibeProjectValidName(name))
     {
-        Fail(ops, "Der Name ist ungueltig. Erlaubt sind 1 bis 100 Zeichen "
-                  "ohne : / \" # ? * ( ) | % und ohne Leerzeichen am Rand.");
+        Fail(ops, MSG(MSG_THE_NAME_IS_INVALID_ALLOWED));
         return TRUE;
     }
     if (project->dir[0] == '\0')
@@ -339,36 +336,34 @@ void AvibeTreeOpsDelete(struct AvibeTreeOps *ops, struct AvibeProject *project,
 
     if (project->dir[0] == '\0')
     {
-        AvibeUiShowMessage(ops->app, NULL, "Projektbaum",
-                           "Es ist kein Projekt geoeffnet.");
+        AvibeUiShowMessage(ops->app, NULL, MSG(MSG_PROJECT_TREE),
+                           MSG(MSG_NO_PROJECT_IS_OPEN));
         return;
     }
     if (!AvibeProjectActiveEntry(project, path, sizeof(path), &isDir))
     {
-        AvibeUiShowMessage(ops->app, NULL, "Loeschen",
-                           "Bitte zuerst im Projektbaum einen Eintrag waehlen.");
+        AvibeUiShowMessage(ops->app, NULL, MSG(MSG_DELETE_2),
+                           MSG(MSG_PLEASE_SELECT_AN_ENTRY_IN));
         return;
     }
     if (AnyDocumentAffected(ws, path, isDir))
     {
-        AvibeUiShowMessage(ops->app, NULL, "Loeschen",
-                           "Die Datei (oder eine Datei darin) ist im Editor "
-                           "offen. Bitte zuerst schliessen.");
+        AvibeUiShowMessage(ops->app, NULL, MSG(MSG_DELETE_2),
+                           MSG(MSG_THE_FILE_OR_A_FILE));
         return;
     }
-    if (MUI_Request(ops->app, NULL, 0, "Loeschen", "_Loeschen|*_Abbrechen",
-                    "%s \"%s\" endgueltig loeschen?",
-                    isDir ? "Ordner" : "Datei",
+    if (MUI_Request(ops->app, NULL, 0, MSG(MSG_DELETE_2), MSG(MSG_DELETE_CANCEL),
+                    MSG(MSG_PERMANENTLY_DELETE_S_S),
+                    isDir ? MSG(MSG_FOLDER) : MSG(MSG_FILE),
                     AvibeProjectBaseName(path)) != 1)
         return;
 
     hasInfo = InfoPath(info, sizeof(info), path);
     if (!AvibeFileDelete(path))
     {
-        AvibeUiShowMessage(ops->app, NULL, "Loeschen",
-                           isDir ? "Der Ordner konnte nicht geloescht werden. "
-                                   "Er muss leer sein."
-                                 : "Die Datei konnte nicht geloescht werden.");
+        AvibeUiShowMessage(ops->app, NULL, MSG(MSG_DELETE_2),
+                           isDir ? MSG(MSG_THE_FOLDER_COULD_NOT_BE_2)
+                                 : MSG(MSG_THE_FILE_COULD_NOT_BE_2));
         return;
     }
     if (hasInfo)

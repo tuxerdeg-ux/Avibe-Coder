@@ -31,6 +31,8 @@
 #include "avibe_projectgen.h"
 #include "avibe_ui_state.h"
 #include "avibe_workspace.h"
+#include "avibe_locale.h"
+#include "avibe_msg.h"
 
 /*
  * MUIV_NListtree_Insert_PrevNode_Tail ist im Header als ((IPTR)-1) definiert;
@@ -100,13 +102,13 @@ void AvibeProjectCreateContextMenu(struct AvibeProject *project)
         project->contextMenu != NULL)
         return;
 
-    newFile = ContextItem(project, "Neue Datei...", AVIBE_MENU_TREE_NEWFILE);
-    newDir = ContextItem(project, "Neuer Ordner...", AVIBE_MENU_TREE_NEWDIR);
-    renameItem = ContextItem(project, "Umbenennen...", AVIBE_MENU_TREE_RENAME);
-    deleteItem = ContextItem(project, "Loeschen...", AVIBE_MENU_TREE_DELETE);
-    refresh = ContextItem(project, "Aktualisieren", AVIBE_MENU_PROJECT_REFRESH);
-    search = ContextItem(project, "Im Projekt suchen...", AVIBE_MENU_FINDPROJECT);
-    menu = MenuObjectT("Projekt"),
+    newFile = ContextItem(project, MSG(MSG_NEW_FILE), AVIBE_MENU_TREE_NEWFILE);
+    newDir = ContextItem(project, MSG(MSG_NEW_FOLDER), AVIBE_MENU_TREE_NEWDIR);
+    renameItem = ContextItem(project, MSG(MSG_RENAME), AVIBE_MENU_TREE_RENAME);
+    deleteItem = ContextItem(project, MSG(MSG_DELETE), AVIBE_MENU_TREE_DELETE);
+    refresh = ContextItem(project, MSG(MSG_REFRESH), AVIBE_MENU_PROJECT_REFRESH);
+    search = ContextItem(project, MSG(MSG_SEARCH_IN_PROJECT_2), AVIBE_MENU_FINDPROJECT);
+    menu = MenuObjectT(MSG(MSG_PROJECT)),
         End;
     if (newFile == NULL || newDir == NULL || renameItem == NULL || deleteItem == NULL ||
         refresh == NULL || search == NULL || menu == NULL)
@@ -437,7 +439,7 @@ static BOOL BuildTree(struct AvibeProject *project)
     {
         ScanFolder(project, project->dir, root, 1);
         if (project->truncated)
-            InsertNode(project, "... (Liste gekuerzt)", root, NULL, 0);
+            InsertNode(project, MSG(MSG_LIST_TRUNCATED_2), root, NULL, 0);
     }
 
     AvibeLogEvent("PROJEKT: Baum fertig, Eintraege", project->count);
@@ -943,15 +945,15 @@ BOOL AvibeProjectChooseFolder(Object *app, Object *window, CONST_STRPTR initial,
                                                                 TAG_DONE);
     if (requester == NULL)
     {
-        AvibeUiShowMessage(app, window, "Projekt oeffnen",
-                           "Der Dateidialog konnte nicht erstellt werden.");
+        AvibeUiShowMessage(app, window, MSG(MSG_OPEN_PROJECT_2),
+                           MSG(MSG_THE_FILE_REQUESTER_COULD_NOT));
         return FALSE;
     }
 
     if (MUI_AslRequestTags(requester,
             ASLFR_Window, rawWindow,
             ASLFR_SleepWindow, TRUE,
-            ASLFR_TitleText, "Projektordner waehlen",
+            ASLFR_TitleText, MSG(MSG_CHOOSE_PROJECT_FOLDER),
             ASLFR_DrawersOnly, TRUE,
             ASLFR_InitialDrawer, (initial != NULL) ? initial : "",
             TAG_DONE))

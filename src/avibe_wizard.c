@@ -26,6 +26,8 @@
 #include "avibe_projectgen.h"
 #include "avibe_ui_state.h"
 #include "avibe_wizard.h"
+#include "avibe_locale.h"
+#include "avibe_msg.h"
 
 #define AVIBE_WIZARD_FILELEN    16384
 
@@ -38,9 +40,18 @@ Object *AvibeWizardCreateWindow(struct AvibeWizard *wizard)
 {
     Object *window, *nameString, *dirString, *typeCycle;
     Object *createButton, *cancelButton;
+    static STRPTR templateNames[AVIBE_TEMPLATE_COUNT + 1];
+
+    /* Reihenfolge wie AVIBE_TEMPLATE_* (leer, shell, mui, lib, amilib). */
+    templateNames[0] = (STRPTR)MSG(MSG_EMPTY_PROJECT);
+    templateNames[1] = (STRPTR)MSG(MSG_C_PROGRAM_SHELL);
+    templateNames[2] = (STRPTR)MSG(MSG_MUI_APPLICATION);
+    templateNames[3] = (STRPTR)MSG(MSG_LIBRARY_STATIC);
+    templateNames[4] = (STRPTR)MSG(MSG_AMIGAOS_LIBRARY_LIBRARY);
+    templateNames[5] = NULL;
 
     window = WindowObject,
-        MUIA_Window_Title, "Neues Projekt",
+        MUIA_Window_Title, MSG(MSG_NEW_PROJECT_2),
         MUIA_Window_ID, 0x5057495A /* 'PWIZ' */,
         MUIA_Window_Width, 560,
         WindowContents, VGroup,
@@ -48,22 +59,22 @@ Object *AvibeWizardCreateWindow(struct AvibeWizard *wizard)
                 TextFrame,
                 MUIA_Background, MUII_TextBack,
                 MUIA_Text_PreParse, "\33c\33b",
-                MUIA_Text_Contents, "Neues Projekt anlegen",
+                MUIA_Text_Contents, MSG(MSG_CREATE_NEW_PROJECT),
                 MUIA_VertWeight, 0,
             End,
             Child, ColGroup(2),
                 GroupFrame,
-                Child, Label("Projektname:"),
+                Child, Label(MSG(MSG_PROJECT_NAME)),
                 Child, nameString = StringObject,
                     StringFrame,
                     MUIA_String_MaxLen, AVIBE_PROJECT_NAMELEN,
                     MUIA_CycleChain, TRUE,
                 End,
-                Child, Label("Anlegen in:"),
+                Child, Label(MSG(MSG_CREATE_IN)),
                 Child, PopaslObject,
                     MUIA_Popasl_Type, ASL_FileRequest,
                     ASLFR_DrawersOnly, TRUE,
-                    ASLFR_TitleText, "Uebergeordneten Ordner waehlen",
+                    ASLFR_TitleText, MSG(MSG_CHOOSE_PARENT_FOLDER),
                     MUIA_Popstring_String, dirString = StringObject,
                         StringFrame,
                         MUIA_String_MaxLen, AVIBE_WIZARD_DIRLEN,
@@ -71,22 +82,21 @@ Object *AvibeWizardCreateWindow(struct AvibeWizard *wizard)
                     End,
                     MUIA_Popstring_Button, PopButton(MUII_PopDrawer),
                 End,
-                Child, Label("Vorlage:"),
+                Child, Label(MSG(MSG_TEMPLATE)),
                 Child, typeCycle = CycleObject,
-                    MUIA_Cycle_Entries, AvibeTemplateNames,
+                    MUIA_Cycle_Entries, templateNames,
                     MUIA_CycleChain, TRUE,
                 End,
             End,
             Child, TextObject,
                 MUIA_Text_Contents,
-                "Im gewaehlten Ordner entsteht ein Ordner mit dem Projektnamen\n"
-                "(mit src/, inc/, Avibe.project und einem erzeugten Makefile).",
+                MSG(MSG_A_FOLDER_WITH_THE_PROJECT),
                 MUIA_VertWeight, 0,
             End,
             Child, HGroup,
-                Child, createButton = SimpleButton("Anlegen"),
+                Child, createButton = SimpleButton(MSG(MSG_CREATE)),
                 Child, HSpace(0),
-                Child, cancelButton = SimpleButton("Abbrechen"),
+                Child, cancelButton = SimpleButton(MSG(MSG_CANCEL)),
             End,
         End,
     End;
@@ -161,7 +171,7 @@ static void FolderFromName(char *out, ULONG size, const char *name)
 
 static void Fail(struct AvibeWizard *wizard, CONST_STRPTR message)
 {
-    AvibeUiShowMessage(wizard->app, wizard->window, "Neues Projekt", message);
+    AvibeUiShowMessage(wizard->app, wizard->window, MSG(MSG_NEW_PROJECT_2), message);
 }
 
 /* Datei schreiben, falls es sie nicht schon gibt. */
@@ -211,13 +221,12 @@ static BOOL CreateProject(struct AvibeWizard *wizard, char *created,
 
     if (folder[0] == '\0')
     {
-        Fail(wizard, "Bitte einen Projektnamen eingeben.");
+        Fail(wizard, MSG(MSG_PLEASE_ENTER_A_PROJECT_NAME));
         return FALSE;
     }
     if (parent[0] == '\0' || !AvibeFileExists(parent))
     {
-        Fail(wizard, "Der Ordner, in dem das Projekt entstehen soll, "
-                     "existiert nicht.");
+        Fail(wizard, MSG(MSG_THE_FOLDER_IN_WHICH_THE));
         return FALSE;
     }
     if (typeIndex >= AVIBE_TEMPLATE_COUNT)
@@ -226,19 +235,19 @@ static BOOL CreateProject(struct AvibeWizard *wizard, char *created,
     if (!AvibeProjectJoinPath(dir, sizeof(dir), parent, folder) ||
         !AvibeProjectJoinPath(sub, sizeof(sub), dir, AVIBE_PROJECT_FILE))
     {
-        Fail(wizard, "Der Pfad ist zu lang.");
+        Fail(wizard, MSG(MSG_THE_PATH_IS_TOO_LONG));
         return FALSE;
     }
     if (AvibeFileExists(sub))
     {
-        Fail(wizard, "In diesem Ordner gibt es schon ein Projekt.");
+        Fail(wizard, MSG(MSG_THERE_IS_ALREADY_A_PROJECT));
         return FALSE;
     }
 
     /* Ordner anlegen: Projekt, src, inc. */
     if (!AvibeFileMakeDir(dir))
     {
-        Fail(wizard, "Der Projektordner kann nicht angelegt werden.");
+        Fail(wizard, MSG(MSG_THE_PROJECT_FOLDER_CANNOT_BE));
         return FALSE;
     }
     AVIBE_LOG("WIZARD: Projektordner angelegt\n");
@@ -247,7 +256,7 @@ static BOOL CreateProject(struct AvibeWizard *wizard, char *created,
         !AvibeProjectJoinPath(sub, sizeof(sub), dir, "inc") ||
         !AvibeFileMakeDir(sub))
     {
-        Fail(wizard, "src/ und inc/ koennen nicht angelegt werden.");
+        Fail(wizard, MSG(MSG_SRC_AND_INC_CANNOT_BE));
         return FALSE;
     }
 
@@ -261,14 +270,14 @@ static BOOL CreateProject(struct AvibeWizard *wizard, char *created,
                                 TAG_DONE);
     if (text == NULL)
     {
-        Fail(wizard, "Nicht genug Speicher.");
+        Fail(wizard, MSG(MSG_NOT_ENOUGH_MEMORY));
         return FALSE;
     }
 
     AvibeProjectInfoFormat(&info, text, AVIBE_WIZARD_FILELEN);
     if (!WriteNew(dir, AVIBE_PROJECT_FILE, text))
     {
-        Fail(wizard, "Avibe.project kann nicht geschrieben werden.");
+        Fail(wizard, MSG(MSG_AVIBE_PROJECT_CANNOT_BE_WRITTEN));
         goto done;
     }
 
@@ -280,8 +289,7 @@ static BOOL CreateProject(struct AvibeWizard *wizard, char *created,
                                 AVIBE_WIZARD_FILELEN);
         if (length == 0 || !WriteNew(dir, relative, text))
         {
-            Fail(wizard, "Eine Quelldatei der Vorlage kann nicht geschrieben "
-                         "werden.");
+            Fail(wizard, MSG(MSG_A_SOURCE_FILE_OF_THE));
             goto done;
         }
     }
@@ -289,7 +297,7 @@ static BOOL CreateProject(struct AvibeWizard *wizard, char *created,
 
     if (!AvibeProjectWriteMakefile(dir, &info))
     {
-        Fail(wizard, "Das Makefile kann nicht geschrieben werden.");
+        Fail(wizard, MSG(MSG_THE_MAKEFILE_CANNOT_BE_WRITTEN));
         goto done;
     }
     AVIBE_LOG("WIZARD: Makefile geschrieben\n");

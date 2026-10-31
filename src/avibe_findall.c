@@ -29,6 +29,8 @@
 #include "avibe_regex.h"
 #include "avibe_ui_state.h"
 #include "avibe_workspace.h"
+#include "avibe_locale.h"
+#include "avibe_msg.h"
 
 #define AVIBE_FINDALL_MAXFILE   (8UL * 1024UL * 1024UL)
 #define AVIBE_FINDALL_MAXDEPTH  16
@@ -644,7 +646,7 @@ BOOL AvibeFindAllInit(struct AvibeFindAll *fa)
         sizeof(struct AvibeFindHit) * AVIBE_FINDALL_MAXHITS,
         AVT_Type, MEMF_PRIVATE, TAG_DONE);
     snprintf(fa->summary, sizeof(fa->summary),
-             "Noch keine Suche in mehreren Dateien");
+             MSG(MSG_NO_SEARCH_IN_MULTIPLE_FILES));
     return fa->hits != NULL;
 }
 
@@ -695,21 +697,8 @@ Object *AvibeFindAllCreateResults(struct AvibeFindAll *fa)
 
 Object *AvibeFindAllCreateWindow(struct AvibeFindAll *fa)
 {
-    static STRPTR modes[] =
-    {
-        "Normal",
-        "Regulaerer Ausdruck",
-        "DOS-Muster (nur Suchen)",
-        NULL
-    };
-    static STRPTR scopes[] =
-    {
-        "Aktuelles Dokument",
-        "Offene Dokumente",
-        "Dateien auf Platte",
-        "Projektordner",
-        NULL
-    };
+    static STRPTR modes[4];
+    static STRPTR scopes[5];
     Object *findString;
     Object *replaceString;
     Object *scopeRadio;
@@ -724,34 +713,44 @@ Object *AvibeFindAllCreateWindow(struct AvibeFindAll *fa)
     Object *closeButton;
     Object *window;
 
+    modes[0] = (STRPTR)MSG(MSG_NORMAL);
+    modes[1] = (STRPTR)MSG(MSG_REGULAR_EXPRESSION);
+    modes[2] = (STRPTR)MSG(MSG_DOS_PATTERN_SEARCH_ONLY);
+    modes[3] = NULL;
+    scopes[0] = (STRPTR)MSG(MSG_CURRENT_DOCUMENT);
+    scopes[1] = (STRPTR)MSG(MSG_OPEN_DOCUMENTS);
+    scopes[2] = (STRPTR)MSG(MSG_FILES_ON_DISK);
+    scopes[3] = (STRPTR)MSG(MSG_PROJECT_FOLDER);
+    scopes[4] = NULL;
+
     window = WindowObject,
-        MUIA_Window_Title, "Suchen und Ersetzen",
+        MUIA_Window_Title, MSG(MSG_FIND_AND_REPLACE),
         MUIA_Window_Width, 520,
         WindowContents, VGroup,
             Child, ColGroup(2),
-                Child, Label("Suchen nach:"),
+                Child, Label(MSG(MSG_FIND)),
                 Child, findString = StringObject,
                     StringFrame,
                     MUIA_String_MaxLen, AVIBE_FINDALL_NEEDLEMAX,
                     MUIA_CycleChain, TRUE,
                 End,
-                Child, Label("Ersetzen durch:"),
+                Child, Label(MSG(MSG_REPLACE_WITH)),
                 Child, replaceString = StringObject,
                     StringFrame,
                     MUIA_String_MaxLen, 256,
                     MUIA_CycleChain, TRUE,
                 End,
-                Child, Label("Bereich:"),
+                Child, Label(MSG(MSG_SCOPE)),
                 Child, scopeRadio = RadioObject,
                     MUIA_Radio_Entries, scopes,
                     MUIA_Radio_Active, 0,
                     MUIA_CycleChain, TRUE,
                 End,
-                Child, Label("Ordner:"),
+                Child, Label(MSG(MSG_FOLDER_2)),
                 Child, PopaslObject,
                     MUIA_Popasl_Type, ASL_FileRequest,
                     ASLFR_DrawersOnly, TRUE,
-                    ASLFR_TitleText, "Ordner waehlen",
+                    ASLFR_TitleText, MSG(MSG_CHOOSE_FOLDER),
                     MUIA_Popstring_String, folderString = StringObject,
                         StringFrame,
                         MUIA_String_MaxLen, AVIBE_FINDALL_PATHLEN,
@@ -759,7 +758,7 @@ Object *AvibeFindAllCreateWindow(struct AvibeFindAll *fa)
                     End,
                     MUIA_Popstring_Button, PopButton(MUII_PopDrawer),
                 End,
-                Child, Label("Dateimuster:"),
+                Child, Label(MSG(MSG_FILE_PATTERN)),
                 Child, patternString = StringObject,
                     StringFrame,
                     MUIA_String_Contents, "#?.(c|h|md|txt)",
@@ -769,14 +768,14 @@ Object *AvibeFindAllCreateWindow(struct AvibeFindAll *fa)
             End,
             Child, HGroup,
                 Child, caseCheck = CheckMark(FALSE),
-                Child, Label("Gross-/Kleinschreibung beachten"),
+                Child, Label(MSG(MSG_MATCH_CASE)),
             End,
             Child, HGroup,
                 Child, subdirCheck = CheckMark(TRUE),
-                Child, Label("Unterordner einschliessen"),
+                Child, Label(MSG(MSG_INCLUDE_SUBFOLDERS)),
             End,
             Child, VGroup,
-                GroupFrameT("Suchmodus"),
+                GroupFrameT(MSG(MSG_SEARCH_MODE)),
                 Child, modeRadio = RadioObject,
                     MUIA_Radio_Entries, modes,
                     MUIA_Radio_Active, 0,
@@ -785,12 +784,12 @@ Object *AvibeFindAllCreateWindow(struct AvibeFindAll *fa)
             End,
             Child, HGroup,
                 Child, backupCheck = CheckMark(TRUE),
-                Child, Label("Beim Ersetzen auf Platte Sicherung (.bak) anlegen"),
+                Child, Label(MSG(MSG_CREATE_A_BACKUP_BAK_WHEN)),
             End,
             Child, HGroup,
-                Child, searchButton = SimpleButton("Alle suchen"),
-                Child, replaceButton = SimpleButton("Alle ersetzen"),
-                Child, closeButton = SimpleButton("Schliessen"),
+                Child, searchButton = SimpleButton(MSG(MSG_FIND_ALL)),
+                Child, replaceButton = SimpleButton(MSG(MSG_REPLACE_ALL)),
+                Child, closeButton = SimpleButton(MSG(MSG_CLOSE)),
             End,
         End,
     End;
@@ -856,8 +855,8 @@ void AvibeFindAllShowProject(struct AvibeFindAll *fa, struct AvibeWorkspace *ws)
         return;
     if (fa->projectDir[0] == '\0')
     {
-        AvibeUiShowMessage(fa->app, NULL, "Im Projekt suchen",
-                           "Es ist kein Projekt geoeffnet.");
+        AvibeUiShowMessage(fa->app, NULL, MSG(MSG_SEARCH_IN_PROJECT),
+                           MSG(MSG_NO_PROJECT_IS_OPEN));
         return;
     }
     set(fa->scopeRadio, MUIA_Radio_Active, AVIBE_FINDALL_SCOPE_PROJECT);
@@ -906,11 +905,11 @@ static void AvibeFindAllShowHits(struct AvibeFindAll *fa,
     set(fa->resultList, MUIA_NList_Quiet, FALSE);
 
     snprintf(fa->summary, sizeof(fa->summary),
-             "Suche \"%.40s\": %lu Treffer in %lu Dateien%s%s",
+             MSG(MSG_SEARCH_40S_LU_MATCHES_IN),
              run->needle, (unsigned long)run->matches,
              (unsigned long)run->files,
-             fa->truncated ? " (Liste gekuerzt)" : "",
-             run->skipped > 0 ? " (Binaer-/Grossdateien uebersprungen)" : "");
+             fa->truncated ? MSG(MSG_LIST_TRUNCATED) : "",
+             run->skipped > 0 ? MSG(MSG_BINARY_LARGE_FILES_SKIPPED) : "");
     set(fa->summaryText, MUIA_Text_Contents, fa->summary);
 
     /* Reiter "Ausgaben" nach vorn holen. */
@@ -943,8 +942,8 @@ static BOOL AvibeFindAllPrepare(struct AvibeFindAll *fa, struct AvibeFindRun *ru
     run->nlen = (ULONG)strlen(run->needle);
     if (run->nlen == 0)
     {
-        AvibeUiShowMessage(fa->app, fa->window, "Suchen in Dateien",
-                           "Bitte einen Suchtext eingeben.");
+        AvibeUiShowMessage(fa->app, fa->window, MSG(MSG_SEARCH_IN_FILES),
+                           MSG(MSG_PLEASE_ENTER_A_SEARCH_TEXT));
         return FALSE;
     }
 
@@ -961,9 +960,8 @@ static BOOL AvibeFindAllPrepare(struct AvibeFindAll *fa, struct AvibeFindRun *ru
 
     if (replaceMode && run->dosMode)
     {
-        AvibeUiShowMessage(fa->app, fa->window, "Alle ersetzen",
-                           "Ersetzen funktioniert nur mit normalem Suchtext, "
-                           "nicht mit DOS-Muster.");
+        AvibeUiShowMessage(fa->app, fa->window, MSG(MSG_REPLACE_ALL),
+                           MSG(MSG_REPLACING_ONLY_WORKS_WITH_NORMAL));
         return FALSE;
     }
 
@@ -976,8 +974,8 @@ static BOOL AvibeFindAllPrepare(struct AvibeFindAll *fa, struct AvibeFindRun *ru
         if (run->re == NULL)
         {
             snprintf(message, sizeof(message),
-                     "Regulaerer Ausdruck ungueltig: %s", error);
-            AvibeUiShowMessage(fa->app, fa->window, "Suchen und Ersetzen",
+                     MSG(MSG_INVALID_REGULAR_EXPRESSION_S), error);
+            AvibeUiShowMessage(fa->app, fa->window, MSG(MSG_FIND_AND_REPLACE),
                                message);
             return FALSE;
         }
@@ -995,8 +993,8 @@ static BOOL AvibeFindAllPrepare(struct AvibeFindAll *fa, struct AvibeFindRun *ru
                           sizeof(run->dosPattern)) < 0))
         {
             snprintf(message, sizeof(message),
-                     "Das DOS-Muster \"%.60s\" ist ungueltig.", run->needle);
-            AvibeUiShowMessage(fa->app, fa->window, "Suchen in Dateien", message);
+                     MSG(MSG_THE_DOS_PATTERN_60S_IS), run->needle);
+            AvibeUiShowMessage(fa->app, fa->window, MSG(MSG_SEARCH_IN_FILES), message);
             return FALSE;
         }
     }
@@ -1020,10 +1018,10 @@ static BOOL AvibeFindAllPrepare(struct AvibeFindAll *fa, struct AvibeFindRun *ru
             AvibeFindAllString(fa->folderString, folder, folderSize);
         if (folder[0] == '\0')
         {
-            AvibeUiShowMessage(fa->app, fa->window, "Suchen in Dateien",
+            AvibeUiShowMessage(fa->app, fa->window, MSG(MSG_SEARCH_IN_FILES),
                                *scope == AVIBE_FINDALL_SCOPE_PROJECT
-                                   ? "Es ist kein Projekt geoeffnet."
-                                   : "Bitte einen Ordner angeben.");
+                                   ? MSG(MSG_NO_PROJECT_IS_OPEN)
+                                   : MSG(MSG_PLEASE_SPECIFY_A_FOLDER));
             return FALSE;
         }
         AvibeFindAllString(fa->patternString, pattern, sizeof(pattern));
@@ -1032,8 +1030,8 @@ static BOOL AvibeFindAllPrepare(struct AvibeFindAll *fa, struct AvibeFindRun *ru
         if (ParsePatternNoCase(pattern, run->filePattern,
                                sizeof(run->filePattern)) < 0)
         {
-            AvibeUiShowMessage(fa->app, fa->window, "Suchen in Dateien",
-                               "Das Dateimuster ist ungueltig.");
+            AvibeUiShowMessage(fa->app, fa->window, MSG(MSG_SEARCH_IN_FILES),
+                               MSG(MSG_THE_FILE_PATTERN_IS_INVALID));
             return FALSE;
         }
     }
@@ -1084,12 +1082,11 @@ static void AvibeFindAllSearch(struct AvibeFindAll *fa, struct AvibeWorkspace *w
         set(fa->app, MUIA_Application_Sleep, FALSE);
 
         if (run->regexLimit)
-            AvibeUiShowMessage(fa->app, fa->window, "Suchen und Ersetzen",
-                               "Der Ausdruck ist fuer diesen Text zu "
-                               "aufwendig; die Suche wurde abgebrochen.");
+            AvibeUiShowMessage(fa->app, fa->window, MSG(MSG_FIND_AND_REPLACE),
+                               MSG(MSG_THE_EXPRESSION_IS_TOO_COMPLEX));
         else if (run->matches == 0)
-            AvibeUiShowMessage(fa->app, fa->window, "Suchen in Dateien",
-                               "Der Suchtext wurde nicht gefunden.");
+            AvibeUiShowMessage(fa->app, fa->window, MSG(MSG_SEARCH_IN_FILES),
+                               MSG(MSG_THE_SEARCH_TEXT_WAS_NOT));
     }
     AvibeFindRunFree(run);
 }
@@ -1124,24 +1121,22 @@ static void AvibeFindAllReplace(struct AvibeFindAll *fa,
 
     if (run->regexLimit || run->matches == 0)
     {
-        AvibeUiShowMessage(fa->app, fa->window, "Alle ersetzen",
+        AvibeUiShowMessage(fa->app, fa->window, MSG(MSG_REPLACE_ALL),
                            run->regexLimit
-                               ? "Der Ausdruck ist fuer diesen Text zu "
-                                 "aufwendig; es wurde nichts ersetzt."
-                               : "Der Suchtext wurde nicht gefunden.");
+                               ? MSG(MSG_THE_EXPRESSION_IS_TOO_COMPLEX_2)
+                               : MSG(MSG_THE_SEARCH_TEXT_WAS_NOT));
         AvibeFindRunFree(run);
         return;
     }
 
-    if (MUI_Request(fa->app, fa->window, 0, "Alle ersetzen",
-                    "_Ersetzen|*_Abbrechen",
-                    "%lu Treffer in %lu %s durch \"%s\" ersetzen?%s",
+    if (MUI_Request(fa->app, fa->window, 0, MSG(MSG_REPLACE_ALL),
+                    MSG(MSG_REPLACE_CANCEL),
+                    MSG(MSG_REPLACE_LU_MATCHES_IN_LU),
                     (unsigned long)run->matches, (unsigned long)run->files,
-                    scope < 2 ? "Dokumenten" : "Dateien", run->replacement,
+                    scope < 2 ? MSG(MSG_DOCUMENTS) : MSG(MSG_FILES), run->replacement,
                     scope >= 2 && run->backup
-                        ? "\nVon Dateien auf Platte wird eine .bak-Kopie angelegt."
-                        : "\nDie Aenderungen lassen sich in den Dokumenten "
-                          "rueckgaengig machen.") != 1)
+                        ? MSG(MSG_A_BAK_COPY_IS_CREATED)
+                        : MSG(MSG_THE_CHANGES_CAN_BE_UNDONE)) != 1)
     {
         AvibeFindRunFree(run);
         return;
@@ -1163,13 +1158,12 @@ static void AvibeFindAllReplace(struct AvibeFindAll *fa,
         set(fa->app, MUIA_Application_Sleep, FALSE);
 
         snprintf(message, sizeof(message),
-                 "%lu von %lu Treffern in %lu Dateien ersetzt.%s",
+                 MSG(MSG_LU_OF_LU_MATCHES_REPLACED),
                  (unsigned long)run->replaced, (unsigned long)expectedMatches,
                  (unsigned long)run->replacedFiles,
-                 run->errors > 0 ? "\nEs gab Fehler: Pruefen Sie die Trefferliste "
-                                   "und die betroffenen Dateien."
+                 run->errors > 0 ? MSG(MSG_THERE_WERE_ERRORS_PLEASE_CHECK)
                                  : "");
-        AvibeUiShowMessage(fa->app, fa->window, "Alle ersetzen", message);
+        AvibeUiShowMessage(fa->app, fa->window, MSG(MSG_REPLACE_ALL), message);
     }
     AvibeFindRunFree(run);
 }
@@ -1201,8 +1195,8 @@ static void AvibeFindAllJump(struct AvibeFindAll *fa, struct AvibeWorkspace *ws)
     }
     if (doc == NULL)
     {
-        AvibeUiShowMessage(fa->app, NULL, "Suchen in Dateien",
-                           "Das Dokument ist nicht mehr offen.");
+        AvibeUiShowMessage(fa->app, NULL, MSG(MSG_SEARCH_IN_FILES),
+                           MSG(MSG_THE_DOCUMENT_IS_NO_LONGER));
         return;
     }
 

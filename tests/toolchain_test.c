@@ -1,7 +1,7 @@
 /*
  * Test der Compiler-Konfiguration und SDK-Erkennung.
  *   gcc -Wall -Iinc -Itests/stub -o /tmp/tc tests/toolchain_test.c \
- *       src/avibe_toolchain.c && /tmp/tc
+ *       src/avibe_toolchain.c  src/avibe_msg.c tests/stub/locale_stub.c && /tmp/tc
  */
 #include <stdio.h>
 #include <string.h>
@@ -70,13 +70,13 @@ int main(void)
     CHECK(strcmp(sdk.incDir, "SDK:Include/include_h") == 0);
     CHECK(strcmp(sdk.libDir, "SDK:local/newlib/lib") == 0);
     AvibeToolchainReport(&sdk, report, sizeof report);
-    CHECK(strstr(report, "SDK: gefunden") != NULL);
+    CHECK(strstr(report, "SDK: found") != NULL);
     CHECK(strstr(report, "Include: SDK:Include/include_h") != NULL);
 
     AvibeToolchainDetect("Work:Dev/SDK", Exists, (void *)Present, &sdk);
     CHECK(!sdk.found);                                 /* Wurzel fehlt */
     AvibeToolchainReport(&sdk, report, sizeof report);
-    CHECK(strstr(report, "nicht gefunden") != NULL);
+    CHECK(strstr(report, "not found") != NULL);
 
     {
         static const char *const OnlyRoot[] = { "SDK:", NULL };
@@ -84,7 +84,7 @@ int main(void)
         AvibeToolchainDetect("SDK:", Exists, (void *)OnlyRoot, &sdk);
         CHECK(sdk.found && sdk.compiler[0] == '\0' && sdk.incDir[0] == '\0');
         AvibeToolchainReport(&sdk, report, sizeof report);
-        CHECK(strstr(report, "(nicht gefunden)") != NULL);
+        CHECK(strstr(report, "(not found)") != NULL);
     }
     AvibeToolchainDetect("", Exists, (void *)Present, &sdk);
     CHECK(!sdk.found);

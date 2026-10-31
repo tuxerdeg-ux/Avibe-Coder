@@ -11,6 +11,8 @@
 #include <string.h>
 
 #include "avibe_regex.h"
+#include "avibe_locale.h"
+#include "avibe_msg.h"
 
 #define MAX_INST      4096
 #define MAX_CLASSES   96
@@ -125,7 +127,7 @@ static LONG Emit(struct AvibeRegex *re, UBYTE op, UBYTE c, LONG x, LONG y)
 {
     if (re->count >= MAX_INST)
     {
-        Fail(re, "Ausdruck zu gross");
+        Fail(re, MSG(MSG_EXPRESSION_TOO_LARGE));
         return (LONG)re->count - 1;
     }
     re->prog[re->count].op = op;
@@ -140,7 +142,7 @@ static void Insert(struct AvibeRegex *re, ULONG at, UBYTE op, LONG x, LONG y)
 {
     if (re->count >= MAX_INST)
     {
-        Fail(re, "Ausdruck zu gross");
+        Fail(re, MSG(MSG_EXPRESSION_TOO_LARGE));
         return;
     }
     memmove(&re->prog[at + 1], &re->prog[at],
@@ -156,7 +158,7 @@ static LONG NewClass(struct AvibeRegex *re)
 {
     if (re->classCount >= MAX_CLASSES)
     {
-        Fail(re, "Zu viele Zeichenklassen");
+        Fail(re, MSG(MSG_TOO_MANY_CHARACTER_CLASSES));
         return 0;
     }
     memset(re->classes[re->classCount], 0, 32);
@@ -188,7 +190,7 @@ static BOOL ParseEscape(struct AvibeRegex *re, UBYTE *ch, UBYTE *map,
     c = re->src[re->pos];
     if (c == '\0')
     {
-        Fail(re, "Muster endet mit \\");
+        Fail(re, MSG(MSG_PATTERN_ENDS_WITH));
         return FALSE;
     }
     re->pos++;
@@ -206,7 +208,7 @@ static BOOL ParseEscape(struct AvibeRegex *re, UBYTE *ch, UBYTE *map,
 
             if (h < 0 || l < 0)
             {
-                Fail(re, "\\x erwartet zwei Hexziffern");
+                Fail(re, MSG(MSG_X_EXPECTS_TWO_HEX_DIGITS));
                 return FALSE;
             }
             re->pos += 2;
@@ -274,7 +276,7 @@ static void ParseClass(struct AvibeRegex *re)
 
         if (c == '\0')
         {
-            Fail(re, "] fehlt");
+            Fail(re, MSG(MSG_MISSING));
             return;
         }
         if (c == ']' && !first)
@@ -321,7 +323,7 @@ static void ParseClass(struct AvibeRegex *re)
                     return;
                 if (isClass)
                 {
-                    Fail(re, "Ungueltiger Bereich");
+                    Fail(re, MSG(MSG_INVALID_RANGE));
                     return;
                 }
             }
@@ -329,7 +331,7 @@ static void ParseClass(struct AvibeRegex *re)
                 hi = (UBYTE)c;
             if (hi < lo)
             {
-                Fail(re, "Ungueltiger Bereich");
+                Fail(re, MSG(MSG_INVALID_RANGE));
                 return;
             }
             for (v = lo; v <= hi; v++)
@@ -382,18 +384,18 @@ static void Repeat(struct AvibeRegex *re, ULONG start, LONG min, LONG max,
             return;
         if (min > MAX_REPEAT || max > MAX_REPEAT)
         {
-            Fail(re, "Wiederholungszahl zu gross");
+            Fail(re, MSG(MSG_REPEAT_COUNT_TOO_LARGE));
             return;
         }
         if ((ULONG)(max < 0 ? min + 1 : max) * len + re->count > MAX_INST)
         {
-            Fail(re, "Ausdruck zu gross");
+            Fail(re, MSG(MSG_EXPRESSION_TOO_LARGE));
             return;
         }
         body = (struct Inst *)malloc(len * sizeof(struct Inst));
         if (body == NULL)
         {
-            Fail(re, "Zu wenig Speicher");
+            Fail(re, MSG(MSG_NOT_ENOUGH_MEMORY_2));
             return;
         }
         memcpy(body, &re->prog[start], len * sizeof(struct Inst));
@@ -474,7 +476,7 @@ static BOOL ParseCount(struct AvibeRegex *re, LONG *min, LONG *max)
         return FALSE;
     if (b != -1 && b < a)
     {
-        Fail(re, "Ungueltiger Zaehler {n,m}");
+        Fail(re, MSG(MSG_INVALID_COUNT_N_M));
         return FALSE;
     }
     re->pos = p + 1;
@@ -525,7 +527,7 @@ static void ParseSeq(struct AvibeRegex *re)
                 {
                     if (re->groups >= AVIBE_REGEX_MAXGROUPS)
                     {
-                        Fail(re, "Hoechstens 9 Gruppen");
+                        Fail(re, MSG(MSG_AT_MOST_9_GROUPS));
                         return;
                     }
                     group = ++re->groups;
@@ -534,7 +536,7 @@ static void ParseSeq(struct AvibeRegex *re)
                 ParseAlt(re, FALSE);
                 if (re->src[re->pos] != ')')
                 {
-                    Fail(re, ") fehlt");
+                    Fail(re, MSG(MSG_MISSING_2));
                     return;
                 }
                 re->pos++;
@@ -543,7 +545,7 @@ static void ParseSeq(struct AvibeRegex *re)
                 break;
             }
             case '*': case '+': case '?':
-                Fail(re, "Nichts vor dem Wiederholungszeichen");
+                Fail(re, MSG(MSG_NOTHING_BEFORE_THE_REPEAT_OPERATOR));
                 return;
             case '\\':
             {
@@ -655,7 +657,7 @@ struct AvibeRegex *AvibeRegexCompile(const char *pattern, BOOL ignoreCase,
     if (re == NULL)
     {
         if (error != NULL && errorSize > 0)
-            snprintf(error, errorSize, "Zu wenig Speicher");
+            snprintf(error, errorSize, "%s", MSG(MSG_NOT_ENOUGH_MEMORY_2));
         return NULL;
     }
     re->ignoreCase = ignoreCase;
@@ -665,7 +667,7 @@ struct AvibeRegex *AvibeRegexCompile(const char *pattern, BOOL ignoreCase,
     Emit(re, OP_SAVE, 0, 0, 0);      /* Platz 0/1: ganzer Treffer */
     ParseAlt(re, TRUE);
     if (re->error == NULL && re->src[re->pos] == ')')
-        Fail(re, "( fehlt");
+        Fail(re, MSG(MSG_MISSING_3));
     Emit(re, OP_SAVE, 1, 0, 0);
     Emit(re, OP_MATCH, 0, 0, 0);
 

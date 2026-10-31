@@ -20,6 +20,8 @@
 #include "avibe_req.h"
 #include "avibe_syntax.h"
 #include "avibe_ui_state.h"
+#include "avibe_locale.h"
+#include "avibe_msg.h"
 
 static ULONG avibeRevisionCounter = 0;
 
@@ -43,11 +45,11 @@ CONST_STRPTR AvibeDocumentLineEndingName(const struct AvibeDocument *doc)
     switch (eol)
     {
     case AVIBE_EOL_CRLF:
-        return mixed ? "CRLF (gemischt)" : "CRLF";
+        return mixed ? MSG(MSG_CRLF_MIXED) : MSG(MSG_CRLF);
     case AVIBE_EOL_CR:
-        return mixed ? "CR (gemischt)" : "CR";
+        return mixed ? MSG(MSG_CR_MIXED) : MSG(MSG_CR);
     default:
-        return mixed ? "LF (gemischt)" : "LF";
+        return mixed ? MSG(MSG_LF_MIXED) : MSG(MSG_LF);
     }
 }
 
@@ -285,8 +287,8 @@ BOOL AvibeDocumentSave(const struct AvibeDocumentContext *context,
     {
         AVIBE_LOG("SAVE: FEHLER Text-Export lieferte NULL\n");
         AvibeUiShowMessage(context->app, context->parentWindow,
-                           "Datei speichern",
-                           "Der Dokumenttext konnte nicht exportiert werden.");
+                           MSG(MSG_SAVE_FILE),
+                           MSG(MSG_THE_DOCUMENT_TEXT_COULD_NOT));
         if (selectedPath != NULL)
             FreeVec(selectedPath);
         return FALSE;
@@ -299,8 +301,8 @@ BOOL AvibeDocumentSave(const struct AvibeDocumentContext *context,
         {
             AVIBE_LOG("SAVE: FEHLER Zeilenende-Umwandlung\n");
             AvibeUiShowMessage(context->app, context->parentWindow,
-                               "Datei speichern",
-                               "Zu wenig Speicher zum Speichern.");
+                               MSG(MSG_SAVE_FILE),
+                               MSG(MSG_NOT_ENOUGH_MEMORY_TO_SAVE));
             FreeVec(text);
             if (selectedPath != NULL)
                 FreeVec(selectedPath);
@@ -335,7 +337,7 @@ BOOL AvibeDocumentSave(const struct AvibeDocumentContext *context,
             AvibeFileRestoreBackup(targetPath);
         AvibeLogEvent("SAVE: FEHLER Schreiben, DOS-Fehler", (ULONG)dosError);
         AvibeUiShowFileError(context->app, context->parentWindow,
-                             "Die Datei konnte nicht gespeichert werden.",
+                             MSG(MSG_THE_FILE_COULD_NOT_BE),
                              targetPath, dosError);
         FreeVec(text);
         if (selectedPath != NULL)
@@ -372,10 +374,9 @@ BOOL AvibeDocumentConfirmClose(const struct AvibeDocumentContext *context,
         return TRUE;
 
     choice = MUI_Request(context->app, context->parentWindow, 0,
-                         "Ungespeicherte Aenderungen",
-                         "_Speichern|_Verwerfen|*_Abbrechen",
-                         "Das Dokument \"%s\" wurde geaendert.\n"
-                         "Sollen die Aenderungen gespeichert werden?",
+                         MSG(MSG_UNSAVED_CHANGES),
+                         MSG(MSG_SAVE_DISCARD_CANCEL),
+                         MSG(MSG_THE_DOCUMENT_S_HAS_BEEN),
                          doc->label);
     if (choice == 1)
         return AvibeDocumentSave(context, doc, FALSE);
