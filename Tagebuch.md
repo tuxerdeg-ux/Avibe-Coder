@@ -599,3 +599,4 @@ folding-stufe3
 - 31.10.2026: Katalog heisst nach dem Systemnamen der Sprache: catalogs/german.ct, dist/Catalogs/german/ (Alias deutsch ebenfalls erzeugt). Die Locale-Einstellung meldet "german"; "deutsch" wurde nicht gefunden.
 - 31.10.2026: Katalog: LANG-Chunk muss der Sprachname "deutsch" sein, auch wenn der Ordner (Systemname) "german" heisst (verglichen mit diskimagegui.catalog). catalogs/deutsch.ct mit "## language deutsch" und "## dir german".
 - 31.10.2026: Katalog-Fehler gefunden (Vergleich mit diskimagegui.catalog): IFF-Chunks FVER/LANG werden auf gerade Laenge aufgefuellt, nicht auf 4; STRS-Eintraege dagegen auf 4. Vorher lehnte locale.library den Katalog ab. tests/catalog_check.py prueft jetzt den Chunk-Aufbau.
+- 31.10.2026: Version 0.9: avibe_version.h (0.9), README.md angepasst. Mehrsprachigkeit auf dem Amiga getestet (deutscher Katalog wird geladen, Oberflaeche passt).

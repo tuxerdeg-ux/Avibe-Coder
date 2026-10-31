@@ -540,6 +540,10 @@ Alle Texte der Oberflaeche kommen aus AmigaOS-Katalogen (locale.library). Eingeb
 - Nicht uebersetzt: Dev-Logs, Inhalt der erzeugten Projektdateien (Makefile-Kommentare, Vorlagenquelltexte) und die Dateien `Avibe.project`/`Avibe-Import.log`-Schluessel. Das Import-Log wird in der Sprache des Katalogs geschrieben.
 - Ungeprueft auf dem Amiga (nur Katalog-Format und Hostteile wurden hier getestet).
 
+## Version 0.9
+
+Aktuelle Programmversion 0.9 (`AVIBE_VERSION_MAJOR/MINOR` in `inc/avibe_version.h`, Datum 31.10.2026): Mehrsprachigkeit ueber AmigaOS-Kataloge (siehe Abschnitt "Mehrsprachigkeit"). Englisch ist eingebaut, Deutsch liegt als Katalog bei (`Catalogs/german/avibe.catalog`, auch unter `deutsch/`). `make release` erzeugt `release/Avibe_Coder_0.9` mit `Catalogs/`.
+
 ## Version 0.8
 
 Aktuelle Programmversion 0.8 (`AVIBE_VERSION_MAJOR/MINOR` in `inc/avibe_version.h`, Datum 31.10.2026): Schoenheitsfehler. Neu sind die waagerechte Scrollleiste im Editor (`MUIA_TextEditor_HorizontalSlider`, `MUIA_Group_Horiz` fuer die Leiste), die Statuslampe `Lamp.mcc` (optional; gruen im Leerlauf, rot bei laufendem Befehl; `AvibeUiSetStatusBusy`) und das Kontextmenue im Projektbaum (Rechtsklick; `AvibeProjectCreateContextMenu`). Der Linienstil des Baums laesst sich nur in den MUI-Einstellungen von NListtree waehlen. `make release` erzeugt `release/Avibe_Coder_0.8`.

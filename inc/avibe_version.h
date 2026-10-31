@@ -3,7 +3,7 @@
 #define AVIBE_VERSION_H
 
 #define AVIBE_VERSION_MAJOR 0
-#define AVIBE_VERSION_MINOR 8
+#define AVIBE_VERSION_MINOR 9
 #define AVIBE_VERSION_DATE  "31.10.2026"
 
 #define AVIBE_STR_(x) #x
