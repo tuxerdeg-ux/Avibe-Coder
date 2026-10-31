@@ -673,8 +673,12 @@ static void AddExtraIncludes(struct AvibeImportScan *scan, const char *list)
                 known = TRUE;
         if (known || scan->incCount >= AVIBE_IMPORT_MAX_DIRS)
             continue;
-        snprintf(scan->incDirs[scan->incCount++], AVIBE_IMPORT_PATHLEN, "%s",
-                 entries[i]);
+        {
+            ULONG length = (ULONG)strlen(entries[i]);   /* < AVIBE_IMPORT_PATHLEN */
+
+            memcpy(scan->incDirs[scan->incCount], entries[i], length + 1);
+            scan->incCount++;
+        }
     }
 }
 
