@@ -34,10 +34,11 @@ struct AvibeProjectInfo
     char ldflags[AVIBE_PROJECT_FLAGSLEN];
     char compiler[AVIBE_PROJECT_TARGETLEN]; /* leer = globale Einstellung */
     char stdflags[AVIBE_PROJECT_FLAGSLEN];  /* leer = globale Einstellung */
+    char exclude[AVIBE_PROJECT_FLAGSLEN];   /* importierte Projekte: auszulassende Ordner/Dateien, durch Komma getrennt */
 };
 
 /* Groesse eines Puffers, der jede Projektdatei sicher aufnimmt. */
-#define AVIBE_PROJECT_INFOTEXT  1024
+#define AVIBE_PROJECT_INFOTEXT  1536
 
 /* Eine Zeile Text: Steuerzeichen entfernen, auf size-1 Zeichen kuerzen. */
 void AvibeProjectCleanText(char *dest, ULONG size, const char *source);
@@ -71,6 +72,21 @@ BOOL AvibeProjectValidName(const char *name);
 /* TRUE, wenn path innerhalb von folder liegt (folder selbst zaehlt nicht);
    ohne Beachtung der Gross-/Kleinschreibung. */
 BOOL AvibeProjectIsInside(const char *path, const char *folder);
+
+/* TRUE, wenn der relative Pfad path (mit '/') zu einem Eintrag der Liste list
+   ("tests,lib/old") gehoert: gleich oder darunter, ohne Beachtung der Gross-/
+   Kleinschreibung. Leerzeichen um die Eintraege zaehlen nicht. */
+BOOL AvibeProjectIsExcluded(const char *path, const char *list);
+
+/* TRUE, wenn der Ordnername name (ohne Pfad) bei einem Import als Kandidat
+   zum Auslassen gilt: tests, test, example, examples, stub, stubs, build,
+   doc, docs (ohne Beachtung der Gross-/Kleinschreibung). */
+BOOL AvibeProjectIsExcludeCandidate(const char *name);
+
+/* TRUE, wenn der C-Text eine Funktion main( definiert (Heuristik: "main",
+   davor int oder void, danach "("; Kommentare und Strings werden nicht
+   ausgewertet). */
+BOOL AvibeProjectHasMain(const char *text, ULONG length);
 
 /* Uebergeordneter Pfad: "Work:a/b" -> "Work:a", "Work:a" -> "Work:". */
 void AvibeProjectParentPath(char *out, ULONG size, const char *path);

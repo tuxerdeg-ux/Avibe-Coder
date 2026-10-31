@@ -93,6 +93,9 @@ void AvibeProjectInfoParse(struct AvibeProjectInfo *info, const char *text,
             else if (KeyIs(text + pos, eq - pos, "stdflags"))
                 AvibeProjectCleanText(info->stdflags, sizeof(info->stdflags),
                                       value);
+            else if (KeyIs(text + pos, eq - pos, "exclude"))
+                AvibeProjectCleanText(info->exclude, sizeof(info->exclude),
+                                      value);
         }
 
         pos = end + 1;
@@ -104,7 +107,7 @@ ULONG AvibeProjectInfoFormat(const struct AvibeProjectInfo *info, char *out,
 {
     ULONG used = 0;
     ULONG i;
-    const char *parts[16];
+    const char *parts[18];
     ULONG count = 0;
 
     if (size == 0)
@@ -145,6 +148,11 @@ ULONG AvibeProjectInfoFormat(const struct AvibeProjectInfo *info, char *out,
     {
         parts[count++] = "\nstdflags=";
         parts[count++] = info->stdflags;
+    }
+    if (info->exclude[0] != '\0')
+    {
+        parts[count++] = "\nexclude=";
+        parts[count++] = info->exclude;
     }
 
     for (i = 0; i < count; i++)
@@ -324,4 +332,96 @@ void AvibeProjectFolderName(char *out, ULONG size, const char *dir)
 
     if (out[0] == '\0')
         AvibeProjectCleanText(out, size, dir);
+}
+
+BOOL AvibeProjectIsExcluded(const char *path, const char *list)
+{
+    if (path == NULL || list == NULL)
+        return FALSE;
+
+    while (*list != '\0')
+    {
+        const char *start, *end;
+        ULONG n, i;
+
+        while (*list == ' ' || *list == ',')
+            list++;
+        start = list;
+        while (*list != '\0' && *list != ',')
+            list++;
+        end = list;
+        while (end > start && end[-1] == ' ')
+            end--;
+        while (end > start && end[-1] == '/')
+            end--;
+        n = (ULONG)(end - start);
+        if (n == 0)
+            continue;
+
+        for (i = 0; i < n; i++)
+            if (path[i] == '\0' || Lower((unsigned char)path[i]) !=
+                                       Lower((unsigned char)start[i]))
+                break;
+        if (i == n && (path[n] == '\0' || path[n] == '/'))
+            return TRUE;
+    }
+    return FALSE;
+}
+
+BOOL AvibeProjectIsExcludeCandidate(const char *name)
+{
+    static const char *const names[] = {
+        "tests", "test", "example", "examples", "stub", "stubs", "build",
+        "doc", "docs", NULL
+    };
+    ULONG i, k;
+
+    for (i = 0; name != NULL && names[i] != NULL; i++)
+    {
+        for (k = 0; names[i][k] != '\0' && name[k] != '\0'; k++)
+            if (Lower((unsigned char)name[k]) != names[i][k])
+                break;
+        if (names[i][k] == '\0' && name[k] == '\0')
+            return TRUE;
+    }
+    return FALSE;
+}
+
+BOOL AvibeProjectHasMain(const char *text, ULONG length)
+{
+    ULONG i;
+
+    for (i = 0; text != NULL && i + 4 <= length; i++)
+    {
+        ULONG after, before;
+        BOOL typed = FALSE;
+
+        if (memcmp(text + i, "main", 4) != 0)
+            continue;
+        if (i > 0 && (text[i - 1] == '_' || (text[i - 1] >= 'a' && text[i - 1] <= 'z') ||
+                      (text[i - 1] >= 'A' && text[i - 1] <= 'Z') ||
+                      (text[i - 1] >= '0' && text[i - 1] <= '9')))
+            continue;
+        after = i + 4;
+        while (after < length && (text[after] == ' ' || text[after] == '\t'))
+            after++;
+        if (after >= length || text[after] != '(')
+            continue;
+
+        before = i;
+        while (before > 0 && (text[before - 1] == ' ' || text[before - 1] == '\t'))
+            before--;
+        if (before >= 3 && memcmp(text + before - 3, "int", 3) == 0 &&
+            (before == 3 || text[before - 4] == ' ' || text[before - 4] == '\n' ||
+             text[before - 4] == '\t' || text[before - 4] == '\r'))
+            typed = TRUE;
+        else if (before >= 4 && memcmp(text + before - 4, "void", 4) == 0 &&
+                 (before == 4 || text[before - 5] == ' ' ||
+                  text[before - 5] == '\n' || text[before - 5] == '\t' ||
+                  text[before - 5] == '\r'))
+            typed = TRUE;
+        if (typed)
+            return TRUE;
+    }
+    return FALSE;
 }

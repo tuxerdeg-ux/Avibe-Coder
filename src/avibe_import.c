@@ -88,6 +88,34 @@ static BOOL BackupName(CONST_STRPTR dir, char *out, ULONG size)
     return FALSE;
 }
 
+/* Zaehlt die C-Dateien mit main(); die ersten max Pfade landen in names. */
+static ULONG CountMains(CONST_STRPTR dir, const struct AvibeImportScan *scan,
+                        char (*names)[AVIBE_IMPORT_PATHLEN], ULONG max)
+{
+    ULONG i, found = 0;
+    char path[AVIBE_PROJECT_PATHLEN];
+
+    for (i = 0; i < scan->sourceCount; i++)
+    {
+        STRPTR contents = NULL;
+        ULONG length = 0;
+        LONG dosError = 0;
+
+        if (!AvibeProjectJoinPath(path, sizeof(path), dir, scan->sources[i]) ||
+            !AvibeFileRead(path, &contents, &length, &dosError))
+            continue;
+        if (AvibeProjectHasMain(contents, length))
+        {
+            if (found < max)
+                snprintf(names[found], AVIBE_IMPORT_PATHLEN, "%s",
+                         scan->sources[i]);
+            found++;
+        }
+        AvibeFileFree(contents);
+    }
+    return found;
+}
+
 BOOL AvibeImportFolder(Object *app, Object *window, CONST_STRPTR dir)
 {
     char clean[AVIBE_PROJECT_PATHLEN];
@@ -96,6 +124,9 @@ BOOL AvibeImportFolder(Object *app, Object *window, CONST_STRPTR dir)
     char backup[AVIBE_PROJECT_PATHLEN];
     char folder[AVIBE_PROJECT_NAMELEN];
     char text[AVIBE_PROJECT_INFOTEXT];
+    char suggest[AVIBE_PROJECT_FLAGSLEN];
+    char mains[6][AVIBE_IMPORT_PATHLEN];
+    ULONG mainCount;
     struct AvibeProjectInfo info;
     struct AvibeImportScan scan;
     struct ImportLog log;
@@ -147,7 +178,14 @@ BOOL AvibeImportFolder(Object *app, Object *window, CONST_STRPTR dir)
     }
     log.text[0] = '\0';
 
-    AvibeProjectScanImport(clean, &scan);
+    /* 1. Durchlauf: Kandidaten zum Auslassen sammeln; 2. Durchlauf: mit ihnen
+       als Ausschlussliste zaehlen. */
+    scan.collectSuggest = TRUE;
+    AvibeProjectScanImport(clean, NULL, &scan);
+    snprintf(suggest, sizeof(suggest), "%s", scan.suggest);
+    scan.collectSuggest = FALSE;
+    AvibeProjectScanImport(clean, suggest, &scan);
+    mainCount = CountMains(clean, &scan, mains, 6);
     haveMake = AvibeFileExists(makePath);
     if (haveMake)
     {
@@ -165,10 +203,14 @@ BOOL AvibeImportFolder(Object *app, Object *window, CONST_STRPTR dir)
                     "_Importieren|*_Abbrechen",
                     "\"%s\" als Avibe-Projekt importieren?\n\n"
                     "%lu C-Dateien, %lu Ordner mit Headern gefunden.\n"
+                    "%s%s%s%s"
                     "%s\n"
                     "Es werden keine Quelldateien veraendert oder verschoben.",
                     clean, (unsigned long)scan.sourceCount,
                     (unsigned long)scan.incCount,
+                    suggest[0] != '\0' ? "Ausgelassen (exclude in Avibe.project): " : "",
+                    suggest, suggest[0] != '\0' ? "\n" : "",
+                    mainCount > 1 ? "ACHTUNG: mehrere Dateien mit main(); das Makefile baut ein Programm. Ordner bitte in Avibe.project unter exclude eintragen.\n" : "",
                     !haveMake ? "Es gibt noch kein Makefile; Avibe erzeugt eines."
                     : oursMake ? "Das vorhandene Avibe-Makefile wird neu erzeugt."
                                : "Das vorhandene Makefile wird zu Makefile.old "
@@ -180,6 +222,7 @@ BOOL AvibeImportFolder(Object *app, Object *window, CONST_STRPTR dir)
     AvibeProjectCleanText(info.name, sizeof(info.name), folder);
     snprintf(info.make, sizeof(info.make), "make");
     snprintf(info.type, sizeof(info.type), "%s", AVIBE_TYPE_IMPORT);
+    AvibeProjectCleanText(info.exclude, sizeof(info.exclude), suggest);
     AvibeGenTargetName(info.target, sizeof(info.target), folder);
 
     LogLine(&log, "Avibe Coder - Import des Ordners");
@@ -230,6 +273,28 @@ BOOL AvibeImportFolder(Object *app, Object *window, CONST_STRPTR dir)
             (unsigned long)scan.sourceCount);
     for (i = 0; i < scan.sourceCount; i++)
         LogLine(&log, "  %s", scan.sources[i]);
+    if (suggest[0] != '\0')
+        LogLine(&log, "Ausgelassen (exclude=%s): %lu Ordner/Dateien nicht "
+                      "durchsucht. Aenderbar in Avibe.project.", suggest,
+                (unsigned long)scan.excluded);
+    else
+        LogLine(&log, "Nichts ausgelassen (exclude= in Avibe.project, durch "
+                      "Komma getrennt, schliesst Ordner aus).");
+    if (mainCount > 1)
+    {
+        ULONG shown = mainCount < 6 ? mainCount : 6;
+
+        LogLine(&log, "ACHTUNG: %lu Dateien definieren main(); das Makefile "
+                      "baut daraus ein Programm und der Linker wird "
+                      "scheitern. Ordner mit eigenen Programmen bitte in "
+                      "Avibe.project unter exclude eintragen und "
+                      "\"Projektbaum aktualisieren\" waehlen:",
+                (unsigned long)mainCount);
+        for (i = 0; i < shown; i++)
+            LogLine(&log, "  %s", mains[i]);
+        if (mainCount > shown)
+            LogLine(&log, "  ... und %lu weitere", (unsigned long)(mainCount - shown));
+    }
     LogLine(&log, "Include-Ordner (-I): %lu", (unsigned long)scan.incCount);
     for (i = 0; i < scan.incCount; i++)
         LogLine(&log, "  %s", scan.incDirs[i]);

@@ -580,6 +580,11 @@ static void ScanImportFolder(CONST_STRPTR root, CONST_STRPTR relative,
             snprintf(item, sizeof(item), "%s", name);
         else
             snprintf(item, sizeof(item), "%s/%s", relative, name);
+        if (scan->exclude != NULL && AvibeProjectIsExcluded(item, scan->exclude))
+        {
+            scan->excluded++;
+            continue;
+        }
 
         if (EXD_IS_DIRECTORY(data))
         {
@@ -588,6 +593,15 @@ static void ScanImportFolder(CONST_STRPTR root, CONST_STRPTR relative,
             else if (!AvibeGenSafeMakePath(item) ||
                      strlen(item) >= AVIBE_IMPORT_PATHLEN)
                 scan->skipped++;
+            else if (scan->collectSuggest &&
+                     AvibeProjectIsExcludeCandidate(name))
+            {
+                ULONG used = (ULONG)strlen(scan->suggest);
+
+                if (used + strlen(item) + 2 < sizeof(scan->suggest))
+                    snprintf(scan->suggest + used, sizeof(scan->suggest) - used,
+                             "%s%s", used > 0 ? "," : "", item);
+            }
             else
                 ScanImportFolder(root, item, depth + 1, scan);
         }
@@ -620,8 +634,12 @@ static void ScanImportFolder(CONST_STRPTR root, CONST_STRPTR relative,
     }
 }
 
-void AvibeProjectScanImport(CONST_STRPTR dir, struct AvibeImportScan *scan)
+void AvibeProjectScanImport(CONST_STRPTR dir, CONST_STRPTR exclude,
+                            struct AvibeImportScan *scan)
 {
+    scan->exclude = exclude;
+    scan->excluded = 0;
+    scan->suggest[0] = '\0';
     scan->sourceCount = 0;
     scan->incCount = 0;
     scan->skipped = 0;
@@ -659,7 +677,7 @@ static BOOL WriteImportMakefile(CONST_STRPTR path, CONST_STRPTR dir,
     if (sources == NULL || incDirs == NULL || text == NULL)
         goto done;
 
-    AvibeProjectScanImport(dir, &scan);
+    AvibeProjectScanImport(dir, info->exclude, &scan);
     for (i = 0; i < scan.sourceCount; i++)
         sources[i] = scan.sources[i];
     for (i = 0; i < scan.incCount; i++)

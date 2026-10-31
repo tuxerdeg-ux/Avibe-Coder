@@ -161,5 +161,39 @@ int main(void)
 
     if (failures == 0)
         printf("Alle Pruefungen bestanden.\n");
+    /* Import: Ausschlussliste, Kandidaten, main() */
+    CHECK(AvibeProjectIsExcluded("tests", "tests"));
+    CHECK(AvibeProjectIsExcluded("tests/stub/a.c", "lib, TESTS ,x"));
+    CHECK(AvibeProjectIsExcluded("lib/old/a.c", "lib/old"));
+    CHECK(!AvibeProjectIsExcluded("testsuite/a.c", "tests"));
+    CHECK(!AvibeProjectIsExcluded("lib/new/a.c", "lib/old"));
+    CHECK(!AvibeProjectIsExcluded("src/a.c", ""));
+    CHECK(AvibeProjectIsExcluded("a/b", "a/b/"));
+    CHECK(AvibeProjectIsExcludeCandidate("Tests") && AvibeProjectIsExcludeCandidate("docs"));
+    CHECK(!AvibeProjectIsExcludeCandidate("src") && !AvibeProjectIsExcludeCandidate("testing"));
+    {
+        const char *a = "int main(int argc, char **argv)\n{\n return 0;\n}\n";
+        const char *b = "static int domain(void);\nvoid  main (void)\n";
+        const char *c = "int remain(void) { return 1; }\nint x = main_loop(1);\n";
+        CHECK(AvibeProjectHasMain(a, (ULONG)strlen(a)));
+        CHECK(AvibeProjectHasMain(b, (ULONG)strlen(b)));
+        CHECK(!AvibeProjectHasMain(c, (ULONG)strlen(c)));
+        CHECK(!AvibeProjectHasMain("", 0));
+    }
+    {
+        struct AvibeProjectInfo ex;
+        char buf[AVIBE_PROJECT_INFOTEXT];
+        ULONG n;
+
+        memset(&ex, 0, sizeof ex);
+        strcpy(ex.name, "X"); strcpy(ex.make, "make");
+        strcpy(ex.exclude, "tests,library");
+        n = AvibeProjectInfoFormat(&ex, buf, sizeof buf);
+        CHECK(strstr(buf, "exclude=tests,library") != NULL);
+        memset(&ex, 0, sizeof ex);
+        AvibeProjectInfoParse(&ex, buf, n);
+        CHECK(strcmp(ex.exclude, "tests,library") == 0);
+    }
+
     return failures != 0;
 }

@@ -104,14 +104,23 @@ struct AvibeImportScan
     ULONG incCount;
     ULONG skipped;       /* Namen, die nicht ins Makefile passen */
     BOOL truncated;      /* Obergrenzen erreicht */
+    const char *exclude; /* Liste auszulassender Ordner/Dateien (nur lesen) */
+    BOOL collectSuggest; /* vom Aufrufer gesetzt: Kandidaten sammeln statt durchsuchen (nur im Importdialog) */
+    ULONG excluded;      /* wegen exclude ausgelassene Ordner und Dateien */
+    char suggest[AVIBE_PROJECT_FLAGSLEN];  /* Kandidaten (tests, docs ...), durch Komma getrennt */
 };
 
 /* Speicher fuer scan anlegen/freigeben. */
 BOOL AvibeImportScanAlloc(struct AvibeImportScan *scan);
 void AvibeImportScanFree(struct AvibeImportScan *scan);
 
-/* Ordner rekursiv (bis Tiefe 6) nach *.c und *.h durchsuchen. */
-void AvibeProjectScanImport(CONST_STRPTR dir, struct AvibeImportScan *scan);
+/* Ordner rekursiv (bis Tiefe 6) nach *.c und *.h durchsuchen; exclude (kann
+   NULL sein) nennt auszulassende Pfade. Ordner wie tests oder docs, die nicht
+   in exclude stehen, aber als Kandidat gelten, werden bei gesetztem
+   collectSuggest nicht durchsucht,
+   sondern in scan->suggest gesammelt. */
+void AvibeProjectScanImport(CONST_STRPTR dir, CONST_STRPTR exclude,
+                            struct AvibeImportScan *scan);
 
 /* TRUE, wenn die Datei (oder der Ordner) existiert. */
 BOOL AvibeProjectFileExists(CONST_STRPTR path);
