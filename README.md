@@ -530,12 +530,12 @@ Der linke Seitenbereich (vorher Platzhalter) ist jetzt der Projektbaum. Ein Proj
 Alle Texte der Oberflaeche kommen aus AmigaOS-Katalogen (locale.library). Eingebaut ist **Englisch**; ein deutscher Katalog liegt bei. Welche Sprache gilt, bestimmt die Locale-Einstellung des Systems.
 
 - `catalogs/avibe.cd`: Beschreibung (Name, Nummer, englischer Text), Format wie bei FlexCat.
-- `catalogs/deutsch.ct`: deutsche Uebersetzung (mit echten Umlauten, Latin-1 im Katalog).
+- `catalogs/german.ct`: deutsche Uebersetzung (mit echten Umlauten, Latin-1 im Katalog).
 - `inc/avibe_msg.h` und `src/avibe_msg.c`: **erzeugt** (`make catalogs` oder `python3 tools/catalog.py`) und mit eingecheckt, damit der Bau auf dem Amiga/Debian kein Python braucht. Nicht von Hand aendern.
-- `dist/Catalogs/deutsch/avibe.catalog`: der fertige Katalog (IFF `FORM CTLG`), ohne FlexCat erzeugt. Alternativ: `FlexCat catalogs/avibe.cd catalogs/deutsch.ct CATALOG dist/Catalogs/deutsch/avibe.catalog`.
-- Der Katalog wird in `PROGDIR:Catalogs/<Sprache>/avibe.catalog` oder `LOCALE:Catalogs/<Sprache>/avibe.catalog` gesucht. `make release` legt `Catalogs/` neben das Programm.
+- `dist/Catalogs/german/avibe.catalog` (und `deutsch/`, gleicher Inhalt, falls das System die Sprache so nennt): der fertige Katalog (IFF `FORM CTLG`), ohne FlexCat erzeugt. Alternativ: `FlexCat catalogs/avibe.cd catalogs/german.ct CATALOG dist/Catalogs/german/avibe.catalog`.
+- Der Sprachname ist der des Systems (Locale-Einstellung, bei dir `german`; `AvibeLanguage` in ENV: erzwingt eine Sprache zum Testen). Der Katalog wird in `PROGDIR:Catalogs/<Sprache>/avibe.catalog` oder `LOCALE:Catalogs/<Sprache>/avibe.catalog` gesucht. `make release` legt `Catalogs/` neben das Programm.
 - Im Code: `MSG(MSG_NAME)` (`avibe_locale.h`). Texte in statischen Feldern werden zur Laufzeit gefuellt (Einstellungen, Tabtitel, Suchfenster, Assistent).
-- Neue Sprache: `catalogs/<sprache>.ct` aus `deutsch.ct` kopieren (`## language <sprache>`), uebersetzen, `make catalogs`. Pruefung der Platzhalter: `python3 tests/catalog_check.py`.
+- Neue Sprache: `catalogs/<sprache>.ct` aus `german.ct` kopieren (`## language <sprache>`), uebersetzen, `make catalogs`. Pruefung der Platzhalter: `python3 tests/catalog_check.py`.
 - Neuer Text: Eintrag mit neuer Nummer an `avibe.cd` haengen (Nummern nie wiederverwenden), in allen `.ct` ergaenzen.
 - Nicht uebersetzt: Dev-Logs, Inhalt der erzeugten Projektdateien (Makefile-Kommentare, Vorlagenquelltexte) und die Dateien `Avibe.project`/`Avibe-Import.log`-Schluessel. Das Import-Log wird in der Sprache des Katalogs geschrieben.
 - Ungeprueft auf dem Amiga (nur Katalog-Format und Hostteile wurden hier getestet).

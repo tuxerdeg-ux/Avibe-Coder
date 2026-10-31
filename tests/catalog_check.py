@@ -21,7 +21,7 @@ def placeholders(t):
     return [p for p in PH.findall(catalog.unescape(t)) if p != '%%']
 
 for ct in sorted(glob.glob('catalogs/*.ct')):
-    lang, version, tr = catalog.read_ct(ct)
+    lang, version, tr, alias = catalog.read_ct(ct)
     for name, num, en in msgs:
         if name not in tr:
             fail(f'{ct}: {name} fehlt'); continue

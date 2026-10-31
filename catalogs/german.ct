@@ -1,6 +1,7 @@
 ## version $VER: avibe.catalog 1.0 (31.10.2026)
 ## codeset 0
-## language deutsch
+## language german
+## alias deutsch
 ;
 MSG_RECOVERY
 Wiederherstellung

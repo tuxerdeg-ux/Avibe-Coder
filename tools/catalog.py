@@ -5,7 +5,7 @@
  - dist/Catalogs/<sprache>/avibe.catalog   (IFF CTLG fuer locale.library)
 
 Die Formate von .cd/.ct entsprechen denen von FlexCat; statt dieses Werkzeugs
-geht auch: FlexCat catalogs/avibe.cd catalogs/deutsch.ct CATALOG <Ziel>.
+geht auch: FlexCat catalogs/avibe.cd catalogs/german.ct CATALOG <Ziel>.
 
 Aufruf (im Projektordner):  python3 tools/catalog.py
 """
@@ -50,20 +50,22 @@ def read_cd(path):
 
 
 def read_ct(path):
-    lang, version, tr = None, None, {}
+    lang, version, tr, alias = None, None, {}, []
     lines = open(path, encoding='utf-8').read().split('\n')
     i = 0
     while i < len(lines):
         l = lines[i]
         if l.startswith('## language'):
             lang = l.split(None, 2)[2].strip()
+        elif l.startswith('## alias'):
+            alias.append(l.split(None, 2)[2].strip())
         elif l.startswith('## version'):
             version = l[len('## version'):].strip()
         elif re.match(r'^\w+$', l) and i + 1 < len(lines) and not l.startswith(';'):
             tr[l] = lines[i + 1]
             i += 1
         i += 1
-    return lang, version, tr
+    return lang, version, tr, alias
 
 
 def c_quote(s):
@@ -128,11 +130,13 @@ def main():
     write_header(msgs)
     write_table(msgs)
     for ct in sorted(glob.glob('catalogs/*.ct')):
-        lang, version, tr = read_ct(ct)
+        lang, version, tr, alias = read_ct(ct)
         if not lang:
             sys.exit('Keine "## language" in ' + ct)
         target = f'dist/Catalogs/{lang}/avibe.catalog'
         missing = write_catalog(msgs, lang, version, tr, target)
+        for other in alias:   # gleiche Uebersetzung unter weiterem Sprachnamen (z. B. deutsch)
+            write_catalog(msgs, other, version, tr, f'dist/Catalogs/{other}/avibe.catalog')
         extra = [k for k in tr if k not in set(names)]
         print(f'{target}: {len(msgs) - len(missing)} von {len(msgs)} Texten'
               + (f', fehlen: {len(missing)}' if missing else '')

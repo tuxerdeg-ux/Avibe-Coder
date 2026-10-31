@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Einmaliges Umbau-Werkzeug: ersetzt UI-Zeichenketten in src/*.c durch MSG(MSG_...),
-schreibt catalogs/avibe.cd und catalogs/deutsch.ct.
+schreibt catalogs/avibe.cd und catalogs/german.ct.
   python3 tools/i18n.py list    - eindeutige deutsche Texte (ohne Verweigerte) ausgeben
   python3 tools/i18n.py apply   - Umbau ausfuehren (braucht tools/en.py)
 """
@@ -160,7 +160,7 @@ def do_apply():
     # Kataloge
     os.makedirs('catalogs', exist_ok=True)
     with open('catalogs/avibe.cd', 'w', encoding='utf-8') as cd, \
-         open('catalogs/deutsch.ct', 'w', encoding='utf-8') as ct:
+         open('catalogs/german.ct', 'w', encoding='utf-8') as ct:
         cd.write('; Avibe Coder - Katalogbeschreibung (Englisch ist eingebaut)\n'
                  '; Erzeugt/geprueft mit tools/catalog.py oder FlexCat.\n'
                  '## version $VER: avibe.catalog 1.0 (31.10.2026)\n## codeset 0\n## language english\n;\n')

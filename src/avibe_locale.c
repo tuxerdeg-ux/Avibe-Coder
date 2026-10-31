@@ -46,8 +46,8 @@ BOOL AvibeLocaleInit(void)
     /*
      * Katalog suchen: PROGDIR:Catalogs/<Sprache>/ und LOCALE:Catalogs/<Sprache>/.
      * Die Sprache kommt aus den Locale-Einstellungen; zum Ausprobieren
-     * erzwingt die Umgebungsvariable AvibeLanguage (z. B. "deutsch") eine Sprache
-     * (Shell: SetEnv AvibeLanguage deutsch).
+     * erzwingt die Umgebungsvariable AvibeLanguage (z. B. "german") eine Sprache
+     * (Shell: SetEnv AvibeLanguage german).
      */
     {
         char forced[40];
