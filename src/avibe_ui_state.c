@@ -83,6 +83,8 @@ void AvibeUiUpdateWindowTitle(Object *window, CONST_STRPTR documentPath,
 }
 
 static BOOL AvibeUiLampActive = FALSE;
+static Object *AvibeUiLamp = NULL;
+static LONG AvibeUiLampBusy = -1;   /* -1 = noch nicht gesetzt */
 
 Object *AvibeUiCreateStatusLamp(void)
 {
@@ -96,9 +98,22 @@ Object *AvibeUiCreateStatusLamp(void)
                                  TAG_DONE);
 
     AvibeUiLampActive = lamp != NULL;
+    AvibeUiLamp = lamp;
+    AvibeUiLampBusy = 0;
     if (lamp == NULL)
         lamp = HSpace(0);
     return lamp;
+}
+
+void AvibeUiSetStatusBusy(BOOL busy)
+{
+    LONG wanted = busy ? 1 : 0;
+
+    if (AvibeUiLamp == NULL || AvibeUiLampBusy == wanted)
+        return;
+    AvibeUiLampBusy = wanted;
+    set(AvibeUiLamp, MUIA_Lamp_Color,
+        busy ? MUIV_Lamp_Color_Error : MUIV_Lamp_Color_Ok);
 }
 
 CONST_STRPTR AvibeUiInitialStatusText(void)

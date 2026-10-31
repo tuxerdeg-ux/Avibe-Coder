@@ -593,3 +593,4 @@ folding-stufe3
 - 31.10.2026: Version 0.8: Statuszeile mit Lamp.mcc (optional; ohne Klasse bleibt 'Bereit' im Text; avibe_lamp.h, AvibeUiCreateStatusLamp). Projektbaum: Kontextmenue per Rechtsklick (Neue Datei, Neuer Ordner, Umbenennen, Loeschen, Aktualisieren, Im Projekt suchen) ueber MUIA_ContextMenu. Linienstil des Baums: NListtree hat dafuer kein Attribut, nur die MUI-Einstellung. Ungeprueft auf dem Amiga.
 - 31.10.2026: Statuslampe: Lamp.mcc ohne MUI_GetClass/MUI_FreeClass (veraltet) angelegt; fehlt die Klasse, liefert MUI_NewObject NULL.
 - 31.10.2026: Editor: waagerechte Leiste war senkrecht (Scrollbar.mui braucht MUIA_Group_Horiz) und presste den Editor auf ~75 Pixel Breite; MUIA_Group_Horiz ergaenzt.
+- 31.10.2026: Statuslampe wird rot, solange Bauen/Aufraeumen, ein gestartetes Programm oder ein Shell-Befehl laeuft (AvibeUiSetStatusBusy), sonst gruen.

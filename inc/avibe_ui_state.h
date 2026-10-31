@@ -16,6 +16,11 @@ void AvibeUiUpdateWindowTitle(Object *window, CONST_STRPTR documentPath,
    AvibeUiUpdateStatusLine() aufrufen. */
 Object *AvibeUiCreateStatusLamp(void);
 
+/* Lampe auf Rot (beschaeftigt: Bauen, Programm oder Shell-Befehl laeuft) oder
+   Gruen (bereit) schalten; zeichnet nur bei einer Aenderung. Ohne Lamp.mcc
+   passiert nichts. */
+void AvibeUiSetStatusBusy(BOOL busy);
+
 /* Text der Statuszeile direkt nach dem Start. */
 CONST_STRPTR AvibeUiInitialStatusText(void);
 

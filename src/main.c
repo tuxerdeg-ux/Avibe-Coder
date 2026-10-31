@@ -1383,6 +1383,9 @@ int main(void)
         AvibeShellPoll(&shell);
         AvibeBuildPoll(&build);
 
+        /* Statuslampe: rot, solange ein Befehl oder Programm laeuft. */
+        AvibeUiSetStatusBusy(shell.run != NULL || AvibeBuildIsRunning(&build));
+
         /* Automatisches Sichern, wenn der Takt abgelaufen ist. */
         AvibeAutosavePoll(&autosave, &workspace);
 
