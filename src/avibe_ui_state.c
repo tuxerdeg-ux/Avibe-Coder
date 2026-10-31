@@ -86,20 +86,15 @@ static BOOL AvibeUiLampActive = FALSE;
 
 Object *AvibeUiCreateStatusLamp(void)
 {
-    struct IClass *probe = MUI_GetClass(MUIC_Lamp);
-    Object *lamp = NULL;
+    /* Fehlt Lamp.mcc, liefert MUI_NewObject() NULL (ohne Fehlerfenster). */
+    Object *lamp = MUI_NewObject(MUIC_Lamp,
+                                 MUIA_Lamp_Type, MUIV_Lamp_Type_Small,
+                                 MUIA_Lamp_ColorType, MUIV_Lamp_ColorType_Color,
+                                 MUIA_Lamp_Color, MUIV_Lamp_Color_Ok,
+                                 MUIA_FixWidth, 14,
+                                 MUIA_FixHeight, 14,
+                                 TAG_DONE);
 
-    if (probe != NULL)
-    {
-        MUI_FreeClass(probe);
-        lamp = MUI_NewObject(MUIC_Lamp,
-                             MUIA_Lamp_Type, MUIV_Lamp_Type_Small,
-                             MUIA_Lamp_ColorType, MUIV_Lamp_ColorType_Color,
-                             MUIA_Lamp_Color, MUIV_Lamp_Color_Ok,
-                             MUIA_FixWidth, 14,
-                             MUIA_FixHeight, 14,
-                             TAG_DONE);
-    }
     AvibeUiLampActive = lamp != NULL;
     if (lamp == NULL)
         lamp = HSpace(0);

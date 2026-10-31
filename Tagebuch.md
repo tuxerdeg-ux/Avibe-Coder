@@ -591,3 +591,4 @@ folding-stufe3
 - 31.10.2026: Version 0.7: avibe_version.h (0.7, 31.10.2026), LIESMICH.txt (Abschnitt 'Neu in 0.7': Import, Projektsuche, Dateioperationen, amilib-Vorlage), README.md angepasst.
 - 31.10.2026: Version 0.8 (in Arbeit), Schoenheitsfehler: Editor bekommt eine waagerechte Scrollleiste (MUIA_TextEditor_HorizontalSlider) fuer Zeilen, die breiter sind als das Fenster (z. B. lange SRC-Zeilen im Makefile). Ungeprueft auf dem Amiga.
 - 31.10.2026: Version 0.8: Statuszeile mit Lamp.mcc (optional; ohne Klasse bleibt 'Bereit' im Text; avibe_lamp.h, AvibeUiCreateStatusLamp). Projektbaum: Kontextmenue per Rechtsklick (Neue Datei, Neuer Ordner, Umbenennen, Loeschen, Aktualisieren, Im Projekt suchen) ueber MUIA_ContextMenu. Linienstil des Baums: NListtree hat dafuer kein Attribut, nur die MUI-Einstellung. Ungeprueft auf dem Amiga.
+- 31.10.2026: Statuslampe: Lamp.mcc ohne MUI_GetClass/MUI_FreeClass (veraltet) angelegt; fehlt die Klasse, liefert MUI_NewObject NULL.
