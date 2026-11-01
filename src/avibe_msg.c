@@ -389,4 +389,5 @@ const struct AvibeMsgEntry AvibeMsgTable[AVIBE_MSG_COUNT] =
     { MSG_INCLUDE_FOLDERS, "Include folders:" },
     { MSG_LIBRARY_FOLDERS, "Library folders:" },
     { MSG_TEMPLATE, "Template:" },
+    { MSG_INSTALL_THE_PACKAGE_MCC_THEBAR, "Install the package MCC_TheBar (OS4Depot)" },
 };

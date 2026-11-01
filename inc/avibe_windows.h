@@ -26,7 +26,8 @@ Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
                                 struct AvibeFindAll *findAll,
                                 struct AvibeSymList *symList,
                                 struct AvibeProject *project,
-                                struct AvibeBuild *build);
+                                struct AvibeBuild *build,
+                                Object *toolbar);
 Object *AvibeCreateEditorWindow(Object *layout);
 
 /* Offenes Hauptfenster an den Bildschirm anpassen (maximize: ganze Flaeche). */

@@ -39,6 +39,7 @@
 #include "avibe_build.h"
 #include "avibe_projectgen.h"
 #include "avibe_windows.h"
+#include "avibe_toolbar.h"
 #include "avibe_workspace.h"
 #include "avibe_locale.h"
 #include "avibe_msg.h"
@@ -396,6 +397,8 @@ int main(void)
     Object *aboutWnd = NULL;
     Object *menustrip = NULL;
     Object *layout = NULL;
+    Object *toolbar = NULL;     /* Werkzeugleiste (Scrollgroup) */
+    Object *toolbarBar = NULL;  /* TheBar-Objekt darin */
     Object *tabsGroup = NULL;
     Object *pageGroup = NULL;
     Object *editor = NULL; /* Editor des aktiven Dokuments */
@@ -538,9 +541,15 @@ int main(void)
         AVIBE_LOG("FEHLER: Build konnte nicht initialisiert werden\n");
         goto cleanup;
     }
+    toolbar = AvibeToolbarCreate(&toolbarBar);
+    if (toolbar == NULL)
+    {
+        AVIBE_LOG("FEHLER: Werkzeugleiste konnte nicht erstellt werden\n");
+        goto cleanup;
+    }
     layout = AvibeCreateEditorLayout(&tabsGroup, &pageGroup, &statusText,
                                      &shell, &findAll, &symList, &project,
-                                     &build);
+                                     &build, toolbar);
     if (layout == NULL)
     {
         AVIBE_LOG("FEHLER: Editor-Layout konnte nicht erstellt werden\n");
@@ -852,6 +861,9 @@ int main(void)
             }
         }
     }
+
+    /* Werkzeugleiste: Klicks melden dieselben Auftraege wie das Menue. */
+    AvibeToolbarConnect(toolbarBar, app);
 
     /* Fenster schliessen beendet die Anwendung. */
     IDoMethod(wnd, MUIM_Notify,

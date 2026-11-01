@@ -1,0 +1,149 @@
+/*
+ * avibe_toolbar.c - Werkzeugleiste (TheBar.mcc / TheBarVirt.mcc)
+ *
+ * Avibe Coder - GNU LGPL
+ */
+#define __USE_INLINE__
+
+#include <exec/types.h>
+#include <libraries/mui.h>
+#include <mui/TheBar_mcc.h>
+
+#include <proto/exec.h>
+#include <proto/intuition.h>
+#include <proto/muimaster.h>
+
+#include "avibe_toolbar.h"
+#include "avibe_toolbar_icons.h"
+#include "avibe_menu.h"
+#include "avibe_locale.h"
+#include "avibe_msg.h"
+
+#define AVIBE_TOOLBAR_MAXBUTTONS 24
+
+/* Schaltflaechen in Gruppen; die ID ist der Menue-Auftrag. */
+struct AvibeToolbarItem
+{
+    ULONG icon;       /* AVIBE_ICON_..., oder MUIV_TheBar_BarSpacer */
+    ULONG id;         /* AVIBE_MENU_... */
+    ULONG labelId;    /* Text-ID (Beschriftung und Hilfe) */
+};
+
+static const struct AvibeToolbarItem Items[] =
+{
+    { AVIBE_ICON_NEW,         AVIBE_MENU_NEW,         MSG_NEW },
+    { AVIBE_ICON_OPEN,        AVIBE_MENU_OPEN,        MSG_OPEN },
+    { AVIBE_ICON_SAVE,        AVIBE_MENU_SAVE,        MSG_SAVE },
+    { AVIBE_ICON_SAVEALL,     AVIBE_MENU_SAVE_ALL,    MSG_SAVE_ALL },
+    { MUIV_TheBar_BarSpacer,  0, 0 },
+    { AVIBE_ICON_UNDO,        AVIBE_MENU_UNDO,        MSG_UNDO },
+    { AVIBE_ICON_REDO,        AVIBE_MENU_REDO,        MSG_REDO },
+    { AVIBE_ICON_CUT,         AVIBE_MENU_CUT,         MSG_CUT },
+    { AVIBE_ICON_COPY,        AVIBE_MENU_COPY,        MSG_COPY },
+    { AVIBE_ICON_PASTE,       AVIBE_MENU_PASTE,       MSG_PASTE },
+    { MUIV_TheBar_BarSpacer,  0, 0 },
+    { AVIBE_ICON_FIND,        AVIBE_MENU_FINDALL,     MSG_FIND_AND_REPLACE_2 },
+    { AVIBE_ICON_FINDPROJECT, AVIBE_MENU_FINDPROJECT, MSG_SEARCH_IN_PROJECT_2 },
+    { MUIV_TheBar_BarSpacer,  0, 0 },
+    { AVIBE_ICON_BUILD,       AVIBE_MENU_BUILD,       MSG_BUILD },
+    { AVIBE_ICON_RUN,         AVIBE_MENU_RUN,         MSG_RUN },
+    { AVIBE_ICON_CLEAN,       AVIBE_MENU_BUILD_CLEAN, MSG_CLEAN },
+    { AVIBE_ICON_STOP,        AVIBE_MENU_BUILD_STOP,  MSG_STOP },
+};
+
+#define AVIBE_TOOLBAR_ITEMS (sizeof(Items) / sizeof(Items[0]))
+
+/* Wird beim Erzeugen gefuellt; TheBar kopiert die Texte nicht. */
+static struct MUIS_TheBar_Button Buttons[AVIBE_TOOLBAR_MAXBUTTONS + 1];
+
+Object *AvibeToolbarCreate(Object **barOut)
+{
+    Object *bar = NULL;
+    Object *group;
+    ULONG i;
+
+    if (barOut != NULL)
+        *barOut = NULL;
+
+    for (i = 0; i < AVIBE_TOOLBAR_ITEMS; i++)
+    {
+        struct MUIS_TheBar_Button *b = &Buttons[i];
+
+        b->flags = 0;
+        b->exclude = 0;
+        b->_class = NULL;
+        b->obj = NULL;
+        if (Items[i].icon == MUIV_TheBar_BarSpacer)
+        {
+            b->img = MUIV_TheBar_BarSpacer;
+            b->ID = MUIV_TheBar_BarSpacer;
+            b->text = NULL;
+            b->help = NULL;
+        }
+        else
+        {
+            b->img = Items[i].icon;
+            b->ID = Items[i].id;
+            b->text = (const char *)MSG(Items[i].labelId);
+            b->help = (const char *)MSG(Items[i].labelId);
+        }
+    }
+    Buttons[AVIBE_TOOLBAR_ITEMS].img = MUIV_TheBar_End;
+    Buttons[AVIBE_TOOLBAR_ITEMS].ID = MUIV_TheBar_End;
+    Buttons[AVIBE_TOOLBAR_ITEMS].text = NULL;
+    Buttons[AVIBE_TOOLBAR_ITEMS].help = NULL;
+    Buttons[AVIBE_TOOLBAR_ITEMS].flags = 0;
+    Buttons[AVIBE_TOOLBAR_ITEMS].exclude = 0;
+    Buttons[AVIBE_TOOLBAR_ITEMS]._class = NULL;
+    Buttons[AVIBE_TOOLBAR_ITEMS].obj = NULL;
+
+    /*
+     * TheBarVirt: die Leiste liegt in einer Scrollgroup und bleibt bei
+     * schmalem Fenster erreichbar. Die Bilder sind eingebaut (ARGB).
+     */
+    group = ScrollgroupObject,
+        MUIA_VertWeight, 0,
+        MUIA_Scrollgroup_FreeHoriz, TRUE,
+        MUIA_Scrollgroup_FreeVert, FALSE,
+        MUIA_Scrollgroup_AutoBars, TRUE,
+        MUIA_Scrollgroup_Contents, bar = TheBarVirtObject,
+            MUIA_Group_Horiz, TRUE,
+            MUIA_TheBar_Buttons, Buttons,
+            MUIA_TheBar_Images, AvibeIconBrushes,
+            MUIA_TheBar_ViewMode, MUIV_TheBar_ViewMode_Gfx,
+            MUIA_TheBar_Borderless, TRUE,
+            MUIA_TheBar_Raised, TRUE,
+            MUIA_TheBar_Sunny, TRUE,
+            MUIA_TheBar_IgnoreAppearance, TRUE,
+            MUIA_TheBar_EnableKeys, FALSE,
+        End,
+    End;
+
+    if (group == NULL || bar == NULL)
+    {
+        if (group != NULL)
+            MUI_DisposeObject(group);
+        return NULL;
+    }
+
+    if (barOut != NULL)
+        *barOut = bar;
+    return group;
+}
+
+void AvibeToolbarConnect(Object *bar, Object *app)
+{
+    ULONG i;
+
+    if (bar == NULL || app == NULL)
+        return;
+
+    for (i = 0; i < AVIBE_TOOLBAR_ITEMS; i++)
+    {
+        if (Items[i].icon == MUIV_TheBar_BarSpacer)
+            continue;
+        /* Wie beim Menue: Klick meldet den Auftrag an die Hauptschleife. */
+        IDoMethod(bar, MUIM_TheBar_Notify, Items[i].id, MUIA_Pressed, FALSE,
+                 app, 2, MUIM_Application_ReturnID, Items[i].id);
+    }
+}

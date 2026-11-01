@@ -36,6 +36,8 @@ static const struct AvibeRequiredClass requiredClasses[] =
     { "NList.mcc",       MSG_INSTALL_THE_PACKAGE_MCC_NLIST },
     { "NListview.mcc",   MSG_IS_PART_OF_THE_PACKAGE },
     { "NListtree.mcc",   MSG_IS_PART_OF_THE_PACKAGE_2 },
+    { "TheBar.mcc",      MSG_INSTALL_THE_PACKAGE_MCC_THEBAR },
+    { "TheBarVirt.mcc",  MSG_INSTALL_THE_PACKAGE_MCC_THEBAR },
     { NULL, 0 }
 };
 

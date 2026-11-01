@@ -28,7 +28,8 @@ Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
                                 struct AvibeFindAll *findAll,
                                 struct AvibeSymList *symList,
                                 struct AvibeProject *project,
-                                struct AvibeBuild *build)
+                                struct AvibeBuild *build,
+                                Object *toolbar)
 {
     static STRPTR rightTabs[4];
     static STRPTR bottomTabs[6];
@@ -87,7 +88,13 @@ Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
     /* Vor dem Layout anlegen: die Reihenfolge der Tags ist nicht festgelegt. */
     statusLamp = AvibeUiCreateStatusLamp();
 
+    if (toolbar == NULL)
+        return NULL;
+
     layout = VGroup,
+        /* Werkzeugleiste ganz oben */
+        Child, toolbar,
+
         Child, HGroup,
 
             /* Linke Seitenleiste: Projekt und Dateien */

@@ -540,6 +540,19 @@ Alle Texte der Oberflaeche kommen aus AmigaOS-Katalogen (locale.library). Eingeb
 - Nicht uebersetzt: Dev-Logs, Inhalt der erzeugten Projektdateien (Makefile-Kommentare, Vorlagenquelltexte) und die Dateien `Avibe.project`/`Avibe-Import.log`-Schluessel. Das Import-Log wird in der Sprache des Katalogs geschrieben.
 - Ungeprueft auf dem Amiga (nur Katalog-Format und Hostteile wurden hier getestet).
 
+## Werkzeugleiste (Branch `v1-0-oberflaeche`)
+
+Ueber dem Editor liegt eine Werkzeugleiste mit `TheBar.mcc` und `TheBarVirt.mcc` (Paket MCC_TheBar, OS4Depot; beide Klassen werden beim Start geprueft). Die Leiste steckt in einer Scrollgroup und bleibt bei schmalem Fenster scrollbar. Gruppen: Datei (Neu, Oeffnen, Speichern, Alle speichern), Bearbeiten (Rueckgaengig, Wiederholen, Ausschneiden, Kopieren, Einfuegen), Suchen (Suchen und Ersetzen, Im Projekt suchen), Bauen (Bauen, Starten, Aufraeumen, Stopp).
+
+- `src/avibe_toolbar.c/.h`: Schaltflaechen; jede meldet denselben Auftrag wie der Menuepunkt (`AVIBE_MENU_...` per `MUIM_TheBar_Notify` und `MUIM_Application_ReturnID`), die Hauptschleife aendert sich nicht.
+- Symbole: eigene einfache 24x24-Bilder, im Programm eingebaut (ARGB, `MUIA_TheBar_Images`). Erzeugt mit `python3 tools/icons.py` (Vorschau `tools/icons_preview.png`) nach `src/avibe_toolbar_icons.c`. Zum Austauschen gegen ein anderes Set die Zeichenfunktionen in `tools/icons.py` ersetzen oder die Bilder dort einlesen.
+- Tooltip = Menuetext (kommt aus dem Katalog, also auch deutsch).
+- Hinweis: Die Schaltflaechen sind immer aktiv; ein Klick ohne passenden Zustand (z. B. Rueckgaengig ohne Aenderung) tut nichts.
+
+## Fenster und Teiler
+
+Das Hauptfenster oeffnet auf der ganzen Flaeche des Workbench-Bildschirms (unter der Titelleiste), `AvibeFitWindowToScreen`. Eine gemerkte Groesse (Einstellungen > Allgemein) bleibt gueltig und wird nur zurechtgerueckt, wenn sie nicht mehr auf den Bildschirm passt. Zwischen Projektbaum, Editor, Informationen und zwischen Editor und Ausgabe sitzen verschiebbare Teiler (`BalanceObject`). Die Rahmentitel der vier Bereiche entfallen.
+
 ## Version 0.9
 
 Aktuelle Programmversion 0.9 (`AVIBE_VERSION_MAJOR/MINOR` in `inc/avibe_version.h`, Datum 31.10.2026): Mehrsprachigkeit ueber AmigaOS-Kataloge (siehe Abschnitt "Mehrsprachigkeit"). Englisch ist eingebaut, Deutsch liegt als Katalog bei (`Catalogs/german/avibe.catalog`, auch unter `deutsch/`). `make release` erzeugt `release/Avibe_Coder_0.9` mit `Catalogs/`.
