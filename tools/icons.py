@@ -161,7 +161,17 @@ def main():
     out = Image.new('RGBA', (N * len(imgs), N), (0, 0, 0, 0))
     for i, im in enumerate(imgs):
         out.alpha_composite(im, (i * N, 0))
-    out.save('dist/Pics/avibe.png')
+    out.save('dist/Pics/avibe.png', optimize=True)
+    data = open('dist/Pics/avibe.png', 'rb').read()
+    with open('src/avibe_toolbar_png.c', 'w') as f:
+        f.write('/* AUTOMATISCH ERZEUGT von tools/icons.py - nicht von Hand aendern.\n'
+                '   Der PNG-Streifen der Toolbar-Symbole (dist/Pics/avibe.png) im Programm. */\n'
+                '#include <exec/types.h>\n#include "avibe_toolbar_icons.h"\n\n'
+                'const unsigned long AvibeToolbarPngSize = %d;\n'
+                'const unsigned char AvibeToolbarPng[%d] =\n{\n' % (len(data), len(data)))
+        for i in range(0, len(data), 16):
+            f.write('    ' + ', '.join('0x%02X' % b for b in data[i:i + 16]) + ',\n')
+        f.write('};\n')
     with open('inc/avibe_toolbar_icons.h', 'w') as f:
         f.write('/* AUTOMATISCH ERZEUGT von tools/icons.py - nicht von Hand aendern. */\n'
                 '#ifndef AVIBE_TOOLBAR_ICONS_H\n#define AVIBE_TOOLBAR_ICONS_H\n\n'
@@ -169,7 +179,9 @@ def main():
         for i, (name, _) in enumerate(ICONS):
             f.write(f'#define AVIBE_ICON_{name} {i}\n')
         f.write(f'#define AVIBE_ICON_COUNT {len(ICONS)}\n\n'
-                '#define AVIBE_ICON_STRIP "avibe.png"\n\n#endif\n')
+                '#define AVIBE_ICON_STRIP "avibe.png"\n\n'
+                'extern const unsigned long AvibeToolbarPngSize;\n'
+                'extern const unsigned char AvibeToolbarPng[];\n\n#endif\n')
 
 
 main()

@@ -21,4 +21,7 @@ Object *AvibeToolbarCreate(Object **barOut);
 /* Nach dem Anlegen der Anwendung: Schaltflaechen mit der Anwendung verbinden. */
 void AvibeToolbarConnect(Object *bar, Object *app);
 
+/* Loescht die beim Start nach T: geschriebene Bilddatei (beim Beenden aufrufen). */
+void AvibeToolbarCleanup(void);
+
 #endif /* AVIBE_TOOLBAR_H */

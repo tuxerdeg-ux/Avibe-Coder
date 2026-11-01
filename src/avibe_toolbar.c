@@ -5,6 +5,7 @@
  */
 #define __USE_INLINE__
 
+#include <stdio.h>
 #include <exec/types.h>
 #include <libraries/mui.h>
 #include <mui/TheBar_mcc.h>
@@ -53,6 +54,51 @@ static const struct AvibeToolbarItem Items[] =
 
 #define AVIBE_TOOLBAR_ITEMS (sizeof(Items) / sizeof(Items[0]))
 
+/*
+ * Bilder: Liegt PROGDIR:Pics/avibe.png neben dem Programm, wird sie benutzt
+ * (so lassen sich die Symbole austauschen). Sonst schreibt das Programm den
+ * eingebauten Streifen nach T: und loescht ihn beim Beenden wieder.
+ */
+#define AVIBE_TOOLBAR_TEMPDIR  "T:"
+#define AVIBE_TOOLBAR_TEMPNAME "avibe_toolbar.png"
+
+static BOOL TempWritten = FALSE;
+
+static BOOL FileExists(const char *path)
+{
+    FILE *f = fopen(path, "rb");
+
+    if (f == NULL)
+        return FALSE;
+    fclose(f);
+    return TRUE;
+}
+
+static BOOL WriteTempStrip(void)
+{
+    FILE *f = fopen(AVIBE_TOOLBAR_TEMPDIR AVIBE_TOOLBAR_TEMPNAME, "wb");
+    BOOL ok;
+
+    if (f == NULL)
+        return FALSE;
+    ok = fwrite(AvibeToolbarPng, 1, (size_t)AvibeToolbarPngSize, f) ==
+         (size_t)AvibeToolbarPngSize;
+    if (fclose(f) != 0)
+        ok = FALSE;
+    if (!ok)
+        remove(AVIBE_TOOLBAR_TEMPDIR AVIBE_TOOLBAR_TEMPNAME);
+    return ok;
+}
+
+void AvibeToolbarCleanup(void)
+{
+    if (TempWritten)
+    {
+        remove(AVIBE_TOOLBAR_TEMPDIR AVIBE_TOOLBAR_TEMPNAME);
+        TempWritten = FALSE;
+    }
+}
+
 /* Wird beim Erzeugen gefuellt; TheBar kopiert die Texte nicht. */
 static struct MUIS_TheBar_Button Buttons[AVIBE_TOOLBAR_MAXBUTTONS + 1];
 
@@ -61,6 +107,15 @@ Object *AvibeToolbarCreate(Object **barOut)
     Object *bar = NULL;
     Object *group;
     ULONG i;
+    const char *drawer = "PROGDIR:Pics";
+    const char *strip = AVIBE_ICON_STRIP;
+
+    if (!FileExists("PROGDIR:Pics/" AVIBE_ICON_STRIP) && WriteTempStrip())
+    {
+        TempWritten = TRUE;
+        drawer = AVIBE_TOOLBAR_TEMPDIR;
+        strip = AVIBE_TOOLBAR_TEMPNAME;
+    }
 
     if (barOut != NULL)
         *barOut = NULL;
@@ -99,8 +154,8 @@ Object *AvibeToolbarCreate(Object **barOut)
 
     /*
      * TheBarVirt: die Leiste liegt in einer Scrollgroup und bleibt bei
-     * schmalem Fenster erreichbar. Die Bilder: PROGDIR:Pics/avibe.png (ein
-     * Streifen, von TheBar ueber die Datatypes geladen).
+     * schmalem Fenster erreichbar. Die Bilder: ein PNG-Streifen, von TheBar
+     * ueber die Datatypes geladen (siehe oben, PROGDIR:Pics oder T:).
      */
     group = ScrollgroupObject,
         MUIA_VertWeight, 0,
@@ -110,8 +165,8 @@ Object *AvibeToolbarCreate(Object **barOut)
         MUIA_Scrollgroup_Contents, bar = TheBarVirtObject,
             MUIA_Group_Horiz, TRUE,
             MUIA_TheBar_Buttons, Buttons,
-            MUIA_TheBar_PicsDrawer, (ULONG)"PROGDIR:Pics",
-            MUIA_TheBar_Strip, (ULONG)AVIBE_ICON_STRIP,
+            MUIA_TheBar_PicsDrawer, (ULONG)drawer,
+            MUIA_TheBar_Strip, (ULONG)strip,
             MUIA_TheBar_StripCols, AVIBE_ICON_COUNT,
             MUIA_TheBar_StripRows, 1,
             MUIA_TheBar_ViewMode, MUIV_TheBar_ViewMode_Gfx,

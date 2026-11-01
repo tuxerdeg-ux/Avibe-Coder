@@ -25,4 +25,7 @@ struct MUIS_TheBar_Brush;
 
 #define AVIBE_ICON_STRIP "avibe.png"
 
+extern const unsigned long AvibeToolbarPngSize;
+extern const unsigned char AvibeToolbarPng[];
+
 #endif

@@ -1483,6 +1483,7 @@ cleanup:
     }
 
     AvibeSetupClose();
+    AvibeToolbarCleanup();
     AvibeLocaleFree();
 
     AVIBE_LOG("Avibe Coder beendet\n");
