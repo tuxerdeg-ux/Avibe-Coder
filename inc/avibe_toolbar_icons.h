@@ -23,6 +23,6 @@ struct MUIS_TheBar_Brush;
 #define AVIBE_ICON_STOP 14
 #define AVIBE_ICON_COUNT 15
 
-extern struct MUIS_TheBar_Brush *AvibeIconBrushes[AVIBE_ICON_COUNT + 1];
+#define AVIBE_ICON_STRIP "avibe.png"
 
 #endif

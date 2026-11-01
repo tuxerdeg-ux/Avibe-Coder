@@ -99,7 +99,8 @@ Object *AvibeToolbarCreate(Object **barOut)
 
     /*
      * TheBarVirt: die Leiste liegt in einer Scrollgroup und bleibt bei
-     * schmalem Fenster erreichbar. Die Bilder sind eingebaut (ARGB).
+     * schmalem Fenster erreichbar. Die Bilder: PROGDIR:Pics/avibe.png (ein
+     * Streifen, von TheBar ueber die Datatypes geladen).
      */
     group = ScrollgroupObject,
         MUIA_VertWeight, 0,
@@ -109,7 +110,10 @@ Object *AvibeToolbarCreate(Object **barOut)
         MUIA_Scrollgroup_Contents, bar = TheBarVirtObject,
             MUIA_Group_Horiz, TRUE,
             MUIA_TheBar_Buttons, Buttons,
-            MUIA_TheBar_Images, AvibeIconBrushes,
+            MUIA_TheBar_PicsDrawer, (ULONG)"PROGDIR:Pics",
+            MUIA_TheBar_Strip, (ULONG)AVIBE_ICON_STRIP,
+            MUIA_TheBar_StripCols, AVIBE_ICON_COUNT,
+            MUIA_TheBar_StripRows, 1,
             MUIA_TheBar_ViewMode, MUIV_TheBar_ViewMode_Gfx,
             MUIA_TheBar_Borderless, TRUE,
             MUIA_TheBar_Raised, TRUE,

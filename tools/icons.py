@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Zeichnet die Toolbar-Symbole (24x24, eigene einfache Formen, kein fremdes Material)
-und schreibt src/avibe_toolbar_icons.c (ARGB-Brushes fuer TheBar) sowie
-tools/icons_preview.png zur Ansicht.   python3 tools/icons.py"""
+und schreibt dist/Pics/avibe.png (Streifen fuer TheBar), inc/avibe_toolbar_icons.h
+(Nummern) sowie tools/icons_preview.png zur Ansicht.   python3 tools/icons.py"""
 from PIL import Image, ImageDraw
 import math
 
@@ -155,24 +155,13 @@ def main():
     for i, im in enumerate(imgs):
         strip.alpha_composite(im, (8 + i * (N + 8), 8))
     strip.resize((strip.width * 3, strip.height * 3), Image.NEAREST).save('tools/icons_preview.png')
-    with open('src/avibe_toolbar_icons.c', 'w') as f:
-        f.write('/* AUTOMATISCH ERZEUGT von tools/icons.py - nicht von Hand aendern.\n'
-                '   Eigene, einfache Symbole (24x24, ARGB) fuer die Toolbar (TheBar). */\n'
-                '#include <exec/types.h>\n#include <mui/TheBar_mcc.h>\n#include "avibe_toolbar_icons.h"\n\n')
-        for (name, _), im in zip(ICONS, imgs):
-            px = list(im.get_flattened_data()) if hasattr(im, "get_flattened_data") else list(im.getdata())
-            f.write(f'static ULONG AvibeIcon_{name}[{N * N}] =\n{{\n')
-            for r in range(N):
-                row = ', '.join('0x%02X%02X%02X%02X' % (a, rr, g, b) for rr, g, b, a in px[r * N:(r + 1) * N])
-                f.write(f'    {row},\n')
-            f.write('};\n\n')
-        f.write('static struct MUIS_TheBar_Brush AvibeBrushes[AVIBE_ICON_COUNT] =\n{\n')
-        for name, _ in ICONS:
-            f.write(f'    {{ AvibeIcon_{name}, {N}, {N}, {N}, 0, 0, {N}, {N}, NULL, 0, 0, 0, BRFLG_ARGB, {{ 0, 0, 0, 0 }} }},\n')
-        f.write('};\n\nstruct MUIS_TheBar_Brush *AvibeIconBrushes[AVIBE_ICON_COUNT + 1] =\n{\n')
-        for i, _ in enumerate(ICONS):
-            f.write(f'    &AvibeBrushes[{i}],\n')
-        f.write('    NULL\n};\n')
+    # Streifen fuer TheBar (MUIA_TheBar_Strip): alle Symbole nebeneinander, mit Alphakanal
+    import os
+    os.makedirs('dist/Pics', exist_ok=True)
+    out = Image.new('RGBA', (N * len(imgs), N), (0, 0, 0, 0))
+    for i, im in enumerate(imgs):
+        out.alpha_composite(im, (i * N, 0))
+    out.save('dist/Pics/avibe.png')
     with open('inc/avibe_toolbar_icons.h', 'w') as f:
         f.write('/* AUTOMATISCH ERZEUGT von tools/icons.py - nicht von Hand aendern. */\n'
                 '#ifndef AVIBE_TOOLBAR_ICONS_H\n#define AVIBE_TOOLBAR_ICONS_H\n\n'
@@ -180,7 +169,7 @@ def main():
         for i, (name, _) in enumerate(ICONS):
             f.write(f'#define AVIBE_ICON_{name} {i}\n')
         f.write(f'#define AVIBE_ICON_COUNT {len(ICONS)}\n\n'
-                'extern struct MUIS_TheBar_Brush *AvibeIconBrushes[AVIBE_ICON_COUNT + 1];\n\n#endif\n')
+                '#define AVIBE_ICON_STRIP "avibe.png"\n\n#endif\n')
 
 
 main()

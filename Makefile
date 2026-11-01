@@ -5,7 +5,7 @@ SRC := src/main.c src/avibe_menu.c src/avibe_windows.c src/avibe_editor.c \
 	src/avibe_ui_state.c src/avibe_debounce.c \
 	src/avibe_workspace.c src/avibe_shell.c src/avibe_findall.c src/avibe_regex.c src/avibe_check.c src/avibe_prefs.c src/avibe_autosave.c \
 	src/avibe_syntax.c src/avibe_symlist.c \
-	src/avibe_project.c src/avibe_projectfile.c src/avibe_projectgen.c src/avibe_toolchain.c src/avibe_wizard.c src/avibe_buildparse.c src/avibe_runner.c src/avibe_build.c src/avibe_treeops.c src/avibe_import.c src/avibe_locale.c src/avibe_msg.c src/avibe_toolbar.c src/avibe_toolbar_icons.c
+	src/avibe_project.c src/avibe_projectfile.c src/avibe_projectgen.c src/avibe_toolchain.c src/avibe_wizard.c src/avibe_buildparse.c src/avibe_runner.c src/avibe_build.c src/avibe_treeops.c src/avibe_import.c src/avibe_locale.c src/avibe_msg.c src/avibe_toolbar.c
 TARGET := Avibe_Coder
 CFLAGS := -Wall -Wextra -O2 -Iinc -Ilibrary/include
 LDFLAGS := -L$(SDK_LIBDIR) -lauto
@@ -52,6 +52,7 @@ release:
 	@cp dist/LIESMICH.txt "$(REL_DIR)/LIESMICH.txt"
 	@cp editor_mcc/COPYING "$(REL_DIR)/COPYING"
 	@cp -r dist/Catalogs "$(REL_DIR)/Catalogs"
+	@cp -r dist/Pics "$(REL_DIR)/Pics"
 	@if [ -f "$(MCC_BIN)" ]; then cp "$(MCC_BIN)" "$(REL_DIR)/"; \
 	else echo "HINWEIS: $(MCC_BIN) fehlt: erst 'make OS=os4' in editor_mcc/mcc"; fi
 	@if [ -f "$(LIB_BIN)" ]; then cp "$(LIB_BIN)" "$(REL_DIR)/"; \
