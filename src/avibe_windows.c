@@ -92,7 +92,6 @@ Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
 
             /* Linke Seitenleiste: Projekt und Dateien */
             Child, VGroup,
-                GroupFrameT(MSG(MSG_PROJECT)),
                 Child, projectTreeView = NListviewObject,
                     MUIA_NListview_NList, projectTree = NListtreeObject,
                         /* Namen werden vom Baum kopiert und wieder freigegeben. */
@@ -115,11 +114,13 @@ Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
                 MUIA_VertWeight, 100,
             End,
 
+            /* Teiler: Breite von Projektbaum und Editor per Maus aendern */
+            Child, BalanceObject, End,
+
             /* Mitte: Editor oben, Ausgabe unten */
             Child, VGroup,
 
                 Child, VGroup,
-                    GroupFrameT(MSG(MSG_EDITOR)),
 
                     /* Reiterleiste: ein Reiter pro offenem Dokument; die
                        Reiter werden zur Laufzeit eingefuegt. */
@@ -149,8 +150,10 @@ Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
                     MUIA_VertWeight, 75,
                 End,
 
+                /* Teiler: Hoehe von Editor und Ausgabe */
+                Child, BalanceObject, End,
+
                 Child, VGroup,
-                    GroupFrameT(MSG(MSG_OUTPUT_2)),
                     Child, bottomPages = RegisterGroup(bottomTabs),
                         Child, VGroup,
                             Child, TextObject,
@@ -174,9 +177,11 @@ Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
                 MUIA_VertWeight, 100,
             End,
 
+            /* Teiler: Breite von Editor und Informationen */
+            Child, BalanceObject, End,
+
             /* Rechte Seitenleiste: Informationen */
             Child, VGroup,
-                GroupFrameT(MSG(MSG_INFORMATION)),
                 Child, rightPages = RegisterGroup(rightTabs),
                     Child, symList->views[0],
                     Child, symList->views[1],
@@ -222,7 +227,11 @@ Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
     return layout;
 }
 
-/* Hauptfenster zentral erzeugen. */
+/*
+ * Hauptfenster: Anfangsgroesse = ganzer Bildschirm (MUI begrenzt auf den
+ * sichtbaren Bereich). AvibeFitWindowToScreen() rundet das nach dem Oeffnen
+ * auf die tatsaechliche Flaeche unter der Titelleiste ab.
+ */
 Object *AvibeCreateEditorWindow(Object *layout)
 {
     if (layout == NULL)
@@ -233,22 +242,77 @@ Object *AvibeCreateEditorWindow(Object *layout)
         return WindowObject,
             MUIA_Window_Title, AVIBE_WINDOW_TITLE,
             MUIA_Window_PublicScreen, AVIBE_WINDOW_PUBLIC_SCREEN,
-            MUIA_Window_LeftEdge, AVIBE_WINDOW_LEFT,
-            MUIA_Window_TopEdge, AVIBE_WINDOW_TOP,
-            MUIA_Window_Width, AVIBE_WINDOW_WIDTH,
-            MUIA_Window_Height, AVIBE_WINDOW_HEIGHT,
+            MUIA_Window_LeftEdge, MUIV_Window_LeftEdge_Centered,
+            MUIA_Window_TopEdge, MUIV_Window_TopEdge_Centered,
+            MUIA_Window_Width, MUIV_Window_Width_Screen(100),
+            MUIA_Window_Height, MUIV_Window_Height_Screen(100),
             WindowContents, layout,
         End;
     }
 
     return WindowObject,
         MUIA_Window_Title, AVIBE_WINDOW_TITLE,
-        MUIA_Window_LeftEdge, AVIBE_WINDOW_LEFT,
-        MUIA_Window_TopEdge, AVIBE_WINDOW_TOP,
-        MUIA_Window_Width, AVIBE_WINDOW_WIDTH,
-        MUIA_Window_Height, AVIBE_WINDOW_HEIGHT,
+        MUIA_Window_LeftEdge, MUIV_Window_LeftEdge_Centered,
+        MUIA_Window_TopEdge, MUIV_Window_TopEdge_Centered,
+        MUIA_Window_Width, MUIV_Window_Width_Screen(100),
+        MUIA_Window_Height, MUIV_Window_Height_Screen(100),
         WindowContents, layout,
     End;
+}
+
+/*
+ * Offenes Hauptfenster an den Bildschirm anpassen. maximize: das Fenster
+ * bekommt die ganze Flaeche unter der Bildschirm-Titelleiste (Standard);
+ * sonst wird nur zurechtgerueckt, was ueber den Rand hinausragt (gemerkte
+ * Position nach einem Wechsel der Bildschirmgroesse).
+ */
+void AvibeFitWindowToScreen(Object *windowObject, BOOL maximize)
+{
+    struct Window *win = NULL;
+    struct Screen *scr;
+    LONG left, top, width, height, areaTop, areaHeight;
+
+    if (windowObject == NULL ||
+        !GetAttr(MUIA_Window_Window, windowObject, (ULONG *)&win) || win == NULL)
+        return;
+
+    scr = win->WScreen;
+    if (scr == NULL)
+        return;
+
+    areaTop = scr->BarHeight + 1;
+    areaHeight = scr->Height - areaTop;
+    left = win->LeftEdge;
+    top = win->TopEdge;
+    width = win->Width;
+    height = win->Height;
+
+    if (maximize)
+    {
+        left = 0;
+        top = areaTop;
+        width = scr->Width;
+        height = areaHeight;
+    }
+    else
+    {
+        if (width > scr->Width)
+            width = scr->Width;
+        if (height > areaHeight)
+            height = areaHeight;
+        if (left < 0)
+            left = 0;
+        if (top < areaTop)
+            top = areaTop;
+        if (left + width > scr->Width)
+            left = scr->Width - width;
+        if (top + height > scr->Height)
+            top = scr->Height - height;
+    }
+
+    if (left != win->LeftEdge || top != win->TopEdge ||
+        width != win->Width || height != win->Height)
+        ChangeWindowBox(win, left, top, width, height);
 }
 
 Object *AvibeCreateAboutWindow(void)

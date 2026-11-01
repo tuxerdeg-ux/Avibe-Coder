@@ -11,10 +11,6 @@ struct AvibeBuild;
 
 /* Zentrale Startkonfiguration des Hauptfensters. */
 #define AVIBE_WINDOW_TITLE "Avibe Coder"
-#define AVIBE_WINDOW_WIDTH  1100
-#define AVIBE_WINDOW_HEIGHT 700
-#define AVIBE_WINDOW_LEFT   20
-#define AVIBE_WINDOW_TOP    20
 
 /* NULL verwendet den von MUI gewaehlten Standard-Screen. */
 #define AVIBE_WINDOW_PUBLIC_SCREEN NULL
@@ -32,6 +28,9 @@ Object *AvibeCreateEditorLayout(Object **tabsGroupOut, Object **pageGroupOut,
                                 struct AvibeProject *project,
                                 struct AvibeBuild *build);
 Object *AvibeCreateEditorWindow(Object *layout);
+
+/* Offenes Hauptfenster an den Bildschirm anpassen (maximize: ganze Flaeche). */
+void AvibeFitWindowToScreen(Object *windowObject, BOOL maximize);
 
 /* Aboutbox-Fenster erzeugen (noch nicht geoeffnet, noch nicht Teil einer
  * Anwendung). Liefert NULL, wenn Aboutbox.mcc nicht installiert ist. */

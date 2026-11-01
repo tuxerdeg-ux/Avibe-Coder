@@ -879,6 +879,12 @@ int main(void)
 
     SetAttrs(wnd, MUIA_Window_Open, TRUE, TAG_DONE);
 
+    /* Ohne gemerkte Groesse fuellt das Fenster den ganzen Bildschirm; eine
+       gemerkte Groesse wird nur zurechtgerueckt (anderer Bildschirm). */
+    AvibeFitWindowToScreen(wnd, !(AvibePrefsGeneral()->rememberWindow &&
+                                  AvibePrefsGeneral()->winWidth > 0 &&
+                                  AvibePrefsGeneral()->winHeight > 0));
+
     /*
      * Dokumente anlegen, wenn das Fenster offen ist: Reiter und Editoren
      * werden zur Laufzeit in die offene Oberflaeche eingefuegt. Zuletzt
