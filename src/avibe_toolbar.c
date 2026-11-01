@@ -201,6 +201,15 @@ void AvibeToolbarConnect(Object *bar, Object *app)
     {
         if (Items[i].icon == MUIV_TheBar_BarSpacer)
             continue;
+        /* Tooltip ausdruecklich auf die Schaltflaeche setzen (Bubble Help). */
+        {
+            Object *button = (Object *)IDoMethod(bar, MUIM_TheBar_GetObject,
+                                                  Items[i].id);
+
+            if (button != NULL)
+                set(button, MUIA_ShortHelp, (ULONG)MSG(Items[i].labelId));
+        }
+
         /* Wie beim Menue: Klick meldet den Auftrag an die Hauptschleife. */
         IDoMethod(bar, MUIM_TheBar_Notify, Items[i].id, MUIA_Pressed, FALSE,
                  app, 2, MUIM_Application_ReturnID, Items[i].id);
