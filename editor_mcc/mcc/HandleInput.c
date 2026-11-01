@@ -605,6 +605,32 @@ static BOOL ReactOnRawKey(struct InstData *data, struct IntuiMessage *imsg)
 
   ENTER();
 
+  // keys the application handles itself (see AVIBE_KEYREQ_#? in AvibeEditor_mcc.h)
+  if(isFlagClear(data->flags, FLG_ReadOnly))
+  {
+    BOOL shift = isAnyFlagSet(imsg->Qualifier, IEQUALIFIER_LSHIFT | IEQUALIFIER_RSHIFT);
+    LONG req = -1;
+
+    if(imsg->Code == 0x52)                                   // F3
+      req = shift ? AVIBE_KEYREQ_FIND_PREV : AVIBE_KEYREQ_FIND_NEXT;
+    else if(imsg->Code == 0x24 && isFlagSet(imsg->Qualifier, IEQUALIFIER_CONTROL)) // Ctrl-G
+      req = AVIBE_KEYREQ_GOTO_LINE;
+    else if(imsg->Code == 0x42)                              // Tab
+    {
+      if(shift)
+        req = AVIBE_KEYREQ_UNINDENT;
+      else if(Enabled(data) && data->blockinfo.startline != data->blockinfo.stopline)
+        req = AVIBE_KEYREQ_INDENT;
+    }
+
+    if(req != -1)
+    {
+      DoMethod(_app(data->object), MUIM_Application_ReturnID, req);
+      RETURN(TRUE);
+      return TRUE;
+    }
+  }
+
   dummy = FindKey(data, imsg->Code, imsg->Qualifier);
 
   D(DBF_INPUT, "FindKey: %ld (%lx)", dummy, imsg->Code);
@@ -1416,6 +1442,7 @@ void Key_Return(struct InstData *data)
   KeywordCheck(data);
   AddToUndoBuffer(data, ET_SPLITLINE, NULL);
   SplitLine(data, data->CPos_X, data->actualline, TRUE, NULL);
+  AutoIndentAfterReturn(data);
 
   // make sure the cursor is visible
   ScrollIntoDisplay(data);

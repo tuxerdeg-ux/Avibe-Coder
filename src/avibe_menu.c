@@ -9,6 +9,8 @@
 #include <proto/intuition.h>
 #include <proto/muimaster.h>
 
+#include <stdio.h>
+
 #include "avibe_menu.h"
 #include "avibe_locale.h"
 #include "avibe_msg.h"
@@ -40,6 +42,26 @@ Object *AvibeCreateMenuStrip(void)
     Object *whitespaceItem = NULL;
     Object *foldAllItem = NULL;
     Object *unfoldAllItem = NULL;
+    Object *bookmarkItems[6];
+    static char bookmarkTitles[6][96];
+    LONG b;
+
+    /* Lesezeichen-Eintraege mit Nummer im Titel: zuerst setzen, dann anspringen. */
+    for (b = 0; b < 3; b++)
+    {
+        snprintf(bookmarkTitles[b], sizeof(bookmarkTitles[b]),
+                 MSG(MSG_SET_BOOKMARK_N), (long)(b + 1), (long)(b + 1));
+        snprintf(bookmarkTitles[3 + b], sizeof(bookmarkTitles[3 + b]),
+                 MSG(MSG_GOTO_BOOKMARK_N), (long)(b + 1), (long)(b + 1));
+        bookmarkItems[b] = MenuitemObject,
+            MUIA_Menuitem_Title, bookmarkTitles[b],
+            MUIA_UserData, AVIBE_MENU_BOOKMARK_SET + b,
+        End;
+        bookmarkItems[3 + b] = MenuitemObject,
+            MUIA_Menuitem_Title, bookmarkTitles[3 + b],
+            MUIA_UserData, AVIBE_MENU_BOOKMARK_GOTO + b,
+        End;
+    }
 
     menustrip = MenustripObject,
         Child, MenuObjectT(MSG(MSG_FILE)),
@@ -120,6 +142,62 @@ Object *AvibeCreateMenuStrip(void)
             Child, MenuitemObject,
                 MUIA_Menuitem_Title, MSG(MSG_SEARCH_IN_PROJECT_2),
                 MUIA_UserData, AVIBE_MENU_FINDPROJECT,
+            End,
+            Child, MenuitemObject,
+                MUIA_Menuitem_Title, MSG(MSG_FIND_NEXT_F3),
+                MUIA_UserData, AVIBE_MENU_FIND_NEXT,
+            End,
+            Child, MenuitemObject,
+                MUIA_Menuitem_Title, MSG(MSG_FIND_PREV_F3),
+                MUIA_UserData, AVIBE_MENU_FIND_PREV,
+            End,
+            Child, MenuitemObject,
+                MUIA_Menuitem_Title, MSG(MSG_FIND_WORD_AT_CURSOR),
+                MUIA_Menuitem_Shortcut, "E",
+                MUIA_UserData, AVIBE_MENU_FIND_WORD,
+            End,
+            Child, MenuitemObject,
+                MUIA_Menuitem_Title, NM_BARLABEL,
+            End,
+            Child, MenuitemObject,
+                MUIA_Menuitem_Title, MSG(MSG_GOTO_LINE_MENU),
+                MUIA_Menuitem_Shortcut, "G",
+                MUIA_UserData, AVIBE_MENU_GOTO_LINE,
+            End,
+            Child, MenuitemObject,
+                MUIA_Menuitem_Title, MSG(MSG_MATCHING_BRACKET),
+                MUIA_Menuitem_Shortcut, "K",
+                MUIA_UserData, AVIBE_MENU_MATCH_BRACKET,
+            End,
+            Child, MenuitemObject,
+                MUIA_Menuitem_Title, NM_BARLABEL,
+            End,
+            Child, MenuitemObject,
+                MUIA_Menuitem_Title, MSG(MSG_INDENT_SELECTION),
+                MUIA_Menuitem_Shortcut, "]",
+                MUIA_UserData, AVIBE_MENU_INDENT,
+            End,
+            Child, MenuitemObject,
+                MUIA_Menuitem_Title, MSG(MSG_UNINDENT_SELECTION),
+                MUIA_Menuitem_Shortcut, "[",
+                MUIA_UserData, AVIBE_MENU_UNINDENT,
+            End,
+            Child, MenuitemObject,
+                MUIA_Menuitem_Title, MSG(MSG_TOGGLE_COMMENT),
+                MUIA_Menuitem_Shortcut, "/",
+                MUIA_UserData, AVIBE_MENU_TOGGLE_COMMENT,
+            End,
+            Child, MenuitemObject,
+                MUIA_Menuitem_Title, NM_BARLABEL,
+            End,
+            Child, MenuitemObject,
+                MUIA_Menuitem_Title, MSG(MSG_BOOKMARKS),
+                Child, bookmarkItems[0],
+                Child, bookmarkItems[1],
+                Child, bookmarkItems[2],
+                Child, bookmarkItems[3],
+                Child, bookmarkItems[4],
+                Child, bookmarkItems[5],
             End,
         End,
         Child, MenuObjectT(MSG(MSG_VIEW)),

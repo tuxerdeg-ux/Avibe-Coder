@@ -86,3 +86,9 @@ Der erste `make`-Lauf erzeugt `Makefile.dep`.
 ## 10. Syntax-Faerbung (`MUIA_AvibeEditor_SyntaxHook`, `MUIM_AvibeEditor_Colorize`)
 
 Neue Datei `mcc/Syntax.c`. Die Anwendung setzt einen Hook (`MUIA_AvibeEditor_SyntaxHook`), der eine Zeile in gefaerbte Bereiche zerlegt (`struct AvibeSyntaxMsg`), und eine Farbtabelle (`MUIA_AvibeEditor_SyntaxColors`, 16 Eintraege nach Tokenart, `AVIBE_SYN_RGB(0xRRGGBB)` oder 0). `MUIM_AvibeEditor_Colorize` laeuft ueber alle Zeilen, ruft den Hook mit dem Zustand der Vorzeile auf und ersetzt `line->line.Colors` (die vorhandene Farbliste des Editors, 1-basierte Spalten) direkt. Es entsteht kein Undo-Eintrag, `HasChanged` bleibt unberuehrt, und die Export-Hooks lesen die Farben nicht; gespeichert wird also reiner Text. Aenderungen werden erkannt (Vergleich alt/neu), die sichtbaren Zeilen einmal neu gezeichnet. Ohne Hook entfernt der Aufruf alle Farben; ab 8 MB Text werden die restlichen Zeilen nicht mehr gefaerbt. Nicht gebaut/getestet.
+
+## Editor-Komfort (Version 1.0, Entwurf)
+
+- `MUIA_AvibeEditor_AutoIndent` [ISG]: Return uebernimmt die Einrueckung der Vorzeile (`AutoIndentAfterReturn()` in `mcc/Comfort.c`, aufgerufen in `Key_Return()`).
+- `MUIM_AvibeEditor_MatchBracket`: sucht die Partnerklammer zu ( ) [ ] { } am Cursor, rahmt beide ein (`AVIBE_MATCH_MARK`, `DrawBracketFrames()` in `PrintLineWithStyles.c`) und liefert die Position.
+- Tastenwuensche an die Anwendung (`ReactOnRawKey()` in `HandleInput.c`, per `MUIM_Application_ReturnID`, `AVIBE_KEYREQ_#?`): F3, Umschalt-F3, Strg-G, Tab bei mehrzeiliger Auswahl, Umschalt-Tab. Nicht im Nur-Lesen-Modus.

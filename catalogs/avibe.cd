@@ -1159,3 +1159,51 @@ Template:
 MSG_INSTALL_THE_PACKAGE_MCC_THEBAR (387//)
 Install the package MCC_TheBar (OS4Depot)
 ;
+MSG_GOTO_LINE_MENU (388//)
+Go to Line...
+;
+MSG_FIND_NEXT_F3 (389//)
+Find Next  (F3)
+;
+MSG_FIND_PREV_F3 (390//)
+Find Previous  (Shift-F3)
+;
+MSG_FIND_WORD_AT_CURSOR (391//)
+Find Word at Cursor
+;
+MSG_INDENT_SELECTION (392//)
+Indent Selection  (Tab)
+;
+MSG_UNINDENT_SELECTION (393//)
+Unindent Selection  (Shift-Tab)
+;
+MSG_TOGGLE_COMMENT (394//)
+Comment / Uncomment
+;
+MSG_MATCHING_BRACKET (395//)
+Go to Matching Bracket
+;
+MSG_BOOKMARKS (396//)
+Bookmarks
+;
+MSG_SET_BOOKMARK_N (397//)
+Set Bookmark %ld  (Right Amiga-Shift-%ld)
+;
+MSG_GOTO_BOOKMARK_N (398//)
+Go to Bookmark %ld  (Right Amiga-%ld)
+;
+MSG_GOTO_LINE_TITLE (399//)
+Go to Line
+;
+MSG_GOTO_LINE_PROMPT (400//)
+Line number (1 to %lu):
+;
+MSG_NO_LINE_COMMENT (401//)
+This language has no line comment character.
+;
+MSG_NO_SEARCH_TEXT (402//)
+Nothing to search for: select a word or use Find first.
+;
+MSG_NOT_FOUND_TEXT (403//)
+Not found.
+;

@@ -314,6 +314,49 @@ void DrawSeparator(struct InstData *data, struct RastPort *rp, LONG X, LONG Y, L
 }
 
 ///
+/// DrawBracketFrames()
+/*----------------------------------------------------------------------*
+ * Frame the brackets set by MUIM_AvibeEditor_MatchBracket. "text" is   *
+ * the whole line, the segment printed here starts at byte "first".     *
+ *----------------------------------------------------------------------*/
+static void DrawBracketFrames(struct InstData *data, struct RastPort *rp, struct line_node *line, const char *text, LONG first, LONG length, LONG penx, LONG starty, LONG dleft, LONG dright)
+{
+  LONG i;
+
+  ENTER();
+
+  for(i = 0; i < 2; i++)
+  {
+    LONG bx = data->brX[i];
+
+    if(data->brLine[i] == line && bx >= first && bx < first + length)
+    {
+      LONG x1 = penx;
+      LONG w = TextLength(rp, text+bx, 1);
+      LONG y1 = starty;
+      LONG y2 = starty + data->fontheight - 1;
+      LONG x2;
+
+      if(bx > first)
+        x1 += TextLengthNew(rp, text+first, bx-first, data->TabSizePixels);
+      x2 = x1 + (w > 1 ? w - 1 : 1);
+
+      if(x2 >= dleft && x1 < dright)
+      {
+        SetAPen(rp, MUIPEN(data->cursorcolor));
+        Move(rp, x1, y1);
+        Draw(rp, x2, y1);
+        Draw(rp, x2, y2);
+        Draw(rp, x1, y2);
+        Draw(rp, x1, y1);
+      }
+    }
+  }
+
+  LEAVE();
+}
+
+///
 /// DrawWhitespace()
 /*----------------------------------------------------------------------*
  * Overlay markers on a printed line segment: a dot for each space and  *
@@ -830,6 +873,9 @@ LONG PrintLine(struct InstData *data, LONG x, struct line_node *line, LONG line_
 
     if(data->showWhitespace == TRUE && ws_length > 0)
       DrawWhitespace(data, rp, text+ws_x, ws_length, xoffset + flow, starty, dleft, dright);
+
+    if((line == data->brLine[0] || line == data->brLine[1]) && ws_length > 0)
+      DrawBracketFrames(data, rp, line, text, ws_x, ws_length, xoffset + flow, starty, dleft, dright);
 
     if(data->folding == TRUE && isFlagSet(line->flags, LNF_FOLD_HEAD) && ws_length > 0)
       DrawFoldMarker(data, rp, text+ws_x, ws_length, xoffset + flow, starty, dleft, dright);

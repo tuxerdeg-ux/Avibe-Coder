@@ -203,6 +203,10 @@ IPTR mGet(struct IClass *cl, Object *obj, struct opGet *msg)
       ti_Data = data->folding;
       break;
 
+    case MUIA_AvibeEditor_AutoIndent:
+      ti_Data = data->autoIndent;
+      break;
+
     case MUIA_AvibeEditor_FoldedBlocks:
       ti_Data = data->foldCount > 0 ? (ULONG)data->foldCount : 0;
       break;
@@ -442,6 +446,10 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
           memcpy(&data->settings, (const void *)ti_Data, sizeof(data->settings));
         else
           memset(&data->settings, 0, sizeof(data->settings));
+      break;
+
+      case MUIA_AvibeEditor_AutoIndent:
+        data->autoIndent = ti_Data ? TRUE : FALSE;
       break;
 
       case MUIA_AvibeEditor_SyntaxHook:

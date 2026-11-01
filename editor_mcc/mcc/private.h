@@ -482,6 +482,9 @@ struct InstData
 
   BOOL    showWhitespace; // MUIA_AvibeEditor_ShowWhitespace
   BOOL    folding;        // MUIA_AvibeEditor_Folding
+  BOOL    autoIndent;     // MUIA_AvibeEditor_AutoIndent
+  struct line_node *brLine[2]; // framed brackets (only compared, never dereferenced)
+  LONG    brX[2];
   LONG    foldCount;      // number of collapsed blocks
   LONG    foldHidden;     // number of lines hidden by collapsed blocks
   ULONG   gutterSig;      // fold symbols of the last gutter drawing
@@ -641,6 +644,8 @@ BOOL IsFoldable(struct InstData *, struct line_node *);
 BOOL FoldAt(struct InstData *, struct line_node *);
 BOOL UnfoldAt(struct InstData *, struct line_node *);
 IPTR FoldAll(struct InstData *);
+void AutoIndentAfterReturn(struct InstData *);
+IPTR mMatchBracket(struct InstData *, struct MUIP_AvibeEditor_MatchBracket *);
 IPTR mUnfoldAll(struct InstData *);
 void UnfoldAll(struct InstData *);
 BOOL ToggleFoldAtRow(struct InstData *, LONG);

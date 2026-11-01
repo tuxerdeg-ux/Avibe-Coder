@@ -37,6 +37,18 @@
 #define AVIBE_MENU_LANG_FIRST 400
 #define AVIBE_MENU_LANG_COUNT 9
 
+/* Editor-Komfort (Menue Bearbeiten) */
+#define AVIBE_MENU_GOTO_LINE       60
+#define AVIBE_MENU_FIND_NEXT       61
+#define AVIBE_MENU_FIND_PREV       62
+#define AVIBE_MENU_FIND_WORD       63
+#define AVIBE_MENU_INDENT          64
+#define AVIBE_MENU_UNINDENT        65
+#define AVIBE_MENU_TOGGLE_COMMENT  66
+#define AVIBE_MENU_MATCH_BRACKET   67
+#define AVIBE_MENU_BOOKMARK_SET    68   /* 68..70: Lesezeichen 1..3 setzen */
+#define AVIBE_MENU_BOOKMARK_GOTO   71   /* 71..73: Lesezeichen 1..3 anspringen */
+
 /* Menue Projekt */
 #define AVIBE_MENU_PROJECT_OPEN    46
 #define AVIBE_MENU_PROJECT_CLOSE   47

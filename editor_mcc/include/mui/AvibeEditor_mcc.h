@@ -157,4 +157,41 @@ struct AvibeSyntaxMsg
 #define MUIA_AvibeEditor_SyntaxColors      (TextEditor_Dummy + 0x67)
 #define MUIM_AvibeEditor_Colorize          (TextEditor_Dummy + 0x72)
 
+/*
+ * MUIA_AvibeEditor_AutoIndent -- [ISG], BOOL
+ *   A new line created with Return starts with the leading whitespace of the
+ *   previous line. Defaults to FALSE.
+ *
+ * Key requests: some keys are not processed by the editor but reported to the
+ *   application with MUIM_Application_ReturnID (ID = AVIBE_KEYREQ_FIRST + n):
+ *     +0 F3, +1 Shift-F3, +2 Ctrl-G, +3 Tab with a block over several lines,
+ *     +4 Shift-Tab. Not sent in read-only mode.
+ *
+ * MUIM_AvibeEditor_MatchBracket -- find the bracket belonging to the one at
+ *   or directly before the cursor ( ) [ ] { }. Parameters: ULONG flags,
+ *   LONG *x, LONG *y (0-based position of the partner, may be NULL).
+ *   Result: TRUE if a partner was found. With AVIBE_MATCH_MARK both
+ *   brackets are framed in the text (otherwise a frame set earlier is
+ *   removed); the frame disappears with the next call without the flag.
+ */
+#define MUIA_AvibeEditor_AutoIndent        (TextEditor_Dummy + 0x68)
+#define MUIM_AvibeEditor_MatchBracket      (TextEditor_Dummy + 0x73)
+
+#define AVIBE_KEYREQ_FIRST       9100
+#define AVIBE_KEYREQ_FIND_NEXT   (AVIBE_KEYREQ_FIRST + 0)
+#define AVIBE_KEYREQ_FIND_PREV   (AVIBE_KEYREQ_FIRST + 1)
+#define AVIBE_KEYREQ_GOTO_LINE   (AVIBE_KEYREQ_FIRST + 2)
+#define AVIBE_KEYREQ_INDENT      (AVIBE_KEYREQ_FIRST + 3)
+#define AVIBE_KEYREQ_UNINDENT    (AVIBE_KEYREQ_FIRST + 4)
+
+#define AVIBE_MATCH_MARK         1UL
+
+struct MUIP_AvibeEditor_MatchBracket
+{
+    STACKED ULONG MethodID;
+    STACKED ULONG flags;
+    STACKED LONG *x;
+    STACKED LONG *y;
+};
+
 #endif /* MUI_AVIBEEDITOR_MCC_H */

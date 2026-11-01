@@ -1544,3 +1544,67 @@ MSG_INSTALL_THE_PACKAGE_MCC_THEBAR
 Paket MCC_TheBar (OS4Depot) installieren
 ; Install the package MCC_TheBar (OS4Depot)
 ;
+;
+MSG_GOTO_LINE_MENU
+Gehe zu Zeile...
+; Go to Line...
+;
+MSG_FIND_NEXT_F3
+Weitersuchen  (F3)
+; Find Next  (F3)
+;
+MSG_FIND_PREV_F3
+Rückwärts suchen  (Umschalt-F3)
+; Find Previous  (Shift-F3)
+;
+MSG_FIND_WORD_AT_CURSOR
+Wort unter dem Cursor suchen
+; Find Word at Cursor
+;
+MSG_INDENT_SELECTION
+Auswahl einrücken  (Tab)
+; Indent Selection  (Tab)
+;
+MSG_UNINDENT_SELECTION
+Auswahl ausrücken  (Umschalt-Tab)
+; Unindent Selection  (Shift-Tab)
+;
+MSG_TOGGLE_COMMENT
+Auskommentieren / Einkommentieren
+; Comment / Uncomment
+;
+MSG_MATCHING_BRACKET
+Zur passenden Klammer
+; Go to Matching Bracket
+;
+MSG_BOOKMARKS
+Lesezeichen
+; Bookmarks
+;
+MSG_SET_BOOKMARK_N
+Lesezeichen %ld setzen  (Rechte Amiga-Umschalt-%ld)
+; Set Bookmark %ld  (Right Amiga-Shift-%ld)
+;
+MSG_GOTO_BOOKMARK_N
+Zu Lesezeichen %ld  (Rechte Amiga-%ld)
+; Go to Bookmark %ld  (Right Amiga-%ld)
+;
+MSG_GOTO_LINE_TITLE
+Gehe zu Zeile
+; Go to Line
+;
+MSG_GOTO_LINE_PROMPT
+Zeilennummer (1 bis %lu):
+; Line number (1 to %lu):
+;
+MSG_NO_LINE_COMMENT
+Diese Sprache hat kein Zeichen für Zeilenkommentare.
+; This language has no line comment character.
+;
+MSG_NO_SEARCH_TEXT
+Kein Suchtext: ein Wort markieren oder zuerst Suchen benutzen.
+; Nothing to search for: select a word or use Find first.
+;
+MSG_NOT_FOUND_TEXT
+Nicht gefunden.
+; Not found.

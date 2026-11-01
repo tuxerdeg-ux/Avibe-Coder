@@ -18,6 +18,8 @@
 #include "avibe_document.h"
 #include "avibe_check.h"
 #include "avibe_editor.h"
+#include "avibe_editcmd.h"
+#include "avibe_gotowin.h"
 #include "avibe_findall.h"
 #include "avibe_symlist.h"
 #include "avibe_project.h"
@@ -423,6 +425,11 @@ int main(void)
     struct AvibePrefsWindow prefsWin = { 0 };
     struct AvibeWizard wizard;
     struct AvibeTreeOps treeOps;
+    struct AvibeGotoWin gotoWin;
+    Object *gotoWnd = NULL;
+    char searchText[128] = "";
+    ULONG bracketX = (ULONG)-1, bracketY = (ULONG)-1;
+    Object *bracketEditor = NULL;
     struct AvibeBuild build = { 0 };
     Object *wizardWnd = NULL;
     Object *treeOpsWnd = NULL;
@@ -496,6 +503,7 @@ int main(void)
     AvibePrefsInit(&prefsWin);
     AvibeWizardInit(&wizard);
     AvibeTreeOpsInit(&treeOps);
+    AvibeGotoWinInit(&gotoWin);
 
     /* avibe.library fuer die Syntaxfaerbung; ohne sie bleibt der Text ungefaerbt. */
     AvibeSyntaxInit();
@@ -629,6 +637,15 @@ int main(void)
     }
     IDoMethod(app, OM_ADDMEMBER, treeOpsWnd);
     AvibeTreeOpsAttach(&treeOps, app);
+
+    gotoWnd = AvibeGotoWinCreate(&gotoWin);
+    if (gotoWnd == NULL)
+    {
+        AVIBE_LOG("FEHLER: Fenster Gehe zu Zeile fehlt\n");
+        goto cleanup;
+    }
+    IDoMethod(app, OM_ADDMEMBER, gotoWnd);
+    AvibeGotoWinAttach(&gotoWin, app);
     AVIBE_LOG("MUI-Anwendung und Editor-Layout erstellt\n");
 
     /* Aboutbox ist optional: fehlt Aboutbox.mcc, startet das Programm trotzdem. */
@@ -1067,6 +1084,97 @@ int main(void)
                 AvibeFindAllShow(&findAll, &workspace);
                 break;
 
+            case AVIBE_MENU_GOTO_LINE:
+            case AVIBE_KEYREQ_GOTO_LINE:
+                AvibeGotoWinShow(&gotoWin, &workspace);
+                break;
+
+            case AVIBE_MENU_FIND_WORD:
+                if (editor != NULL &&
+                    AvibeEditWordAtCursor(editor, searchText, sizeof(searchText)))
+                {
+                    /* naechstes Vorkommen des Wortes (gross/klein beachtet) */
+                    if (!AvibeEditFind(editor, searchText, FALSE, TRUE))
+                        AvibeUiShowMessage(app, wnd, MSG(MSG_EDIT),
+                                           MSG(MSG_NOT_FOUND_TEXT));
+                }
+                break;
+
+            case AVIBE_MENU_FIND_NEXT:
+            case AVIBE_MENU_FIND_PREV:
+            case AVIBE_KEYREQ_FIND_NEXT:
+            case AVIBE_KEYREQ_FIND_PREV:
+                if (editor != NULL)
+                {
+                    BOOL backwards = (returnID == AVIBE_MENU_FIND_PREV ||
+                                      returnID == AVIBE_KEYREQ_FIND_PREV);
+                    BOOL cs = FALSE;
+
+                    if (searchText[0] == '\0')
+                    {
+                        /* zuerst der Text aus dem Suchfenster, sonst das Wort am Cursor */
+                        STRPTR typed = NULL;
+
+                        get(findAll.findString, MUIA_String_Contents, &typed);
+                        if (typed != NULL && typed[0] != '\0')
+                            snprintf(searchText, sizeof(searchText), "%s", typed);
+                        else
+                            (void)AvibeEditWordAtCursor(editor, searchText,
+                                                        sizeof(searchText));
+                    }
+                    if (searchText[0] == '\0')
+                        AvibeUiShowMessage(app, wnd, MSG(MSG_EDIT),
+                                           MSG(MSG_NO_SEARCH_TEXT));
+                    else
+                    {
+                        ULONG caseValue = FALSE;
+
+                        get(findAll.caseCheck, MUIA_Selected, &caseValue);
+                        cs = caseValue != FALSE;
+                        if (!AvibeEditFind(editor, searchText, backwards, cs))
+                            AvibeUiShowMessage(app, wnd, MSG(MSG_EDIT),
+                                               MSG(MSG_NOT_FOUND_TEXT));
+                    }
+                }
+                break;
+
+            case AVIBE_MENU_INDENT:
+            case AVIBE_KEYREQ_INDENT:
+                (void)AvibeEditIndent(editor, FALSE);
+                break;
+
+            case AVIBE_MENU_UNINDENT:
+            case AVIBE_KEYREQ_UNINDENT:
+                (void)AvibeEditIndent(editor, TRUE);
+                break;
+
+            case AVIBE_MENU_TOGGLE_COMMENT:
+            {
+                struct AvibeDocument *cdoc = AvibeWorkspaceActiveDocument(&workspace);
+
+                if (editor != NULL && cdoc != NULL &&
+                    !AvibeEditToggleComment(editor, cdoc->language))
+                    AvibeUiShowMessage(app, wnd, MSG(MSG_EDIT),
+                                       MSG(MSG_NO_LINE_COMMENT));
+                break;
+            }
+
+            case AVIBE_MENU_MATCH_BRACKET:
+                (void)AvibeEditJumpToBracket(editor);
+                break;
+
+            case AVIBE_MENU_BOOKMARK_SET:
+            case AVIBE_MENU_BOOKMARK_SET + 1:
+            case AVIBE_MENU_BOOKMARK_SET + 2:
+                AvibeEditSetBookmark(editor, (ULONG)(returnID - AVIBE_MENU_BOOKMARK_SET + 1));
+                break;
+
+            case AVIBE_MENU_BOOKMARK_GOTO:
+            case AVIBE_MENU_BOOKMARK_GOTO + 1:
+            case AVIBE_MENU_BOOKMARK_GOTO + 2:
+                AvibeEditGotoBookmark(editor, (ULONG)(returnID - AVIBE_MENU_BOOKMARK_GOTO + 1));
+                break;
+
             case AVIBE_MENU_PREFS:
                 AvibePrefsShow(&prefsWin);
                 break;
@@ -1348,6 +1456,8 @@ int main(void)
             }
                 if (AvibeTreeOpsHandle(&treeOps, &project, &workspace, returnID))
                     break;
+                if (AvibeGotoWinHandle(&gotoWin, &workspace, returnID))
+                    break;
                 if (AvibeFindAllHandle(&findAll, &workspace, returnID))
                     break;
                 if (AvibeSymListHandle(&symList, &workspace, returnID))
@@ -1390,6 +1500,22 @@ int main(void)
             AvibeUiUpdateStatusLine(statusText, editor,
                                   AvibeEditorIsChanged(editor),
                                   endAndLanguage);
+        }
+
+        /* Klammerpaar am Cursor einrahmen, wenn sich die Cursorposition aenderte. */
+        if (running && editor != NULL)
+        {
+            ULONG cx = 0, cy = 0;
+
+            get(editor, MUIA_TextEditor_CursorX, &cx);
+            get(editor, MUIA_TextEditor_CursorY, &cy);
+            if (editor != bracketEditor || cx != bracketX || cy != bracketY)
+            {
+                bracketEditor = editor;
+                bracketX = cx;
+                bracketY = cy;
+                AvibeEditUpdateBrackets(editor);
+            }
         }
 
         /* Ausgabe laufender Shell-Befehle uebernehmen. */
