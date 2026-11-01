@@ -23,8 +23,10 @@ Neu in 0.9
   Sprache) bleibt die Oberflaeche englisch.
 - Nicht uebersetzt: die Inhalte erzeugter Projektdateien (Kommentare im
   Makefile, Vorlagen-Quelltexte) und die Eintraege der Logdatei.
-- Weitere Sprachen sind moeglich: Der Aufbau steht im README (Abschnitt
-  "Mehrsprachigkeit").
+- Weitere Sprachen sind moeglich (die Uebersetzung steckt im Quellcode-
+  Repository auf GitHub: catalogs/avibe.cd und catalogs/deutsch.ct; der
+  Abschnitt "Mehrsprachigkeit" in der dortigen README.md beschreibt den
+  Ablauf).
 
 
 Neu in 0.8
