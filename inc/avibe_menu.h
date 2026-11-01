@@ -4,6 +4,8 @@
 #include <exec/types.h>
 #include <libraries/mui.h>
 
+#include "avibe_recent.h"
+
 #define AVIBE_MENU_NEW       1
 #define AVIBE_MENU_OPEN      2
 #define AVIBE_MENU_SAVE      3
@@ -48,6 +50,8 @@
 #define AVIBE_MENU_MATCH_BRACKET   67
 #define AVIBE_MENU_BOOKMARK_SET    68   /* 68..70: Lesezeichen 1..3 setzen */
 #define AVIBE_MENU_BOOKMARK_GOTO   71   /* 71..73: Lesezeichen 1..3 anspringen */
+#define AVIBE_MENU_PROJECT_SETTINGS 74
+/* 80..99: Zuletzt geoeffnet, siehe avibe_recent.h */
 
 /* Menue Projekt */
 #define AVIBE_MENU_PROJECT_OPEN    46

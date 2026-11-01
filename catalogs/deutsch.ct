@@ -1608,3 +1608,55 @@ Kein Suchtext: ein Wort markieren oder zuerst Suchen benutzen.
 MSG_NOT_FOUND_TEXT
 Nicht gefunden.
 ; Not found.
+;
+MSG_RECENT_FILES
+Zuletzt geöffnete Dateien
+; Recent Files
+;
+MSG_RECENT_PROJECTS
+Zuletzt geöffnete Projekte
+; Recent Projects
+;
+MSG_RECENT_NONE
+(keine)
+; (none)
+;
+MSG_PROJECT_SETTINGS_MENU
+Projekteinstellungen...
+; Project Settings...
+;
+MSG_PROJECT_SETTINGS_TITLE
+Projekteinstellungen
+; Project Settings
+;
+MSG_PS_NAME
+Name:
+; Name:
+;
+MSG_PS_MAKE
+Make-Befehl:
+; Make command:
+;
+MSG_PS_TARGET
+Zielname:
+; Target name:
+;
+MSG_PS_COMPILER
+Compiler:
+; Compiler:
+;
+MSG_PS_STDFLAGS
+Standard-Optionen:
+; Standard flags:
+;
+MSG_PS_CFLAGS
+Compiler-Optionen:
+; Compiler options:
+;
+MSG_PS_LDFLAGS
+Linker-Optionen:
+; Linker options:
+;
+MSG_PS_HINT
+Leere Felder nutzen die globalen Einstellungen (Einstellungen > Development).
+; Empty fields use the global settings (Settings > Development).

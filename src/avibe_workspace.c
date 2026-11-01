@@ -21,6 +21,7 @@
 #include "avibe_req.h"
 #include "avibe_ui_state.h"
 #include "avibe_workspace.h"
+#include "avibe_recent.h"
 #include "avibe_locale.h"
 #include "avibe_msg.h"
 
@@ -449,6 +450,8 @@ BOOL AvibeWorkspaceOpenPath(struct AvibeWorkspace *ws, CONST_STRPTR path,
     if (existing >= 0)
     {
         AvibeWorkspaceActivateIndex(ws, existing);
+        if (!quiet)
+            AvibeRecentAddFile(path);
         return TRUE;
     }
 
@@ -480,6 +483,8 @@ BOOL AvibeWorkspaceOpenPath(struct AvibeWorkspace *ws, CONST_STRPTR path,
     if (!AvibeDocumentSetPath(doc, path))
         AvibeUiShowMessage(ws->app, ws->window, MSG(MSG_OPEN_FILE),
                            MSG(MSG_NOT_ENOUGH_MEMORY_FOR_THE_2));
+    if (!quiet)
+        AvibeRecentAddFile(path);
     return TRUE;
 }
 

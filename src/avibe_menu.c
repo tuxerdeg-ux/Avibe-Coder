@@ -43,6 +43,7 @@ Object *AvibeCreateMenuStrip(void)
     Object *foldAllItem = NULL;
     Object *unfoldAllItem = NULL;
     Object *bookmarkItems[6];
+    Object *recentItems[2 * AVIBE_RECENT_MAX];
     static char bookmarkTitles[6][96];
     LONG b;
 
@@ -62,6 +63,10 @@ Object *AvibeCreateMenuStrip(void)
             MUIA_UserData, AVIBE_MENU_BOOKMARK_GOTO + b,
         End;
     }
+
+    for (b = 0; b < 2 * AVIBE_RECENT_MAX; b++)
+        recentItems[b] = AvibeRecentCreateItem(b >= AVIBE_RECENT_MAX,
+                                               (ULONG)(b % AVIBE_RECENT_MAX));
 
     menustrip = MenustripObject,
         Child, MenuObjectT(MSG(MSG_FILE)),
@@ -93,6 +98,28 @@ Object *AvibeCreateMenuStrip(void)
                 MUIA_Menuitem_Title, MSG(MSG_CLOSE_DOCUMENT),
                 MUIA_Menuitem_Shortcut, "W",
                 MUIA_UserData, AVIBE_MENU_CLOSE_DOCUMENT,
+            End,
+            Child, MenuitemObject,
+                MUIA_Menuitem_Title, NM_BARLABEL,
+            End,
+            Child, MenuitemObject,
+                MUIA_Menuitem_Title, MSG(MSG_RECENT_FILES),
+                Child, recentItems[0], Child, recentItems[1],
+                Child, recentItems[2], Child, recentItems[3],
+                Child, recentItems[4], Child, recentItems[5],
+                Child, recentItems[6], Child, recentItems[7],
+                Child, recentItems[8], Child, recentItems[9],
+            End,
+            Child, MenuitemObject,
+                MUIA_Menuitem_Title, MSG(MSG_RECENT_PROJECTS),
+                Child, recentItems[10], Child, recentItems[11],
+                Child, recentItems[12], Child, recentItems[13],
+                Child, recentItems[14], Child, recentItems[15],
+                Child, recentItems[16], Child, recentItems[17],
+                Child, recentItems[18], Child, recentItems[19],
+            End,
+            Child, MenuitemObject,
+                MUIA_Menuitem_Title, NM_BARLABEL,
             End,
             Child, quitItem = MenuitemObject,
                 MUIA_Menuitem_Title, MSG(MSG_QUIT),
@@ -361,6 +388,10 @@ Object *AvibeCreateMenuStrip(void)
             End,
             Child, MenuitemObject,
                 MUIA_Menuitem_Title, NM_BARLABEL,
+            End,
+            Child, MenuitemObject,
+                MUIA_Menuitem_Title, MSG(MSG_PROJECT_SETTINGS_MENU),
+                MUIA_UserData, AVIBE_MENU_PROJECT_SETTINGS,
             End,
             Child, MenuitemObject,
                 MUIA_Menuitem_Title, MSG(MSG_NEW_PROJECT),

@@ -28,6 +28,7 @@
 #include "avibe_menu.h"
 #include "avibe_prefs.h"
 #include "avibe_project.h"
+#include "avibe_recent.h"
 #include "avibe_projectgen.h"
 #include "avibe_ui_state.h"
 #include "avibe_workspace.h"
@@ -499,6 +500,7 @@ BOOL AvibeProjectOpen(struct AvibeProject *project, CONST_STRPTR dir)
         project->haveFile = previousFile;
         return FALSE;
     }
+    AvibeRecentAddProject(project->dir);
     return TRUE;
 }
 
@@ -569,6 +571,43 @@ BOOL AvibeProjectSetInfo(struct AvibeProject *project,
     project->haveFile = TRUE;
 
     /* Der Name steht an der Wurzel des Baums. */
+    AvibeProjectRefresh(project);
+    return TRUE;
+}
+
+BOOL AvibeProjectSetFullInfo(struct AvibeProject *project,
+                             const struct AvibeProjectInfo *edited)
+{
+    struct AvibeProjectInfo wanted;
+    char path[AVIBE_PROJECT_PATHLEN];
+    char text[AVIBE_PROJECT_INFOTEXT];
+    LONG dosError = 0;
+
+    if (project->dir[0] == '\0')
+        return TRUE;
+
+    wanted = project->info;     /* type, include und exclude bleiben */
+    AvibeProjectCleanText(wanted.name, sizeof(wanted.name), edited->name);
+    AvibeProjectCleanText(wanted.make, sizeof(wanted.make), edited->make);
+    AvibeProjectCleanText(wanted.target, sizeof(wanted.target), edited->target);
+    AvibeProjectCleanText(wanted.compiler, sizeof(wanted.compiler),
+                          edited->compiler);
+    AvibeProjectCleanText(wanted.stdflags, sizeof(wanted.stdflags),
+                          edited->stdflags);
+    AvibeProjectCleanText(wanted.cflags, sizeof(wanted.cflags), edited->cflags);
+    AvibeProjectCleanText(wanted.ldflags, sizeof(wanted.ldflags),
+                          edited->ldflags);
+
+    if (!AvibeProjectJoinPath(path, sizeof(path), project->dir,
+                              AVIBE_PROJECT_FILE))
+        return FALSE;
+
+    AvibeProjectInfoFormat(&wanted, text, sizeof(text));
+    if (!AvibeFileWrite(path, text, &dosError))
+        return FALSE;
+
+    project->info = wanted;
+    project->haveFile = TRUE;
     AvibeProjectRefresh(project);
     return TRUE;
 }

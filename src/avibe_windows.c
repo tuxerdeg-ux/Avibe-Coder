@@ -248,6 +248,7 @@ Object *AvibeCreateEditorWindow(Object *layout)
     {
         return WindowObject,
             MUIA_Window_Title, AVIBE_WINDOW_TITLE,
+            MUIA_Window_AppWindow, TRUE,
             MUIA_Window_PublicScreen, AVIBE_WINDOW_PUBLIC_SCREEN,
             MUIA_Window_LeftEdge, MUIV_Window_LeftEdge_Centered,
             MUIA_Window_TopEdge, MUIV_Window_TopEdge_Centered,
@@ -259,6 +260,7 @@ Object *AvibeCreateEditorWindow(Object *layout)
 
     return WindowObject,
         MUIA_Window_Title, AVIBE_WINDOW_TITLE,
+        MUIA_Window_AppWindow, TRUE,
         MUIA_Window_LeftEdge, MUIV_Window_LeftEdge_Centered,
         MUIA_Window_TopEdge, MUIV_Window_TopEdge_Centered,
         MUIA_Window_Width, MUIV_Window_Width_Screen(100),

@@ -20,6 +20,9 @@
 #include "avibe_editor.h"
 #include "avibe_editcmd.h"
 #include "avibe_gotowin.h"
+#include "avibe_recent.h"
+#include "avibe_projset.h"
+#include "avibe_drop.h"
 #include "avibe_findall.h"
 #include "avibe_symlist.h"
 #include "avibe_project.h"
@@ -427,6 +430,8 @@ int main(void)
     struct AvibeTreeOps treeOps;
     struct AvibeGotoWin gotoWin;
     Object *gotoWnd = NULL;
+    struct AvibeProjSet projSet;
+    Object *projSetWnd = NULL;
     char searchText[128] = "";
     ULONG bracketX = (ULONG)-1, bracketY = (ULONG)-1;
     Object *bracketEditor = NULL;
@@ -504,6 +509,8 @@ int main(void)
     AvibeWizardInit(&wizard);
     AvibeTreeOpsInit(&treeOps);
     AvibeGotoWinInit(&gotoWin);
+    AvibeProjSetInit(&projSet);
+    AvibeRecentLoad();
 
     /* avibe.library fuer die Syntaxfaerbung; ohne sie bleibt der Text ungefaerbt. */
     AvibeSyntaxInit();
@@ -646,6 +653,15 @@ int main(void)
     }
     IDoMethod(app, OM_ADDMEMBER, gotoWnd);
     AvibeGotoWinAttach(&gotoWin, app);
+
+    projSetWnd = AvibeProjSetCreate(&projSet);
+    if (projSetWnd == NULL)
+    {
+        AVIBE_LOG("FEHLER: Fenster Projekteinstellungen fehlt\n");
+        goto cleanup;
+    }
+    IDoMethod(app, OM_ADDMEMBER, projSetWnd);
+    AvibeProjSetAttach(&projSet, app);
     AVIBE_LOG("MUI-Anwendung und Editor-Layout erstellt\n");
 
     /* Aboutbox ist optional: fehlt Aboutbox.mcc, startet das Programm trotzdem. */
@@ -835,6 +851,18 @@ int main(void)
                               MUIV_EveryTime, app, 2,
                               MUIM_Application_ReturnID, newItems[k]);
             }
+
+            /* Editor-Komfort, Projekteinstellungen, Zuletzt geoeffnet: IDs 60..99. */
+            for (k = AVIBE_MENU_GOTO_LINE; k < AVIBE_MENU_RECENT_PROJECT + AVIBE_RECENT_MAX; k++)
+            {
+                Object *extra = (Object *)IDoMethod(
+                    menustrip, MUIM_FindUData, k);
+
+                if (extra != NULL)
+                    IDoMethod(extra, MUIM_Notify, MUIA_Menuitem_Trigger,
+                              MUIV_EveryTime, app, 2,
+                              MUIM_Application_ReturnID, k);
+            }
         }
         if (runItem != NULL)
             IDoMethod(runItem, MUIM_Notify, MUIA_Menuitem_Trigger,
@@ -881,6 +909,7 @@ int main(void)
 
     /* Werkzeugleiste: Klicks melden dieselben Auftraege wie das Menue. */
     AvibeToolbarConnect(toolbarBar, app);
+    AvibeDropAttach(wnd);
 
     /* Fenster schliessen beendet die Anwendung. */
     IDoMethod(wnd, MUIM_Notify,
@@ -1179,6 +1208,71 @@ int main(void)
                 AvibePrefsShow(&prefsWin);
                 break;
 
+            case AVIBE_MENU_PROJECT_SETTINGS:
+                AvibeProjSetShow(&projSet, &project);
+                break;
+
+            case AVIBE_ID_DROP:
+            {
+                char dropped[AVIBE_DROP_PATHLEN];
+                BOOL droppedDir = FALSE;
+
+                while (AvibeDropNext(dropped, sizeof(dropped), &droppedDir))
+                {
+                    if (droppedDir)
+                    {
+                        if (AvibeProjectOpen(&project, dropped))
+                        {
+                            AvibePrefsSetProjectDir(project.dir);
+                            AvibePrefsSetProjectInfo(&project.info);
+                            AvibePrefsRefreshDevelopment(&prefsWin);
+                        }
+                        else
+                            AvibeUiShowMessage(app, wnd, MSG(MSG_OPEN_PROJECT_2),
+                                               MSG(MSG_THE_FOLDER_CANNOT_BE_READ));
+                    }
+                    else
+                        (void)AvibeWorkspaceOpenPath(&workspace, dropped, FALSE);
+                }
+                break;
+            }
+
+            case AVIBE_MENU_RECENT_FILE ... AVIBE_MENU_RECENT_FILE + AVIBE_RECENT_MAX - 1:
+            {
+                CONST_STRPTR recent = AvibeRecentFile((ULONG)(returnID - AVIBE_MENU_RECENT_FILE));
+
+                if (recent != NULL)
+                {
+                    char copy[AVIBE_RECENT_PATHLEN];
+
+                    snprintf(copy, sizeof(copy), "%s", recent);   /* die Liste aendert sich beim Oeffnen */
+                    (void)AvibeWorkspaceOpenPath(&workspace, copy, FALSE);
+                }
+                break;
+            }
+
+            case AVIBE_MENU_RECENT_PROJECT ... AVIBE_MENU_RECENT_PROJECT + AVIBE_RECENT_MAX - 1:
+            {
+                CONST_STRPTR recent = AvibeRecentProject((ULONG)(returnID - AVIBE_MENU_RECENT_PROJECT));
+
+                if (recent != NULL)
+                {
+                    char copy[AVIBE_RECENT_PATHLEN];
+
+                    snprintf(copy, sizeof(copy), "%s", recent);
+                    if (AvibeProjectOpen(&project, copy))
+                    {
+                        AvibePrefsSetProjectDir(project.dir);
+                        AvibePrefsSetProjectInfo(&project.info);
+                        AvibePrefsRefreshDevelopment(&prefsWin);
+                    }
+                    else
+                        AvibeUiShowMessage(app, wnd, MSG(MSG_OPEN_PROJECT_2),
+                                           MSG(MSG_THE_FOLDER_CANNOT_BE_READ));
+                }
+                break;
+            }
+
             case AVIBE_MENU_PROJECT_OPEN:
             {
                 char chosen[AVIBE_PROJECT_PATHLEN];
@@ -1458,6 +1552,8 @@ int main(void)
                     break;
                 if (AvibeGotoWinHandle(&gotoWin, &workspace, returnID))
                     break;
+                if (AvibeProjSetHandle(&projSet, &project, returnID))
+                    break;
                 if (AvibeFindAllHandle(&findAll, &workspace, returnID))
                     break;
                 if (AvibeSymListHandle(&symList, &workspace, returnID))
@@ -1501,6 +1597,10 @@ int main(void)
                                   AvibeEditorIsChanged(editor),
                                   endAndLanguage);
         }
+
+        /* Menues "Zuletzt geoeffnet" nachfuehren (nur wenn sich die Listen aenderten). */
+        if (running)
+            AvibeRecentRefreshMenu(menustrip);
 
         /* Klammerpaar am Cursor einrahmen, wenn sich die Cursorposition aenderte. */
         if (running && editor != NULL)

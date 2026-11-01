@@ -1207,3 +1207,42 @@ Nothing to search for: select a word or use Find first.
 MSG_NOT_FOUND_TEXT (403//)
 Not found.
 ;
+MSG_RECENT_FILES (404//)
+Recent Files
+;
+MSG_RECENT_PROJECTS (405//)
+Recent Projects
+;
+MSG_RECENT_NONE (406//)
+(none)
+;
+MSG_PROJECT_SETTINGS_MENU (407//)
+Project Settings...
+;
+MSG_PROJECT_SETTINGS_TITLE (408//)
+Project Settings
+;
+MSG_PS_NAME (409//)
+Name:
+;
+MSG_PS_MAKE (410//)
+Make command:
+;
+MSG_PS_TARGET (411//)
+Target name:
+;
+MSG_PS_COMPILER (412//)
+Compiler:
+;
+MSG_PS_STDFLAGS (413//)
+Standard flags:
+;
+MSG_PS_CFLAGS (414//)
+Compiler options:
+;
+MSG_PS_LDFLAGS (415//)
+Linker options:
+;
+MSG_PS_HINT (416//)
+Empty fields use the global settings (Settings > Development).
+;

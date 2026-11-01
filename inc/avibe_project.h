@@ -76,6 +76,11 @@ void AvibeProjectClose(struct AvibeProject *project);
 BOOL AvibeProjectSetInfo(struct AvibeProject *project,
                          const struct AvibeProjectInfo *edited);
 
+/* Wie AvibeProjectSetInfo, aber mit Zielname, CFLAGS und LDFLAGS
+   (Projekteinstellungen-Fenster). Schreibt Avibe.project. */
+BOOL AvibeProjectSetFullInfo(struct AvibeProject *project,
+                             const struct AvibeProjectInfo *edited);
+
 /* Doppelklick bearbeiten; TRUE, wenn returnID zum Baum gehoerte. */
 BOOL AvibeProjectHandle(struct AvibeProject *project, struct AvibeWorkspace *ws,
                         LONG returnID);
