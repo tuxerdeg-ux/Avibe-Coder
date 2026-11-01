@@ -132,7 +132,20 @@ static void Add(struct Scan *sc, ULONG kind, ULONG col, const UBYTE *name,
 static void AddString(struct Scan *sc, const UBYTE *s, const struct AvibeToken *t)
 {
     ULONG a = t->start, n = t->length;
-    UBYTE q = s[a];
+    UBYTE q;
+
+    if (sc->lang == AVIBE_LANG_PYTHON)
+    {
+        /* Praefix u/r/ur abziehen; Docstrings (dreifache Anfuehrungszeichen) nicht listen */
+        while (n > 0 && (s[a] == 'u' || s[a] == 'U' || s[a] == 'r' || s[a] == 'R'))
+        {
+            a++;
+            n--;
+        }
+        if (n >= 6 && s[a + 1] == s[a] && s[a + 2] == s[a])
+            return;
+    }
+    q = s[a];
 
     if (n < MIN_STRING_LEN)
         return;
@@ -681,6 +694,43 @@ static void ScanLua(struct Scan *sc, const UBYTE *s, ULONG len,
     }
 }
 
+/* Python: def name (auch Methoden), class Name, Zuweisungen in Spalte 0. */
+static void ScanPython(struct Scan *sc, const UBYTE *s, ULONG len,
+                       const struct AvibeToken *tk, ULONG nt)
+{
+    ULONG p = SkipSpace(s, len, 0), e, a, b;
+
+    if (p >= len || !IsIdStart(s[p]) || InCommentOrString(tk, nt, p))
+        return;
+
+    e = IdEnd(s, len, p);
+
+    if (e - p == 3 && s[p] == 'd' && s[p + 1] == 'e' && s[p + 2] == 'f')
+    {
+        a = SkipSpace(s, len, e);
+        if (a < len && IsIdStart(s[a]))
+            Add(sc, AVIBE_SYM_FUNCTION, a, s + a, IdEnd(s, len, a) - a, sc->line);
+        return;
+    }
+
+    if (e - p == 5 && s[p] == 'c' && s[p + 1] == 'l' && s[p + 2] == 'a' &&
+        s[p + 3] == 's' && s[p + 4] == 's')
+    {
+        a = SkipSpace(s, len, e);
+        if (a < len && IsIdStart(s[a]))
+            Add(sc, AVIBE_SYM_SYMBOL, a, s + a, IdEnd(s, len, a) - a, sc->line);
+        return;
+    }
+
+    /* NAME = wert ganz links (Modulvariable oder Konstante) */
+    if (p == 0)
+    {
+        b = SkipSpace(s, len, e);
+        if (b < len && s[b] == '=' && !(b + 1 < len && s[b + 1] == '='))
+            Add(sc, AVIBE_SYM_SYMBOL, 0, s, e, sc->line);
+    }
+}
+
 /* ------------------------------------------------------------------ */
 /* Einstieg                                                            */
 /* ------------------------------------------------------------------ */
@@ -747,6 +797,10 @@ ULONG AvibeScanSymbols(ULONG lang, CONST_STRPTR text, ULONG length,
                     break;
                 case AVIBE_LANG_LUA:
                     ScanLua(&sc, s, len, tk, nt);
+                    AddLineStrings(&sc, s, tk, nt);
+                    break;
+                case AVIBE_LANG_PYTHON:
+                    ScanPython(&sc, s, len, tk, nt);
                     AddLineStrings(&sc, s, tk, nt);
                     break;
                 default:

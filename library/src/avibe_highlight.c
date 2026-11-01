@@ -1563,6 +1563,229 @@ static ULONG LineLua(struct HL *h, ULONG state)
 }
 
 /* ------------------------------------------------------------------ */
+/* Python (2.5)                                                        */
+/* ------------------------------------------------------------------ */
+
+/* Schluesselwoerter von Python 2.5; "as" und "with" gehoeren dazu, weil
+   sie in der Praxis (with_statement, import ... as) so benutzt werden. */
+static const char *const pyKeywords[] =
+{
+    "and", "as", "assert", "break", "class", "continue", "def", "del",
+    "elif", "else", "except", "exec", "finally", "for", "from", "global",
+    "if", "import", "in", "is", "lambda", "not", "or", "pass", "print",
+    "raise", "return", "try", "while", "with", "yield"
+};
+
+static const char *const pyConstants[] =
+{
+    "Ellipsis", "False", "None", "NotImplemented", "True", "__debug__"
+};
+
+/* Eingebaute Typen, Ausnahmen und die ueblichen Namen self/cls. */
+static const char *const pyTypes[] =
+{
+    "ArithmeticError", "AssertionError", "AttributeError", "BaseException",
+    "DeprecationWarning", "EOFError", "EnvironmentError", "Exception",
+    "FloatingPointError", "FutureWarning", "GeneratorExit", "IOError",
+    "ImportError", "ImportWarning", "IndentationError", "IndexError",
+    "KeyError", "KeyboardInterrupt", "LookupError", "MemoryError",
+    "NameError", "NotImplementedError", "OSError", "OverflowError",
+    "PendingDeprecationWarning", "ReferenceError", "RuntimeError",
+    "RuntimeWarning", "StandardError", "StopIteration", "SyntaxError",
+    "SyntaxWarning", "SystemError", "SystemExit", "TabError", "TypeError",
+    "UnboundLocalError", "UnicodeDecodeError", "UnicodeEncodeError",
+    "UnicodeError", "UnicodeTranslateError", "UnicodeWarning",
+    "UserWarning", "ValueError", "Warning", "WindowsError",
+    "ZeroDivisionError", "basestring", "bool", "classmethod", "cls",
+    "complex", "dict", "file", "float", "frozenset", "int", "list", "long",
+    "object", "property", "self", "set", "slice", "staticmethod", "str",
+    "super", "tuple", "type", "unicode", "xrange"
+};
+
+/* Ende einer dreifach gequoteten Zeichenkette ab i; len+1: nicht gefunden. */
+static ULONG PyTripleEnd(const struct HL *h, ULONG i, UBYTE q)
+{
+    const UBYTE *s = h->s;
+    ULONG len = h->len;
+
+    while (i < len)
+    {
+        if (s[i] == '\\')
+        {
+            i += 2;
+            continue;
+        }
+        if (s[i] == q && i + 2 < len && s[i + 1] == q && s[i + 2] == q)
+            return i + 3;
+        i++;
+    }
+
+    return len + 1;
+}
+
+/* Zeichenkettenpraefix (u, r, ur, in beliebiger Schreibweise) bei i: Index des
+   Anfuehrungszeichens oder 0 (kein String). */
+static ULONG PyStringStart(const struct HL *h, ULONG i)
+{
+    ULONG j = i;
+
+    while (j < h->len && j - i < 2 &&
+           (h->s[j] == 'u' || h->s[j] == 'U' || h->s[j] == 'r' || h->s[j] == 'R'))
+        j++;
+
+    if (j < h->len && (h->s[j] == '"' || h->s[j] == '\''))
+        return j + 1;       /* +1: 0 bleibt "kein String" */
+    return 0;
+}
+
+static ULONG LinePython(struct HL *h, ULONG state)
+{
+    const UBYTE *s = h->s;
+    ULONG len = h->len, i = 0, mode = ST_MODE(state);
+    BOOL seen = FALSE;          /* schon etwas ausser Leerraum gesehen */
+    BOOL afterDef = FALSE, afterClass = FALSE;
+
+    if (mode == ST_LONGSTR)
+    {
+        UBYTE q = (ST_ARG(state) == 1) ? '\'' : '"';
+        ULONG e = PyTripleEnd(h, 0, q);
+
+        if (e > len)
+        {
+            Emit(h, 0, len, AVIBE_TOK_STRING);
+            return state;
+        }
+        Emit(h, 0, e, AVIBE_TOK_STRING);
+        i = e;
+        seen = TRUE;
+    }
+    else if (mode == ST_STRDQ || mode == ST_STRSQ)
+    {
+        BOOL cont;
+        UBYTE q = (mode == ST_STRDQ) ? '"' : '\'';
+
+        i = ScanQuoted(h, 0, q, '\\', FALSE, &cont);
+        Emit(h, 0, i, AVIBE_TOK_STRING);
+        seen = TRUE;
+        if (cont)
+            return ST_MAKE(mode, 0);
+    }
+
+    while (i < len)
+    {
+        UBYTE c = s[i];
+        ULONG q;
+
+        if (IsSpace(c))
+        {
+            i++;
+            continue;
+        }
+
+        if (c == '#')
+        {
+            Emit(h, i, len, AVIBE_TOK_COMMENT);
+            return 0;
+        }
+
+        /* Dekorator: @name am Zeilenanfang */
+        if (c == '@' && !seen)
+        {
+            ULONG e = i + 1;
+
+            while (e < len && (IsIdChar(s[e]) || s[e] == '.'))
+                e++;
+            Emit(h, i, e, AVIBE_TOK_PREPROC);
+            i = e;
+            seen = TRUE;
+            continue;
+        }
+
+        seen = TRUE;
+
+        q = PyStringStart(h, i);
+        if (q != 0)
+        {
+            ULONG qi = q - 1;       /* Index des Anfuehrungszeichens */
+            UBYTE qc = s[qi];
+
+            if (qi + 2 < len && s[qi + 1] == qc && s[qi + 2] == qc)
+            {
+                ULONG e = PyTripleEnd(h, qi + 3, qc);
+
+                if (e > len)
+                {
+                    Emit(h, i, len, AVIBE_TOK_STRING);
+                    return ST_MAKE(ST_LONGSTR, qc == '\'' ? 1 : 2);
+                }
+                Emit(h, i, e, AVIBE_TOK_STRING);
+                i = e;
+                continue;
+            }
+            else
+            {
+                BOOL cont;
+                ULONG e = ScanQuoted(h, qi + 1, qc, '\\', FALSE, &cont);
+
+                Emit(h, i, e, AVIBE_TOK_STRING);
+                i = e;
+                if (cont)
+                    return ST_MAKE(qc == '"' ? ST_STRDQ : ST_STRSQ, 0);
+                continue;
+            }
+        }
+
+        if (IsDigit(c) || (c == '.' && i + 1 < len && IsDigit(s[i + 1])))
+        {
+            ULONG e = ScanNumber(h, i, FALSE);
+
+            Emit(h, i, e, AVIBE_TOK_NUMBER);
+            i = e;
+            continue;
+        }
+
+        if (IsIdStart(c))
+        {
+            ULONG e = i + 1, n;
+            ULONG type = AVIBE_TOK_NORMAL;
+            BOOL wasDef = afterDef, wasClass = afterClass;
+
+            while (e < len && IsIdChar(s[e]))
+                e++;
+            n = e - i;
+            afterDef = afterClass = FALSE;
+
+            if (wasDef)
+                type = AVIBE_TOK_FUNCTION;
+            else if (wasClass)
+                type = AVIBE_TOK_TYPE;
+            else if (IN(pyKeywords, s + i, n, FALSE))
+            {
+                type = AVIBE_TOK_KEYWORD;
+                if (n == 3 && CmpWord(s + i, 3, "def", FALSE) == 0)
+                    afterDef = TRUE;
+                else if (n == 5 && CmpWord(s + i, 5, "class", FALSE) == 0)
+                    afterClass = TRUE;
+            }
+            else if (IN(pyConstants, s + i, n, FALSE))
+                type = AVIBE_TOK_CONSTANT;
+            else if (IN(pyTypes, s + i, n, FALSE))
+                type = AVIBE_TOK_TYPE;
+            else if (NextNonSpace(h, e) == '(')
+                type = AVIBE_TOK_FUNCTION;
+
+            Emit(h, i, e, type);
+            i = e;
+            continue;
+        }
+
+        i++;
+    }
+
+    return 0;
+}
+
+/* ------------------------------------------------------------------ */
 /* Oeffentliche Funktionen                                             */
 /* ------------------------------------------------------------------ */
 
@@ -1587,6 +1810,7 @@ ULONG AvibeHighlightLine(ULONG lang, CONST_STRPTR text, ULONG length,
         case AVIBE_LANG_MAKE:   result = LineMake(&h, state); break;
         case AVIBE_LANG_ASM:    result = LineAsm(&h, state); break;
         case AVIBE_LANG_LUA:    result = LineLua(&h, state); break;
+        case AVIBE_LANG_PYTHON: result = LinePython(&h, state); break;
         default:                result = 0; break;
     }
 
@@ -1606,6 +1830,7 @@ CONST_STRPTR AvibeHighlightLanguageName(ULONG lang)
         case AVIBE_LANG_MAKE:   return "Makefile";
         case AVIBE_LANG_ASM:    return "Assembler";
         case AVIBE_LANG_LUA:    return "Lua";
+        case AVIBE_LANG_PYTHON: return "Python";
         default:                return "Text";
     }
 }
@@ -1639,7 +1864,8 @@ ULONG AvibeHighlightLanguageFromName(CONST_STRPTR name)
         { "mak", AVIBE_LANG_MAKE },
         { "s", AVIBE_LANG_ASM },     { "asm", AVIBE_LANG_ASM },
         { "i", AVIBE_LANG_ASM },
-        { "lua", AVIBE_LANG_LUA }
+        { "lua", AVIBE_LANG_LUA },
+        { "py", AVIBE_LANG_PYTHON }, { "pyw", AVIBE_LANG_PYTHON }
     };
     static const struct { const char *name; ULONG lang; } names[] =
     {

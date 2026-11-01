@@ -116,6 +116,9 @@ int main(int argc, char **argv)
     Check("lua", AVIBE_LANG_LUA,
           "function foo(a)\nend\nlocal function bar()\nend\nlimit = 5\nbaz = function() end\n",
           "F:foo@1 F:bar@3 Y:limit@5 F:baz@6");
+    Check("python", AVIBE_LANG_PYTHON,
+          "import os\nVERSION = 2\nif VERSION == 2:\n    pass\ndef foo(a):\n    return u'abc'\nclass Bar(object):\n    def baz(self):\n        x = 1\n    \"\"\"doc\"\"\"\n",
+          "Y:VERSION@2 F:foo@5 S:abc@6 Y:Bar@7 F:baz@8");
     Check("none", AVIBE_LANG_NONE, "int f(void){}\n", "");
     Check("leer", AVIBE_LANG_C, "", "");
 

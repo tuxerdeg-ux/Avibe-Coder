@@ -28,7 +28,8 @@
 #define AVIBE_LANG_MAKE     4   /* Makefile */
 #define AVIBE_LANG_ASM      5   /* Assembler (68k und PowerPC) */
 #define AVIBE_LANG_LUA      6   /* Lua */
-#define AVIBE_LANG_COUNT    7
+#define AVIBE_LANG_PYTHON   7   /* Python 2.5 */
+#define AVIBE_LANG_COUNT    8
 
 /* Tokenarten */
 #define AVIBE_TOK_NORMAL    0   /* wird nie geliefert */

@@ -118,7 +118,7 @@ Neu in 0.4
 
 Neu in 0.3
 ----------
-- Syntax-Hervorhebung (C/C++, AmigaShell, ARexx, Makefile, Assembler, Lua) mit
+- Syntax-Hervorhebung (C/C++, AmigaShell, ARexx, Makefile, Assembler, Lua, Python 2.5) mit
   neuer Bibliothek avibe.library; Sprache automatisch oder im Menue Ansicht
   waehlbar.
 - Einstellungsfenster (Menue Einstellungen) mit den Seiten Allgemein, Editor,
@@ -163,7 +163,7 @@ Funktionen
 - Zeilennummern, Leerzeichen/Tabs sichtbar machen (Menue Ansicht),
   Code-Folding (Klick am linken Rand, Alles ein-/ausklappen im Menue Ansicht).
 - Syntax-Hervorhebung nach der Dateiendung (C/C++, AmigaShell-Skripte,
-  ARexx, Makefile, Assembler, Lua); die Farben sind nur eine Anzeige, der
+  ARexx, Makefile, Assembler, Lua, Python); die Farben sind nur eine Anzeige, der
   Text wird unveraendert gespeichert. Im Menue Ansicht -> "Syntax-Sprache"
   laesst sich die Sprache je Dokument von Hand waehlen (die Wahl gilt, bis
   das Dokument geschlossen wird); die Statuszeile zeigt die wirksame Sprache. Die Seite "Syntax" in den
