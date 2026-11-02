@@ -399,6 +399,8 @@ static BOOL EditLines(Object *editor, ULONG mode, CONST_STRPTR prefix)
     }
 
     set(editor, MUIA_TextEditor_Quiet, FALSE);
+    /* Anzeige ausdruecklich auffrischen (der Text hat sich geaendert). */
+    DoMethod(editor, MUIM_TextEditor_Redraw, MADF_DRAWOBJECT);
 
     free(out);
     FreeVec(text);
