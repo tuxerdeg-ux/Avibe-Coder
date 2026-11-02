@@ -1040,6 +1040,7 @@ DISPATCHER(_Dispatcher)
     case MUIM_TextEditor_Redraw:          result = mRedraw(cl, obj, (APTR)msg);             RETURN(result); return result; break;
     case MUIM_AvibeEditor_FoldAll:        result = FoldAll(data);                                                          break;
     case MUIM_AvibeEditor_MatchBracket:   result = mMatchBracket(data, (APTR)msg);                                         break;
+    case MUIM_AvibeEditor_UndoGroup:      result = mUndoGroup(data, (APTR)msg);                                            break;
     case MUIM_AvibeEditor_Colorize:       result = Colorize(data);                                                         break;
     case MUIM_AvibeEditor_UnfoldAll:      result = mUnfoldAll(data);                                                       break;
     case MUIM_TextEditor_TestPos:         result = mTestPos(data, (APTR)msg);               RETURN(result); return result; break;

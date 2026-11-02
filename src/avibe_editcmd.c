@@ -382,6 +382,7 @@ static BOOL EditLines(Object *editor, ULONG mode, CONST_STRPTR prefix)
     }
 
     set(editor, MUIA_TextEditor_Quiet, TRUE);
+    DoMethod(editor, MUIM_AvibeEditor_UndoGroup, TRUE);   /* ein Undo-Schritt */
 
     if (blockLen > 0)
     {
@@ -407,6 +408,7 @@ static BOOL EditLines(Object *editor, ULONG mode, CONST_STRPTR prefix)
         set(editor, MUIA_TextEditor_CursorX, nx);
     }
 
+    DoMethod(editor, MUIM_AvibeEditor_UndoGroup, FALSE);
     set(editor, MUIA_TextEditor_Quiet, FALSE);
     /* Anzeige ausdruecklich auffrischen (der Text hat sich geaendert). */
     DoMethod(editor, MUIM_TextEditor_Redraw, MADF_DRAWOBJECT);

@@ -13,5 +13,8 @@
 #define MUIF_TextEditor_Search_FromTop 1
 #define TextEditor_Dummy 0
 #define MUIM_AvibeEditor_MatchBracket 10
+#define MUIM_AvibeEditor_UndoGroup 11
+#define MUIM_TextEditor_Redraw 12
+#define MADF_DRAWOBJECT 2
 #define AVIBE_MATCH_MARK 1
 extern unsigned long DoMethod(Object*,unsigned long,...); extern void set(Object*,unsigned long,unsigned long); extern void get(Object*,unsigned long,void*); extern void FreeVec(void*);

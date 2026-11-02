@@ -173,9 +173,15 @@ struct AvibeSyntaxMsg
  *   Result: TRUE if a partner was found. With AVIBE_MATCH_MARK both
  *   brackets are framed in the text (otherwise a frame set earlier is
  *   removed); the frame disappears with the next call without the flag.
+ *
+ * MUIM_AvibeEditor_UndoGroup -- ULONG begin. All undo steps stored between a
+ *   call with TRUE and one with FALSE are undone and redone with a single
+ *   Undo/Redo.
  */
 #define MUIA_AvibeEditor_AutoIndent        (TextEditor_Dummy + 0x68)
 #define MUIM_AvibeEditor_MatchBracket      (TextEditor_Dummy + 0x73)
+
+#define MUIM_AvibeEditor_UndoGroup         (TextEditor_Dummy + 0x74)
 
 #define AVIBE_KEYREQ_FIRST       9100
 #define AVIBE_KEYREQ_FIND_NEXT   (AVIBE_KEYREQ_FIRST + 0)
@@ -193,6 +199,12 @@ struct MUIP_AvibeEditor_MatchBracket
     STACKED ULONG flags;
     STACKED LONG *x;
     STACKED LONG *y;
+};
+
+struct MUIP_AvibeEditor_UndoGroup
+{
+    STACKED ULONG MethodID;
+    STACKED ULONG begin;   /* TRUE: Gruppe beginnen, FALSE: beenden */
 };
 
 #endif /* MUI_AVIBEEDITOR_MCC_H */

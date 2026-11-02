@@ -92,3 +92,7 @@ Neue Datei `mcc/Syntax.c`. Die Anwendung setzt einen Hook (`MUIA_AvibeEditor_Syn
 - `MUIA_AvibeEditor_AutoIndent` [ISG]: Return uebernimmt die Einrueckung der Vorzeile (`AutoIndentAfterReturn()` in `mcc/Comfort.c`, aufgerufen in `Key_Return()`).
 - `MUIM_AvibeEditor_MatchBracket`: sucht die Partnerklammer zu ( ) [ ] { } am Cursor, rahmt beide ein (`AVIBE_MATCH_MARK`, `DrawBracketFrames()` in `PrintLineWithStyles.c`) und liefert die Position.
 - Tastenwuensche an die Anwendung (`ReactOnRawKey()` in `HandleInput.c`, per `MUIM_Application_ReturnID`, `AVIBE_KEYREQ_#?`): F3, Umschalt-F3, Strg-G, Tab bei mehrzeiliger Auswahl, Umschalt-Tab. Nicht im Nur-Lesen-Modus.
+
+## MUIM_AvibeEditor_UndoGroup (Undo-Gruppen)
+
+Neue Methode `MUIM_AvibeEditor_UndoGroup` (ULONG begin). Alle Undo-Schritte, die zwischen einem Aufruf mit TRUE und einem mit FALSE gespeichert werden, werden mit einem einzigen Undo bzw. Redo zurueckgenommen (`UserAction.chain`, `UndoChain()`/`RedoChain()` in Comfort.c). Von `EditLines` (Auskommentieren, Ein-/Ausruecken) benutzt, damit Loeschen und Einfuegen ein Undo-Schritt sind.

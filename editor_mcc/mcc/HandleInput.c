@@ -380,11 +380,11 @@ static LONG FindKey(struct InstData *data, UBYTE key, ULONG qualifier)
             break;
 
           case MUIV_TextEditor_KeyAction_Undo:
-            Undo(data);
+            UndoChain(data);
             break;
 
           case MUIV_TextEditor_KeyAction_Redo:
-            Redo(data);
+            RedoChain(data);
             break;
 
           case MUIV_TextEditor_KeyAction_Cut:
@@ -792,7 +792,7 @@ IPTR mHandleInput(struct IClass *cl, Object *obj, struct MUIP_HandleEvent *msg)
 	  {
 	    if(isFlagSet(data->flags, FLG_ReadOnly))
 	    {
-		  Undo(data);
+		  UndoChain(data);
 	      result = MUI_EventHandlerRC_Eat;
 	    }
 	  }
@@ -802,7 +802,7 @@ IPTR mHandleInput(struct IClass *cl, Object *obj, struct MUIP_HandleEvent *msg)
 	  {
 	    if(isFlagSet(data->flags, FLG_ReadOnly))
 	    {
-		  Redo(data);
+		  RedoChain(data);
 	      result = MUI_EventHandlerRC_Eat;
 	    }
 	  }

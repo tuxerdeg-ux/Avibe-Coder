@@ -218,3 +218,68 @@ IPTR mMatchBracket(struct InstData *data, struct MUIP_AvibeEditor_MatchBracket *
 }
 
 ///
+
+/// mUndoGroup()
+/*---------------------------------------------------------------------*
+ * MUIM_AvibeEditor_UndoGroup: all undo steps stored between begin and  *
+ * end are undone/redone with one Undo or Redo.                         *
+ *---------------------------------------------------------------------*/
+IPTR mUndoGroup(struct InstData *data, struct MUIP_AvibeEditor_UndoGroup *msg)
+{
+  ENTER();
+
+  data->undoGroup = msg->begin ? TRUE : FALSE;
+  data->undoGroupStarted = FALSE;
+
+  RETURN(TRUE);
+  return TRUE;
+}
+
+///
+/// UndoChain()
+BOOL UndoChain(struct InstData *data)
+{
+  BOOL ok = FALSE;
+  BOOL more;
+
+  ENTER();
+
+  do
+  {
+    LONG idx = data->nextUndoStep - 1;
+
+    more = (idx >= 0 && data->undoSteps[idx].chain == TRUE) ? TRUE : FALSE;
+    if(Undo(data) == FALSE)
+      break;
+    ok = TRUE;
+  }
+  while(more == TRUE && data->nextUndoStep > 0);
+
+  RETURN(ok);
+  return ok;
+}
+
+///
+/// RedoChain()
+BOOL RedoChain(struct InstData *data)
+{
+  BOOL ok = FALSE;
+  BOOL more;
+
+  ENTER();
+
+  do
+  {
+    if(Redo(data) == FALSE)
+      break;
+    ok = TRUE;
+    more = (data->nextUndoStep < data->usedUndoSteps &&
+            data->undoSteps[data->nextUndoStep].chain == TRUE) ? TRUE : FALSE;
+  }
+  while(more == TRUE);
+
+  RETURN(ok);
+  return ok;
+}
+
+///

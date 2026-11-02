@@ -281,6 +281,7 @@ struct UserAction
 
   LONG x;
   LONG y;
+  BOOL chain;          // belongs to the step before (undo/redo together)
 };
 
 struct ExportMessage
@@ -483,6 +484,8 @@ struct InstData
   BOOL    showWhitespace; // MUIA_AvibeEditor_ShowWhitespace
   BOOL    folding;        // MUIA_AvibeEditor_Folding
   BOOL    autoIndent;     // MUIA_AvibeEditor_AutoIndent
+  BOOL    undoGroup;      // MUIM_AvibeEditor_UndoGroup open
+  BOOL    undoGroupStarted; // first step of the group already stored
   struct line_node *brLine[2]; // framed brackets (only compared, never dereferenced)
   LONG    brX[2];
   LONG    foldCount;      // number of collapsed blocks
@@ -646,6 +649,9 @@ BOOL UnfoldAt(struct InstData *, struct line_node *);
 IPTR FoldAll(struct InstData *);
 void AutoIndentAfterReturn(struct InstData *);
 IPTR mMatchBracket(struct InstData *, struct MUIP_AvibeEditor_MatchBracket *);
+IPTR mUndoGroup(struct InstData *, struct MUIP_AvibeEditor_UndoGroup *);
+BOOL UndoChain(struct InstData *);
+BOOL RedoChain(struct InstData *);
 IPTR mUnfoldAll(struct InstData *);
 void UnfoldAll(struct InstData *);
 BOOL ToggleFoldAtRow(struct InstData *, LONG);

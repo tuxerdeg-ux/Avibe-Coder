@@ -306,13 +306,13 @@ static IPTR CallFunction(struct InstData *data, UWORD function, IPTR *args, cons
 
       case UNDO:
       {
-        Undo(data);
+        UndoChain(data);
       }
       break;
 
       case REDO:
       {
-        Redo(data);
+        RedoChain(data);
       }
       break;
 

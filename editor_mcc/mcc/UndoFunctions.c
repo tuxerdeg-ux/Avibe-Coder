@@ -413,6 +413,11 @@ BOOL AddToUndoBuffer(struct InstData *data, enum EventType eventtype, void *even
     action->y = LineNr(data, data->actualline);
     action->type = eventtype;
 
+    // steps of one UndoGroup are undone and redone together
+    action->chain = (data->undoGroup == TRUE && data->undoGroupStarted == TRUE) ? TRUE : FALSE;
+    if(data->undoGroup == TRUE)
+      data->undoGroupStarted = TRUE;
+
     switch(eventtype)
     {
       case ET_BACKSPACEMERGE:
