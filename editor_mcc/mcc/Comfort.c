@@ -1,25 +1,3 @@
-/***************************************************************************
-
- AvibeEditor.mcc - based on TextEditor.mcc (LGPL 2.1)
-
- Code folding (MUIA_AvibeEditor_Folding): blocks of lines can be collapsed
- so that only their first line stays visible. Hidden lines get visual = 0
- (see VisualHeight()), so drawing, scrolling and the slider simply skip
- them. The text itself is never changed. See editor_mcc/FOLDING-KONZEPT.md.
-
-***************************************************************************/
-
-#include <string.h>
-
-#include <proto/exec.h>
-#include <proto/graphics.h>
-#include <proto/intuition.h>
-
-#include "private.h"
-#include "Debug.h"
-
-#define FOLD_MARKER_NONE   0
-#define FOLD_MARKER_BEGIN  1
 #include <string.h>
 
 #include "private.h"
@@ -59,6 +37,16 @@ void AutoIndentAfterReturn(struct InstData *data)
     {
       indent[n] = prev->line.Contents[n];
       n++;
+    }
+
+    // a line ending in an opening brace starts a new level
+    {
+      LONG e = max;
+
+      while(e > 0 && (prev->line.Contents[e-1] == ' ' || prev->line.Contents[e-1] == '\t'))
+        e--;
+      if(e > 0 && prev->line.Contents[e-1] == '{' && n < COMFORT_MAX_INDENT)
+        indent[n++] = '\t';
     }
 
     if(n > 0)
