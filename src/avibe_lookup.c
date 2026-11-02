@@ -336,7 +336,7 @@ void AvibeLookupDefinition(struct AvibeLookup *lk, struct AvibeWorkspace *ws,
                            struct AvibeProject *project)
 {
     Object *editor = AvibeWorkspaceActiveEditor(ws);
-    struct AvibeDefIndex local;
+    static struct AvibeDefIndex local;   /* 32 KB: nicht auf den Stack */
     struct Hit hits[2 * LOOKUP_MAX_HITS];
     char word[AVIBE_DEF_NAMELEN];
     char message[AVIBE_DEF_NAMELEN + 96];
@@ -532,7 +532,7 @@ void AvibeLookupComplete(struct AvibeLookup *lk, struct AvibeWorkspace *ws,
 {
     Object *editor = AvibeWorkspaceActiveEditor(ws);
     static char names[AVIBE_COMPLETE_MAX * 3][AVIBE_DEF_NAMELEN];
-    struct AvibeDefIndex words, local;
+    static struct AvibeDefIndex words, local;   /* je 32 KB: nicht auf den Stack */
     char prefix[AVIBE_DEF_NAMELEN];
     char message[AVIBE_DEF_NAMELEN + 96];
     ULONG total = 0, n, i, w, plen;
