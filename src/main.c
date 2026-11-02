@@ -1221,10 +1221,18 @@ int main(void)
             {
                 struct AvibeDocument *cdoc = AvibeWorkspaceActiveDocument(&workspace);
 
-                if (editor != NULL && cdoc != NULL &&
-                    !AvibeEditToggleComment(editor, cdoc->language))
-                    AvibeUiShowMessage(app, wnd, MSG(MSG_EDIT),
-                                       MSG(MSG_NO_LINE_COMMENT));
+                AvibeLogEvent("COMMENT: Menue, Dokument", cdoc != NULL ? 1 : 0);
+                if (editor != NULL && cdoc != NULL)
+                {
+                    BOOL done;
+
+                    AvibeLogEvent("COMMENT: Sprache", cdoc->language);
+                    done = AvibeEditToggleComment(editor, cdoc->language);
+                    AvibeLogEvent("COMMENT: Ergebnis", done ? 1 : 0);
+                    if (!done)
+                        AvibeUiShowMessage(app, wnd, MSG(MSG_EDIT),
+                                           MSG(MSG_NO_LINE_COMMENT));
+                }
                 break;
             }
 
