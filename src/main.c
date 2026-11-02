@@ -454,7 +454,7 @@ int main(void)
     struct AvibeTreeOps treeOps;
     struct AvibeGotoWin gotoWin;
     Object *gotoWnd = NULL;
-    struct AvibeLookup lookup;
+    static struct AvibeLookup lookup;   /* gross (2 Indizes, 64 KB): nicht auf den Stack */
     Object *lookupInfoWnd = NULL;
     Object *lookupCompleteWnd = NULL;
     struct AvibeProjSet projSet;
