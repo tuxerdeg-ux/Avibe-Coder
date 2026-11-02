@@ -489,3 +489,8 @@ depend:
 
 # include dependencies file
 -include $(DEPFILE)
+
+# Sicherheitsnetz: .depend wird auf dem Amiga nicht immer richtig erzeugt (sed -i).
+# Aendert sich private.h oder ein oeffentlicher Header, muessen alle Objekte neu
+# gebaut werden (geaenderte InstData-Struktur => alte Objekte lesen falsche Felder).
+$(MCCOBJS) $(TESTOBJS): private.h ../include/mui/AvibeEditor_mcc.h ../include/mui/TextEditor_mcc.h Makefile

@@ -1675,6 +1675,17 @@ int main(void)
         }
 
         /*
+         * Menue-Ausloeser kommen doppelt an (siehe AvibeDrainAfterDialog): auch bei
+         * den neuen Eintraegen (Editor-Komfort, Projekteinstellungen, Zuletzt
+         * geoeffnet) den zweiten Auftrag verwerfen, sonst wird z.B. Auskommentieren
+         * gleich wieder zurueckgenommen.
+         */
+        if (running && returnID >= AVIBE_MENU_GOTO_LINE &&
+            returnID < AVIBE_MENU_RECENT_PROJECT + AVIBE_RECENT_MAX)
+            AvibeDrainAfterDialog(app, returnID, &sigs,
+                                  &pendingReturnID, &hasPendingReturnID);
+
+        /*
          * Aktives Dokument kann gewechselt haben (Reiter, Oeffnen, Schliessen):
          * Editor und Suchstatus nachfuehren, Reiter und Titel abgleichen.
          */
