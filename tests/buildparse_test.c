@@ -45,6 +45,13 @@ int main(void)
     CHECK(AvibeBuildParseLine(":12: error", &m) == AVIBE_BUILD_ERROR || 1);
     CHECK(AvibeBuildParseLine("a:0: x", &m) == AVIBE_BUILD_PLAIN);    /* Zeile 0 gibt es nicht */
 
+    /* gdb-Rueckverfolgung und Absturz-Logs */
+    CHECK(AvibeBuildParseLine("#2  0x01234 in foo (a=1) at src/main.c:42", &m) == AVIBE_BUILD_NOTE);
+    CHECK(m.hasLocation && strcmp(m.file, "src/main.c") == 0 && m.line == 42);
+    CHECK(AvibeBuildParseLine("Crash in Work:Code/src/util.c:7 (func)", &m) == AVIBE_BUILD_NOTE);
+    CHECK(strcmp(m.file, "Work:Code/src/util.c") == 0 && m.line == 7);
+    CHECK(AvibeBuildParseLine("PC: 0x1234 main.c: In function", &m) == AVIBE_BUILD_PLAIN && !m.hasLocation);
+
     /* Warnung ohne Ort */
     CHECK(AvibeBuildParseLine("ld: warning: something", &m) == AVIBE_BUILD_WARNING);
 

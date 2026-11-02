@@ -1660,3 +1660,91 @@ Linker-Optionen:
 MSG_PS_HINT
 Leere Felder nutzen die globalen Einstellungen (Einstellungen > Development).
 ; Empty fields use the global settings (Settings > Development).
+;
+MSG_LOOKUP_TITLE
+Nachschlagen
+; Look Up
+;
+MSG_LOOKUP_NO_WORD
+Den Cursor zuerst auf einen Namen setzen.
+; Put the cursor on a name first.
+;
+MSG_LOOKUP_NOT_FOUND
+Keine Definition für "%s" gefunden (Projekt und SDK-Header).
+; No definition found for "%s" (project and SDK headers).
+;
+MSG_LOOKUP_NO_DOC
+Kein AutoDoc-Eintrag für "%s" gefunden. Ordner: %s
+; No AutoDoc entry found for "%s". Folder: %s
+;
+MSG_LOOKUP_DEFINITION_MENU
+Definition nachschlagen
+; Look Up Definition
+;
+MSG_LOOKUP_AUTODOC_MENU
+AutoDoc anzeigen
+; Show AutoDoc
+;
+MSG_COMPLETE_MENU
+Wort vervollständigen  (Strg-Leertaste)
+; Complete Word  (Ctrl-Space)
+;
+MSG_COMPLETE_TITLE
+Vervollständigen
+; Complete
+;
+MSG_COMPLETE_NONE
+Keine Vorschläge für "%s".
+; No suggestions for "%s".
+;
+MSG_INSERT
+Einfügen
+; Insert
+;
+MSG_DEBUG_GDB_MENU
+Mit gdb debuggen
+; Debug with gdb
+;
+MSG_DEBUG_TITLE
+Debuggen
+; Debug
+;
+MSG_LOAD_CRASH_LOG_MENU
+Absturz-/Enforcer-Log laden...
+; Load Crash / Enforcer Log...
+;
+MSG_CRASH_LOG_TITLE
+Absturz-Log
+; Crash log
+;
+MSG_CRASH_LOG_UNREADABLE
+Die Log-Datei konnte nicht gelesen werden.
+; The log file could not be read.
+;
+MSG_CRASH_LOG_SUMMARY
+Log: %s - %ld Quelltext-Stellen (Doppelklick springt)
+; Log: %s - %ld source locations (double-click to jump)
+;
+MSG_SHORTCUTS_MENU
+Tastenkürzel...
+; Keyboard Shortcuts...
+;
+MSG_SHORTCUTS_TITLE
+Tastenkürzel
+; Keyboard Shortcuts
+;
+MSG_HELP_GUIDE_MENU
+Hilfe (AmigaGuide)...
+; Help (AmigaGuide)...
+;
+MSG_HELP_NOT_FOUND
+Die Hilfedatei %s wurde nicht gefunden.
+; The help file %s was not found.
+;
+MSG_HELP_TITLE
+Hilfe
+; Help
+;
+MSG_SHORTCUTS_TEXT
+Im Menü ist mit Amiga die linke Amiga-Taste gemeint.\n\nDATEI\n  Amiga-N   Neu            Amiga-O   Öffnen\n  Amiga-S   Sichern        Amiga-A   Sichern unter\n  Amiga-W   Reiter schließen   Amiga-Q   Beenden\n\nBEARBEITEN\n  Amiga-Z   Rückgängig     Amiga-Y   Wiederholen\n  Amiga-X   Ausschneiden   Amiga-C   Kopieren\n  Amiga-V   Einfügen       Amiga-M   Alles markieren\n  Amiga-F   Suchen und Ersetzen\n  Amiga-G / Strg-G   Gehe zu Zeile\n  F3 / Umschalt-F3   Weitersuchen / Rückwärts\n  Amiga-E   Wort unter dem Cursor suchen\n  Amiga-D   Definition nachschlagen (nochmal: nächster Treffer)\n  Amiga-H   AutoDoc anzeigen\n  Amiga-K   Zur passenden Klammer\n  Strg-Leertaste     Wort vervollständigen\n  Tab / Umschalt-Tab Markierte Zeilen ein- / ausrücken\n  Amiga-] / Amiga-[  Einrücken / Ausrücken\n  Amiga-/            Auskommentieren / Einkommentieren\n  Rechte Amiga-1..3        Zu Lesezeichen 1..3\n  Rechte Amiga-Umschalt-1..3  Lesezeichen 1..3 setzen\n\nANSICHT\n  Amiga-.   Nächster Reiter   Amiga-,   Vorheriger Reiter\n\nPROJEKT\n  Amiga-B   Bauen          Amiga-R   Starten
+; In the menus, Amiga means the left Amiga key.\n\nFILE\n  Amiga-N   New            Amiga-O   Open\n  Amiga-S   Save           Amiga-A   Save As\n  Amiga-W   Close tab      Amiga-Q   Quit\n\nEDIT\n  Amiga-Z   Undo           Amiga-Y   Redo\n  Amiga-X   Cut            Amiga-C   Copy\n  Amiga-V   Paste          Amiga-M   Select All\n  Amiga-F   Find and Replace\n  Amiga-G / Ctrl-G   Go to Line\n  F3 / Shift-F3      Find Next / Previous\n  Amiga-E   Find Word at Cursor\n  Amiga-D   Look Up Definition (again: next hit)\n  Amiga-H   Show AutoDoc\n  Amiga-K   Go to Matching Bracket\n  Ctrl-Space         Complete Word\n  Tab / Shift-Tab    Indent / Unindent the selected lines\n  Amiga-] / Amiga-[  Indent / Unindent\n  Amiga-/            Comment / Uncomment\n  Right Amiga-1..3        Go to Bookmark 1..3\n  Right Amiga-Shift-1..3  Set Bookmark 1..3\n\nVIEW\n  Amiga-.   Next tab       Amiga-,   Previous tab\n\nPROJECT\n  Amiga-B   Build          Amiga-R   Run

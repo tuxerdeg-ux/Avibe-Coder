@@ -190,6 +190,51 @@ Object *AvibeToolbarCreate(Object **barOut)
     return group;
 }
 
+/* Welche Bedingung ein Symbol freigibt (0 = immer): Zustandsbits, alle noetig. */
+static ULONG EnableMask(ULONG id, ULONG *forbidden)
+{
+    *forbidden = 0;
+    switch (id)
+    {
+        case AVIBE_MENU_SAVE:        return AVIBE_TB_SAVE;
+        case AVIBE_MENU_SAVE_ALL:    return AVIBE_TB_SAVE_ALL;
+        case AVIBE_MENU_UNDO:        return AVIBE_TB_UNDO;
+        case AVIBE_MENU_REDO:        return AVIBE_TB_REDO;
+        case AVIBE_MENU_CUT:
+        case AVIBE_MENU_COPY:        return AVIBE_TB_SELECTION;
+        case AVIBE_MENU_FINDPROJECT: return AVIBE_TB_PROJECT;
+        case AVIBE_MENU_BUILD:
+        case AVIBE_MENU_RUN:
+        case AVIBE_MENU_BUILD_CLEAN: *forbidden = AVIBE_TB_RUNNING; return AVIBE_TB_PROJECT;
+        case AVIBE_MENU_BUILD_STOP:  return AVIBE_TB_RUNNING;
+        default:                     return 0;
+    }
+}
+
+void AvibeToolbarUpdate(Object *bar, ULONG state)
+{
+    static ULONG last = 0xFFFFFFFFUL;
+    ULONG i;
+
+    if (bar == NULL || state == last)
+        return;
+    last = state;
+
+    for (i = 0; i < AVIBE_TOOLBAR_ITEMS; i++)
+    {
+        ULONG forbidden;
+        ULONG need;
+        BOOL enabled;
+
+        if (Items[i].icon == MUIV_TheBar_BarSpacer)
+            continue;
+        need = EnableMask(Items[i].id, &forbidden);
+        enabled = (state & need) == need && (state & forbidden) == 0;
+        IDoMethod(bar, MUIM_TheBar_SetAttr, Items[i].id,
+                  MUIV_TheBar_Attr_Disabled, enabled ? FALSE : TRUE);
+    }
+}
+
 void AvibeToolbarConnect(Object *bar, Object *app)
 {
     ULONG i;

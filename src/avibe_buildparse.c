@@ -113,6 +113,50 @@ ULONG AvibeBuildParseLine(const char *text, struct AvibeBuildMessage *out)
         break;
     }
 
+    /*
+     * Ohne Ort im GCC-Format: gdb-Rueckverfolgung ("#2 0x... in f (a=1) at
+     * src/main.c:42") und Quelltextverweise in Absturz-Logs ("main.c:42",
+     * mit .c/.cpp/.cc/.h/.hpp) erkennen. Das gilt als Hinweis (NOTE).
+     */
+    if (!out->hasLocation)
+    {
+        for (i = 1; i + 2 < length; i++)
+        {
+            ULONG line, digits;
+            size_t start;
+
+            if (text[i] != '.')
+                continue;
+            if (!(StartsWith(text + i, ".c:") || StartsWith(text + i, ".h:") ||
+                  StartsWith(text + i, ".cc:") || StartsWith(text + i, ".cpp:") ||
+                  StartsWith(text + i, ".hpp:")))
+                continue;
+            {
+                const char *colon = strchr(text + i, ':');
+
+                if (colon == NULL || !IsDigit(colon[1]))
+                    continue;
+                digits = ReadNumber(colon + 1, &line);
+                if (line == 0 || digits == 0)
+                    continue;
+                /* Dateiname rueckwaerts bis zu einem Leerzeichen, Klammer oder Anfang */
+                start = i;
+                while (start > 0 && text[start - 1] != ' ' && text[start - 1] != '(' &&
+                       text[start - 1] != '\t' && text[start - 1] != '"' && text[start - 1] != '\'')
+                    start--;
+                if ((size_t)(colon - (text + start)) >= AVIBE_BUILD_FILELEN)
+                    continue;
+                memcpy(out->file, text + start, (size_t)(colon - (text + start)));
+                out->file[colon - (text + start)] = '\0';
+                out->line = line;
+                out->hasLocation = TRUE;
+                out->kind = AVIBE_BUILD_NOTE;
+                CopyMessage(out, text);
+                return out->kind;
+            }
+        }
+    }
+
     if (out->hasLocation)
     {
         while (*rest == ' ')

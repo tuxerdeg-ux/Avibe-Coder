@@ -1,0 +1,237 @@
+@database "Avibe.guide"
+@$VER: Avibe.guide 1.0 (01.11.2026)
+@author "Christian Foltin"
+@(c) "Avibe Coder"
+@wordwrap
+@index main
+@node main "Avibe Coder - Hilfe"
+@toc main
+
+   @{b}Avibe Coder@{ub} - Entwicklungsumgebung für AmigaOS 4.1
+
+   @{"Erste Schritte" link start}
+   @{"Der Editor" link editor}
+   @{"Suchen und Navigieren" link suchen}
+   @{"Projekte" link projekte}
+   @{"Bauen, Starten, Debuggen" link bauen}
+   @{"Entwickeln unter AmigaOS (Nachschlagen)" link nachschlagen}
+   @{"Werkzeugleiste" link toolbar}
+   @{"Einstellungen" link einstellungen}
+   @{"Tastenkürzel" link kuerzel}
+   @{"Fehlersuche" link fehler}
+
+@endnode
+
+@node start "Erste Schritte"
+@toc main
+@next editor
+
+   @{b}Erste Schritte@{ub}
+
+   Avibe Coder ist eine Entwicklungsumgebung für AmigaOS 4.1 mit Editor, Projektbaum,
+   Build-Ausgabe, Terminal und Syntaxfärbung.
+   
+   Voraussetzungen: MUI 5, die Klassen NList, NListview, NListtree, TheBar und
+   TheBarVirt (OS4Depot.net), AvibeEditor.mcc und avibe.library im
+   Programmordner bzw. in Libs:/Classes.
+   
+   Beim ersten Start legt das Programm die Einstellungen in ENVARC:AvibeCoder.prefs an.
+   Das Hauptfenster füllt den ganzen Bildschirm; die Trennlinien zwischen Projektbaum,
+   Editor, Informationen und Ausgabe lassen sich mit der Maus verschieben.
+   
+   Dateien öffnen: Datei > Öffnen, aus der Workbench auf das Fenster ziehen
+   (Drag & Drop) oder Datei > Zuletzt geöffnete Dateien. Ein auf das Fenster
+   gezogener Ordner wird als Projekt geöffnet.
+
+@endnode
+
+@node editor "Der Editor"
+@toc main
+@next suchen
+@prev start
+
+   @{b}Der Editor@{ub}
+
+   Jede Datei hat einen eigenen Reiter. Der Editor kann:
+   
+     Syntaxfärbung für C/C++, AmigaShell, ARexx, Makefile, Assembler, Lua und
+     Python 2.5 (Ansicht > Syntax-Sprache; automatisch nach der Dateiendung)
+     Zeilennummern, sichtbare Leerzeichen und Tabs (Menü Ansicht)
+     Code-Faltung mit Klick auf das Symbol im Rand
+     Automatisches Einrücken: Return übernimmt die Einrückung der Zeile davor
+     Klammerpaare: die Klammer unter dem Cursor und ihr Partner werden eingerahmt;
+     Bearbeiten > Zur passenden Klammer (Amiga-K) springt hin
+     Auswahl einrücken/ausrücken: Tab und Umschalt-Tab bei markierten Zeilen
+     Auskommentieren/Einkommentieren: Amiga-/ (Zeichen je nach Sprache)
+     Lesezeichen: Rechte Amiga-Umschalt-1..3 setzt, Rechte Amiga-1..3 springt
+   
+   Automatisches Sichern und das Wiederherstellen nach einem Absturz stellt
+   Einstellungen > Allgemein ein.
+
+@endnode
+
+@node suchen "Suchen und Navigieren"
+@toc main
+@next projekte
+@prev editor
+
+   @{b}Suchen und Navigieren@{ub}
+
+   Gehe zu Zeile: Strg-G oder Amiga-G.
+   Suchen und Ersetzen im Dokument und in Dateien: Amiga-F; "In Projekt suchen" im
+   Menü Bearbeiten. Fundstellen lassen sich per Doppelklick anspringen.
+   Weitersuchen: F3 vorwärts, Umschalt-F3 rückwärts, ohne das Suchfenster. Am
+   Dateiende wird umgebrochen. Der Suchtext ist der zuletzt benutzte, sonst der
+   aus dem Suchfenster, sonst das Wort unter dem Cursor.
+   Wort unter dem Cursor suchen: Amiga-E.
+   
+   Die Listen Fkt, Str und Sym im Informationsbereich zeigen die Funktionen,
+   Zeichenketten und Symbole der aktuellen Datei; ein Doppelklick springt hin.
+
+@endnode
+
+@node projekte "Projekte"
+@toc main
+@next bauen
+@prev suchen
+
+   @{b}Projekte@{ub}
+
+   Ein Projekt ist ein Ordner. Projekt > Projekt öffnen zeigt ihn im Baum links.
+   Mit Projekt > Neues Projekt erzeugt der Assistent Quelltext, Makefile und
+   Avibe.project; Projekt > Ordner importieren übernimmt ein vorhandenes Projekt.
+   
+   Projekteinstellungen: Projekt > Projekteinstellungen öffnet ein Fenster für
+   Name, Zielname, Make-Befehl, Compiler, Standard-, Compiler- und Linker-Optionen.
+   OK schreibt Avibe.project. Leere Felder nutzen die globalen Einstellungen
+   (Einstellungen > Development).
+   
+   Datei > Zuletzt geöffnete Projekte merkt sich die letzten zehn Projektordner.
+   Im Baum erledigt das Kontextmenü (rechte Maustaste) Neue Datei, Neuer Ordner,
+   Umbenennen und Löschen.
+
+@endnode
+
+@node bauen "Bauen, Starten, Debuggen"
+@toc main
+@next nachschlagen
+@prev projekte
+
+   @{b}Bauen, Starten, Debuggen@{ub}
+
+   Projekt > Bauen (Amiga-B) speichert alle Dateien und ruft make auf. Die Ausgabe
+   steht im Reiter Build; Fehler und Warnungen erscheinen zusätzlich in der Liste
+   der Debugging Infos. Ein Doppelklick auf eine Meldung springt zur Zeile.
+   Projekt > Starten (Amiga-R) startet das gebaute Programm, die Ausgabe steht im
+   Reiter Build. Projekt > Abbrechen sendet Ctrl-C.
+   
+   Mit gdb debuggen: Projekt > Mit gdb debuggen startet das Programm unter gdb im
+   Stapelbetrieb (gdb -batch -ex run -ex bt -ex "info registers" --args Programm).
+   Bei einem Absturz erscheinen Rückverfolgung und Register; Zeilen mit
+   "datei.c:zeile" sind per Doppelklick anspringbar. Soll ein anderer Debugger
+   laufen, setzt man ENV:AvibeGdb auf seinen Namen.
+   
+   Absturz-/Enforcer-Log laden: Projekt > Absturz-/Enforcer-Log laden holt eine
+   Log-Datei in den Reiter Build; jede Zeile mit "datei.c:zeile" ist
+   anspringbar. Adressen ohne Quelltext-Zeile muss man mit addr2line oder in gdb
+   auflösen.
+
+@endnode
+
+@node nachschlagen "Entwickeln unter AmigaOS"
+@toc main
+@next toolbar
+@prev bauen
+
+   @{b}Entwickeln unter AmigaOS@{ub}
+
+   Definition nachschlagen (Amiga-D): Cursor auf einen Namen setzen, dann wird die
+   Definition im Projekt und in den SDK-Headern gesucht (#define, struct/union/enum,
+   typedef, Funktionen, Prototypen, Interface-Methoden) und die Datei an dieser
+   Stelle geöffnet. Gibt es mehrere Treffer, springt jeder weitere Aufruf zum
+   nächsten.
+   
+   AutoDoc anzeigen (Amiga-H): zeigt den AutoDoc-Eintrag des Namens in einem
+   Textfenster. Gesucht wird in SDK:Documentation/AutoDocs (oder dem Ordner in
+   ENV:AvibeAutodocDir).
+   
+   Wort vervollständigen (Strg-Leertaste): ergänzt das Wort vor dem Cursor aus den
+   Wörtern der offenen Dokumente, dem Projekt und den SDK-Headern. Ist nur ein
+   Vorschlag möglich, wird er eingesetzt; sonst wird der gemeinsame Anfang
+   eingesetzt und eine Auswahlliste geöffnet (Doppelklick fügt ein).
+   
+   Das SDK wird beim ersten Gebrauch gelesen (einige Sekunden). Include-Ordner:
+   Einstellungen > Development sowie SDK:Include/include_h, SDK:local/newlib/include
+   und SDK:include.
+
+@endnode
+
+@node toolbar "Werkzeugleiste"
+@toc main
+@next einstellungen
+@prev nachschlagen
+
+   @{b}Werkzeugleiste@{ub}
+
+   Die Leiste unter dem Menü hat Neu, Öffnen, Sichern, Alles sichern, Rückgängig,
+   Wiederholen, Ausschneiden, Kopieren, Einfügen, Suchen, In Projekt suchen, Bauen,
+   Starten, Aufräumen und Abbrechen. Symbole, die gerade nichts bewirken, sind
+   ausgegraut (zum Beispiel Rückgängig ohne Änderung oder Bauen ohne Projekt).
+   Tooltips erscheinen, wenn in den MUI-Einstellungen die Bubble Help eingeschaltet ist.
+   Fehlen TheBar.mcc und TheBarVirt.mcc, meldet das Programm das beim Start.
+
+@endnode
+
+@node einstellungen "Einstellungen"
+@toc main
+@next kuerzel
+@prev toolbar
+
+   @{b}Einstellungen@{ub}
+
+   Menü Einstellungen: Seiten für Allgemeines, Editor (Schrift, Farben, Tabulator),
+   Syntaxfarben, Shell und Development (Compiler, SDK-Erkennung, Pfade, Projekt).
+   Sprache: automatisch nach den Systemeinstellungen, Deutsch oder Englisch
+   (ENV:AvibeLanguage überschreibt). Die Katalogdatei heißt
+   Catalogs/german/avibe.catalog.
+
+@endnode
+
+@node kuerzel "Tastenkürzel"
+@toc main
+@next fehler
+@prev einstellungen
+
+   @{b}Tastenkürzel@{ub}
+
+   Siehe Hilfe > Tastenkürzel (dieselbe Übersicht im Programm):
+   
+   Amiga-N Neu, Amiga-O Öffnen, Amiga-S Sichern, Amiga-A Sichern unter,
+   Amiga-W Reiter schließen, Amiga-Q Beenden, Amiga-Z Rückgängig, Amiga-Y Wiederholen,
+   Amiga-X/C/V Ausschneiden/Kopieren/Einfügen, Amiga-M Alles markieren,
+   Amiga-F Suchen und Ersetzen, Amiga-G oder Strg-G Gehe zu Zeile,
+   F3 / Umschalt-F3 Weitersuchen, Amiga-E Wort suchen, Amiga-D Definition,
+   Amiga-H AutoDoc, Amiga-K passende Klammer, Strg-Leertaste Vervollständigen,
+   Tab / Umschalt-Tab Einrücken / Ausrücken, Amiga-] und Amiga-[ dasselbe,
+   Amiga-/ Kommentieren, Rechte Amiga-1..3 Lesezeichen anspringen,
+   Rechte Amiga-Umschalt-1..3 Lesezeichen setzen, Amiga-. und Amiga-,
+   Reiter wechseln, Amiga-B Bauen, Amiga-R Starten.
+
+@endnode
+
+@node fehler "Fehlersuche"
+@toc main
+@prev kuerzel
+
+   @{b}Fehlersuche@{ub}
+
+   Das Programm startet nicht: Hinweisfenster nennt fehlende MUI-Klassen; sie
+   installieren (OS4Depot: MCC_NList, MCC_TheBar).
+   Keine Syntaxfärbung: avibe.library fehlt oder ist zu alt.
+   Klammerrahmen, Auto-Einrücken, F3, Strg-G: AvibeEditor.mcc ist alt; die neue
+   Fassung installieren.
+   Deutsch fehlt: Catalogs/german/avibe.catalog liegt nicht im Programmordner oder
+   in LOCALE:Catalogs/german.
+   Das DEV-Log (Avibe_Coder.log neben dem Programm) hilft bei Fehlerberichten.
+
+@endnode

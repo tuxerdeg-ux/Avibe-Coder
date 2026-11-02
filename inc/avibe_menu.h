@@ -16,6 +16,8 @@
 #define AVIBE_MENU_COPY      13
 #define AVIBE_MENU_PASTE     14
 #define AVIBE_MENU_SELECT_ALL 15
+#define AVIBE_MENU_SHORTCUTS 17
+#define AVIBE_MENU_HELP_GUIDE 18
 #define AVIBE_MENU_TOGGLE_LINE_NUMBERS 16
 #define AVIBE_MENU_ABOUT 27
 #define AVIBE_MENU_SAVE_AS 28
@@ -51,6 +53,11 @@
 #define AVIBE_MENU_BOOKMARK_SET    68   /* 68..70: Lesezeichen 1..3 setzen */
 #define AVIBE_MENU_BOOKMARK_GOTO   71   /* 71..73: Lesezeichen 1..3 anspringen */
 #define AVIBE_MENU_PROJECT_SETTINGS 74
+#define AVIBE_MENU_LOOKUP_DEF      75
+#define AVIBE_MENU_LOOKUP_DOC      76
+#define AVIBE_MENU_COMPLETE        77
+#define AVIBE_MENU_DEBUG_GDB       78
+#define AVIBE_MENU_LOAD_CRASHLOG   79
 /* 80..99: Zuletzt geoeffnet, siehe avibe_recent.h */
 
 /* Menue Projekt */

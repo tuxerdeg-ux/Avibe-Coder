@@ -165,7 +165,7 @@ struct AvibeSyntaxMsg
  * Key requests: some keys are not processed by the editor but reported to the
  *   application with MUIM_Application_ReturnID (ID = AVIBE_KEYREQ_FIRST + n):
  *     +0 F3, +1 Shift-F3, +2 Ctrl-G, +3 Tab with a block over several lines,
- *     +4 Shift-Tab. Not sent in read-only mode.
+ *     +4 Shift-Tab, +5 Ctrl-Space. Not sent in read-only mode.
  *
  * MUIM_AvibeEditor_MatchBracket -- find the bracket belonging to the one at
  *   or directly before the cursor ( ) [ ] { }. Parameters: ULONG flags,
@@ -183,6 +183,7 @@ struct AvibeSyntaxMsg
 #define AVIBE_KEYREQ_GOTO_LINE   (AVIBE_KEYREQ_FIRST + 2)
 #define AVIBE_KEYREQ_INDENT      (AVIBE_KEYREQ_FIRST + 3)
 #define AVIBE_KEYREQ_UNINDENT    (AVIBE_KEYREQ_FIRST + 4)
+#define AVIBE_KEYREQ_COMPLETE    (AVIBE_KEYREQ_FIRST + 5)
 
 #define AVIBE_MATCH_MARK         1UL
 

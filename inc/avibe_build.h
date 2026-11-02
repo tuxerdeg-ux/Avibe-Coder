@@ -116,6 +116,14 @@ BOOL AvibeBuildStart(struct AvibeBuild *build, CONST_STRPTR dir,
 BOOL AvibeBuildStartProgram(struct AvibeBuild *build, CONST_STRPTR dir,
                             CONST_STRPTR command, CONST_STRPTR paths);
 
+/*
+ * Text (z. B. ein Absturz- oder Enforcer-Log) in den Reiter Build laden: jede
+ * Zeile mit "datei.c:zeile" ist per Doppelklick anspringbar (Dateien relativ
+ * zu dir). Nur, wenn gerade kein Lauf aktiv ist.
+ */
+void AvibeBuildShowText(struct AvibeBuild *build, CONST_STRPTR dir,
+                        CONST_STRPTR label, CONST_STRPTR text);
+
 void AvibeBuildAbort(struct AvibeBuild *build);
 
 /* Stopp-, Leeren- und Doppelklick bearbeiten; TRUE, wenn returnID passte.

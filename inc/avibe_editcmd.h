@@ -28,6 +28,12 @@ BOOL AvibeEditFind(Object *editor, CONST_STRPTR text, BOOL backwards,
    FALSE, wenn keins da ist. */
 BOOL AvibeEditWordAtCursor(Object *editor, char *out, ULONG size);
 
+/* Buchstaben/Ziffern/_ unmittelbar links vom Cursor (Anfang eines Worts). */
+BOOL AvibeEditPrefixAtCursor(Object *editor, char *out, ULONG size);
+
+/* Text an der Cursorposition einfuegen. */
+void AvibeEditInsertText(Object *editor, CONST_STRPTR text);
+
 /* Zeilen der Auswahl (ohne Auswahl: die Cursorzeile) um einen Tabulator
    ein- oder ausruecken. */
 BOOL AvibeEditIndent(Object *editor, BOOL unindent);

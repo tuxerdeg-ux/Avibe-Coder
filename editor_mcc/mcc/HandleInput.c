@@ -615,6 +615,8 @@ static BOOL ReactOnRawKey(struct InstData *data, struct IntuiMessage *imsg)
       req = shift ? AVIBE_KEYREQ_FIND_PREV : AVIBE_KEYREQ_FIND_NEXT;
     else if(imsg->Code == 0x24 && isFlagSet(imsg->Qualifier, IEQUALIFIER_CONTROL)) // Ctrl-G
       req = AVIBE_KEYREQ_GOTO_LINE;
+    else if(imsg->Code == 0x40 && isFlagSet(imsg->Qualifier, IEQUALIFIER_CONTROL)) // Ctrl-Space
+      req = AVIBE_KEYREQ_COMPLETE;
     else if(imsg->Code == 0x42)                              // Tab
     {
       if(shift)

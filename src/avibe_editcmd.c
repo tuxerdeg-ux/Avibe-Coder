@@ -166,6 +166,46 @@ BOOL AvibeEditWordAtCursor(Object *editor, char *out, ULONG size)
     return ok;
 }
 
+BOOL AvibeEditPrefixAtCursor(Object *editor, char *out, ULONG size)
+{
+    ULONG x = 0, y = 0, length = 0, start;
+    STRPTR text;
+    const char *line;
+    BOOL ok = FALSE;
+
+    if (editor == NULL || out == NULL || size < 2)
+        return FALSE;
+    out[0] = '\0';
+    get(editor, MUIA_TextEditor_CursorX, &x);
+    get(editor, MUIA_TextEditor_CursorY, &y);
+    text = AvibeEditorExportText(editor);
+    if (text == NULL)
+        return FALSE;
+    line = LineAt(text, y, &length);
+    if (line != NULL)
+    {
+        if (x > length)
+            x = length;
+        start = x;
+        while (start > 0 && IsWordChar(line[start - 1]))
+            start--;
+        if (x > start && x - start < size)
+        {
+            memcpy(out, line + start, x - start);
+            out[x - start] = '\0';
+            ok = TRUE;
+        }
+    }
+    FreeVec(text);
+    return ok;
+}
+
+void AvibeEditInsertText(Object *editor, CONST_STRPTR text)
+{
+    if (editor != NULL && text != NULL && text[0] != '\0')
+        DoMethod(editor, MUIM_TextEditor_InsertText, text, MUIV_TextEditor_InsertText_Cursor);
+}
+
 enum { MODE_INDENT = 0, MODE_UNINDENT, MODE_COMMENT, MODE_UNCOMMENT };
 
 /* Zeilen sy..ey (0-basiert) im Editor durch das Ergebnis der Umwandlung ersetzen. */

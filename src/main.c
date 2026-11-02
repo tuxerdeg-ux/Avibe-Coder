@@ -13,15 +13,20 @@
 #endif
 
 #include <proto/exec.h>
+#include <proto/dos.h>
 #include <proto/intuition.h>
 #include <proto/muimaster.h>
 #include "avibe_document.h"
 #include "avibe_check.h"
 #include "avibe_editor.h"
 #include "avibe_editcmd.h"
+#include "avibe_req.h"
+#include "avibe_file.h"
 #include "avibe_gotowin.h"
 #include "avibe_recent.h"
 #include "avibe_projset.h"
+#include "avibe_lookup.h"
+#include "avibe_help.h"
 #include "avibe_drop.h"
 #include "avibe_findall.h"
 #include "avibe_symlist.h"
@@ -300,7 +305,7 @@ static void AvibeStartBuild(struct AvibeBuild *build,
  */
 static void AvibeStartProgram(struct AvibeBuild *build,
                               struct AvibeProject *project, Object *app,
-                              Object *wnd, Object *bottomPages)
+                              Object *wnd, Object *bottomPages, BOOL debug)
 {
     char path[AVIBE_PROJECT_PATHLEN];
     char command[AVIBE_PROJECT_PATHLEN + 4];
@@ -327,6 +332,26 @@ static void AvibeStartProgram(struct AvibeBuild *build,
         snprintf(text, sizeof(text),
                  MSG(MSG_THE_PROGRAM_S_DOES_NOT), path);
         AvibeUiShowMessage(app, wnd, MSG(MSG_RUN), text);
+        return;
+    }
+
+    if (debug)
+    {
+        /* gdb im Stapelbetrieb: Programm starten, bei einem Absturz die
+           Rueckverfolgung und die Register ausgeben. Name des Debuggers:
+           ENV:AvibeGdb (Standard "gdb"). */
+        char gdb[64];
+        char debugCommand[AVIBE_PROJECT_PATHLEN + 160];
+
+        if (GetVar("AvibeGdb", gdb, sizeof(gdb), 0) <= 0 || gdb[0] == '\0')
+            snprintf(gdb, sizeof(gdb), "gdb");
+        snprintf(debugCommand, sizeof(debugCommand),
+                 "%s -batch -ex run -ex bt -ex \"info registers\" --args \"%s\"",
+                 gdb, path);
+        if (bottomPages != NULL)
+            set(bottomPages, MUIA_Group_ActivePage, 4);
+        AvibeBuildStartProgram(build, project->dir, debugCommand,
+                               AvibePrefsShellPath());
         return;
     }
 
@@ -430,6 +455,9 @@ int main(void)
     struct AvibeTreeOps treeOps;
     struct AvibeGotoWin gotoWin;
     Object *gotoWnd = NULL;
+    struct AvibeLookup lookup;
+    Object *lookupInfoWnd = NULL;
+    Object *lookupCompleteWnd = NULL;
     struct AvibeProjSet projSet;
     Object *projSetWnd = NULL;
     char searchText[128] = "";
@@ -510,6 +538,7 @@ int main(void)
     AvibeTreeOpsInit(&treeOps);
     AvibeGotoWinInit(&gotoWin);
     AvibeProjSetInit(&projSet);
+    AvibeLookupInit(&lookup);
     AvibeRecentLoad();
 
     /* avibe.library fuer die Syntaxfaerbung; ohne sie bleibt der Text ungefaerbt. */
@@ -662,6 +691,17 @@ int main(void)
     }
     IDoMethod(app, OM_ADDMEMBER, projSetWnd);
     AvibeProjSetAttach(&projSet, app);
+
+    lookupInfoWnd = AvibeLookupCreateInfoWindow(&lookup);
+    lookupCompleteWnd = AvibeLookupCreateCompleteWindow(&lookup);
+    if (lookupInfoWnd == NULL || lookupCompleteWnd == NULL)
+    {
+        AVIBE_LOG("FEHLER: Nachschlage-Fenster fehlen\n");
+        goto cleanup;
+    }
+    IDoMethod(app, OM_ADDMEMBER, lookupInfoWnd);
+    IDoMethod(app, OM_ADDMEMBER, lookupCompleteWnd);
+    AvibeLookupAttach(&lookup, app);
     AVIBE_LOG("MUI-Anwendung und Editor-Layout erstellt\n");
 
     /* Aboutbox ist optional: fehlt Aboutbox.mcc, startet das Programm trotzdem. */
@@ -837,7 +877,8 @@ int main(void)
             static const LONG newItems[] = {
                 AVIBE_MENU_FINDPROJECT, AVIBE_MENU_TREE_NEWFILE,
                 AVIBE_MENU_TREE_NEWDIR, AVIBE_MENU_TREE_RENAME,
-                AVIBE_MENU_TREE_DELETE, AVIBE_MENU_PROJECT_IMPORT
+                AVIBE_MENU_TREE_DELETE, AVIBE_MENU_PROJECT_IMPORT,
+                AVIBE_MENU_SHORTCUTS, AVIBE_MENU_HELP_GUIDE
             };
             ULONG k;
 
@@ -1208,6 +1249,27 @@ int main(void)
                 AvibePrefsShow(&prefsWin);
                 break;
 
+            case AVIBE_MENU_SHORTCUTS:
+                AvibeHelpShowShortcuts(&lookup);
+                break;
+
+            case AVIBE_MENU_HELP_GUIDE:
+                AvibeHelpOpenGuide(app, wnd);
+                break;
+
+            case AVIBE_MENU_LOOKUP_DEF:
+                AvibeLookupDefinition(&lookup, &workspace, &project);
+                break;
+
+            case AVIBE_MENU_LOOKUP_DOC:
+                AvibeLookupAutodoc(&lookup, &workspace);
+                break;
+
+            case AVIBE_MENU_COMPLETE:
+            case AVIBE_KEYREQ_COMPLETE:
+                AvibeLookupComplete(&lookup, &workspace, &project);
+                break;
+
             case AVIBE_MENU_PROJECT_SETTINGS:
                 AvibeProjSetShow(&projSet, &project);
                 break;
@@ -1453,8 +1515,40 @@ int main(void)
             case AVIBE_MENU_RUN:
             case AVIBE_ID_BUILD_START:
                 AvibeStartProgram(&build, &project, app, wnd,
-                                  findAll.bottomPages);
+                                  findAll.bottomPages, FALSE);
                 break;
+
+            case AVIBE_MENU_DEBUG_GDB:
+                AvibeStartProgram(&build, &project, app, wnd,
+                                  findAll.bottomPages, TRUE);
+                break;
+
+            case AVIBE_MENU_LOAD_CRASHLOG:
+            {
+                STRPTR logPath = NULL;
+
+                if (AvibeRequestFile(app, wnd, FALSE, "", &logPath) && logPath != NULL)
+                {
+                    STRPTR logText = NULL;
+                    ULONG logLength = 0;
+                    LONG logError = 0;
+
+                    if (AvibeFileRead(logPath, &logText, &logLength, &logError))
+                    {
+                        if (findAll.bottomPages != NULL)
+                            set(findAll.bottomPages, MUIA_Group_ActivePage, 4);
+                        AvibeBuildShowText(&build, project.dir, MSG(MSG_CRASH_LOG_TITLE), logText);
+                        AvibeFileFree(logText);
+                    }
+                    else
+                        AvibeUiShowMessage(app, wnd, MSG(MSG_CRASH_LOG_TITLE),
+                                           MSG(MSG_CRASH_LOG_UNREADABLE));
+                    FreeVec(logPath);
+                }
+                AvibeDrainAfterDialog(app, AVIBE_MENU_LOAD_CRASHLOG, &sigs,
+                                      &pendingReturnID, &hasPendingReturnID);
+                break;
+            }
 
             case AVIBE_MENU_BUILD_CLEAN:
             case AVIBE_ID_BUILD_CLEAN:
@@ -1554,6 +1648,8 @@ int main(void)
                     break;
                 if (AvibeProjSetHandle(&projSet, &project, returnID))
                     break;
+                if (AvibeLookupHandle(&lookup, &workspace, returnID))
+                    break;
                 if (AvibeFindAllHandle(&findAll, &workspace, returnID))
                     break;
                 if (AvibeSymListHandle(&symList, &workspace, returnID))
@@ -1596,6 +1692,43 @@ int main(void)
             AvibeUiUpdateStatusLine(statusText, editor,
                                   AvibeEditorIsChanged(editor),
                                   endAndLanguage);
+        }
+
+        /* Werkzeugleiste: Symbole ausgrauen, die jetzt nichts bewirken. */
+        if (running && toolbarBar != NULL)
+        {
+            ULONG tb = 0, flag = 0;
+            struct AvibeDocument *tdoc = AvibeWorkspaceActiveDocument(&workspace);
+            ULONG di;
+
+            if (tdoc != NULL && editor != NULL)
+            {
+                if (AvibeEditorIsChanged(editor) || tdoc->path == NULL)
+                    tb |= AVIBE_TB_SAVE;
+                flag = 0;
+                get(editor, MUIA_TextEditor_UndoAvailable, &flag);
+                if (flag)
+                    tb |= AVIBE_TB_UNDO;
+                flag = 0;
+                get(editor, MUIA_TextEditor_RedoAvailable, &flag);
+                if (flag)
+                    tb |= AVIBE_TB_REDO;
+                flag = 0;
+                get(editor, MUIA_TextEditor_AreaMarked, &flag);
+                if (flag)
+                    tb |= AVIBE_TB_SELECTION;
+            }
+            for (di = 0; di < workspace.count; di++)
+                if (AvibeEditorIsChanged(workspace.docs[di]->editor))
+                {
+                    tb |= AVIBE_TB_SAVE_ALL;
+                    break;
+                }
+            if (project.dir[0] != '\0')
+                tb |= AVIBE_TB_PROJECT;
+            if (AvibeBuildIsRunning(&build))
+                tb |= AVIBE_TB_RUNNING;
+            AvibeToolbarUpdate(toolbarBar, tb);
         }
 
         /* Menues "Zuletzt geoeffnet" nachfuehren (nur wenn sich die Listen aenderten). */
@@ -1680,6 +1813,7 @@ cleanup:
             AvibeAutosaveClear();
         }
         MUI_DisposeObject(app);
+        AvibeLookupFree(&lookup);
         AvibeWorkspaceFree(&workspace);
     }
     else

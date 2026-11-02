@@ -606,6 +606,54 @@ BOOL AvibeBuildStartProgram(struct AvibeBuild *build, CONST_STRPTR dir,
     return StartRun(build, dir, command, MSG(MSG_RUN), paths, TRUE);
 }
 
+void AvibeBuildShowText(struct AvibeBuild *build, CONST_STRPTR dir,
+                        CONST_STRPTR label, CONST_STRPTR text)
+{
+    const char *p = text;
+    char line[AVIBE_BUILD_LINELEN];
+    char summary[AVIBE_BUILD_LINELEN + 64];
+    ULONG locations;
+
+    if (!build->ready || build->run != NULL || text == NULL)
+        return;
+
+    ClearRows(build);
+    ClearDiag(build);
+    build->errors = 0;
+    build->warnings = 0;
+    build->partialLength = 0;
+    build->escState = 0;
+    snprintf(build->dir, sizeof(build->dir), "%s", dir != NULL ? dir : "");
+    snprintf(build->label, sizeof(build->label), "%s", label);
+    build->program = TRUE;
+
+    while (*p != '\0' && build->rows < AVIBE_BUILD_MAXROWS)
+    {
+        const char *eol = strchr(p, '\n');
+        size_t n = eol != NULL ? (size_t)(eol - p) : strlen(p);
+        size_t k;
+
+        if (n >= sizeof(line))
+            n = sizeof(line) - 1;
+        for (k = 0; k < n; k++)
+            line[k] = (p[k] == '\t' || (unsigned char)p[k] >= 32) ? p[k] : ' ';
+        while (n > 0 && line[n - 1] == ' ')
+            n--;
+        line[n] = '\0';
+        AddLine(build, line);
+        if (eol == NULL)
+            break;
+        p = eol + 1;
+    }
+    build->errors = 0;
+    build->warnings = 0;
+
+    locations = build->locationCount;
+    snprintf(summary, sizeof(summary), MSG(MSG_CRASH_LOG_SUMMARY), label,
+             (long)locations);
+    SetSummary(build, summary);
+}
+
 void AvibeBuildAbort(struct AvibeBuild *build)
 {
     if (build->run != NULL)
