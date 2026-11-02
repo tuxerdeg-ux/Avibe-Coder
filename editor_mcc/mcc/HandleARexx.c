@@ -130,7 +130,7 @@ static IPTR CallFunction(struct InstData *data, UWORD function, IPTR *args, cons
       new_y = data->totallines-data->maxlines;
     if(new_y < 0)
       new_y = 0;
-    set(data->object, MUIA_TextEditor_Prop_First, new_y*data->fontheight);
+    set(data->object, MUIA_AvibeEditor_Prop_First, new_y*data->fontheight);
   }
   else
   {
@@ -141,7 +141,7 @@ static IPTR CallFunction(struct InstData *data, UWORD function, IPTR *args, cons
     {
       case CLEAR:
       {
-        DoMethod(data->object, MUIM_TextEditor_ClearText);
+        DoMethod(data->object, MUIM_AvibeEditor_ClearText);
       }
       break;
 
@@ -178,10 +178,10 @@ static IPTR CallFunction(struct InstData *data, UWORD function, IPTR *args, cons
 
           if((buffer = AllocVecShared(16, MEMF_ANY)) != NULL)
           {
-            set(data->object, MUIA_TextEditor_CursorY, *(ULONG *)*args);
+            set(data->object, MUIA_AvibeEditor_CursorY, *(ULONG *)*args);
 
             // return the current line number, this may differ from the input value!
-            snprintf(buffer, 16, "%ld", xget(data->object, MUIA_TextEditor_CursorY));
+            snprintf(buffer, 16, "%ld", xget(data->object, MUIA_AvibeEditor_CursorY));
             result = (IPTR)buffer;
           }
         }
@@ -196,9 +196,9 @@ static IPTR CallFunction(struct InstData *data, UWORD function, IPTR *args, cons
 
           if((buffer = AllocVecShared(16, MEMF_ANY)) != NULL)
           {
-            set(data->object, MUIA_TextEditor_CursorX, *(ULONG *)*args);
+            set(data->object, MUIA_AvibeEditor_CursorX, *(ULONG *)*args);
             // return the current column number, this may differ from the input value!
-            snprintf(buffer, 16, "%ld", xget(data->object, MUIA_TextEditor_CursorX));
+            snprintf(buffer, 16, "%ld", xget(data->object, MUIA_AvibeEditor_CursorX));
             result = (IPTR)buffer;
           }
         }
@@ -224,9 +224,9 @@ static IPTR CallFunction(struct InstData *data, UWORD function, IPTR *args, cons
         {
           LONG line;
 
-          line = xget(data->object, MUIA_TextEditor_CursorY);
+          line = xget(data->object, MUIA_AvibeEditor_CursorY);
           line += *(LONG *)*args;
-          set(data->object, MUIA_TextEditor_CursorY, (line < 0) ? 0 : line);
+          set(data->object, MUIA_AvibeEditor_CursorY, (line < 0) ? 0 : line);
         }
       }
       break;
@@ -237,9 +237,9 @@ static IPTR CallFunction(struct InstData *data, UWORD function, IPTR *args, cons
         {
           LONG column;
 
-          column = xget(data->object, MUIA_TextEditor_CursorX);
+          column = xget(data->object, MUIA_AvibeEditor_CursorX);
           column += *(LONG *)*args;
-          set(data->object, MUIA_TextEditor_CursorX, (column < 0) ? 0 : column);
+          set(data->object, MUIA_AvibeEditor_CursorX, (column < 0) ? 0 : column);
         }
       }
       break;
@@ -298,7 +298,7 @@ static IPTR CallFunction(struct InstData *data, UWORD function, IPTR *args, cons
           struct Hook *oldhook = data->ImportHook;
 
           data->ImportHook = &ImPlainHook;
-          DoMethod(data->object, MUIM_TextEditor_InsertText, txtargs, MUIV_TextEditor_InsertText_Cursor);
+          DoMethod(data->object, MUIM_AvibeEditor_InsertText, txtargs, MUIV_AvibeEditor_InsertText_Cursor);
           data->ImportHook = oldhook;
         }
       }
@@ -337,9 +337,9 @@ static IPTR CallFunction(struct InstData *data, UWORD function, IPTR *args, cons
           LONG pos = 0;
 
           if(*args)
-            pos = xget(data->object, MUIA_TextEditor_CursorY);
+            pos = xget(data->object, MUIA_AvibeEditor_CursorY);
           else
-            pos = xget(data->object, MUIA_TextEditor_CursorX);
+            pos = xget(data->object, MUIA_AvibeEditor_CursorX);
 
           snprintf(buffer, 16, "%d", (int)pos);
 
@@ -465,10 +465,10 @@ static IPTR CallFunction(struct InstData *data, UWORD function, IPTR *args, cons
       data->NoNotify = TRUE;
 
       if(data->CPos_X != oldCPos_X)
-        set(data->object, MUIA_TextEditor_CursorX, data->CPos_X);
+        set(data->object, MUIA_AvibeEditor_CursorX, data->CPos_X);
 
       if(data->actualline != oldactualline)
-        set(data->object, MUIA_TextEditor_CursorY, LineNr(data, data->actualline)-1);
+        set(data->object, MUIA_AvibeEditor_CursorY, LineNr(data, data->actualline)-1);
 
       data->NoNotify = FALSE;
     }
@@ -480,7 +480,7 @@ static IPTR CallFunction(struct InstData *data, UWORD function, IPTR *args, cons
 
 ///
 /// mHandleARexx()
-IPTR mHandleARexx(struct IClass *cl, Object *obj, struct MUIP_TextEditor_ARexxCmd *msg)
+IPTR mHandleARexx(struct IClass *cl, Object *obj, struct MUIP_AvibeEditor_ARexxCmd *msg)
 {
   struct InstData *data = INST_DATA(cl, obj);
   IPTR result = 0;

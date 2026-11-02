@@ -627,7 +627,7 @@ STRPTR GetBlock(struct InstData *data, struct marking *block)
     emsg.Styles = NULL;
     emsg.Colors = NULL;
     emsg.Length = 0;
-    emsg.Flow = MUIV_TextEditor_Flow_Left;
+    emsg.Flow = MUIV_AvibeEditor_Flow_Left;
     emsg.Separator = LNSF_None;
     emsg.Highlight = FALSE;
     emsg.Last = TRUE;

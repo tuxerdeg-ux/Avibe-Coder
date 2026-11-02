@@ -172,7 +172,7 @@ static void ServerWriteInfo(struct ClipboardSession *session, struct line_node *
 
   ENTER();
 
-  if(line->line.Flow != MUIV_TextEditor_Flow_Left || line->line.clearFlow == TRUE)
+  if(line->line.Flow != MUIV_AvibeEditor_Flow_Left || line->line.clearFlow == TRUE)
   {
     UWORD uwordBool = line->line.clearFlow;
 
@@ -434,7 +434,7 @@ static LONG ServerReadLine(struct ClipboardSession *session, struct line_node **
   struct LineColor *colors = NULL;
   STRPTR textline;
   LONG codeset = 0;
-  UWORD flow = MUIV_TextEditor_Flow_Left;
+  UWORD flow = MUIV_AvibeEditor_Flow_Left;
   BOOL clearFlow = FALSE;
   BOOL highlight = FALSE;
   UWORD separator = LNSF_None;
@@ -485,8 +485,8 @@ static LONG ServerReadLine(struct ClipboardSession *session, struct line_node **
           {
             if((error = ReadChunkBytes(iff, &flow, sizeof(flow))) == 2)
             {
-              if(flow > MUIV_TextEditor_Flow_Right)
-                flow = MUIV_TextEditor_Flow_Left;
+              if(flow > MUIV_AvibeEditor_Flow_Right)
+                flow = MUIV_AvibeEditor_Flow_Left;
             }
             SHOWVALUE(DBF_CLIPBOARD, flow);
             SHOWVALUE(DBF_CLIPBOARD, error);
@@ -617,7 +617,7 @@ static LONG ServerReadLine(struct ClipboardSession *session, struct line_node **
 
             styles = NULL;
             colors = NULL;
-            flow = MUIV_TextEditor_Flow_Left;
+            flow = MUIV_AvibeEditor_Flow_Left;
             clearFlow = FALSE;
             highlight = FALSE;
             separator = LNSF_None;

@@ -3477,31 +3477,31 @@
 "file": "src/main.c",
 "line": 994,
 "de": "Undo",
-"ctx": "DoMethod(editor, MUIM_TextEditor_ARexxCmd, \"Undo\");"
+"ctx": "DoMethod(editor, MUIM_AvibeEditor_ARexxCmd, \"Undo\");"
 },
 {
 "file": "src/main.c",
 "line": 1001,
 "de": "Redo",
-"ctx": "DoMethod(editor, MUIM_TextEditor_ARexxCmd, \"Redo\");"
+"ctx": "DoMethod(editor, MUIM_AvibeEditor_ARexxCmd, \"Redo\");"
 },
 {
 "file": "src/main.c",
 "line": 1008,
 "de": "Cut",
-"ctx": "DoMethod(editor, MUIM_TextEditor_ARexxCmd, \"Cut\");"
+"ctx": "DoMethod(editor, MUIM_AvibeEditor_ARexxCmd, \"Cut\");"
 },
 {
 "file": "src/main.c",
 "line": 1015,
 "de": "Copy",
-"ctx": "DoMethod(editor, MUIM_TextEditor_ARexxCmd, \"Copy\");"
+"ctx": "DoMethod(editor, MUIM_AvibeEditor_ARexxCmd, \"Copy\");"
 },
 {
 "file": "src/main.c",
 "line": 1022,
 "de": "Paste",
-"ctx": "DoMethod(editor, MUIM_TextEditor_ARexxCmd, \"Paste\");"
+"ctx": "DoMethod(editor, MUIM_AvibeEditor_ARexxCmd, \"Paste\");"
 },
 {
 "file": "src/main.c",

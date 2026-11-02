@@ -157,7 +157,7 @@ DESTDIR  = MUI:Libs/MUI
 
 # target definition
 TARGET    = $(BINDIR)/AvibeEditor.mcc
-TESTTARGET= $(BINDIR)/TextEditor-Test
+TESTTARGET= $(BINDIR)/AvibeEditor-Test
 
 # Common compiler/linker flags
 WARN     = -W -Wall -Wwrite-strings -Wpointer-arith -Wsign-compare \
@@ -212,7 +212,7 @@ COBJS = AllocBitMap.o \
         NewGfx.o \
         Debug.o
 
-TOBJS = TextEditor-Test.o
+TOBJS = AvibeEditor-Test.o
 
 MCCOBJS  = $(addprefix $(OBJDIR)/,$(LOBJS)) $(addprefix $(OBJDIR)/,$(COBJS))
 TESTOBJS = $(addprefix $(OBJDIR)/,$(COBJS)) $(addprefix $(OBJDIR)/,$(TOBJS))
@@ -493,4 +493,4 @@ depend:
 # Sicherheitsnetz: .depend wird auf dem Amiga nicht immer richtig erzeugt (sed -i).
 # Aendert sich private.h oder ein oeffentlicher Header, muessen alle Objekte neu
 # gebaut werden (geaenderte InstData-Struktur => alte Objekte lesen falsche Felder).
-$(MCCOBJS) $(TESTOBJS): private.h ../include/mui/AvibeEditor_mcc.h ../include/mui/TextEditor_mcc.h Makefile
+$(MCCOBJS) $(TESTOBJS): private.h ../include/mui/AvibeEditor_mcc.h Makefile

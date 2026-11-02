@@ -87,7 +87,7 @@ BOOL Undo(struct InstData *data)
     // undo is used we just check here if we didn't yet set RedoAvailable
     // as we only want to set it once
     if(data->nextUndoStep == data->usedUndoSteps-1)
-      set(data->object, MUIA_TextEditor_RedoAvailable, TRUE);
+      set(data->object, MUIA_AvibeEditor_RedoAvailable, TRUE);
 
 //    if(data->actualline != LineNode(data, buffer->y) || data->CPos_X != buffer->x)
     SetCursor(data, data->CPos_X, data->actualline, FALSE);
@@ -202,7 +202,7 @@ BOOL Undo(struct InstData *data)
     // have to set UndoAvailable to FALSE
     if(data->nextUndoStep == 0)
     {
-      set(data->object, MUIA_TextEditor_UndoAvailable, FALSE);
+      set(data->object, MUIA_AvibeEditor_UndoAvailable, FALSE);
 
       if(isFlagClear(data->flags, FLG_UndoLost))
       {
@@ -217,7 +217,7 @@ BOOL Undo(struct InstData *data)
   }
   else
   {
-    DoMethod(data->object, MUIM_TextEditor_HandleError, Error_NothingToUndo);
+    DoMethod(data->object, MUIM_AvibeEditor_HandleError, Error_NothingToUndo);
   }
 
   D(DBF_UNDO, "after  maxUndoSteps=%ld nextUndoStep=%ld usedUndoSteps=%ld", data->maxUndoSteps, data->nextUndoStep, data->usedUndoSteps);
@@ -257,7 +257,7 @@ BOOL Redo(struct InstData *data)
     // set the undoavailable attribute to true to signal others that undo
     // is available
     if(data->nextUndoStep == 1)
-      set(data->object, MUIA_TextEditor_UndoAvailable, TRUE);
+      set(data->object, MUIA_AvibeEditor_UndoAvailable, TRUE);
 
 //    if(data->actualline != LineNode(data, buffer->y) || data->CPos_X != buffer->x)
     SetCursor(data, data->CPos_X, data->actualline, FALSE);
@@ -346,13 +346,13 @@ BOOL Redo(struct InstData *data)
     // if nextUndoStep == usedUndoSteps this signals that we
     // don't have any things to redo anymore.
     if(data->nextUndoStep == data->usedUndoSteps)
-      set(data->object, MUIA_TextEditor_RedoAvailable, FALSE);
+      set(data->object, MUIA_AvibeEditor_RedoAvailable, FALSE);
 
     success = TRUE;
   }
   else
   {
-    DoMethod(data->object, MUIM_TextEditor_HandleError, Error_NothingToRedo);
+    DoMethod(data->object, MUIM_AvibeEditor_HandleError, Error_NothingToRedo);
   }
 
   D(DBF_UNDO, "after  maxUndoSteps=%ld nextUndoStep=%ld usedUndoSteps=%ld", data->maxUndoSteps, data->nextUndoStep, data->usedUndoSteps);
@@ -498,13 +498,13 @@ BOOL AddToUndoBuffer(struct InstData *data, enum EventType eventtype, void *even
     else
     {
       // something went wrong, invoke the error method
-      DoMethod(data->object, MUIM_TextEditor_HandleError, Error_NotEnoughUndoMem);
+      DoMethod(data->object, MUIM_AvibeEditor_HandleError, Error_NotEnoughUndoMem);
     }
 
     // trigger possible notifications, no matter if the action succeeded or not,
     // because the undo/redo situation might have changed
-    SetAttrs(data->object, MUIA_TextEditor_RedoAvailable, data->nextUndoStep < data->usedUndoSteps,
-                           MUIA_TextEditor_UndoAvailable, data->usedUndoSteps != 0,
+    SetAttrs(data->object, MUIA_AvibeEditor_RedoAvailable, data->nextUndoStep < data->usedUndoSteps,
+                           MUIA_AvibeEditor_UndoAvailable, data->usedUndoSteps != 0,
                            TAG_DONE);
   }
 
@@ -531,8 +531,8 @@ void ResetUndoBuffer(struct InstData *data)
     data->nextUndoStep = 0;
 
     // trigger possible notifications
-    SetAttrs(data->object, MUIA_TextEditor_RedoAvailable, FALSE,
-                           MUIA_TextEditor_UndoAvailable, FALSE,
+    SetAttrs(data->object, MUIA_AvibeEditor_RedoAvailable, FALSE,
+                           MUIA_AvibeEditor_UndoAvailable, FALSE,
                            TAG_DONE);
   }
 
@@ -590,8 +590,8 @@ void ResizeUndoBuffer(struct InstData *data, ULONG newMaxUndoSteps)
     data->nextUndoStep = MIN(data->nextUndoStep, newMaxUndoSteps);
 
     // trigger possible notifications
-    SetAttrs(data->object, MUIA_TextEditor_RedoAvailable, data->nextUndoStep < data->usedUndoSteps,
-                           MUIA_TextEditor_UndoAvailable, data->usedUndoSteps != 0,
+    SetAttrs(data->object, MUIA_AvibeEditor_RedoAvailable, data->nextUndoStep < data->usedUndoSteps,
+                           MUIA_AvibeEditor_UndoAvailable, data->usedUndoSteps != 0,
                            TAG_DONE);
   }
 

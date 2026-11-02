@@ -5,7 +5,7 @@
 #include <intuition/intuition.h>
 #include <intuition/iobsolete.h>
 #include <libraries/mui.h>
-#include <mui/TextEditor_mcc.h>
+#include <mui/AvibeEditor_mcc.h>
 
 #ifdef AVIBE_DEV
 #include <dos/dos.h>
@@ -1096,43 +1096,43 @@ int main(void)
 
             case AVIBE_MENU_UNDO:
                 if (editor != NULL)
-                    DoMethod(editor, MUIM_TextEditor_ARexxCmd, MSG(MSG_UNDO_2));
+                    DoMethod(editor, MUIM_AvibeEditor_ARexxCmd, MSG(MSG_UNDO_2));
                 AvibeDrainAfterDialog(app, AVIBE_MENU_UNDO, &sigs,
                                       &pendingReturnID, &hasPendingReturnID);
                 break;
 
             case AVIBE_MENU_REDO:
                 if (editor != NULL)
-                    DoMethod(editor, MUIM_TextEditor_ARexxCmd, MSG(MSG_REDO_2));
+                    DoMethod(editor, MUIM_AvibeEditor_ARexxCmd, MSG(MSG_REDO_2));
                 AvibeDrainAfterDialog(app, AVIBE_MENU_REDO, &sigs,
                                       &pendingReturnID, &hasPendingReturnID);
                 break;
 
             case AVIBE_MENU_CUT:
                 if (editor != NULL)
-                    DoMethod(editor, MUIM_TextEditor_ARexxCmd, MSG(MSG_CUT_2));
+                    DoMethod(editor, MUIM_AvibeEditor_ARexxCmd, MSG(MSG_CUT_2));
                 AvibeDrainAfterDialog(app, AVIBE_MENU_CUT, &sigs,
                                       &pendingReturnID, &hasPendingReturnID);
                 break;
 
             case AVIBE_MENU_COPY:
                 if (editor != NULL)
-                    DoMethod(editor, MUIM_TextEditor_ARexxCmd, MSG(MSG_COPY_2));
+                    DoMethod(editor, MUIM_AvibeEditor_ARexxCmd, MSG(MSG_COPY_2));
                 AvibeDrainAfterDialog(app, AVIBE_MENU_COPY, &sigs,
                                       &pendingReturnID, &hasPendingReturnID);
                 break;
 
             case AVIBE_MENU_PASTE:
                 if (editor != NULL)
-                    DoMethod(editor, MUIM_TextEditor_ARexxCmd, MSG(MSG_PASTE_2));
+                    DoMethod(editor, MUIM_AvibeEditor_ARexxCmd, MSG(MSG_PASTE_2));
                 AvibeDrainAfterDialog(app, AVIBE_MENU_PASTE, &sigs,
                                       &pendingReturnID, &hasPendingReturnID);
                 break;
 
             case AVIBE_MENU_SELECT_ALL:
                 if (editor != NULL)
-                    DoMethod(editor, MUIM_TextEditor_MarkText, 0, 0, 0,
-                             MUIV_TextEditor_MarkText_All);
+                    DoMethod(editor, MUIM_AvibeEditor_MarkText, 0, 0, 0,
+                             MUIV_AvibeEditor_MarkText_All);
                 AvibeDrainAfterDialog(app, AVIBE_MENU_SELECT_ALL, &sigs,
                                       &pendingReturnID, &hasPendingReturnID);
                 break;
@@ -1694,7 +1694,7 @@ int main(void)
             AvibeWorkspaceRefresh(&workspace);
 
         /*
-         * Statuszeile hier abgleichen: MUIA_TextEditor_CursorX und
+         * Statuszeile hier abgleichen: MUIA_AvibeEditor_CursorX und
          * CursorY loesen laut Autodoc keine Benachrichtigung aus, ein Abgleich
          * pro Schleifendurchlauf ist daher der nur verlaessliche Weg.
          */
@@ -1724,15 +1724,15 @@ int main(void)
                 if (AvibeEditorIsChanged(editor) || tdoc->path == NULL)
                     tb |= AVIBE_TB_SAVE;
                 flag = 0;
-                get(editor, MUIA_TextEditor_UndoAvailable, &flag);
+                get(editor, MUIA_AvibeEditor_UndoAvailable, &flag);
                 if (flag)
                     tb |= AVIBE_TB_UNDO;
                 flag = 0;
-                get(editor, MUIA_TextEditor_RedoAvailable, &flag);
+                get(editor, MUIA_AvibeEditor_RedoAvailable, &flag);
                 if (flag)
                     tb |= AVIBE_TB_REDO;
                 flag = 0;
-                get(editor, MUIA_TextEditor_AreaMarked, &flag);
+                get(editor, MUIA_AvibeEditor_AreaMarked, &flag);
                 if (flag)
                     tb |= AVIBE_TB_SELECTION;
             }
@@ -1758,8 +1758,8 @@ int main(void)
         {
             ULONG cx = 0, cy = 0;
 
-            get(editor, MUIA_TextEditor_CursorX, &cx);
-            get(editor, MUIA_TextEditor_CursorY, &cy);
+            get(editor, MUIA_AvibeEditor_CursorX, &cx);
+            get(editor, MUIA_AvibeEditor_CursorY, &cy);
             if (editor != bracketEditor || cx != bracketX || cy != bracketY)
             {
                 bracketEditor = editor;

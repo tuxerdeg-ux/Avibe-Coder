@@ -44,7 +44,7 @@ LONG FlowSpace(struct InstData *data, UWORD flow, STRPTR text)
   if(isFlagSet(data->flags, FLG_GlobalFlow))
     flow = data->GlobalFlow;
 
-  if(flow != MUIV_TextEditor_Flow_Left)
+  if(flow != MUIV_AvibeEditor_Flow_Left)
   {
     LONG textlength = TextLengthNew(&data->tmprp, text, LineCharsWidth(data, text)-1, data->TabSizePixels);
 
@@ -52,7 +52,7 @@ LONG FlowSpace(struct InstData *data, UWORD flow, STRPTR text)
     {
       flowspace  = (TWIDTH(data) - textlength);
       flowspace -= (data->CursorWidth == 6) ? TextLength(&data->tmprp, " ", 1) : data->CursorWidth;
-      if(flow == MUIV_TextEditor_Flow_Center)
+      if(flow == MUIV_AvibeEditor_Flow_Center)
         flowspace /= 2;
     }
   }
@@ -163,12 +163,12 @@ void GotoBookmark(struct InstData *data, ULONG nr)
       }
       if(actual == NULL)
       {
-        DoMethod(data->object, MUIM_TextEditor_HandleError, Error_BookmarkHasBeenLost);
+        DoMethod(data->object, MUIM_AvibeEditor_HandleError, Error_BookmarkHasBeenLost);
       }
     }
     else
     {
-      DoMethod(data->object, MUIM_TextEditor_HandleError, Error_NoBookmarkInstalled);
+      DoMethod(data->object, MUIM_AvibeEditor_HandleError, Error_NoBookmarkInstalled);
     }
   }
 

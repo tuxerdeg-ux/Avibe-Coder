@@ -7,7 +7,7 @@ Kopfzeile mit einer `...`-Marke.
 
 ## Grundidee
 
-TextEditor.mcc rechnet vertikal in **Anzeigezeilen**, nicht in Textzeilen:
+Der Editor rechnet vertikal in **Anzeigezeilen**, nicht in Textzeilen:
 `line_node.visual` ist die Anzahl Anzeigezeilen einer Textzeile (bei NoWrap
 immer 1), `totallines` ist deren Summe, `GetLine(visual_y)` und `CountLines()`
 bilden Anzeigezeile <-> Textzeile ab, und `VisualHeight()` ist die einzige

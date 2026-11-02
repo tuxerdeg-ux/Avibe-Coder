@@ -65,22 +65,22 @@ void ResetDisplay(struct InstData *data)
     data->totallines = CountLines(data, &data->linelist);
     data->gutter = GutterWidth(data);
     data->gutterValid = FALSE;
-    data->longestline = data->WrapMode == MUIV_TextEditor_WrapMode_NoWrap ? LongestLine(data) : TWIDTH(data);
+    data->longestline = data->WrapMode == MUIV_AvibeEditor_WrapMode_NoWrap ? LongestLine(data) : TWIDTH(data);
     GetColor(data, data->CPos_X, data->actualline, &data->Pen);
     data->Flow = data->actualline->line.Flow;
     data->Separator = data->actualline->line.Separator;
     data->NoNotify = TRUE;
     SetAttrs(data->object,
-      MUIA_TextEditor_Pen,              data->Pen,
-      MUIA_TextEditor_Flow,             data->Flow,
-      MUIA_TextEditor_Separator,        data->Separator,
-      MUIA_TextEditor_Prop_Entries,     data->totallines*data->fontheight,
-      MUIA_TextEditor_Prop_Visible,     data->maxlines*data->fontheight,
-      MUIA_TextEditor_Prop_First,       (data->visual_y-1)*data->fontheight,
-      MUIA_TextEditor_Prop_DeltaFactor, data->fontheight,
-      MUIA_TextEditor_HSlider_Ent,      data->longestline,
-      MUIA_TextEditor_HSlider_Vis,      TWIDTH(data),
-      MUIA_TextEditor_HSlider_Pos,      data->xpos,
+      MUIA_AvibeEditor_Pen,              data->Pen,
+      MUIA_AvibeEditor_Flow,             data->Flow,
+      MUIA_AvibeEditor_Separator,        data->Separator,
+      MUIA_AvibeEditor_Prop_Entries,     data->totallines*data->fontheight,
+      MUIA_AvibeEditor_Prop_Visible,     data->maxlines*data->fontheight,
+      MUIA_AvibeEditor_Prop_First,       (data->visual_y-1)*data->fontheight,
+      MUIA_AvibeEditor_Prop_DeltaFactor, data->fontheight,
+      MUIA_AvibeEditor_HSlider_Ent,      data->longestline,
+      MUIA_AvibeEditor_HSlider_Vis,      TWIDTH(data),
+      MUIA_AvibeEditor_HSlider_Pos,      data->xpos,
       TAG_DONE);
     data->NoNotify = FALSE;
 
@@ -181,7 +181,7 @@ static IPTR mNew(struct IClass *cl, Object *obj, struct opSet *msg)
               data->ImportHook = &ImPlainHook;
               data->ImportWrap = 1023;
               data->WrapBorder = 0;
-              data->WrapMode = MUIV_TextEditor_WrapMode_HardWrap;
+              data->WrapMode = MUIV_AvibeEditor_WrapMode_HardWrap;
               data->WrapWords = TRUE; // wrap at word boundaries
               data->TabSize = 4;       // default to 4 spaces per TAB
               data->GlobalTabSize = 4; // default to 4 spaces per TAB
@@ -314,7 +314,7 @@ static IPTR mSetup(struct IClass *cl, Object *obj, Msg msg)
   else
     clearFlag(data->flags, FLG_Truecolor);
 
-  // initialize the configuration of our TextEditor
+  // initialize the configuration of our editor
   // object from the configuration set by the user
   InitConfig(cl, obj);
 
@@ -368,7 +368,7 @@ static IPTR mSetup(struct IClass *cl, Object *obj, Msg msg)
 
     data->ihnode.ihn_Object   = obj;
     data->ihnode.ihn_Millis   = 20;
-    data->ihnode.ihn_Method   = MUIM_TextEditor_InputTrigger;
+    data->ihnode.ihn_Method   = MUIM_AvibeEditor_InputTrigger;
     data->ihnode.ihn_Flags    = MUIIHNF_TIMER;
 
     DoMethod(_win(obj), MUIM_Window_AddEventHandler, &data->ehnode);
@@ -528,7 +528,7 @@ static IPTR mShow(struct IClass *cl, Object *obj, Msg msg)
   data->totallines = CountLines(data, &data->linelist);
   data->gutter = GutterWidth(data);
   data->gutterValid = FALSE;
-  data->longestline = data->WrapMode == MUIV_TextEditor_WrapMode_NoWrap ? LongestLine(data) : TWIDTH(data);
+  data->longestline = data->WrapMode == MUIV_AvibeEditor_WrapMode_NoWrap ? LongestLine(data) : TWIDTH(data);
 
   data->shown = TRUE;
   data->update = FALSE;
@@ -537,26 +537,26 @@ static IPTR mShow(struct IClass *cl, Object *obj, Msg msg)
   data->shown = FALSE;
 
   SetAttrs(obj,
-    MUIA_TextEditor_Prop_DeltaFactor, data->fontheight,
-    MUIA_TextEditor_Prop_Entries,
+    MUIA_AvibeEditor_Prop_DeltaFactor, data->fontheight,
+    MUIA_AvibeEditor_Prop_Entries,
               ((data->totallines-(data->visual_y-1) < data->maxlines) ?
                 ((data->visual_y-1)+data->maxlines) :
                 ((data->maxlines > data->totallines) ?
                   data->maxlines :
                   data->totallines))
                 * data->fontheight,
-    MUIA_TextEditor_Prop_First,     (data->visual_y-1)*data->fontheight,
-    MUIA_TextEditor_Prop_Visible,     data->maxlines*data->fontheight,
+    MUIA_AvibeEditor_Prop_First,     (data->visual_y-1)*data->fontheight,
+    MUIA_AvibeEditor_Prop_Visible,     data->maxlines*data->fontheight,
     TAG_DONE);
 
   SetAttrs(obj,
-    MUIA_TextEditor_HSlider_Ent,
+    MUIA_AvibeEditor_HSlider_Ent,
               (data->longestline - (LONG)(data->xpos) < TWIDTH(data)) ?
                ((data->xpos) + TWIDTH(data)) :
                ((TWIDTH(data) > data->longestline) ?
                  TWIDTH(data) : data->longestline),
-    MUIA_TextEditor_HSlider_Pos, data->xpos,
-    MUIA_TextEditor_HSlider_Vis, TWIDTH(data),
+    MUIA_AvibeEditor_HSlider_Pos, data->xpos,
+    MUIA_AvibeEditor_HSlider_Vis, TWIDTH(data),
     TAG_DONE);
 
   // initialize the doublebuffering rastport
@@ -782,7 +782,7 @@ IPTR mGoInactive(struct IClass *cl, Object *obj, Msg msg)
 
 ///
 /// mInsertText
-IPTR mInsertText(struct IClass *cl, Object *obj, struct MUIP_TextEditor_InsertText *msg)
+IPTR mInsertText(struct IClass *cl, Object *obj, struct MUIP_AvibeEditor_InsertText *msg)
 {
   struct InstData *data = INST_DATA(cl, obj);
   struct marking block;
@@ -794,13 +794,13 @@ IPTR mInsertText(struct IClass *cl, Object *obj, struct MUIP_TextEditor_InsertTe
 
   switch(msg->pos)
   {
-    case MUIV_TextEditor_InsertText_Top:
+    case MUIV_AvibeEditor_InsertText_Top:
     {
       GoTop(data);
     }
     break;
 
-    case MUIV_TextEditor_InsertText_Bottom:
+    case MUIV_AvibeEditor_InsertText_Bottom:
     {
       GoBottom(data);
     }
@@ -830,7 +830,7 @@ IPTR mExport(UNUSED struct IClass *cl, Object *obj, struct MUIP_Export *msg)
   {
     STRPTR contents;
 
-    if((contents = (STRPTR)DoMethod(obj, MUIM_TextEditor_ExportText)) != NULL)
+    if((contents = (STRPTR)DoMethod(obj, MUIM_AvibeEditor_ExportText)) != NULL)
     {
       DoMethod(msg->dataspace, MUIM_Dataspace_Add, contents, strlen(contents)+1, id);
       FreeVec(contents);
@@ -853,7 +853,7 @@ IPTR mImport(UNUSED struct IClass *cl, Object *obj, struct MUIP_Import *msg)
   {
     STRPTR contents = (STRPTR)DoMethod(msg->dataspace, MUIM_Dataspace_Find, id);
 
-    set(obj, MUIA_TextEditor_Contents, contents != NULL ? (IPTR)contents : (IPTR)"");
+    set(obj, MUIA_AvibeEditor_Contents, contents != NULL ? (IPTR)contents : (IPTR)"");
   }
 
   RETURN(0);
@@ -862,7 +862,7 @@ IPTR mImport(UNUSED struct IClass *cl, Object *obj, struct MUIP_Import *msg)
 
 ///
 /// mRedraw
-IPTR mRedraw(UNUSED struct IClass *cl, Object *obj, struct MUIP_TextEditor_Redraw *msg)
+IPTR mRedraw(UNUSED struct IClass *cl, Object *obj, struct MUIP_AvibeEditor_Redraw *msg)
 {
   ENTER();
 
@@ -930,13 +930,13 @@ DISPATCHER(_Dispatcher)
   {
     switch(msg->MethodID)
     {
-      case MUIM_TextEditor_ARexxCmd:
-      case MUIM_TextEditor_InsertText:
-      case MUIM_TextEditor_InputTrigger:
-      case MUIM_TextEditor_ToggleCursor:
-      case MUIM_TextEditor_MarkText:
-      case MUIM_TextEditor_ClearText:
-      case MUIM_TextEditor_SetBlock:
+      case MUIM_AvibeEditor_ARexxCmd:
+      case MUIM_AvibeEditor_InsertText:
+      case MUIM_AvibeEditor_InputTrigger:
+      case MUIM_AvibeEditor_ToggleCursor:
+      case MUIM_AvibeEditor_MarkText:
+      case MUIM_AvibeEditor_ClearText:
+      case MUIM_AvibeEditor_SetBlock:
       case MUIM_HandleEvent:
       case MUIM_GoInactive:
       case MUIM_GoActive:
@@ -981,15 +981,15 @@ DISPATCHER(_Dispatcher)
         LONG cposY = LineNr(data, data->actualline)-1;
         LONG index;
 
-        DoMethod(obj, MUIM_TextEditor_CursorXYToIndex, data->CPos_X, cposY, &index);
+        DoMethod(obj, MUIM_AvibeEditor_CursorXYToIndex, data->CPos_X, cposY, &index);
         SetSuperAttrs(cl, obj,
-          (data->CPos_X != oldx)     ? MUIA_TextEditor_CursorX : TAG_IGNORE, data->CPos_X,
-          (data->actualline != oldy) ? MUIA_TextEditor_CursorY : TAG_IGNORE, cposY,
-          MUIA_TextEditor_CursorIndex, index,
+          (data->CPos_X != oldx)     ? MUIA_AvibeEditor_CursorX : TAG_IGNORE, data->CPos_X,
+          (data->actualline != oldy) ? MUIA_AvibeEditor_CursorY : TAG_IGNORE, cposY,
+          MUIA_AvibeEditor_CursorIndex, index,
           TAG_DONE);
       }
 
-      if(data->WrapMode == MUIV_TextEditor_WrapMode_NoWrap)
+      if(data->WrapMode == MUIV_AvibeEditor_WrapMode_NoWrap)
       {
         /* If we are in the NoWrapMode and the cursor position changed horizontally
            we should check if the cursor got out of gadget bounds and scroll it into view! */
@@ -1002,7 +1002,7 @@ DISPATCHER(_Dispatcher)
 
           if(prop_entries != data->longestline)
           {
-            SetAttrs(data->object, MUIA_TextEditor_HSlider_Ent,
+            SetAttrs(data->object, MUIA_AvibeEditor_HSlider_Ent,
                     (data->longestline - (LONG)(data->xpos) < TWIDTH(data)) ?
                     ((data->xpos) + TWIDTH(data)) :
                     ((TWIDTH(data) > data->longestline) ?
@@ -1022,35 +1022,35 @@ DISPATCHER(_Dispatcher)
     }
     break;
 
-    case MUIM_TextEditor_ClearText:       result = mClearText(cl, obj, msg);                                               break;
-    case MUIM_TextEditor_ToggleCursor:    result = mToggleCursor(cl, obj, msg);             RETURN(result); return result; break;
-    case MUIM_TextEditor_InputTrigger:    result = mInputTrigger(cl, obj, msg);                                            break;
-    case MUIM_TextEditor_InsertText:      result = mInsertText(cl, obj, (APTR)msg);                                        break;
-    case MUIM_TextEditor_ExportBlock:     result = mExportBlock(cl, obj, (APTR)msg);        RETURN(result); return result; break;
-    case MUIM_TextEditor_ExportText:      result = mExportText(cl, obj, (APTR)msg);         RETURN(result); return result; break;
-    case MUIM_TextEditor_ARexxCmd:        result = mHandleARexx(cl, obj, (APTR)msg);                                       break;
-    case MUIM_TextEditor_MarkText:        result = mMarkText(data, (APTR)msg);                                             break;
-    case MUIM_TextEditor_BlockInfo:       result = mBlockInfo(data, (APTR)msg);                                            break;
-    case MUIM_TextEditor_Search:          result = mSearch(cl, obj, (APTR)msg);                                            break;
-    case MUIM_TextEditor_Replace:         result = mReplace(cl, obj, (APTR)msg);                                           break;
-    case MUIM_TextEditor_QueryKeyAction:  result = mQueryKeyAction(cl, obj, (APTR)msg);                                    break;
-    case MUIM_TextEditor_SetBlock:        result = mSetBlock(data, (APTR)msg);              RETURN(result); return result; break;
-    case MUIM_TextEditor_CursorXYToIndex: result = mCursorXYToIndex(data, (APTR)msg);       RETURN(result); return result; break;
-    case MUIM_TextEditor_IndexToCursorXY: result = mIndexToCursorXY(data, (APTR)msg);       RETURN(result); return result; break;
-    case MUIM_TextEditor_Redraw:          result = mRedraw(cl, obj, (APTR)msg);             RETURN(result); return result; break;
+    case MUIM_AvibeEditor_ClearText:       result = mClearText(cl, obj, msg);                                               break;
+    case MUIM_AvibeEditor_ToggleCursor:    result = mToggleCursor(cl, obj, msg);             RETURN(result); return result; break;
+    case MUIM_AvibeEditor_InputTrigger:    result = mInputTrigger(cl, obj, msg);                                            break;
+    case MUIM_AvibeEditor_InsertText:      result = mInsertText(cl, obj, (APTR)msg);                                        break;
+    case MUIM_AvibeEditor_ExportBlock:     result = mExportBlock(cl, obj, (APTR)msg);        RETURN(result); return result; break;
+    case MUIM_AvibeEditor_ExportText:      result = mExportText(cl, obj, (APTR)msg);         RETURN(result); return result; break;
+    case MUIM_AvibeEditor_ARexxCmd:        result = mHandleARexx(cl, obj, (APTR)msg);                                       break;
+    case MUIM_AvibeEditor_MarkText:        result = mMarkText(data, (APTR)msg);                                             break;
+    case MUIM_AvibeEditor_BlockInfo:       result = mBlockInfo(data, (APTR)msg);                                            break;
+    case MUIM_AvibeEditor_Search:          result = mSearch(cl, obj, (APTR)msg);                                            break;
+    case MUIM_AvibeEditor_Replace:         result = mReplace(cl, obj, (APTR)msg);                                           break;
+    case MUIM_AvibeEditor_QueryKeyAction:  result = mQueryKeyAction(cl, obj, (APTR)msg);                                    break;
+    case MUIM_AvibeEditor_SetBlock:        result = mSetBlock(data, (APTR)msg);              RETURN(result); return result; break;
+    case MUIM_AvibeEditor_CursorXYToIndex: result = mCursorXYToIndex(data, (APTR)msg);       RETURN(result); return result; break;
+    case MUIM_AvibeEditor_IndexToCursorXY: result = mIndexToCursorXY(data, (APTR)msg);       RETURN(result); return result; break;
+    case MUIM_AvibeEditor_Redraw:          result = mRedraw(cl, obj, (APTR)msg);             RETURN(result); return result; break;
     case MUIM_AvibeEditor_FoldAll:        result = FoldAll(data);                                                          break;
     case MUIM_AvibeEditor_MatchBracket:   result = mMatchBracket(data, (APTR)msg);                                         break;
     case MUIM_AvibeEditor_UndoGroup:      result = mUndoGroup(data, (APTR)msg);                                            break;
     case MUIM_AvibeEditor_Colorize:       result = Colorize(data);                                                         break;
     case MUIM_AvibeEditor_UnfoldAll:      result = mUnfoldAll(data);                                                       break;
-    case MUIM_TextEditor_TestPos:         result = mTestPos(data, (APTR)msg);               RETURN(result); return result; break;
+    case MUIM_AvibeEditor_TestPos:         result = mTestPos(data, (APTR)msg);               RETURN(result); return result; break;
     default:                              result = DoSuperMethodA(cl, obj, msg);            RETURN(result); return result; break;
   }
 
   if(t_hasChanged != data->HasChanged || t_contentsChanged != data->ContentsChanged || t_metaDataChanged != data->MetaDataChanged)
   {
     // don't trigger unwanted notifications in case an application sets an attribute
-    // like MUIA_TextEditor_HasChanged in parallel with MUIA_NoNotify=TRUE
+    // like MUIA_AvibeEditor_HasChanged in parallel with MUIA_NoNotify=TRUE
     BOOL nonotify;
     if(msg->MethodID == OM_SET)
       nonotify = GetTagData(MUIA_NoNotify, FALSE, ((struct opSet *)msg)->ops_AttrList);
@@ -1059,13 +1059,13 @@ DISPATCHER(_Dispatcher)
 
     SetAttrs(obj,
       MUIA_NoNotify, nonotify,
-      t_hasChanged != data->HasChanged           ? MUIA_TextEditor_HasChanged      : TAG_IGNORE, data->HasChanged,
-      t_contentsChanged != data->ContentsChanged ? MUIA_TextEditor_ContentsChanged : TAG_IGNORE, data->ContentsChanged,
-      t_metaDataChanged != data->MetaDataChanged ? MUIA_TextEditor_MetaDataChanged : TAG_IGNORE, data->MetaDataChanged,
+      t_hasChanged != data->HasChanged           ? MUIA_AvibeEditor_HasChanged      : TAG_IGNORE, data->HasChanged,
+      t_contentsChanged != data->ContentsChanged ? MUIA_AvibeEditor_ContentsChanged : TAG_IGNORE, data->ContentsChanged,
+      t_metaDataChanged != data->MetaDataChanged ? MUIA_AvibeEditor_MetaDataChanged : TAG_IGNORE, data->MetaDataChanged,
       TAG_DONE);
   }
 
-  if(data->ChangeEvent && data->WrapMode == MUIV_TextEditor_WrapMode_NoWrap)
+  if(data->ChangeEvent && data->WrapMode == MUIV_AvibeEditor_WrapMode_NoWrap)
   {
     data->longestline = LongestLine(data);
     data->ChangeEvent = FALSE;
@@ -1086,27 +1086,27 @@ DISPATCHER(_Dispatcher)
 
   if(data->visual_y != t_visual_y || data->totallines != t_totallines)
   {
-    SetAttrs(obj, MUIA_TextEditor_Prop_Entries,
+    SetAttrs(obj, MUIA_AvibeEditor_Prop_Entries,
               ((data->totallines-(data->visual_y-1) < data->maxlines) ?
                 ((data->visual_y-1)+data->maxlines) :
                 ((data->maxlines > data->totallines) ?
                   data->maxlines :
                   data->totallines))
                 * data->fontheight,
-              MUIA_TextEditor_Prop_First, (data->visual_y-1)*data->fontheight,
+              MUIA_AvibeEditor_Prop_First, (data->visual_y-1)*data->fontheight,
               TAG_DONE);
   }
 
-  if(data->WrapMode == MUIV_TextEditor_WrapMode_NoWrap && data->hslider)
+  if(data->WrapMode == MUIV_AvibeEditor_WrapMode_NoWrap && data->hslider)
   {
     if(data->xpos != t_xpos || data->longestline != t_longestline)
     {
-      SetAttrs(obj, MUIA_TextEditor_HSlider_Ent,
+      SetAttrs(obj, MUIA_AvibeEditor_HSlider_Ent,
                  (data->longestline - data->xpos < TWIDTH(data)) ?
                   ((data->xpos) + TWIDTH(data)) :
                   ((TWIDTH(data) > data->longestline) ?
                     TWIDTH(data) : data->longestline),
-                MUIA_TextEditor_HSlider_Pos, data->xpos,
+                MUIA_AvibeEditor_HSlider_Pos, data->xpos,
                 TAG_DONE);
     }
   }
@@ -1125,27 +1125,27 @@ DISPATCHER(_Dispatcher)
   }
 
   if(IsSameColor(&t_pen, &data->Pen) == FALSE)
-    set(obj, MUIA_TextEditor_Pen, data->Pen.color);
+    set(obj, MUIA_AvibeEditor_Pen, data->Pen.color);
 
   if(isFlagClear(data->flags, FLG_GlobalFlow) && data->actualline->line.Flow != data->Flow)
   {
     data->Flow = data->actualline->line.Flow;
-    set(obj, MUIA_TextEditor_Flow, data->actualline->line.Flow);
+    set(obj, MUIA_AvibeEditor_Flow, data->actualline->line.Flow);
   }
   else if(isFlagSet(data->flags, FLG_GlobalFlow) && data->GlobalFlow != data->Flow)
   {
     data->Flow = data->GlobalFlow;
-    set(obj, MUIA_TextEditor_Flow, data->GlobalFlow);
+    set(obj, MUIA_AvibeEditor_Flow, data->GlobalFlow);
   }
 
   if(data->actualline->line.Separator != data->Separator)
   {
     data->Separator = data->actualline->line.Separator;
-    set(obj, MUIA_TextEditor_Separator, data->actualline->line.Separator);
+    set(obj, MUIA_AvibeEditor_Separator, data->actualline->line.Separator);
   }
 
   if(areamarked != Enabled(data))
-    set(obj, MUIA_TextEditor_AreaMarked, Enabled(data));
+    set(obj, MUIA_AvibeEditor_AreaMarked, Enabled(data));
 
   data->NoNotify = FALSE;
   UpdateStyles(data);

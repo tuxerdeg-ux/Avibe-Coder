@@ -389,7 +389,7 @@ void InitConfig(struct IClass *cl, Object *obj)
   {
     data->blinkhandler.ihn_Object    = obj;
     data->blinkhandler.ihn_Millis    = MINMAX(1, value, 20) * 25;
-    data->blinkhandler.ihn_Method    = MUIM_TextEditor_ToggleCursor;
+    data->blinkhandler.ihn_Method    = MUIM_AvibeEditor_ToggleCursor;
     data->blinkhandler.ihn_Flags     = MUIIHNF_TIMER;
     data->BlinkSpeed = 1;
   }
@@ -406,7 +406,7 @@ void InitConfig(struct IClass *cl, Object *obj)
     data->TypeAndSpell = *(LONG *)setting;
   else
     data->TypeAndSpell = CFG_AvibeEditor_TypeNSpell_Def;
-  set(obj, MUIA_TextEditor_TypeAndSpell, data->TypeAndSpell);
+  set(obj, MUIA_AvibeEditor_TypeAndSpell, data->TypeAndSpell);
 
   if(ConfigItem(data, obj, MUICFG_AvibeEditor_CheckWord, &setting))
     value = *(LONG *)setting;
@@ -426,14 +426,14 @@ void InitConfig(struct IClass *cl, Object *obj)
     data->NoNotify = TRUE;
     SetAttrs(obj,
       MUIA_FillArea, FALSE,
-      MUIA_TextEditor_Flow, data->Flow,
-      MUIA_TextEditor_Pen, data->Pen.color,
-      MUIA_TextEditor_AreaMarked, FALSE,
-      MUIA_TextEditor_UndoAvailable, FALSE,
-      MUIA_TextEditor_RedoAvailable, FALSE,
-      MUIA_TextEditor_HasChanged, FALSE,
-      MUIA_TextEditor_ContentsChanged, FALSE,
-      MUIA_TextEditor_MetaDataChanged, FALSE,
+      MUIA_AvibeEditor_Flow, data->Flow,
+      MUIA_AvibeEditor_Pen, data->Pen.color,
+      MUIA_AvibeEditor_AreaMarked, FALSE,
+      MUIA_AvibeEditor_UndoAvailable, FALSE,
+      MUIA_AvibeEditor_RedoAvailable, FALSE,
+      MUIA_AvibeEditor_HasChanged, FALSE,
+      MUIA_AvibeEditor_ContentsChanged, FALSE,
+      MUIA_AvibeEditor_MetaDataChanged, FALSE,
       TAG_DONE);
     data->NoNotify = FALSE;
   }

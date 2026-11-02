@@ -1,3 +1,11 @@
+/***************************************************************************
+
+ AvibeEditor.mcc - based on TextEditor.mcc (LGPL 2.1)
+
+ Editing comfort: automatic indentation, bracket matching, undo groups.
+
+***************************************************************************/
+
 #include <string.h>
 
 #include "private.h"

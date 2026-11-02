@@ -7,7 +7,7 @@
 #include <libraries/mui.h>
 #include <mui/NListview_mcc.h>
 #include <mui/NList_mcc.h>
-#include <mui/TextEditor_mcc.h>
+#include <mui/AvibeEditor_mcc.h>
 
 #include <proto/exec.h>
 #include <proto/intuition.h>
@@ -135,7 +135,7 @@ static void Refresh(struct AvibeSymList *sl, struct AvibeDocument *doc)
         return;
     }
 
-    get(doc->editor, MUIA_TextEditor_Prop_Entries, &lines);
+    get(doc->editor, MUIA_AvibeEditor_Prop_Entries, &lines);
     if (lines > AVIBE_SYMLIST_MAX_LINES)
     {
         SetSummary(sl, MSG(MSG_FILE_TOO_LARGE_FOR_THE));
@@ -300,8 +300,8 @@ BOOL AvibeSymListHandle(struct AvibeSymList *sl, struct AvibeWorkspace *ws,
     if (folded > 0)
         DoMethod(doc->editor, MUIM_AvibeEditor_UnfoldAll);
 
-    set(doc->editor, MUIA_TextEditor_CursorY, sl->syms[entry].line - 1);
-    set(doc->editor, MUIA_TextEditor_CursorX, sl->syms[entry].column);
+    set(doc->editor, MUIA_AvibeEditor_CursorY, sl->syms[entry].line - 1);
+    set(doc->editor, MUIA_AvibeEditor_CursorX, sl->syms[entry].column);
 
     /* Tastatur wieder in den Editor. */
     set(ws->window, MUIA_Window_ActiveObject, (ULONG)doc->editor);

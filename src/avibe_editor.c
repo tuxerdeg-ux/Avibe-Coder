@@ -5,7 +5,7 @@
 #include <string.h>
 #include <intuition/intuition.h>
 #include <libraries/mui.h>
-#include <mui/TextEditor_mcc.h>
+#include <mui/AvibeEditor_mcc.h>
 
 #include <proto/exec.h>
 #include <proto/intuition.h>
@@ -17,16 +17,16 @@
 #include "avibe_log.h"
 #include "avibe_prefs.h"
 
-static struct MUI_CustomClass *AvibeTextEditorClass = NULL;
+static struct MUI_CustomClass *AvibeEditorClass = NULL;
 
 /*
  * Effizienter Plain-Text-Export-Hook.
  *
- * Hintergrund: Der in TextEditor.mcc eingebaute Export-Hook (ExportHook.c)
+ * Hintergrund: Der in der Editor-Klasse eingebaute Export-Hook (ExportHook.c)
  * vergroessert seinen Sammelpuffer pro Zeile nur um wenige Bytes und kopiert
  * dabei per memcpy den GESAMTEN bisherigen Puffer um. Bei sehr vielen Zeilen
- * (100.000+) ist das quadratisch (O(n^2)): Der Aufruf MUIM_TextEditor_ExportText
- * scheint dann zu "haengen". MUIA_TextEditor_ExportHook akzeptiert laut
+ * (100.000+) ist das quadratisch (O(n^2)): Der Aufruf MUIM_AvibeEditor_ExportText
+ * scheint dann zu "haengen". MUIA_AvibeEditor_ExportHook akzeptiert laut
  * GetSetAttrs.c (default-Zweig) aber einen eigenen Hook. Dieser Hook sammelt den
  * reinen Text mit geometrischem Pufferwachstum (Verdopplung) und ist damit O(n).
  *
@@ -47,7 +47,7 @@ struct AvibeExportBuffer
 /*
  * Kompatible Nachbildung der (privaten) ExportMessage des MCC. Damit die
  * Offsets exakt uebereinstimmen, wird dieselbe 2-Byte-Packung verwendet, die
- * auch der oeffentliche Header (mui/TextEditor_mcc.h) fuer PPC/GNUC setzt.
+ * auch der oeffentliche Header (mui/AvibeEditor_mcc.h) fuer PPC/GNUC setzt.
  * Die privaten Styles/Colors-Felder sind fuer den reinen Text-Export
  * unerheblich und werden als undurchsichtige Zeiger (APTR) nachgebildet.
  * Verifizierte Offsets: UserData=0, Contents=4, Length=8, Last=38,
@@ -179,31 +179,31 @@ MakeHook(AvibeExportTextHookStatic, AvibeExportTextHook);
 
 #pragma GCC diagnostic pop
 
-DISPATCHER(AvibeTextEditorDispatcher)
+DISPATCHER(AvibeEditorDispatcher)
 {
     return IDoSuperMethodA(cl, obj, msg);
 }
 
 BOOL AvibeEditorInit(void)
 {
-    if (AvibeTextEditorClass != NULL)
+    if (AvibeEditorClass != NULL)
         return TRUE;
 
-    AvibeTextEditorClass = MUI_CreateCustomClass(
-        NULL, MUIC_AvibeEditor, NULL, 0, ENTRY(AvibeTextEditorDispatcher));
+    AvibeEditorClass = MUI_CreateCustomClass(
+        NULL, MUIC_AvibeEditor, NULL, 0, ENTRY(AvibeEditorDispatcher));
 
-    return AvibeTextEditorClass != NULL;
+    return AvibeEditorClass != NULL;
 }
 
 BOOL AvibeEditorShutdown(void)
 {
-    if (AvibeTextEditorClass == NULL)
+    if (AvibeEditorClass == NULL)
         return TRUE;
 
-    if (!MUI_DeleteCustomClass(AvibeTextEditorClass))
+    if (!MUI_DeleteCustomClass(AvibeEditorClass))
         return FALSE;
 
-    AvibeTextEditorClass = NULL;
+    AvibeEditorClass = NULL;
     return TRUE;
 }
 
@@ -223,7 +223,7 @@ Object *AvibeEditorCreate(Object **editorOut)
     if (editorOut != NULL)
         *editorOut = NULL;
 
-    if (AvibeTextEditorClass == NULL)
+    if (AvibeEditorClass == NULL)
         return NULL;
 
     verticalSlider = ScrollbarObject,
@@ -248,16 +248,16 @@ Object *AvibeEditorCreate(Object **editorOut)
         return NULL;
     }
 
-    editor = NewObject(AvibeTextEditorClass->mcc_Class, NULL,
-        MUIA_TextEditor_Contents, "",
-        MUIA_TextEditor_FixedFont, TRUE,
-        MUIA_TextEditor_ImportHook, MUIV_TextEditor_ImportHook_Plain,
-        MUIA_TextEditor_ExportHook, &AvibeExportTextHookStatic,
-        MUIA_TextEditor_WrapMode, MUIV_TextEditor_WrapMode_NoWrap,
-        MUIA_TextEditor_Slider, verticalSlider,
-        MUIA_TextEditor_HorizontalSlider, horizontalSlider,
+    editor = NewObject(AvibeEditorClass->mcc_Class, NULL,
+        MUIA_AvibeEditor_Contents, "",
+        MUIA_AvibeEditor_FixedFont, TRUE,
+        MUIA_AvibeEditor_ImportHook, MUIV_AvibeEditor_ImportHook_Plain,
+        MUIA_AvibeEditor_ExportHook, &AvibeExportTextHookStatic,
+        MUIA_AvibeEditor_WrapMode, MUIV_AvibeEditor_WrapMode_NoWrap,
+        MUIA_AvibeEditor_Slider, verticalSlider,
+        MUIA_AvibeEditor_HorizontalSlider, horizontalSlider,
         /* Tabs im Text erhalten statt in Leerzeichen umzuwandeln. */
-        MUIA_TextEditor_ConvertTabs, FALSE,
+        MUIA_AvibeEditor_ConvertTabs, FALSE,
         MUIA_AvibeEditor_LineNumbers, FALSE,
         MUIA_AvibeEditor_ShowWhitespace, FALSE,
         MUIA_AvibeEditor_AutoIndent, TRUE,
@@ -372,17 +372,17 @@ STRPTR AvibeEditorExportText(Object *editor)
         ULONG freeMem = 0;
         ULONG largestMem = 0;
 
-        get(editor, MUIA_TextEditor_Prop_Entries, &entries);
+        get(editor, MUIA_AvibeEditor_Prop_Entries, &entries);
         freeMem = AvailMem(MEMF_ANY);
         largestMem = AvailMem(MEMF_ANY | MEMF_LARGEST);
         AvibeLogEvent("EXPORT: Zeilen im Editor", entries);
         AvibeLogEvent("EXPORT: freier RAM (Bytes)", freeMem);
         AvibeLogEvent("EXPORT: groesster freier Block (Bytes)", largestMem);
     }
-    AVIBE_LOG("EXPORT: MUIM_TextEditor_ExportText wird aufgerufen\n");
+    AVIBE_LOG("EXPORT: MUIM_AvibeEditor_ExportText wird aufgerufen\n");
 #endif
 
-    text = (STRPTR)DoMethod(editor, MUIM_TextEditor_ExportText);
+    text = (STRPTR)DoMethod(editor, MUIM_AvibeEditor_ExportText);
 
 #ifdef AVIBE_DEV
     if (text == NULL)
@@ -435,15 +435,15 @@ BOOL AvibeEditorSetText(Object *editor, CONST_STRPTR text)
     if (text == NULL)
         text = "";
 
-    set(editor, MUIA_TextEditor_Contents, text);
-    set(editor, MUIA_TextEditor_HasChanged, FALSE);
+    set(editor, MUIA_AvibeEditor_Contents, text);
+    set(editor, MUIA_AvibeEditor_HasChanged, FALSE);
     return TRUE;
 }
 
 void AvibeEditorMarkSaved(Object *editor)
 {
     if (editor != NULL)
-        set(editor, MUIA_TextEditor_HasChanged, FALSE);
+        set(editor, MUIA_AvibeEditor_HasChanged, FALSE);
 }
 
 /* Abfragen, ob der Editor Aenderungen meldet. */
@@ -453,7 +453,7 @@ BOOL AvibeEditorIsChanged(Object *editor)
     ULONG changed = FALSE;
 
     if (editor != NULL)
-        get(editor, MUIA_TextEditor_HasChanged, &changed);
+        get(editor, MUIA_AvibeEditor_HasChanged, &changed);
 
     return changed != FALSE;
 }

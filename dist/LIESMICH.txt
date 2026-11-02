@@ -122,7 +122,7 @@ Neu in 0.3
   neuer Bibliothek avibe.library; Sprache automatisch oder im Menue Ansicht
   waehlbar.
 - Einstellungsfenster (Menue Einstellungen) mit den Seiten Allgemein, Editor,
-  Shell und Syntax; der Editor braucht TextEditor.mcp nicht mehr.
+  Shell und Syntax.
 - Sicherungskopien (.bak), Aufraeumen beim Speichern, Fenster merken und
   automatisches Sichern mit Wiederherstellung nach einem Absturz.
 - Menues neu geordnet: "Suchen und Ersetzen" unter Bearbeiten, Dokumentwechsel

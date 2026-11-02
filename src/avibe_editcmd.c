@@ -7,7 +7,7 @@
 #include <exec/types.h>
 #include <exec/memory.h>
 #include <libraries/mui.h>
-#include <mui/TextEditor_mcc.h>
+#include <mui/AvibeEditor_mcc.h>
 
 #include <proto/exec.h>
 #include <proto/intuition.h>
@@ -40,7 +40,7 @@ ULONG AvibeEditLineCount(Object *editor)
     ULONG entries = 0;
 
     if (editor != NULL)
-        get(editor, MUIA_TextEditor_Prop_Entries, &entries);
+        get(editor, MUIA_AvibeEditor_Prop_Entries, &entries);
     return entries;
 }
 
@@ -49,7 +49,7 @@ ULONG AvibeEditCursorLine(Object *editor)
     ULONG y = 0;
 
     if (editor != NULL)
-        get(editor, MUIA_TextEditor_CursorY, &y);
+        get(editor, MUIA_AvibeEditor_CursorY, &y);
     return y + 1;
 }
 
@@ -67,7 +67,7 @@ void AvibeEditGotoLine(Object *editor, ULONG line)
         line = count;
 
     snprintf(command, sizeof(command), "GOTOLINE %lu", (unsigned long)line);
-    DoMethod(editor, MUIM_TextEditor_ARexxCmd, command);
+    DoMethod(editor, MUIM_AvibeEditor_ARexxCmd, command);
 }
 
 BOOL AvibeEditFind(Object *editor, CONST_STRPTR text, BOOL backwards,
@@ -79,25 +79,25 @@ BOOL AvibeEditFind(Object *editor, CONST_STRPTR text, BOOL backwards,
         return FALSE;
 
     if (caseSensitive)
-        flags |= MUIF_TextEditor_Search_CaseSensitive;
+        flags |= MUIF_AvibeEditor_Search_CaseSensitive;
     if (backwards)
-        flags |= MUIF_TextEditor_Search_Backwards;
+        flags |= MUIF_AvibeEditor_Search_Backwards;
 
-    if (DoMethod(editor, MUIM_TextEditor_Search, text, flags))
+    if (DoMethod(editor, MUIM_AvibeEditor_Search, text, flags))
         return TRUE;
 
     /* Umbruch: vorwaerts von oben, rueckwaerts vom Ende her. */
     if (!backwards)
-        return DoMethod(editor, MUIM_TextEditor_Search, text,
-                        flags | MUIF_TextEditor_Search_FromTop) ? TRUE : FALSE;
+        return DoMethod(editor, MUIM_AvibeEditor_Search, text,
+                        flags | MUIF_AvibeEditor_Search_FromTop) ? TRUE : FALSE;
 
     {
         ULONG count = AvibeEditLineCount(editor);
 
         if (count == 0)
             return FALSE;
-        DoMethod(editor, MUIM_TextEditor_ARexxCmd, "POSITION EOF");
-        return DoMethod(editor, MUIM_TextEditor_Search, text, flags) ? TRUE : FALSE;
+        DoMethod(editor, MUIM_AvibeEditor_ARexxCmd, "POSITION EOF");
+        return DoMethod(editor, MUIM_AvibeEditor_Search, text, flags) ? TRUE : FALSE;
     }
 }
 
@@ -134,8 +134,8 @@ BOOL AvibeEditWordAtCursor(Object *editor, char *out, ULONG size)
         return FALSE;
     out[0] = '\0';
 
-    get(editor, MUIA_TextEditor_CursorX, &x);
-    get(editor, MUIA_TextEditor_CursorY, &y);
+    get(editor, MUIA_AvibeEditor_CursorX, &x);
+    get(editor, MUIA_AvibeEditor_CursorY, &y);
 
     text = AvibeEditorExportText(editor);
     if (text == NULL)
@@ -179,8 +179,8 @@ BOOL AvibeEditPrefixAtCursor(Object *editor, char *out, ULONG size)
     if (editor == NULL || out == NULL || size < 2)
         return FALSE;
     out[0] = '\0';
-    get(editor, MUIA_TextEditor_CursorX, &x);
-    get(editor, MUIA_TextEditor_CursorY, &y);
+    get(editor, MUIA_AvibeEditor_CursorX, &x);
+    get(editor, MUIA_AvibeEditor_CursorY, &y);
     text = AvibeEditorExportText(editor);
     if (text == NULL)
         return FALSE;
@@ -206,7 +206,7 @@ BOOL AvibeEditPrefixAtCursor(Object *editor, char *out, ULONG size)
 void AvibeEditInsertText(Object *editor, CONST_STRPTR text)
 {
     if (editor != NULL && text != NULL && text[0] != '\0')
-        DoMethod(editor, MUIM_TextEditor_InsertText, text, MUIV_TextEditor_InsertText_Cursor);
+        DoMethod(editor, MUIM_AvibeEditor_InsertText, text, MUIV_AvibeEditor_InsertText_Cursor);
 }
 
 enum { MODE_INDENT = 0, MODE_UNINDENT, MODE_COMMENT, MODE_UNCOMMENT };
@@ -232,9 +232,9 @@ static BOOL EditLines(Object *editor, ULONG mode, CONST_STRPTR prefix)
     if (editor == NULL)
         return FALSE;
 
-    get(editor, MUIA_TextEditor_CursorX, &cx);
-    get(editor, MUIA_TextEditor_CursorY, &cy);
-    marked = DoMethod(editor, MUIM_TextEditor_BlockInfo, &sx, &sy, &ex, &ey) ? TRUE : FALSE;
+    get(editor, MUIA_AvibeEditor_CursorX, &cx);
+    get(editor, MUIA_AvibeEditor_CursorY, &cy);
+    marked = DoMethod(editor, MUIM_AvibeEditor_BlockInfo, &sx, &sy, &ex, &ey) ? TRUE : FALSE;
     if (!marked)
         sy = ey = (LONG)cy;
     else if (ex == 0 && ey > sy)
@@ -381,37 +381,37 @@ static BOOL EditLines(Object *editor, ULONG mode, CONST_STRPTR prefix)
         out[outLen] = '\0';
     }
 
-    set(editor, MUIA_TextEditor_Quiet, TRUE);
+    set(editor, MUIA_AvibeEditor_Quiet, TRUE);
     DoMethod(editor, MUIM_AvibeEditor_UndoGroup, TRUE);   /* ein Undo-Schritt */
 
     if (blockLen > 0)
     {
-        DoMethod(editor, MUIM_TextEditor_MarkText, 0, sy, lastLen, ey);
-        DoMethod(editor, MUIM_TextEditor_ARexxCmd, "DELETE");
+        DoMethod(editor, MUIM_AvibeEditor_MarkText, 0, sy, lastLen, ey);
+        DoMethod(editor, MUIM_AvibeEditor_ARexxCmd, "DELETE");
     }
     else
     {
-        set(editor, MUIA_TextEditor_CursorY, sy);
-        set(editor, MUIA_TextEditor_CursorX, 0);
+        set(editor, MUIA_AvibeEditor_CursorY, sy);
+        set(editor, MUIA_AvibeEditor_CursorX, 0);
     }
-    DoMethod(editor, MUIM_TextEditor_InsertText, out, MUIV_TextEditor_InsertText_Cursor);
+    DoMethod(editor, MUIM_AvibeEditor_InsertText, out, MUIV_AvibeEditor_InsertText_Cursor);
 
     if (marked || lines > 1)
-        DoMethod(editor, MUIM_TextEditor_MarkText, 0, sy, newLastLen, ey);
+        DoMethod(editor, MUIM_AvibeEditor_MarkText, 0, sy, newLastLen, ey);
     else
     {
         LONG nx = (LONG)cx + delta;
 
         if (nx < 0)
             nx = 0;
-        set(editor, MUIA_TextEditor_CursorY, cy);
-        set(editor, MUIA_TextEditor_CursorX, nx);
+        set(editor, MUIA_AvibeEditor_CursorY, cy);
+        set(editor, MUIA_AvibeEditor_CursorX, nx);
     }
 
     DoMethod(editor, MUIM_AvibeEditor_UndoGroup, FALSE);
-    set(editor, MUIA_TextEditor_Quiet, FALSE);
+    set(editor, MUIA_AvibeEditor_Quiet, FALSE);
     /* Anzeige ausdruecklich auffrischen (der Text hat sich geaendert). */
-    DoMethod(editor, MUIM_TextEditor_Redraw, MADF_DRAWOBJECT);
+    DoMethod(editor, MUIM_AvibeEditor_Redraw, MADF_DRAWOBJECT);
 
     free(out);
     FreeVec(text);
@@ -460,8 +460,8 @@ BOOL AvibeEditJumpToBracket(Object *editor)
         return FALSE;
     if (!DoMethod(editor, MUIM_AvibeEditor_MatchBracket, AVIBE_MATCH_MARK, &x, &y))
         return FALSE;
-    set(editor, MUIA_TextEditor_CursorY, y);
-    set(editor, MUIA_TextEditor_CursorX, x);
+    set(editor, MUIA_AvibeEditor_CursorY, y);
+    set(editor, MUIA_AvibeEditor_CursorX, x);
     return TRUE;
 }
 
@@ -472,7 +472,7 @@ void AvibeEditSetBookmark(Object *editor, ULONG number)
     if (editor == NULL || number < 1 || number > 3)
         return;
     snprintf(command, sizeof(command), "SETBOOKMARK %lu", (unsigned long)number);
-    DoMethod(editor, MUIM_TextEditor_ARexxCmd, command);
+    DoMethod(editor, MUIM_AvibeEditor_ARexxCmd, command);
 }
 
 void AvibeEditGotoBookmark(Object *editor, ULONG number)
@@ -482,7 +482,7 @@ void AvibeEditGotoBookmark(Object *editor, ULONG number)
     if (editor == NULL || number < 1 || number > 3)
         return;
     snprintf(command, sizeof(command), "GOTOBOOKMARK %lu", (unsigned long)number);
-    DoMethod(editor, MUIM_TextEditor_ARexxCmd, command);
+    DoMethod(editor, MUIM_AvibeEditor_ARexxCmd, command);
 }
 
 #pragma GCC diagnostic pop

@@ -73,15 +73,15 @@ AmigaOS 4.1 erfolgreich ausgefuehrt.
 - DEV- und PROD-Builds liefen fuer die Dateifunktionen erfolgreich. Der Nutzer
   hat das Laden und Anzeigen einer 6.000.000 Byte grossen Datei bestaetigt.
 
-## Editor: Wechsel zu TextEditor.mcc
+## Editor: Einbindung der Editor-Klasse
 
 - Der bisherige `TextinputscrollObject` wurde durch die MUI-Custom-Class
-  `TextEditor.mcc` ersetzt.
+  `AvibeEditor.mcc` ersetzt.
 - Die Klasse wird beim Start geladen und der Anwendung ueber
   `MUIA_Application_UsedClasses` bekannt gemacht. Kann sie nicht geladen
   werden, zeigt die Anwendung einen Fehlerdialog und startet nicht ohne Editor.
 - Der Editor verwendet Festbreitenschrift und No-Wrap. Eine vertikale
-  Scrollleiste ist wie im TextEditor-Demo direkt neben dem MCC angeordnet.
+  Scrollleiste ist wie im Demo der Klasse direkt neben dem MCC angeordnet.
   Der zusaetzliche Wrapper und der horizontale Slider wurden entfernt, um die
   Breitenberechnung nicht durch eine weitere Gruppe zu beeinflussen.
 - Die drei direkten Spaltenkinder der Haupt-HGroup verwenden
@@ -96,14 +96,14 @@ AmigaOS 4.1 erfolgreich ausgefuehrt.
 - Explizite `MUIA_MinWidth`-Vorgaben wurden entfernt: der Pegasos2-Test damit
   zeigte nur noch die linke Projektspalte, die uebrigen Bereiche waren nicht
   mehr sichtbar.
-- Laden setzt `MUIA_TextEditor_Contents`; Speichern exportiert den Text mit
-  `MUIM_TextEditor_ExportText` und gibt den Exportpuffer nach dem Schreiben
+- Laden setzt `MUIA_AvibeEditor_Contents`; Speichern exportiert den Text mit
+  `MUIM_AvibeEditor_ExportText` und gibt den Exportpuffer nach dem Schreiben
   wieder frei.
 - Rueckgaengig, Wiederholen, Ausschneiden, Kopieren und Einfuegen verwenden
   die MCC-ARexx-Befehle; Alles markieren verwendet
-  `MUIM_TextEditor_MarkText`.
+  `MUIM_AvibeEditor_MarkText`.
 - Unter `Einstellungen > Editor > Zeilennummern` laesst sich ein eigener,
-  schreibgeschuetzter TextEditor-MCC als Nummernstreifen ein- und ausblenden.
+  schreibgeschuetzter Editor als Nummernstreifen ein- und ausblenden.
 - Aenderungen markieren die Gesamtzeilenzahl nur als veraltet. Ist der
   Nummernstreifen ausgeblendet, wird deshalb kein kompletter Dokumentexport
   zur Zeilenzaehlung ausgefuehrt. Beim erneuten Anzeigen oder Aktualisieren
@@ -117,10 +117,10 @@ AmigaOS 4.1 erfolgreich ausgefuehrt.
   Der Streifen enthaelt nur Nummern fuer die gerade sichtbaren Editorzeilen,
   nicht fuer das ganze Dokument. So waechst der Aufwand nicht mit der
   Dokumentlaenge; Scrollen aktualisiert die sichtbare Auswahl.
-- TextEditor.mcc stellt Zeilenpositionen und Scroll-Prop-Werte bereit, zeichnet
-  aber keine automatische Zeilennummernleiste. `MUIA_TextEditor_Prop_First`
+- AvibeEditor.mcc stellt Zeilenpositionen und Scroll-Prop-Werte bereit, zeichnet
+  aber keine automatische Zeilennummernleiste. `MUIA_AvibeEditor_Prop_First`
   ist ein Pixeloffset; fuer die erste sichtbare Zeile muss er durch
-  `MUIA_TextEditor_Prop_DeltaFactor` (Zeilenhoehe) geteilt werden.
+  `MUIA_AvibeEditor_Prop_DeltaFactor` (Zeilenhoehe) geteilt werden.
 - Die Zeilenzahl wird beim Laden direkt aus dem bereits vorhandenen Textpuffer
   ermittelt; nach Bearbeitungen wird sie aus dem Editorinhalt aktualisiert.
   Dadurch wird beim Scrollen kein kompletter Dokumentexport mehr benoetigt.
@@ -132,7 +132,7 @@ AmigaOS 4.1 erfolgreich ausgefuehrt.
 - Der Nutzer hat am 13.10.2026 auf dem Pegasos2 mit der 6-MB-Datei (rund
   100.000 Zeilen) bestaetigt, dass der Nummernstreifen beim Scrollen mit
   Cursortasten und Scrollleiste die richtigen Nummern zeigt. Die Scrollleiste
-  meldet ihre Position zusaetzlich an den Editor zurueck, weil TextEditor.mcc
+  meldet ihre Position zusaetzlich an den Editor zurueck, weil AvibeEditor.mcc
   sie intern per `MUIM_NoNotifySet` weitergibt; ausserdem gleicht
   `AvibeEditorSyncLineNumbers()` den Streifen nach jedem Durchlauf der
   Ereignisschleife mit der ersten sichtbaren Zeile ab. Der Streifen ist 7
@@ -143,10 +143,10 @@ AmigaOS 4.1 erfolgreich ausgefuehrt.
   `NList.mcc`, `NListview.mcc` und `NListtree.mcc` werden als verwendete
   Anwendungsklassen registriert.
 - Im Menue `Suchen` sind jetzt `Suchen...`, `Weitersuchen` und `Ersetzen...`
-  mit `MUIM_TextEditor_Search` und `MUIM_TextEditor_Replace` verdrahtet. Der
+  mit `MUIM_AvibeEditor_Search` und `MUIM_AvibeEditor_Replace` verdrahtet. Der
   Suchdialog bietet Such- und Ersetzungsfelder sowie Rueckwaertssuche,
   Gross-/Kleinschreibung, Umbruch am jeweils anderen Dokumentende und die
-  TextEditor.mcc-Modi Normal/DOS-Muster. `Ersetzen` ersetzt den markierten Treffer; bei
+  Editor-Modi Normal/DOS-Muster. `Ersetzen` ersetzt den markierten Treffer; bei
   wiederholter Suche wird der naechste Treffer markiert. Ersetzen aller
   Treffer sowie Suche in Auswahl, ganze Woerter und Regex sind noch nicht
   enthalten.
@@ -193,7 +193,7 @@ Betroffene Quelldateien:
   `bin_os4/AvibeEditor.mcc` nach `MUI:Libs/MUI/` kopieren. Der Build lief am
   15.10.2026 auf dem Zielrechner erfolgreich durch (nur Warnungen aus dem
   Originalcode).
-- Die Anwendung verwendet `AvibeEditor.mcc` statt `TextEditor.mcc`; ohne die
+- Die Anwendung verwendet `AvibeEditor.mcc` statt des frueheren Textfeldes; ohne die
   installierte Klasse startet sie nicht. Das Menue `Ansicht >
   Zeilennummern` setzt nur noch das Attribut am Editor. Seit der Ansicht-Erweiterung
   liegt der Eintrag im Menue `Ansicht > Zeilennummern`.
@@ -201,7 +201,7 @@ Betroffene Quelldateien:
   Zeilenzaehlung per Textexport, der Abgleich in der Ereignisschleife und der
   Timer fuer das verzoegerte Aktualisieren (`avibe_debounce.c` bleibt im Build,
   wird aber nicht mehr benutzt). Die Beschreibungen des Nummernstreifens oben
-  im Abschnitt zu TextEditor.mcc sind damit historisch.
+  im Abschnitt zu AvibeEditor.mcc sind damit historisch.
 - Laufzeittest auf dem Pegasos2 mit der neuen Klasse steht aus (Rand ein/aus,
   Scrollen mit Cursortasten und Scrollleiste, 6-MB-Datei, Wachsen ueber 9999
   Zeilen, Laden/Neu).
@@ -239,7 +239,7 @@ Betroffene Quelldateien:
   fuer jeden Tab ueber den Text (`DrawWhitespace()` in
   `PrintLineWithStyles.c`, Farbe: Schattenfarbe des Separators). Der Text
   bleibt unveraendert.
-- Tabs bleiben im Editor echte Tab-Zeichen (`MUIA_TextEditor_ConvertTabs =
+- Tabs bleiben im Editor echte Tab-Zeichen (`MUIA_AvibeEditor_ConvertTabs =
   FALSE`): Beim Laden werden sie nicht mehr in Leerzeichen umgewandelt, die
   Tab-Taste fuegt ein Tab-Zeichen ein, beim Speichern bleiben Tabs erhalten
   (wichtig z. B. fuer Makefiles). Ein Tab ist so breit wie `TabSize`
@@ -273,7 +273,7 @@ Betroffene Quelldateien:
 
 Der Reiter enthaelt eine Befehlszeile mit Ausgabefenster (`src/avibe_shell.c`, `inc/avibe_shell.h`):
 
-- Unten die Eingabezeile, darueber die Ausgabe (schreibgeschuetzter TextEditor). Return fuehrt den Befehl aus.
+- Unten die Eingabezeile, darueber die Ausgabe (schreibgeschuetzter Editor). Return fuehrt den Befehl aus.
 - Jeder Befehl laeuft als eigener AmigaDOS-Prozess (`SystemTags`, asynchron). Seine Ausgabe geht ueber eine `PIPE:` an einen Hilfsprozess und erscheint waehrend der Laufzeit; die Oberflaeche bleibt bedienbar.
 - Startordner ist der Ordner des aktiven Dokuments. `cd <Ordner>` aendert ihn dauerhaft fuer die Shell; `cls`/`clear` leert die Ausgabe.
 - Pfeil hoch/runter blaettert im Verlauf (50 Eintraege), Ctrl-C in der Eingabezeile oder der Knopf `Abbrechen` sendet Ctrl-C an den Befehlsprozess, `Leeren` loescht die Ausgabe.
@@ -321,7 +321,7 @@ Menue `Projekt > Ordner importieren...` (ID 59; `src/avibe_import.c`, `inc/avibe
 
 ## Start-Pruefung der Klassen
 
-`AvibeCheckClasses()` (`src/avibe_check.c`) prueft vor dem Start mit `MUI_GetClass()`, ob `AvibeEditor.mcc`, `NList.mcc`, `NListview.mcc` und `NListtree.mcc` vorhanden sind. Sind alle da, startet das Programm ohne Anzeige. `TextEditor.mcc` wird nicht mehr benoetigt (die Shell-Ausgabe nutzt ebenfalls `AvibeEditor.mcc`). Fehlt etwas, erscheint ein Fenster mit den fehlenden Klassen und dem Hinweis, was zu installieren ist; danach beendet sich das Programm. `Aboutbox.mcc` ist optional und wird nicht geprueft.
+`AvibeCheckClasses()` (`src/avibe_check.c`) prueft vor dem Start mit `MUI_GetClass()`, ob `AvibeEditor.mcc`, `NList.mcc`, `NListview.mcc` und `NListtree.mcc` vorhanden sind. Sind alle da, startet das Programm ohne Anzeige. `AvibeEditor.mcc` wird nicht mehr benoetigt (die Shell-Ausgabe nutzt ebenfalls `AvibeEditor.mcc`). Fehlt etwas, erscheint ein Fenster mit den fehlenden Klassen und dem Hinweis, was zu installieren ist; danach beendet sich das Programm. `Aboutbox.mcc` ist optional und wird nicht geprueft.
 - Status: nicht gebaut und nicht getestet.
 
 ## Version und Aboutbox
@@ -406,7 +406,7 @@ Sie stehen hier als Vorschlaege; welche davon kommen und in welcher Reihenfolge,
 ## Weiterer Entwicklungsplan
 
 1. Die Entwicklung am Hauptprogramm und an der MUI-Oberflaeche fortsetzen.
-2. Die `TextEditor.mcc`-Integration auf dem Pegasos2 validieren und darauf
+2. Die `AvibeEditor.mcc`-Integration auf dem Pegasos2 validieren und darauf
    aufbauend Editorfunktionen fuer eine IDE entwickeln.
 3. Erfolgreich getestete Funktionen in dieser README dokumentieren.
 4. `avibe.library` erst dann in den regulaeren Build integrieren, wenn
@@ -424,9 +424,9 @@ Sie stehen hier als Vorschlaege; welche davon kommen und in welcher Reihenfolge,
 - Die isolierte Versions-API-Testbibliothek nicht als Produktionsbibliothek
   verwenden.
 
-## Editor ohne TextEditor.mcp (Branch `editor-eigene-config`)
+## Editor mit eigener Konfiguration (Branch `editor-eigene-config`)
 
-`AvibeEditor.mcc` liest keine Einstellungen mehr von `TextEditor.mcp`. Die Konfigurations-IDs heissen `MUICFG_AvibeEditor_*` (Werte `0xad000a50`..`0xad000a6f`, Standardwerte in `editor_mcc/mcc/avibe_config.h`); die Klasse fordert kein `TextEditor.mcp` mehr an, die Warnung ueber eine inkompatible Tastenbelegung (`CONFIG_VERSION`) entfaellt. Damit gelten die Standardwerte: Tabbreite 4, Standardfarben, System-Festbreitenschrift, Standard-Tastenbelegung. Eine eigene Einstellungsseite (`AvibeEditor.mcp` oder der Menuepunkt "Editor-Einstellungen") ist der naechste Schritt, wenn Farben, Tabbreite oder Tasten einstellbar sein sollen. Die API-Namen `MUIA_TextEditor_*` bleiben unveraendert (die App und der Quelltext nutzen sie weiter). Im Programm und in `LIESMICH.txt` wird `TextEditor.mcc` nicht mehr genannt; die LGPL-Hinweise bleiben in `LIESMICH.txt`, `COPYING`, `AVIBE-CHANGES.md` und den Quelltext-Kopfzeilen.
+`AvibeEditor.mcc` hat eine eigene Konfiguration und liest keine Einstellungen einer fremden Prefs-Klasse mehr. Die Konfigurations-IDs heissen `MUICFG_AvibeEditor_*` (Werte `0xad000a50`..`0xad000a6f`, Standardwerte in `editor_mcc/mcc/avibe_config.h`); die Klasse fordert kein `TextEditor.mcp` mehr an, die Warnung ueber eine inkompatible Tastenbelegung (`CONFIG_VERSION`) entfaellt. Damit gelten die Standardwerte: Tabbreite 4, Standardfarben, System-Festbreitenschrift, Standard-Tastenbelegung. Eine eigene Einstellungsseite (`AvibeEditor.mcp` oder der Menuepunkt "Editor-Einstellungen") ist der naechste Schritt, wenn Farben, Tabbreite oder Tasten einstellbar sein sollen. Die API-Namen `MUIA_TextEditor_*` bleiben unveraendert (die App und der Quelltext nutzen sie weiter). Im Programm und in `LIESMICH.txt` wird `TextEditor.mcc` nicht mehr genannt; die LGPL-Hinweise bleiben in `LIESMICH.txt`, `COPYING`, `AVIBE-CHANGES.md` und den Quelltext-Kopfzeilen.
 
 ## Einstellungsfenster (Stufe 1)
 
@@ -483,7 +483,7 @@ Test auf dem Amiga: `avibe.library` nach `LIBS:` kopieren, `Avail FLUSH`, dann `
 ### Syntax-Hervorhebung in der App
 
 - `src/avibe_syntax.c`/`inc/avibe_syntax.h`: oeffnet beim Start `avibe.library` (API 1.1 noetig; fehlt sie, steht ein Hinweis im Log und der Text bleibt ungefaerbt). Pro Dokument gibt es einen Hook (`doc->syntaxHook`, `doc->language`), der den Editor ueber `MUIA_AvibeEditor_SyntaxHook` aufruft und die Zeilen ueber `IAvibe->HighlightLine` zerlegen laesst. Die Sprache folgt dem Dateinamen (`AvibeDocumentSetPath`, also nach dem Oeffnen und nach "Speichern unter").
-- Nachfuehren nach dem Tippen: `AvibeSyntaxPoll()` in der Hauptschleife erkennt `MUIA_TextEditor_ContentsChanged`, wartet 300 ms Ruhe (`avibe_debounce`) und loest dann `MUIM_AvibeEditor_Colorize` aus. Ausgewertet wird immer das ganze Dokument; unveraenderte Farblisten werden nicht neu gezeichnet. Ab 8 MB Text bleibt der Rest ungefaerbt.
+- Nachfuehren nach dem Tippen: `AvibeSyntaxPoll()` in der Hauptschleife erkennt `MUIA_AvibeEditor_ContentsChanged`, wartet 300 ms Ruhe (`avibe_debounce`) und loest dann `MUIM_AvibeEditor_Colorize` aus. Ausgewertet wird immer das ganze Dokument; unveraenderte Farblisten werden nicht neu gezeichnet. Ab 8 MB Text bleibt der Rest ungefaerbt.
 - Einstellungsseite "Syntax" (zwischen "Shell" und "Development"): Schalter und je ein Farbwaehler fuer Schluesselwort, Typ/Register, Zahl, Zeichenkette, Kommentar, Praeprozessor, Funktion/Befehl, Variable, Marke/Make-Ziel und Konstante. Gespeichert in `ENVARC:AvibeCoder.prefs` als `syn_enabled` und `syn_keyword` ... `syn_constant` (MUI-Stiftangabe `rRRRRRRRR,GGGGGGGG,BBBBBBBB`; Palettenstifte wie `m5` werden als Textfarbe behandelt). Standardfarben mittlerer Helligkeit, lesbar auf hellem und dunklem Hintergrund.
 - `make release` legt `library/bin/avibe.library` mit ins Archiv, wenn es gebaut ist. `-Ilibrary/include` im Haupt-Makefile; der Header der Bibliothek heisst jetzt `avibe_lib_version.h`, damit er nicht mit `inc/avibe_version.h` kollidiert; der leere Platzhalter `inc/avibe_highlight.h` entfaellt.
 - Nicht gebaut/getestet.
@@ -559,7 +559,7 @@ Aktuelle Programmversion 0.9 (`AVIBE_VERSION_MAJOR/MINOR` in `inc/avibe_version.
 
 ## Version 0.8
 
-Aktuelle Programmversion 0.8 (`AVIBE_VERSION_MAJOR/MINOR` in `inc/avibe_version.h`, Datum 31.10.2026): Schoenheitsfehler. Neu sind die waagerechte Scrollleiste im Editor (`MUIA_TextEditor_HorizontalSlider`, `MUIA_Group_Horiz` fuer die Leiste), die Statuslampe `Lamp.mcc` (optional; gruen im Leerlauf, rot bei laufendem Befehl; `AvibeUiSetStatusBusy`) und das Kontextmenue im Projektbaum (Rechtsklick; `AvibeProjectCreateContextMenu`). Der Linienstil des Baums laesst sich nur in den MUI-Einstellungen von NListtree waehlen. `make release` erzeugt `release/Avibe_Coder_0.8`.
+Aktuelle Programmversion 0.8 (`AVIBE_VERSION_MAJOR/MINOR` in `inc/avibe_version.h`, Datum 31.10.2026): Schoenheitsfehler. Neu sind die waagerechte Scrollleiste im Editor (`MUIA_AvibeEditor_HorizontalSlider`, `MUIA_Group_Horiz` fuer die Leiste), die Statuslampe `Lamp.mcc` (optional; gruen im Leerlauf, rot bei laufendem Befehl; `AvibeUiSetStatusBusy`) und das Kontextmenue im Projektbaum (Rechtsklick; `AvibeProjectCreateContextMenu`). Der Linienstil des Baums laesst sich nur in den MUI-Einstellungen von NListtree waehlen. `make release` erzeugt `release/Avibe_Coder_0.8`.
 
 ## Version 0.7
 
@@ -579,7 +579,7 @@ Aktuelle Programmversion 0.4 (`AVIBE_VERSION_MAJOR/MINOR` in `inc/avibe_version.
 
 ### Version 0.3 (Stand davor)
 
-Programmversion 0.3: Syntax-Hervorhebung mit `avibe.library` 1.1, Einstellungsfenster (Allgemein, Editor, Shell, Syntax), eigener Editor ohne `TextEditor.mcp`, Sicherungen und automatisches Sichern, aufgeraeumte Menues.
+Programmversion 0.3: Syntax-Hervorhebung mit `avibe.library` 1.1, Einstellungsfenster (Allgemein, Editor, Shell, Syntax), eigener Editor mit eigener Konfiguration, Sicherungen und automatisches Sichern, aufgeraeumte Menues.
 
 ### Projektassistent (Menue Projekt > "Neues Projekt...")
 

@@ -12,7 +12,7 @@
 #include <intuition/intuitionbase.h>
 #include <devices/inputevent.h>
 #include <libraries/mui.h>
-#include <mui/TextEditor_mcc.h>
+#include <mui/AvibeEditor_mcc.h>
 
 #include <proto/exec.h>
 #include <proto/dos.h>
@@ -182,8 +182,8 @@ static void AvibeShellPrint(struct AvibeShell *shell, const char *text)
     if (length == 0 || shell->output == NULL)
         return;
 
-    DoMethod(shell->output, MUIM_TextEditor_InsertText, (STRPTR)text,
-             MUIV_TextEditor_InsertText_Bottom);
+    DoMethod(shell->output, MUIM_AvibeEditor_InsertText, (STRPTR)text,
+             MUIV_AvibeEditor_InsertText_Bottom);
 
     for (i = 0; i < length; i++)
         if (text[i] == '\n')
@@ -193,11 +193,11 @@ static void AvibeShellPrint(struct AvibeShell *shell, const char *text)
     if (shell->lines > AVIBE_SHELL_MAXLINES)
     {
         /* Aeltere Ausgabe verwerfen, damit der Speicher nicht waechst. */
-        set(shell->output, MUIA_TextEditor_Contents, "");
+        set(shell->output, MUIA_AvibeEditor_Contents, "");
         shell->lines = 0;
-        DoMethod(shell->output, MUIM_TextEditor_InsertText,
+        DoMethod(shell->output, MUIM_AvibeEditor_InsertText,
                  (STRPTR)MSG(MSG_OLDER_OUTPUT_DISCARDED),
-                 MUIV_TextEditor_InsertText_Bottom);
+                 MUIV_AvibeEditor_InsertText_Bottom);
         shell->atLineStart = TRUE;
     }
 }
@@ -308,22 +308,22 @@ Object *AvibeShellCreateLayout(struct AvibeShell *shell)
         MUIA_VertWeight, 100,
     End;
 
-    /* AvibeEditor.mcc statt TextEditor.mcc: so wird nur eine Klasse benoetigt. */
+    /* Die Ausgabe nutzt dieselbe Klasse AvibeEditor.mcc wie der Editor: so wird nur eine Klasse benoetigt. */
     output = MUI_NewObject(MUIC_AvibeEditor,
         /* Begruessung als Startinhalt: vor dem Oeffnen des Fensters darf der
            Editor noch nicht per Methode beschrieben werden. */
-        MUIA_TextEditor_Contents,
+        MUIA_AvibeEditor_Contents,
         MSG(MSG_AVIBE_SHELL_ENTER_A_COMMAND),
-        MUIA_TextEditor_ReadOnly, TRUE,
+        MUIA_AvibeEditor_ReadOnly, TRUE,
         MUIA_AvibeEditor_Folding, FALSE,
         MUIA_AvibeEditor_LineNumbers, FALSE,
         MUIA_AvibeEditor_ShowWhitespace, FALSE,
         MUIA_AvibeEditor_Settings, (ULONG)AvibePrefsShellSettings(),
-        MUIA_TextEditor_FixedFont, TRUE,
-        MUIA_TextEditor_ImportHook, MUIV_TextEditor_ImportHook_Plain,
-        MUIA_TextEditor_WrapMode, MUIV_TextEditor_WrapMode_NoWrap,
-        MUIA_TextEditor_UndoLevels, 1,
-        MUIA_TextEditor_Slider, slider,
+        MUIA_AvibeEditor_FixedFont, TRUE,
+        MUIA_AvibeEditor_ImportHook, MUIV_AvibeEditor_ImportHook_Plain,
+        MUIA_AvibeEditor_WrapMode, MUIV_AvibeEditor_WrapMode_NoWrap,
+        MUIA_AvibeEditor_UndoLevels, 1,
+        MUIA_AvibeEditor_Slider, slider,
         MUIA_Weight, 100,
         TAG_DONE);
 
@@ -640,7 +640,7 @@ void AvibeShellClear(struct AvibeShell *shell)
 {
     if (shell->output == NULL)
         return;
-    set(shell->output, MUIA_TextEditor_Contents, "");
+    set(shell->output, MUIA_AvibeEditor_Contents, "");
     shell->lines = 0;
     shell->atLineStart = TRUE;
 }

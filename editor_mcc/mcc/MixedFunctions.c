@@ -124,7 +124,7 @@ BOOL Init_LineNode(struct InstData *data, struct line_node *line, CONST_STRPTR t
     line->line.Highlight = FALSE;
     line->line.Styles = NULL;
     line->line.Colors = NULL;
-    line->line.Flow = MUIV_TextEditor_Flow_Left;
+    line->line.Flow = MUIV_AvibeEditor_Flow_Left;
     line->line.Separator = LNSF_None;
 
     success = TRUE;
@@ -248,13 +248,13 @@ LONG LineCharsWidth(struct InstData *data, CONST_STRPTR text)
 
   // check the innerwidth as well. But we also check if we need to
   // take care of any of the word wrapping techniques we provide
-  if(width > 0 && textlen > 0 && data->WrapMode != MUIV_TextEditor_WrapMode_NoWrap)
+  if(width > 0 && textlen > 0 && data->WrapMode != MUIV_AvibeEditor_WrapMode_NoWrap)
   {
     struct TextExtentNew tExtend;
     ULONG fontheight = data->font ? data->font->tf_YSize : 0;
 
     // see how many chars of our text fit to the current innerwidth of the
-    // texteditor
+    // editor
     c = TextFitNew(&data->tmprp, text, textlen, &tExtend, NULL, 1, width, fontheight, data->TabSizePixels);
     if(c >= textlen)
     {
@@ -266,8 +266,8 @@ LONG LineCharsWidth(struct InstData *data, CONST_STRPTR text)
 
     // if the user selected soft wrapping with a defined wrapborder
     // we have to check if we take that border or do the soft wrapping
-    // at the innerwidth of the texteditor
-    if(data->WrapBorder > 0 && c > data->WrapBorder && data->WrapMode == MUIV_TextEditor_WrapMode_SoftWrap)
+    // at the innerwidth of the editor
+    if(data->WrapBorder > 0 && c > data->WrapBorder && data->WrapMode == MUIV_AvibeEditor_WrapMode_SoftWrap)
       c = data->WrapBorder;
 
     // now we check whether all chars fit on the current innerwidth
@@ -313,7 +313,7 @@ ULONG VisualHeight(struct InstData *data, struct line_node *line)
 
   if(isFlagSet(line->flags, LNF_FOLD_HIDDEN))
     lines = 0; // hidden by a collapsed block
-  else if(data->WrapMode == MUIV_TextEditor_WrapMode_NoWrap)
+  else if(data->WrapMode == MUIV_AvibeEditor_WrapMode_NoWrap)
     lines = 1;
   else
   {
@@ -511,7 +511,7 @@ void SetCursor(struct InstData *data, LONG x, struct line_node *line, BOOL Set)
     cursorxplace = xplace + TextLengthNew(&data->tmprp, &line->line.Contents[x+start], 0-start, data->TabSizePixels);
 
     // do not do draw operations under some contitions if in NoWrap mode
-    if(data->WrapMode == MUIV_TextEditor_WrapMode_NoWrap)
+    if(data->WrapMode == MUIV_AvibeEditor_WrapMode_NoWrap)
     {
       // do not draw the cursor if it is not in the field of view (even partially)
       if(Set == TRUE && (cursorxplace < TLEFT(data) || (cursorxplace + cursor_width - 1) > _mright(data->object)))
@@ -523,7 +523,7 @@ void SetCursor(struct InstData *data, LONG x, struct line_node *line, BOOL Set)
 
     //D(DBF_STARTUP, "xplace: %ld, yplace: %ld cplace: %ld, innerwidth: %ld width: %ld %ld", xplace, yplace, cursorxplace, TWIDTH(data), _width(data->object), TLEFT(data));
 
-    if((data->font->tf_Flags & FPF_PROPORTIONAL) || data->WrapMode != MUIV_TextEditor_WrapMode_NoWrap)
+    if((data->font->tf_Flags & FPF_PROPORTIONAL) || data->WrapMode != MUIV_AvibeEditor_WrapMode_NoWrap)
     {
       clipping = TRUE;
       AddClipping(data);
@@ -760,7 +760,7 @@ LONG GutterWidth(struct InstData *data)
 
   // line numbers and fold symbols are only supported in NoWrap mode, where a
   // visual line is always a real line of the document
-  if((data->lineNumbers == TRUE || data->folding == TRUE) && data->font != NULL && data->WrapMode == MUIV_TextEditor_WrapMode_NoWrap)
+  if((data->lineNumbers == TRUE || data->folding == TRUE) && data->font != NULL && data->WrapMode == MUIV_AvibeEditor_WrapMode_NoWrap)
   {
     if(data->lineNumbers == TRUE)
     {
@@ -981,14 +981,14 @@ void ApplyGutter(struct InstData *data)
     LONG cleared = data->gutter > oldGutter ? data->gutter : oldGutter;
 
     // the text area has a new width: update everything that depends on it
-    data->longestline = data->WrapMode == MUIV_TextEditor_WrapMode_NoWrap ? LongestLine(data) : TWIDTH(data);
+    data->longestline = data->WrapMode == MUIV_AvibeEditor_WrapMode_NoWrap ? LongestLine(data) : TWIDTH(data);
     SetAttrs(data->object,
-      MUIA_TextEditor_HSlider_Ent,
+      MUIA_AvibeEditor_HSlider_Ent,
                 (data->longestline - (LONG)(data->xpos) < TWIDTH(data)) ?
                  ((data->xpos) + TWIDTH(data)) :
                  ((TWIDTH(data) > data->longestline) ?
                    TWIDTH(data) : data->longestline),
-      MUIA_TextEditor_HSlider_Vis, TWIDTH(data),
+      MUIA_AvibeEditor_HSlider_Vis, TWIDTH(data),
       TAG_DONE);
 
     // clear the strip that was or is the gutter, this also removes the
@@ -1191,7 +1191,7 @@ BOOL ContainsMetaData(struct InstData *data)
 
   if(startline->line.Colors != NULL ||
      startline->line.Styles != NULL ||
-     startline->line.Flow != MUIV_TextEditor_Flow_Left)
+     startline->line.Flow != MUIV_AvibeEditor_Flow_Left)
   {
     hasMetaData = TRUE;
   }
@@ -1204,7 +1204,7 @@ BOOL ContainsMetaData(struct InstData *data)
     {
       if(line->line.Colors != NULL ||
          line->line.Styles != NULL ||
-         line->line.Flow != MUIV_TextEditor_Flow_Left)
+         line->line.Flow != MUIV_AvibeEditor_Flow_Left)
       {
         hasMetaData = TRUE;
         break;

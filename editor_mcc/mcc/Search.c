@@ -64,7 +64,7 @@ static LONG Native_strncmp (STRPTR str1, STRPTR str2, LONG len) { return strncmp
 static LONG Utility_strnicmp (STRPTR str1, STRPTR str2, LONG len) { return Strnicmp(str1, str2, len); }
 
 /// mSearch()
-IPTR mSearch(UNUSED struct IClass *cl, Object *obj, struct MUIP_TextEditor_Search *msg)
+IPTR mSearch(UNUSED struct IClass *cl, Object *obj, struct MUIP_AvibeEditor_Search *msg)
 {
   struct InstData *data = INST_DATA(cl, obj);
   STRPTR str = msg->SearchString;
@@ -80,7 +80,7 @@ IPTR mSearch(UNUSED struct IClass *cl, Object *obj, struct MUIP_TextEditor_Searc
     struct line_node *line;
 
     // if the FromTop flag is set we start the search right from the top
-    if(isFlagSet(msg->Flags, MUIF_TextEditor_Search_FromTop))
+    if(isFlagSet(msg->Flags, MUIF_AvibeEditor_Search_FromTop))
     {
       cursor = 0;
       line = GetFirstLine(&data->linelist);
@@ -95,7 +95,7 @@ IPTR mSearch(UNUSED struct IClass *cl, Object *obj, struct MUIP_TextEditor_Searc
 
     // if a casesensitive search is requested we use a different
     // compare function.
-    if(isFlagSet(msg->Flags, MUIF_TextEditor_Search_CaseSensitive))
+    if(isFlagSet(msg->Flags, MUIF_AvibeEditor_Search_CaseSensitive))
     {
       StrCmp = Native_strncmp;
 
@@ -112,9 +112,9 @@ IPTR mSearch(UNUSED struct IClass *cl, Object *obj, struct MUIP_TextEditor_Searc
       }
     }
 
-    if(isFlagSet(msg->Flags, MUIF_TextEditor_Search_Backwards))
+    if(isFlagSet(msg->Flags, MUIF_AvibeEditor_Search_Backwards))
     {
-//D(DBF_STARTUP, "MUIF_TextEditor_Search_Backwards  search=%s\n", msg->SearchString);
+//D(DBF_STARTUP, "MUIF_AvibeEditor_Search_Backwards  search=%s\n", msg->SearchString);
       if(Enabled(data))
         cursor -= len;
 
@@ -126,12 +126,12 @@ IPTR mSearch(UNUSED struct IClass *cl, Object *obj, struct MUIP_TextEditor_Searc
 
         while(contents >= lower)
         {
-//D(DBF_STARTUP, "MUIF_TextEditor_Search_Backwards  previous=%ld, contents=%s\n",line, contents);
+//D(DBF_STARTUP, "MUIF_AvibeEditor_Search_Backwards  previous=%ld, contents=%s\n",line, contents);
           if(!StrCmp(contents, msg->SearchString, len))
           {
             LONG startx = contents - line->line.Contents;
 
-//D(DBF_STARTUP, "MUIF_TextEditor_Search_Backwards found\n");
+//D(DBF_STARTUP, "MUIF_AvibeEditor_Search_Backwards found\n");
 
             SimpleMarkText(data, startx, line, startx+len, line);
 
@@ -190,7 +190,7 @@ IPTR mSearch(UNUSED struct IClass *cl, Object *obj, struct MUIP_TextEditor_Searc
 
 ///
 /// mReplace()
-IPTR mReplace(UNUSED struct IClass *cl, Object *obj, struct MUIP_TextEditor_Replace *msg)
+IPTR mReplace(UNUSED struct IClass *cl, Object *obj, struct MUIP_AvibeEditor_Replace *msg)
 {
   struct InstData *data = INST_DATA(cl, obj);
   IPTR res = FALSE;
@@ -200,7 +200,7 @@ IPTR mReplace(UNUSED struct IClass *cl, Object *obj, struct MUIP_TextEditor_Repl
   if(Enabled(data))
   {
     Key_Clear(data);
-    DoMethod(obj, MUIM_TextEditor_InsertText, msg->NewString, MUIV_TextEditor_InsertText_Cursor);
+    DoMethod(obj, MUIM_AvibeEditor_InsertText, msg->NewString, MUIV_AvibeEditor_InsertText_Cursor);
     res = TRUE;
   }
 

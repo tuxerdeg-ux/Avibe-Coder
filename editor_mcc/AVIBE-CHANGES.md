@@ -14,9 +14,10 @@ von `TextEditor.mcp` mehr (siehe Aenderung 8).
 ## Aenderungen gegenueber dem Original
 
 1. **Klassenname** `AvibeEditor.mcc` (`MUIC_AvibeEditor` in
-   `include/mui/AvibeEditor_mcc.h`), Version 1.0. Alle `MUIA_TextEditor_*`
-   und `MUIM_TextEditor_*` behalten Namen und Werte; nur der Klassenname
-   unterscheidet sich. Umbenannt wurden ausserdem der Name des
+   `include/mui/AvibeEditor_mcc.h`), Version 1.0. Alle Bezeichner `MUIA_`/`MUIM_`/`MUIV_`/`MUIP_`/`MUIF_TextEditor_*` und
+   `TextEditor_Dummy` heissen jetzt `..._AvibeEditor_*` bzw. `AvibeEditor_Dummy`
+   (alles in `include/mui/AvibeEditor_mcc.h`, `TextEditor_mcc.h` entfaellt);
+   ihre Werte (Tag-Basis `0xad000000`) bleiben unveraendert. Umbenannt wurden ausserdem der Name des
    Clipboard-Server-Prozesses und des Speicherpools.
 2. **Zeilennummernrand**, neue Attribute:
    - `MUIA_AvibeEditor_LineNumbers` [ISG] BOOL: Rand ein/aus.
@@ -24,7 +25,7 @@ von `TextEditor.mcp` mehr (siehe Aenderung 8).
      Ziffern (Standard 4; der Rand wird bei Bedarf breiter, auch beim Tippen,
      wenn die Zeilenzahl eine Ziffer mehr braucht).
    Der Rand ist Teil des Objekts und wird mit dem Text gezeichnet. Nur mit
-   `MUIV_TextEditor_WrapMode_NoWrap`.
+   `MUIV_AvibeEditor_WrapMode_NoWrap`.
 3. **Textbereich-Geometrie:** `_mleft(obj)` und `_mwidth(obj)` wurden an
    62 Stellen durch `TLEFT(data)` und `TWIDTH(data)` ersetzt (Definition in
    `mcc/private.h`). Sie ziehen die Randbreite `data->gutter` ab. Der

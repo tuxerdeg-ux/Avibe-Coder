@@ -20,8 +20,8 @@
 
 ***************************************************************************/
 
-#ifndef TEXTEDITOR_MCC_PRIV_H
-#define TEXTEDITOR_MCC_PRIV_H
+#ifndef AVIBEEDITOR_MCC_PRIV_H
+#define AVIBEEDITOR_MCC_PRIV_H
 
 #include <graphics/rastport.h>
 #include <libraries/iffparse.h>
@@ -33,7 +33,6 @@
 
 #include <mcc_common.h>
 
-#include <mui/TextEditor_mcc.h>
 #include <mui/AvibeEditor_mcc.h>
 
 #include <limits.h>
@@ -138,11 +137,11 @@
 
 
 // private/experimental attribute definitions
-#define MUIA_TextEditor_Prop_Release       (TextEditor_Dummy + 0x01)
-#define MUIA_TextEditor_PopWindow_Open     (TextEditor_Dummy + 0x03)
-#define MUIA_TextEditor_HSlider_Pos        (TextEditor_Dummy + 0x47)
-#define MUIA_TextEditor_HSlider_Vis        (TextEditor_Dummy + 0x48)
-#define MUIA_TextEditor_HSlider_Ent        (TextEditor_Dummy + 0x49)
+#define MUIA_AvibeEditor_Prop_Release       (AvibeEditor_Dummy + 0x01)
+#define MUIA_AvibeEditor_PopWindow_Open     (AvibeEditor_Dummy + 0x03)
+#define MUIA_AvibeEditor_HSlider_Pos        (AvibeEditor_Dummy + 0x47)
+#define MUIA_AvibeEditor_HSlider_Vis        (AvibeEditor_Dummy + 0x48)
+#define MUIA_AvibeEditor_HSlider_Ent        (AvibeEditor_Dummy + 0x49)
 
 // special flagging macros
 #define setFlag(mask, flag)             (mask) |= (flag)               // set the flag "flag" in "mask"
@@ -215,7 +214,7 @@ struct LineNode
   struct LineStyle *Styles; // Set this to the styles used for this line (allocated via the poolhandle). The array is terminated by an (EOS,0) marker
   struct LineColor *Colors; // The colors to use (allocated via the poolhandle). The array is terminated by an (EOC,0) marker
   BOOL     Highlight;     // Set this to TRUE if you want the line to be highlighted
-  UWORD    Flow;          // Use the MUIV_TextEditor_Flow_xxx values...
+  UWORD    Flow;          // Use the MUIV_AvibeEditor_Flow_xxx values...
   UWORD    Separator;     // See definitions below
   BOOL     clearFlow;     // if the flow definition should be cleared on the next line
 };
@@ -296,18 +295,18 @@ struct ExportMessage
   BOOL   Highlight;    // is the current line highlighted?
   UWORD  Flow;         // Current lines textflow
   UWORD  Separator;    // Current line contains a separator bar? see below
-  LONG  ExportWrap;    // For your use only (reflects MUIA_TextEditor_ExportWrap)
+  LONG  ExportWrap;    // For your use only (reflects MUIA_AvibeEditor_ExportWrap)
   BOOL   Last;         // Set to TRUE if this is the last line
-  APTR   data;         // pointer to the instance data of TextEditor.mcc (PRIVATE)
+  APTR   data;         // pointer to the instance data of the editor (PRIVATE)
   BOOL   failure;      // something went wrong during the export
 };
 
 struct ImportMessage
 {
-  const char *Data;          // The first time the hook is called, then this will be either the value of MUIA_TextEditor_Contents, or the argument given to MUIM_TextEditor_Insert.
+  const char *Data;          // The first time the hook is called, then this will be either the value of MUIA_AvibeEditor_Contents, or the argument given to MUIM_AvibeEditor_Insert.
   struct LineNode *linenode; // Pointer to a linenode, which you should fill out
   APTR PoolHandle;           // A poolhandle, all allocations done for styles or contents must be made from this pool, and the size of the allocation must be stored in the first LONG
-  LONG ImportWrap;           // For your use only (reflects MUIA_TextEditor_ImportWrap)
+  LONG ImportWrap;           // For your use only (reflects MUIA_AvibeEditor_ImportWrap)
   ULONG ConvertTabs;         // do not convert to spaces when importing tabs (\t)
   LONG TabSize;              // if convert tabs to spaces we specify here how many spaces to use
 };
@@ -566,10 +565,10 @@ BOOL RemoveChars(struct InstData *, LONG, struct line_node *, LONG);
 BOOL PasteChars(struct InstData *, LONG, struct line_node *, LONG, const char *, struct UserAction *);
 
 // ExportBlock.c
-IPTR mExportBlock(struct IClass *, Object *, struct MUIP_TextEditor_ExportBlock *);
+IPTR mExportBlock(struct IClass *, Object *, struct MUIP_AvibeEditor_ExportBlock *);
 
 // ExportText.c
-IPTR mExportText(struct IClass *, Object *, struct MUIP_TextEditor_ExportText *);
+IPTR mExportText(struct IClass *, Object *, struct MUIP_AvibeEditor_ExportText *);
 
 // GetSetAttrs.c
 IPTR mGet(struct IClass *, Object *, struct opGet *);
@@ -582,7 +581,7 @@ void AddToGrow(struct Grow *grow, void *newItem);
 void RemoveFromGrow(struct Grow *grow);
 
 // HandleARexx.c
-IPTR mHandleARexx(struct IClass *, Object *, struct MUIP_TextEditor_ARexxCmd *);
+IPTR mHandleARexx(struct IClass *, Object *, struct MUIP_AvibeEditor_ARexxCmd *);
 
 // HandleInput.c
 IPTR mHandleInput(struct IClass *, Object *, struct MUIP_HandleEvent *);
@@ -607,16 +606,16 @@ void InitConfig(struct IClass *, Object *);
 void FreeConfig(struct IClass *, Object *);
 
 // Methods.c
-IPTR mMarkText(struct InstData *, struct MUIP_TextEditor_MarkText *);
-IPTR mBlockInfo(struct InstData *, struct MUIP_TextEditor_BlockInfo *);
-IPTR mQueryKeyAction(struct IClass *, Object *, struct MUIP_TextEditor_QueryKeyAction *);
+IPTR mMarkText(struct InstData *, struct MUIP_AvibeEditor_MarkText *);
+IPTR mBlockInfo(struct InstData *, struct MUIP_AvibeEditor_BlockInfo *);
+IPTR mQueryKeyAction(struct IClass *, Object *, struct MUIP_AvibeEditor_QueryKeyAction *);
 IPTR mClearText(struct IClass *, Object *, Msg);
 IPTR mToggleCursor(struct IClass *, Object *, Msg);
 IPTR mInputTrigger(struct IClass *, Object *, Msg);
 ULONG InsertText(struct InstData *, STRPTR, BOOL);
-IPTR mCursorXYToIndex(struct InstData *, struct MUIP_TextEditor_CursorXYToIndex *);
-IPTR mIndexToCursorXY(struct InstData *, struct MUIP_TextEditor_IndexToCursorXY *);
-IPTR mTestPos(struct InstData *, struct MUIP_TextEditor_TestPos *);
+IPTR mCursorXYToIndex(struct InstData *, struct MUIP_AvibeEditor_CursorXYToIndex *);
+IPTR mIndexToCursorXY(struct InstData *, struct MUIP_AvibeEditor_IndexToCursorXY *);
+IPTR mTestPos(struct InstData *, struct MUIP_AvibeEditor_TestPos *);
 
 // MixedFunctions.c
 void AddClipping(struct InstData *);
@@ -711,11 +710,11 @@ void SetColor(struct InstData *, struct RastPort *, const struct TEColor *, BOOL
 void DrawSeparator(struct InstData *, struct RastPort *, LONG, LONG, LONG, LONG);
 
 // Search.c
-IPTR mSearch(struct IClass *, Object *, struct MUIP_TextEditor_Search *);
-IPTR mReplace(struct IClass *, Object *, struct MUIP_TextEditor_Replace *);
+IPTR mSearch(struct IClass *, Object *, struct MUIP_AvibeEditor_Search *);
+IPTR mReplace(struct IClass *, Object *, struct MUIP_AvibeEditor_Replace *);
 
 // SetBlock.c
-IPTR mSetBlock(struct InstData *, struct MUIP_TextEditor_SetBlock *msg);
+IPTR mSetBlock(struct InstData *, struct MUIP_AvibeEditor_SetBlock *msg);
 
 // SpellChecker.c
 BOOL CreateSuggestWindow(struct InstData *);
@@ -846,8 +845,8 @@ enum
   FLG_ForcedTabSize  = 1L << 23, // override the user defined TAB size
   FLG_GlobalFlow     = 1L << 24, // global flow instead of line based flow
   FLG_OwnFont        = 1L << 25,
-  FLG_FreeHoriz      = 1L << 26, // allow horizontal resizing even with MUIA_TextEditor_Columns set
-  FLG_FreeVert       = 1L << 27, // allow vertical resizing even with MUIA_TextEditor_Rows set
+  FLG_FreeHoriz      = 1L << 26, // allow horizontal resizing even with MUIA_AvibeEditor_Columns set
+  FLG_FreeVert       = 1L << 27, // allow vertical resizing even with MUIA_AvibeEditor_Rows set
   FLG_SetupDone      = 1L << 29, // MUIM_Setup finished successfully
   FLG_Truecolor      = 1L << 30, // truecolor screen
   FLG_MUI4           = 1L << 31, // running under MUI4
@@ -855,8 +854,8 @@ enum
   FLG_NumberOf
 };
 
-#define  MUIM_TextEditor_InputTrigger     0xad000101
-#define  MUIM_TextEditor_ToggleCursor     0xad000102
+#define  MUIM_AvibeEditor_InputTrigger     0xad000101
+#define  MUIM_AvibeEditor_ToggleCursor     0xad000102
 
 // for iffparse clipboard management
 #define ID_FTXT    MAKE_ID('F','T','X','T')
@@ -935,4 +934,4 @@ struct  MUIP_WhichPointerType   { ULONG MethodID; LONG mx; LONG my; };
 #define ARGB32_TO_GREEN(a) (((a) >>  8) & 0xff)
 #define ARGB32_TO_BLUE(a)  (((a)      ) & 0xff)
 
-#endif /* TEXTEDITOR_MCC_PRIV_H */
+#endif /* AVIBEEDITOR_MCC_PRIV_H */

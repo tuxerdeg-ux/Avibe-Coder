@@ -349,21 +349,21 @@ HOOKPROTONHNO(PlainImportHookFunc, STRPTR, struct ImportMessage *msg)
 
             case 'l':
             {
-              line->Flow = MUIV_TextEditor_Flow_Left;
+              line->Flow = MUIV_AvibeEditor_Flow_Left;
               D(DBF_IMPORT, "left aligned text flow");
             }
             break;
 
             case 'c':
             {
-              line->Flow = MUIV_TextEditor_Flow_Center;
+              line->Flow = MUIV_AvibeEditor_Flow_Center;
               D(DBF_IMPORT, "centered flow");
             }
             break;
 
             case 'r':
             {
-              line->Flow = MUIV_TextEditor_Flow_Right;
+              line->Flow = MUIV_AvibeEditor_Flow_Right;
               D(DBF_IMPORT, "right aligned text flow");
             }
             break;
@@ -636,14 +636,14 @@ static STRPTR MimeImport(struct ImportMessage *msg, LONG type)
         {
           line->Separator = LNSF_Middle;
           src += 4;
-          line->Flow = MUIV_TextEditor_Flow_Center;
+          line->Flow = MUIV_AvibeEditor_Flow_Center;
           line->clearFlow = TRUE;
         }
         else if(src[1] == 't' && src[2] == 's' && src[3] == 'b' && src[4] == '>')
         {
           src += 5;
           line->Separator = LNSF_Thick|LNSF_Middle;
-          line->Flow = MUIV_TextEditor_Flow_Center;
+          line->Flow = MUIV_AvibeEditor_Flow_Center;
           line->clearFlow = TRUE;
         }
       }
@@ -875,19 +875,19 @@ static STRPTR MimeImport(struct ImportMessage *msg, LONG type)
 
             case 'l':
             {
-              line->Flow = MUIV_TextEditor_Flow_Left;
+              line->Flow = MUIV_AvibeEditor_Flow_Left;
             }
             break;
 
             case 'c':
             {
-              line->Flow = MUIV_TextEditor_Flow_Center;
+              line->Flow = MUIV_AvibeEditor_Flow_Center;
             }
             break;
 
             case 'r':
             {
-              line->Flow = MUIV_TextEditor_Flow_Right;
+              line->Flow = MUIV_AvibeEditor_Flow_Right;
             }
             break;
 

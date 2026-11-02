@@ -125,27 +125,27 @@ HOOKPROTONO(ExportHookFunc, STRPTR, struct ExportMessage *emsg)
       STRPTR startx;
 
       // if this hook is of plain type we have consider highlighting as well.
-      if(hookType == MUIV_TextEditor_ExportHook_Plain && emsg->Highlight == TRUE)
+      if(hookType == MUIV_AvibeEditor_ExportHook_Plain && emsg->Highlight == TRUE)
       {
         *buf->pointer++ = '\033';
         *buf->pointer++ = 'h';
       }
 
-      if(hookType == MUIV_TextEditor_ExportHook_Plain && emsg->Flow != buf->flow)
+      if(hookType == MUIV_AvibeEditor_ExportHook_Plain && emsg->Flow != buf->flow)
       {
         *buf->pointer++ = '\033';
 
         switch(emsg->Flow)
         {
-          case MUIV_TextEditor_Flow_Right:
+          case MUIV_AvibeEditor_Flow_Right:
             *buf->pointer++ = 'r';
           break;
 
-          case MUIV_TextEditor_Flow_Center:
+          case MUIV_AvibeEditor_Flow_Center:
             *buf->pointer++ = 'c';
           break;
 
-          case MUIV_TextEditor_Flow_Left:
+          case MUIV_AvibeEditor_Flow_Left:
           default:
             *buf->pointer++ = 'l';
           break;
@@ -156,7 +156,7 @@ HOOKPROTONO(ExportHookFunc, STRPTR, struct ExportMessage *emsg)
 
       if(emsg->Separator != LNSF_None)
       {
-        if(hookType == MUIV_TextEditor_ExportHook_Plain)
+        if(hookType == MUIV_AvibeEditor_ExportHook_Plain)
           snprintf(buf->pointer, buf->size-(buf->pointer-buf->buffer), "\033[s:%d]", emsg->Separator);
         else
           strlcpy(buf->pointer, isFlagSet(emsg->Separator, LNSF_Thick) ? "<tsb>" : "<sb>", buf->size-(buf->pointer-buf->buffer));
@@ -170,7 +170,7 @@ HOOKPROTONO(ExportHookFunc, STRPTR, struct ExportMessage *emsg)
       lastpos = emsg->SkipFront;
 
       if((styles != NULL || colors != NULL) &&
-         (hookType == MUIV_TextEditor_ExportHook_EMail || hookType == MUIV_TextEditor_ExportHook_Plain))
+         (hookType == MUIV_AvibeEditor_ExportHook_EMail || hookType == MUIV_AvibeEditor_ExportHook_Plain))
       {
         LONG pos;
         WORD style;
@@ -236,7 +236,7 @@ HOOKPROTONO(ExportHookFunc, STRPTR, struct ExportMessage *emsg)
             memcpy(buf->pointer, emsg->Contents+lastpos, len);
             buf->pointer += len;
 
-            if(hookType == MUIV_TextEditor_ExportHook_EMail)
+            if(hookType == MUIV_AvibeEditor_ExportHook_EMail)
             {
               if(isColorChange == TRUE)
               {
@@ -273,7 +273,7 @@ HOOKPROTONO(ExportHookFunc, STRPTR, struct ExportMessage *emsg)
                 }
               }
             }
-            else if(hookType == MUIV_TextEditor_ExportHook_Plain)
+            else if(hookType == MUIV_AvibeEditor_ExportHook_Plain)
             {
               if(isColorChange == TRUE)
               {
@@ -428,8 +428,8 @@ HOOKPROTONO(ExportHookFunc, STRPTR, struct ExportMessage *emsg)
   return result;
 }
 
-MakeHookWithData(ExportHookPlain, ExportHookFunc, MUIV_TextEditor_ExportHook_Plain);
-MakeHookWithData(ExportHookEMail, ExportHookFunc, MUIV_TextEditor_ExportHook_EMail);
-MakeHookWithData(ExportHookNoStyle, ExportHookFunc, MUIV_TextEditor_ExportHook_NoStyle);
+MakeHookWithData(ExportHookPlain, ExportHookFunc, MUIV_AvibeEditor_ExportHook_Plain);
+MakeHookWithData(ExportHookEMail, ExportHookFunc, MUIV_AvibeEditor_ExportHook_EMail);
+MakeHookWithData(ExportHookNoStyle, ExportHookFunc, MUIV_AvibeEditor_ExportHook_NoStyle);
 
 ///

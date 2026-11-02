@@ -3,7 +3,7 @@
 #include <exec/types.h>
 #include <intuition/intuition.h>
 #include <libraries/mui.h>
-#include <mui/TextEditor_mcc.h>
+#include <mui/AvibeEditor_mcc.h>
 
 #include <proto/intuition.h>
 #include <proto/muimaster.h>
@@ -144,8 +144,8 @@ void AvibeUiUpdateStatusLine(Object *status, Object *editor, BOOL changed,
     if (status == NULL || editor == NULL)
         return;
 
-    get(editor, MUIA_TextEditor_CursorX, &cursorX);
-    get(editor, MUIA_TextEditor_CursorY, &cursorY);
+    get(editor, MUIA_AvibeEditor_CursorX, &cursorX);
+    get(editor, MUIA_AvibeEditor_CursorY, &cursorY);
 
     for (index = 0; prefix[index] != '\0'; index++)
         line[length++] = prefix[index];

@@ -55,19 +55,19 @@ void UpdateStyles(struct InstData *data)
     data->style = newStyle;
 
     if(isFlagSet(newStyle, BOLD) && isFlagClear(oldStyle, BOLD))
-      set(data->object, MUIA_TextEditor_StyleBold, TRUE);
+      set(data->object, MUIA_AvibeEditor_StyleBold, TRUE);
     else if(isFlagClear(newStyle, BOLD) && isFlagSet(oldStyle, BOLD))
-      set(data->object, MUIA_TextEditor_StyleBold, FALSE);
+      set(data->object, MUIA_AvibeEditor_StyleBold, FALSE);
 
     if(isFlagSet(newStyle, ITALIC) && isFlagClear(oldStyle, ITALIC))
-      set(data->object, MUIA_TextEditor_StyleItalic, TRUE);
+      set(data->object, MUIA_AvibeEditor_StyleItalic, TRUE);
     else if(isFlagClear(newStyle, ITALIC) && isFlagSet(oldStyle, ITALIC))
-      set(data->object, MUIA_TextEditor_StyleItalic, FALSE);
+      set(data->object, MUIA_AvibeEditor_StyleItalic, FALSE);
 
     if(isFlagSet(newStyle, UNDERLINE) && isFlagClear(oldStyle, UNDERLINE))
-      set(data->object, MUIA_TextEditor_StyleUnderline, TRUE);
+      set(data->object, MUIA_AvibeEditor_StyleUnderline, TRUE);
     else if(isFlagClear(newStyle, UNDERLINE) && isFlagSet(oldStyle, UNDERLINE))
-      set(data->object, MUIA_TextEditor_StyleUnderline, FALSE);
+      set(data->object, MUIA_AvibeEditor_StyleUnderline, FALSE);
   }
 
   LEAVE();

@@ -10,7 +10,7 @@
 #include <exec/exectags.h>
 #include <intuition/intuition.h>
 #include <libraries/mui.h>
-#include <mui/TextEditor_mcc.h>
+#include <mui/AvibeEditor_mcc.h>
 #include <mui/NList_mcc.h>
 #include <mui/NListview_mcc.h>
 
@@ -682,8 +682,8 @@ static void JumpTo(struct AvibeBuild *build, struct AvibeWorkspace *ws,
     if (doc == NULL)
         return;
     AvibeWorkspaceActivateDocument(ws, doc);
-    set(doc->editor, MUIA_TextEditor_CursorY, (ULONG)(loc->line - 1));
-    set(doc->editor, MUIA_TextEditor_CursorX,
+    set(doc->editor, MUIA_AvibeEditor_CursorY, (ULONG)(loc->line - 1));
+    set(doc->editor, MUIA_AvibeEditor_CursorX,
         (ULONG)(loc->column > 0 ? loc->column - 1 : 0));
 }
 

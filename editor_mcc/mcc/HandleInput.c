@@ -99,22 +99,22 @@ static BOOL MatchQual(struct InstData *data, ULONG input, ULONG match, UWORD act
 
   if(result == FALSE && data->blockqual != 0 && (input & ~data->blockqual) == match)
   {
-    if(action == MUIV_TextEditor_KeyAction_Up           ||
-       action == MUIV_TextEditor_KeyAction_Down         ||
-       action == MUIV_TextEditor_KeyAction_Left         ||
-       action == MUIV_TextEditor_KeyAction_Right        ||
-       action == MUIV_TextEditor_KeyAction_PageUp       ||
-       action == MUIV_TextEditor_KeyAction_PageDown     ||
-       action == MUIV_TextEditor_KeyAction_StartOfLine  ||
-       action == MUIV_TextEditor_KeyAction_EndOfLine    ||
-       action == MUIV_TextEditor_KeyAction_Top          ||
-       action == MUIV_TextEditor_KeyAction_Bottom       ||
-       action == MUIV_TextEditor_KeyAction_PrevWord     ||
-       action == MUIV_TextEditor_KeyAction_NextWord     ||
-       action == MUIV_TextEditor_KeyAction_PrevLine     ||
-       action == MUIV_TextEditor_KeyAction_NextLine     ||
-       action == MUIV_TextEditor_KeyAction_PrevSentence ||
-       action == MUIV_TextEditor_KeyAction_NextSentence)
+    if(action == MUIV_AvibeEditor_KeyAction_Up           ||
+       action == MUIV_AvibeEditor_KeyAction_Down         ||
+       action == MUIV_AvibeEditor_KeyAction_Left         ||
+       action == MUIV_AvibeEditor_KeyAction_Right        ||
+       action == MUIV_AvibeEditor_KeyAction_PageUp       ||
+       action == MUIV_AvibeEditor_KeyAction_PageDown     ||
+       action == MUIV_AvibeEditor_KeyAction_StartOfLine  ||
+       action == MUIV_AvibeEditor_KeyAction_EndOfLine    ||
+       action == MUIV_AvibeEditor_KeyAction_Top          ||
+       action == MUIV_AvibeEditor_KeyAction_Bottom       ||
+       action == MUIV_AvibeEditor_KeyAction_PrevWord     ||
+       action == MUIV_AvibeEditor_KeyAction_NextWord     ||
+       action == MUIV_AvibeEditor_KeyAction_PrevLine     ||
+       action == MUIV_AvibeEditor_KeyAction_NextLine     ||
+       action == MUIV_AvibeEditor_KeyAction_PrevSentence ||
+       action == MUIV_AvibeEditor_KeyAction_NextSentence)
     {
       result = TRUE;
     }
@@ -213,46 +213,46 @@ static LONG FindKey(struct InstData *data, UBYTE key, ULONG qualifier)
 
         switch(curKey->act)
         {
-          case MUIV_TextEditor_KeyAction_Top:
+          case MUIV_AvibeEditor_KeyAction_Top:
             new_y = 0;
             break;
 
-          case MUIV_TextEditor_KeyAction_PageUp:
+          case MUIV_AvibeEditor_KeyAction_PageUp:
             new_y -= data->maxlines;
             break;
 
-          case MUIV_TextEditor_KeyAction_Up:
+          case MUIV_AvibeEditor_KeyAction_Up:
             new_y -= 1;
             break;
 
-          case MUIV_TextEditor_KeyAction_Bottom:
+          case MUIV_AvibeEditor_KeyAction_Bottom:
             new_y = data->totallines-data->maxlines;
             break;
 
-          case MUIV_TextEditor_KeyAction_PageDown:
+          case MUIV_AvibeEditor_KeyAction_PageDown:
             new_y += data->maxlines;
             break;
 
-          case MUIV_TextEditor_KeyAction_Down:
+          case MUIV_AvibeEditor_KeyAction_Down:
             new_y += 1;
             break;
 
-          case MUIV_TextEditor_KeyAction_Copy:
+          case MUIV_AvibeEditor_KeyAction_Copy:
             Key_Copy(data);
             break;
 
-          case MUIV_TextEditor_KeyAction_NextGadget:
+          case MUIV_AvibeEditor_KeyAction_NextGadget:
             set(_win(data->object), MUIA_Window_ActiveObject, MUIV_Window_ActiveObject_Next);
             break;
 
-          case MUIV_TextEditor_KeyAction_SelectAll:
+          case MUIV_AvibeEditor_KeyAction_SelectAll:
           {
             MarkAllBlock(data, &data->blockinfo);
             MarkText(data, data->blockinfo.startx, data->blockinfo.startline, data->blockinfo.stopx, data->blockinfo.stopline);
           }
           break;
 
-          case MUIV_TextEditor_KeyAction_SelectNone:
+          case MUIV_AvibeEditor_KeyAction_SelectNone:
           {
             data->blockinfo.enabled = FALSE;
             MarkText(data, data->blockinfo.startx, data->blockinfo.startline, data->blockinfo.stopx, data->blockinfo.stopline);
@@ -267,7 +267,7 @@ static LONG FindKey(struct InstData *data, UBYTE key, ULONG qualifier)
             new_y = data->totallines-data->maxlines;
           if(new_y < 0)
             new_y = 0;
-          set(data->object, MUIA_TextEditor_Prop_First, new_y*data->fontheight);
+          set(data->object, MUIA_AvibeEditor_Prop_First, new_y*data->fontheight);
 
           RETURN(4);
           return(4);
@@ -279,185 +279,185 @@ static LONG FindKey(struct InstData *data, UBYTE key, ULONG qualifier)
 
         switch(curKey->act)
         {
-          case MUIV_TextEditor_KeyAction_Top:
+          case MUIV_AvibeEditor_KeyAction_Top:
             GoTop(data);
             RETURN(TRUE);
             return(TRUE);
 
-          case MUIV_TextEditor_KeyAction_PrevLine:
+          case MUIV_AvibeEditor_KeyAction_PrevLine:
             GoPreviousLine(data);
             RETURN(TRUE);
             return(TRUE);
 
-          case MUIV_TextEditor_KeyAction_PageUp:
+          case MUIV_AvibeEditor_KeyAction_PageUp:
             GoPreviousPage(data);
             RETURN(FALSE);
             return(FALSE);
 
-          case MUIV_TextEditor_KeyAction_Up:
+          case MUIV_AvibeEditor_KeyAction_Up:
             GoUp(data);
             RETURN(FALSE);
             return(FALSE);
 
-          case MUIV_TextEditor_KeyAction_Bottom:
+          case MUIV_AvibeEditor_KeyAction_Bottom:
             GoBottom(data);
             RETURN(TRUE);
             return(TRUE);
 
-          case MUIV_TextEditor_KeyAction_NextLine:
+          case MUIV_AvibeEditor_KeyAction_NextLine:
             GoNextLine(data);
             RETURN(TRUE);
             return(TRUE);
 
-          case MUIV_TextEditor_KeyAction_PageDown:
+          case MUIV_AvibeEditor_KeyAction_PageDown:
             GoNextPage(data);
             RETURN(FALSE);
             return(FALSE);
 
-          case MUIV_TextEditor_KeyAction_Down:
+          case MUIV_AvibeEditor_KeyAction_Down:
             GoDown(data);
             RETURN(FALSE);
             return(FALSE);
 
-          case MUIV_TextEditor_KeyAction_NextWord:
+          case MUIV_AvibeEditor_KeyAction_NextWord:
             GoNextWord(data);
             RETURN(TRUE);
             return(TRUE);
 
-          case MUIV_TextEditor_KeyAction_NextSentence:
+          case MUIV_AvibeEditor_KeyAction_NextSentence:
             GoNextSentence(data);
             RETURN(TRUE);
             return(TRUE);
 
-          case MUIV_TextEditor_KeyAction_EndOfLine:
+          case MUIV_AvibeEditor_KeyAction_EndOfLine:
             GoEndOfLine(data);
             RETURN(TRUE);
             return(TRUE);
 
-          case MUIV_TextEditor_KeyAction_Right:
+          case MUIV_AvibeEditor_KeyAction_Right:
             GoRight(data);
             RETURN(TRUE);
             return(TRUE);
 
-          case MUIV_TextEditor_KeyAction_PrevWord:
+          case MUIV_AvibeEditor_KeyAction_PrevWord:
             GoPreviousWord(data);
             RETURN(TRUE);
             return(TRUE);
 
-          case MUIV_TextEditor_KeyAction_PrevSentence:
+          case MUIV_AvibeEditor_KeyAction_PrevSentence:
             GoPreviousSentence(data);
             RETURN(TRUE);
             return(TRUE);
 
-          case MUIV_TextEditor_KeyAction_StartOfLine:
+          case MUIV_AvibeEditor_KeyAction_StartOfLine:
             GoStartOfLine(data);
             RETURN(TRUE);
             return(TRUE);
 
-          case MUIV_TextEditor_KeyAction_Left:
+          case MUIV_AvibeEditor_KeyAction_Left:
             GoLeft(data);
             RETURN(TRUE);
             return(TRUE);
 
-          case MUIV_TextEditor_KeyAction_SuggestWord:
+          case MUIV_AvibeEditor_KeyAction_SuggestWord:
             SuggestWord(data);
             break;
 
-          case MUIV_TextEditor_KeyAction_Backspace:
+          case MUIV_AvibeEditor_KeyAction_Backspace:
             Key_Backspace(data);
             break;
 
-          case MUIV_TextEditor_KeyAction_Delete:
+          case MUIV_AvibeEditor_KeyAction_Delete:
             Key_Delete(data);
             break;
 
-          case MUIV_TextEditor_KeyAction_Return:
+          case MUIV_AvibeEditor_KeyAction_Return:
             Key_Return(data);
             break;
 
-          case MUIV_TextEditor_KeyAction_Tab:
+          case MUIV_AvibeEditor_KeyAction_Tab:
             Key_Tab(data);
             break;
 
-          case MUIV_TextEditor_KeyAction_Undo:
+          case MUIV_AvibeEditor_KeyAction_Undo:
             UndoChain(data);
             break;
 
-          case MUIV_TextEditor_KeyAction_Redo:
+          case MUIV_AvibeEditor_KeyAction_Redo:
             RedoChain(data);
             break;
 
-          case MUIV_TextEditor_KeyAction_Cut:
+          case MUIV_AvibeEditor_KeyAction_Cut:
             Key_Cut(data);
             break;
 
-          case MUIV_TextEditor_KeyAction_Copy:
+          case MUIV_AvibeEditor_KeyAction_Copy:
             Key_Copy(data);
             break;
 
-          case MUIV_TextEditor_KeyAction_Paste:
+          case MUIV_AvibeEditor_KeyAction_Paste:
             Key_Paste(data);
             break;
 
-          case MUIV_TextEditor_KeyAction_DelEOL:
+          case MUIV_AvibeEditor_KeyAction_DelEOL:
             Key_DelSomething(data, Del_EOL);
             break;
 
-          case MUIV_TextEditor_KeyAction_DelBOL:
+          case MUIV_AvibeEditor_KeyAction_DelBOL:
             Key_DelSomething(data, Del_BOL);
             break;
 
-          case MUIV_TextEditor_KeyAction_DelEOW:
+          case MUIV_AvibeEditor_KeyAction_DelEOW:
             Key_DelSomething(data, Del_EOW);
             break;
 
-          case MUIV_TextEditor_KeyAction_DelBOW:
+          case MUIV_AvibeEditor_KeyAction_DelBOW:
             Key_DelSomething(data, Del_BOW);
             break;
 
-          case MUIV_TextEditor_KeyAction_DelLine:
+          case MUIV_AvibeEditor_KeyAction_DelLine:
             Key_DelLine(data);
             break;
 
-          case MUIV_TextEditor_KeyAction_NextGadget:
+          case MUIV_AvibeEditor_KeyAction_NextGadget:
             set(_win(data->object), MUIA_Window_ActiveObject, MUIV_Window_ActiveObject_Next);
             break;
 
-          case MUIV_TextEditor_KeyAction_GotoBookmark1:
+          case MUIV_AvibeEditor_KeyAction_GotoBookmark1:
             GotoBookmark(data, 0);
             RETURN(TRUE);
             return(TRUE);
 
-          case MUIV_TextEditor_KeyAction_GotoBookmark2:
+          case MUIV_AvibeEditor_KeyAction_GotoBookmark2:
             GotoBookmark(data, 1);
             RETURN(TRUE);
             return(TRUE);
 
-          case MUIV_TextEditor_KeyAction_GotoBookmark3:
+          case MUIV_AvibeEditor_KeyAction_GotoBookmark3:
             GotoBookmark(data, 2);
             RETURN(TRUE);
             return(TRUE);
 
-          case MUIV_TextEditor_KeyAction_SetBookmark1:
+          case MUIV_AvibeEditor_KeyAction_SetBookmark1:
             SetBookmark(data, 0);
             break;
 
-          case MUIV_TextEditor_KeyAction_SetBookmark2:
+          case MUIV_AvibeEditor_KeyAction_SetBookmark2:
             SetBookmark(data, 1);
             break;
 
-          case MUIV_TextEditor_KeyAction_SetBookmark3:
+          case MUIV_AvibeEditor_KeyAction_SetBookmark3:
             SetBookmark(data, 2);
             break;
 
-          case MUIV_TextEditor_KeyAction_SelectAll:
+          case MUIV_AvibeEditor_KeyAction_SelectAll:
           {
             MarkAllBlock(data, &data->blockinfo);
             MarkText(data, data->blockinfo.startx, data->blockinfo.startline, data->blockinfo.stopx, data->blockinfo.stopline);
           }
           break;
 
-          case MUIV_TextEditor_KeyAction_SelectNone:
+          case MUIV_AvibeEditor_KeyAction_SelectNone:
           {
             data->blockinfo.enabled = FALSE;
             MarkText(data, data->blockinfo.startx, data->blockinfo.startline, data->blockinfo.stopx, data->blockinfo.stopline);
@@ -539,10 +539,10 @@ void Key_Normal(struct InstData *data, char key)
   AddToUndoBuffer(data, ET_PASTECHAR, NULL);
   PasteChars(data, data->CPos_X++, data->actualline, 1, &key, NULL);
 
-  // check if the user selected the texteditor to do an automatic hard word
+  // check if the user selected the editor to do an automatic hard word
   // wrapping during writing text and if so we go and perform the hard word
   // wrapping at the correct border.
-  if(data->WrapMode == MUIV_TextEditor_WrapMode_HardWrap &&
+  if(data->WrapMode == MUIV_AvibeEditor_WrapMode_HardWrap &&
      data->WrapBorder > 0 &&
      data->CPos_X > data->WrapBorder &&
      key != ' ')
@@ -854,7 +854,7 @@ IPTR mHandleInput(struct IClass *cl, Object *obj, struct MUIP_HandleEvent *msg)
 
     // we check if this is a mousemove input message and if
     // so we check whether the mouse is currently over our
-    // texteditor object or not.
+    // editor object or not.
     if(imsg->Class == IDCMP_MOUSEMOVE)
     {
       BOOL isOverObject = FALSE;
@@ -940,7 +940,7 @@ IPTR mHandleInput(struct IClass *cl, Object *obj, struct MUIP_HandleEvent *msg)
             if(imsg->Code == NM_WHEEL_UP   || imsg->Code == NM_WHEEL_LEFT ||
                imsg->Code == NM_WHEEL_DOWN || imsg->Code == NM_WHEEL_RIGHT)
             {
-              LONG visible = xget(obj, MUIA_TextEditor_Prop_Visible);
+              LONG visible = xget(obj, MUIA_AvibeEditor_Prop_Visible);
 
               if(visible > 0)
               {
@@ -986,7 +986,7 @@ IPTR mHandleInput(struct IClass *cl, Object *obj, struct MUIP_HandleEvent *msg)
           if(data->slider &&
              _isinwholeobject(obj, imsg->MouseX, imsg->MouseY))
           {
-            LONG visible = xget(obj, MUIA_TextEditor_Prop_Visible);
+            LONG visible = xget(obj, MUIA_AvibeEditor_Prop_Visible);
 
             if(visible > 0)
             {
@@ -1287,7 +1287,7 @@ static void EraseBlock(struct InstData *data, ULONG flags)
   }
   else
   {
-    DoMethod(data->object, MUIM_TextEditor_HandleError, Error_NoAreaMarked);
+    DoMethod(data->object, MUIM_AvibeEditor_HandleError, Error_NoAreaMarked);
   }
 
   LEAVE();
@@ -1370,7 +1370,7 @@ void Key_Copy(struct InstData *data)
     DoBlock(data, CUTF_CLIPBOARD);
   }
   else
-    DoMethod(data->object, MUIM_TextEditor_HandleError, Error_NoAreaMarked);
+    DoMethod(data->object, MUIM_AvibeEditor_HandleError, Error_NoAreaMarked);
 
   LEAVE();
 }

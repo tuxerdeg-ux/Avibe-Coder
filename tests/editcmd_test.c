@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <exec/types.h>
-#include <mui/TextEditor_mcc.h>
+#include <mui/AvibeEditor_mcc.h>
 #include "avibe_editcmd.h"
 #include "avibe_highlight.h"
 
@@ -27,26 +27,26 @@ unsigned long DoMethod(Object *o, unsigned long m, ...)
 {
     va_list ap; va_start(ap, m);
     (void)o;
-    if (m == MUIM_TextEditor_BlockInfo)
+    if (m == MUIM_AvibeEditor_BlockInfo)
     {
         LONG *sx = va_arg(ap, LONG *), *sy = va_arg(ap, LONG *), *ex = va_arg(ap, LONG *), *ey = va_arg(ap, LONG *);
         ULONG x, y;
         if (selA < 0) return 0;
         XY(selA, &x, &y); *sx = x; *sy = y; XY(selB, &x, &y); *ex = x; *ey = y; return 1;
     }
-    if (m == MUIM_TextEditor_MarkText)
+    if (m == MUIM_AvibeEditor_MarkText)
     {
         long sx = va_arg(ap, long), sy = va_arg(ap, long), ex = va_arg(ap, long), ey = va_arg(ap, long);
         selA = Off(sx, sy); selB = Off(ex, ey); cur = selB; return 1;
     }
-    if (m == MUIM_TextEditor_ARexxCmd)
+    if (m == MUIM_AvibeEditor_ARexxCmd)
     {
         char *c = va_arg(ap, char *);
         if (!strcmp(c, "DELETE") && selA >= 0)
         { memmove(buf + selA, buf + selB, strlen(buf + selB) + 1); cur = selA; selA = selB = -1; }
         return 1;
     }
-    if (m == MUIM_TextEditor_InsertText)
+    if (m == MUIM_AvibeEditor_InsertText)
     {
         char *t = va_arg(ap, char *); size_t n = strlen(t);
         memmove(buf + cur + n, buf + cur, strlen(buf + cur) + 1); memcpy(buf + cur, t, n); cur += n; return 1;
@@ -56,14 +56,14 @@ unsigned long DoMethod(Object *o, unsigned long m, ...)
 void get(Object *o, unsigned long a, void *p)
 {
     ULONG x, y; (void)o; XY(cur, &x, &y);
-    if (a == MUIA_TextEditor_CursorX) *(ULONG *)p = x;
-    if (a == MUIA_TextEditor_CursorY) *(ULONG *)p = y;
+    if (a == MUIA_AvibeEditor_CursorX) *(ULONG *)p = x;
+    if (a == MUIA_AvibeEditor_CursorY) *(ULONG *)p = y;
 }
 void set(Object *o, unsigned long a, unsigned long v)
 {
     ULONG x, y; (void)o; XY(cur, &x, &y);
-    if (a == MUIA_TextEditor_CursorY) cur = Off(x, (long)v);
-    if (a == MUIA_TextEditor_CursorX) { XY(cur, &x, &y); cur = Off((long)v, (long)y); }
+    if (a == MUIA_AvibeEditor_CursorY) cur = Off(x, (long)v);
+    if (a == MUIA_AvibeEditor_CursorX) { XY(cur, &x, &y); cur = Off((long)v, (long)y); }
 }
 void FreeVec(void *p) { free(p); }
 STRPTR AvibeEditorExportText(Object *o) { (void)o; return strdup(buf); }

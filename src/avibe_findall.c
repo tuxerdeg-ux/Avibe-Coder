@@ -10,7 +10,7 @@
 #include <intuition/intuition.h>
 #include <libraries/mui.h>
 #include <libraries/asl.h>
-#include <mui/TextEditor_mcc.h>
+#include <mui/AvibeEditor_mcc.h>
 #include <mui/NList_mcc.h>
 #include <mui/NListview_mcc.h>
 
@@ -428,19 +428,19 @@ static struct AvibeDocument *AvibeFindDocByPath(struct AvibeWorkspace *ws,
 static ULONG AvibeReplaceInEditor(struct AvibeFindRun *run, Object *editor,
                                   ULONG expected)
 {
-    ULONG flags = run->caseSensitive ? MUIF_TextEditor_Search_CaseSensitive : 0;
+    ULONG flags = run->caseSensitive ? MUIF_AvibeEditor_Search_CaseSensitive : 0;
     ULONG done = 0;
     BOOL found;
 
-    found = (BOOL)DoMethod(editor, MUIM_TextEditor_Search, run->needle,
-                           flags | MUIF_TextEditor_Search_FromTop);
+    found = (BOOL)DoMethod(editor, MUIM_AvibeEditor_Search, run->needle,
+                           flags | MUIF_AvibeEditor_Search_FromTop);
     while (found && done < expected)
     {
-        if (!DoMethod(editor, MUIM_TextEditor_Replace, run->replacement, 0))
+        if (!DoMethod(editor, MUIM_AvibeEditor_Replace, run->replacement, 0))
             break;
         done++;
-        found = (BOOL)DoMethod(editor, MUIM_TextEditor_Search, run->needle,
-                               flags | MUIF_TextEditor_Search_Next);
+        found = (BOOL)DoMethod(editor, MUIM_AvibeEditor_Search, run->needle,
+                               flags | MUIF_AvibeEditor_Search_Next);
     }
     return done;
 }
@@ -478,9 +478,9 @@ static void AvibeProcessOpenDocument(struct AvibeFindRun *run,
 
                 if (replaced != NULL)
                 {
-                    DoMethod(doc->editor, MUIM_TextEditor_MarkText, 0, 0, 0,
-                             MUIV_TextEditor_MarkText_All);
-                    if (DoMethod(doc->editor, MUIM_TextEditor_Replace, replaced,
+                    DoMethod(doc->editor, MUIM_AvibeEditor_MarkText, 0, 0, 0,
+                             MUIV_AvibeEditor_MarkText_All);
+                    if (DoMethod(doc->editor, MUIM_AvibeEditor_Replace, replaced,
                                  0))
                         done = count;
                     FreeVec(replaced);
@@ -1201,8 +1201,8 @@ static void AvibeFindAllJump(struct AvibeFindAll *fa, struct AvibeWorkspace *ws)
     }
 
     AvibeWorkspaceActivateDocument(ws, doc);
-    set(doc->editor, MUIA_TextEditor_CursorY, (ULONG)(hit->line - 1));
-    set(doc->editor, MUIA_TextEditor_CursorX, (ULONG)(hit->col - 1));
+    set(doc->editor, MUIA_AvibeEditor_CursorY, (ULONG)(hit->line - 1));
+    set(doc->editor, MUIA_AvibeEditor_CursorX, (ULONG)(hit->col - 1));
 }
 
 BOOL AvibeFindAllHandle(struct AvibeFindAll *fa, struct AvibeWorkspace *ws,

@@ -1,0 +1,20 @@
+#define MUIA_AvibeEditor_Prop_Entries 1
+#define MUIA_AvibeEditor_CursorX 2
+#define MUIA_AvibeEditor_CursorY 3
+#define MUIA_AvibeEditor_Quiet 4
+#define MUIM_AvibeEditor_ARexxCmd 5
+#define MUIM_AvibeEditor_Search 6
+#define MUIM_AvibeEditor_BlockInfo 7
+#define MUIM_AvibeEditor_MarkText 8
+#define MUIM_AvibeEditor_InsertText 9
+#define MUIV_AvibeEditor_InsertText_Cursor 0
+#define MUIF_AvibeEditor_Search_CaseSensitive 4
+#define MUIF_AvibeEditor_Search_Backwards 16
+#define MUIF_AvibeEditor_Search_FromTop 1
+#define AvibeEditor_Dummy 0
+#define MUIM_AvibeEditor_MatchBracket 10
+#define MUIM_AvibeEditor_UndoGroup 11
+#define MUIM_AvibeEditor_Redraw 12
+#define MADF_DRAWOBJECT 2
+#define AVIBE_MATCH_MARK 1
+extern unsigned long DoMethod(Object*,unsigned long,...); extern void set(Object*,unsigned long,unsigned long); extern void get(Object*,unsigned long,void*); extern void FreeVec(void*);

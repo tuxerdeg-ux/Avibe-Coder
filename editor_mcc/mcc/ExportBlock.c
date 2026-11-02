@@ -28,7 +28,7 @@
 #include "Debug.h"
 
 /// mExportBlock()
-IPTR mExportBlock(struct IClass *cl, Object *obj, struct MUIP_TextEditor_ExportBlock *msg)
+IPTR mExportBlock(struct IClass *cl, Object *obj, struct MUIP_AvibeEditor_ExportBlock *msg)
 {
   struct InstData *data = INST_DATA(cl, obj);
   struct line_node *node;
@@ -52,7 +52,7 @@ IPTR mExportBlock(struct IClass *cl, Object *obj, struct MUIP_TextEditor_ExportB
     newblock.stopx     = data->CPos_X;
   }
 
-  if(isFlagSet(flags, MUIF_TextEditor_ExportBlock_TakeBlock))
+  if(isFlagSet(flags, MUIF_AvibeEditor_ExportBlock_TakeBlock))
   {
     if(msg->starty <= data->totallines)
       newblock.startline = LineNode(data, msg->starty+1);
@@ -96,7 +96,7 @@ IPTR mExportBlock(struct IClass *cl, Object *obj, struct MUIP_TextEditor_ExportB
 
     // see if we have to skip some chars at the front or
     // back of the current line node
-    if(isFlagClear(flags, MUIF_TextEditor_ExportBlock_FullLines))
+    if(isFlagClear(flags, MUIF_AvibeEditor_ExportBlock_FullLines))
     {
       if(node == newblock.startline)
         emsg.SkipFront = newblock.startx;

@@ -31,7 +31,7 @@
 #include "avibe_config.h"
 
 /// mBlockInfo()
-IPTR mBlockInfo(struct InstData *data, struct MUIP_TextEditor_BlockInfo *msg)
+IPTR mBlockInfo(struct InstData *data, struct MUIP_AvibeEditor_BlockInfo *msg)
 {
   IPTR result = FALSE;
 
@@ -56,7 +56,7 @@ IPTR mBlockInfo(struct InstData *data, struct MUIP_TextEditor_BlockInfo *msg)
 
 ///
 /// mQueryKeyAction()
-IPTR mQueryKeyAction(UNUSED struct IClass *cl, Object *obj, struct MUIP_TextEditor_QueryKeyAction *msg)
+IPTR mQueryKeyAction(UNUSED struct IClass *cl, Object *obj, struct MUIP_AvibeEditor_QueryKeyAction *msg)
 {
   struct te_key *userkeys;
   struct te_key *foundKey = NULL;
@@ -89,7 +89,7 @@ IPTR mQueryKeyAction(UNUSED struct IClass *cl, Object *obj, struct MUIP_TextEdit
 
 ///
 /// mMarkText()
-IPTR mMarkText(struct InstData *data, struct MUIP_TextEditor_MarkText *msg)
+IPTR mMarkText(struct InstData *data, struct MUIP_AvibeEditor_MarkText *msg)
 {
   ENTER();
 
@@ -104,10 +104,10 @@ IPTR mMarkText(struct InstData *data, struct MUIP_TextEditor_MarkText *msg)
   }
 
   // check if anything at all should be marked or not
-  if((LONG)msg->start_crsr_y != MUIV_TextEditor_MarkText_None)
+  if((LONG)msg->start_crsr_y != MUIV_AvibeEditor_MarkText_None)
   {
     // check if only the specified area should be marked/selected
-    if((LONG)msg->stop_crsr_y != MUIV_TextEditor_MarkText_All)
+    if((LONG)msg->stop_crsr_y != MUIV_AvibeEditor_MarkText_All)
     {
       data->blockinfo.startline = LineNode(data, msg->start_crsr_y+1);
       data->blockinfo.startx = (data->blockinfo.startline->line.Length > msg->start_crsr_x) ? msg->start_crsr_x : data->blockinfo.startline->line.Length-1;
@@ -221,7 +221,7 @@ IPTR mInputTrigger(struct IClass *cl, Object *obj, UNUSED Msg msg)
       if(move != 1 && move != -1)
         move  = (move*2)/3;
 
-      set(obj, MUIA_TextEditor_Prop_First, (data->visual_y-1)*data->fontheight+(_mtop(obj)-data->ypos)+move);
+      set(obj, MUIA_AvibeEditor_Prop_First, (data->visual_y-1)*data->fontheight+(_mtop(obj)-data->ypos)+move);
     }
     else
     {
@@ -392,13 +392,13 @@ IPTR mInputTrigger(struct IClass *cl, Object *obj, UNUSED Msg msg)
 
       if(data->CPos_X != oldCPos_X)
       {
-        set(obj, MUIA_TextEditor_CursorX, data->CPos_X);
-        if(data->WrapMode == MUIV_TextEditor_WrapMode_NoWrap)
+        set(obj, MUIA_AvibeEditor_CursorX, data->CPos_X);
+        if(data->WrapMode == MUIV_AvibeEditor_WrapMode_NoWrap)
           ScrollIntoView(data);
       }
 
       if(data->actualline != oldactualline)
-        set(obj, MUIA_TextEditor_CursorY, LineNr(data, data->actualline)-1);
+        set(obj, MUIA_AvibeEditor_CursorY, LineNr(data, data->actualline)-1);
 
       data->NoNotify = FALSE;
     }
@@ -496,7 +496,7 @@ ULONG InsertText(struct InstData *data, STRPTR text, BOOL moveCursor)
 
 ///
 /// mCursorXYToIndex
-IPTR mCursorXYToIndex(struct InstData *data, struct MUIP_TextEditor_CursorXYToIndex *msg)
+IPTR mCursorXYToIndex(struct InstData *data, struct MUIP_AvibeEditor_CursorXYToIndex *msg)
 {
   LONG idx = 0;
   LONG lineNumber = 0;
@@ -529,7 +529,7 @@ IPTR mCursorXYToIndex(struct InstData *data, struct MUIP_TextEditor_CursorXYToIn
 
 ///
 /// mIndexToCursorXY
-IPTR mIndexToCursorXY(struct InstData *data, struct MUIP_TextEditor_IndexToCursorXY *msg)
+IPTR mIndexToCursorXY(struct InstData *data, struct MUIP_AvibeEditor_IndexToCursorXY *msg)
 {
   LONG idx;
   LONG lineNumber = 0;
@@ -572,7 +572,7 @@ IPTR mIndexToCursorXY(struct InstData *data, struct MUIP_TextEditor_IndexToCurso
 ///
 ///
 void kprintf(const char *,...);
-IPTR mTestPos(struct InstData *data, struct MUIP_TextEditor_TestPos *msg)
+IPTR mTestPos(struct InstData *data, struct MUIP_AvibeEditor_TestPos *msg)
 {
   BOOL rc = FALSE;
   LONG mx = msg->mx;

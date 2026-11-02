@@ -80,7 +80,7 @@ BOOL ImportText(struct InstData *data, const char *contents, struct Hook *import
           else
           {
             // if the line has nor predecessor it was obviously the first line
-            // so we prepare a "fake" line_node to let the textEditor clear our
+            // so we prepare a "fake" line_node to let the editor clear our
             // text
             if(Init_LineNode(data, line, "\n") == TRUE)
               AddLine(lines, line);

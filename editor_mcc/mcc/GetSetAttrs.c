@@ -51,7 +51,7 @@ IPTR mGet(struct IClass *cl, Object *obj, struct opGet *msg)
 
   switch(msg->opg_AttrID)
   {
-    case MUIA_TextEditor_CursorPosition:
+    case MUIA_AvibeEditor_CursorPosition:
     {
       LONG xplace;
       LONG yplace;
@@ -82,23 +82,23 @@ IPTR mGet(struct IClass *cl, Object *obj, struct opGet *msg)
     }
     break;
 
-    case MUIA_TextEditor_UndoAvailable:
+    case MUIA_AvibeEditor_UndoAvailable:
       ti_Data = (data->nextUndoStep > 0) ? TRUE : FALSE;
     break;
 
-    case MUIA_TextEditor_RedoAvailable:
+    case MUIA_AvibeEditor_RedoAvailable:
       ti_Data = (data->nextUndoStep < data->usedUndoSteps) ? TRUE : FALSE;
     break;
 
-    case MUIA_TextEditor_ActiveObjectOnClick:
+    case MUIA_AvibeEditor_ActiveObjectOnClick:
       ti_Data = isFlagSet(data->flags, FLG_ActiveOnClick);
     break;
 
-    case MUIA_TextEditor_AutoClip:
+    case MUIA_AvibeEditor_AutoClip:
       ti_Data = isFlagSet(data->flags, FLG_AutoClip);
     break;
 
-    case MUIA_TextEditor_KeyUpFocus:
+    case MUIA_AvibeEditor_KeyUpFocus:
       ti_Data = (IPTR)data->KeyUpFocus;
     break;
 
@@ -114,76 +114,76 @@ IPTR mGet(struct IClass *cl, Object *obj, struct opGet *msg)
       ti_Data = (IPTR)data->CtrlChar;
       break;
 
-    case MUIA_TextEditor_AreaMarked:
+    case MUIA_AvibeEditor_AreaMarked:
       ti_Data = Enabled(data);
       break;
 
-    case MUIA_TextEditor_CursorX:
+    case MUIA_AvibeEditor_CursorX:
       ti_Data = data->CPos_X;
       break;
 
-    case MUIA_TextEditor_CursorY:
+    case MUIA_AvibeEditor_CursorY:
       ti_Data = LineNr(data, data->actualline)-1;
       break;
 
-    case MUIA_TextEditor_ExportWrap:
+    case MUIA_AvibeEditor_ExportWrap:
       ti_Data = data->ExportWrap;
       break;
 
-    case MUIA_TextEditor_FixedFont:
+    case MUIA_AvibeEditor_FixedFont:
       ti_Data = data->use_fixedfont;
       break;
 
-    case MUIA_TextEditor_Pen:
+    case MUIA_AvibeEditor_Pen:
       ti_Data = data->Pen.color;
       break;
 
-    case MUIA_TextEditor_Flow:
+    case MUIA_AvibeEditor_Flow:
       ti_Data = isFlagSet(data->flags, FLG_GlobalFlow) ? data->GlobalFlow : data->Flow;
       break;
 
-    case MUIA_TextEditor_Separator:
+    case MUIA_AvibeEditor_Separator:
       ti_Data = data->Separator;
       break;
 
-    case MUIA_TextEditor_HasChanged:
+    case MUIA_AvibeEditor_HasChanged:
       ti_Data = data->HasChanged;
       break;
 
-    case MUIA_TextEditor_ImportWrap:
+    case MUIA_AvibeEditor_ImportWrap:
       ti_Data = data->ImportWrap;
       break;
 
-/*    case MUIA_TextEditor_InsertMode:
+/*    case MUIA_AvibeEditor_InsertMode:
       ti_Data = data->InsertMode;
       break;
 */
 
-    case MUIA_TextEditor_Prop_Entries:
+    case MUIA_AvibeEditor_Prop_Entries:
       ti_Data = data->totallines;
       break;
 
-    case MUIA_TextEditor_Prop_Visible:
+    case MUIA_AvibeEditor_Prop_Visible:
       ti_Data = data->maxlines;
       break;
 
-    case MUIA_TextEditor_Prop_DeltaFactor:
+    case MUIA_AvibeEditor_Prop_DeltaFactor:
       ti_Data = data->fontheight;
       break;
 
-    case MUIA_TextEditor_Prop_First:
+    case MUIA_AvibeEditor_Prop_First:
       ti_Data = (data->visual_y-1)*data->fontheight;
       break;
 
-    case MUIA_TextEditor_HSlider_Pos:
+    case MUIA_AvibeEditor_HSlider_Pos:
       ti_Data = data->xpos;
       break;
 
-    case MUIA_TextEditor_HSlider_Vis:
+    case MUIA_AvibeEditor_HSlider_Vis:
       ti_Data = TWIDTH(data);
       break;
 
-    case MUIA_TextEditor_HSlider_Ent:
+    case MUIA_AvibeEditor_HSlider_Ent:
       ti_Data = data->longestline;
       break;
 
@@ -211,39 +211,39 @@ IPTR mGet(struct IClass *cl, Object *obj, struct opGet *msg)
       ti_Data = data->foldCount > 0 ? (ULONG)data->foldCount : 0;
       break;
 
-    case MUIA_TextEditor_ReadOnly:
+    case MUIA_AvibeEditor_ReadOnly:
       ti_Data = isFlagSet(data->flags, FLG_ReadOnly);
       break;
 
-    case MUIA_TextEditor_Quiet:
+    case MUIA_AvibeEditor_Quiet:
       ti_Data = isFlagSet(data->flags, FLG_Quiet);
       break;
 
-    case MUIA_TextEditor_StyleBold:
+    case MUIA_AvibeEditor_StyleBold:
       ti_Data = ((GetStyle(data->CPos_X, data->actualline) & BOLD) ? TRUE : FALSE);
       break;
 
-    case MUIA_TextEditor_StyleItalic:
+    case MUIA_AvibeEditor_StyleItalic:
       ti_Data = ((GetStyle(data->CPos_X, data->actualline) & ITALIC) ? TRUE : FALSE);
       break;
 
-    case MUIA_TextEditor_StyleUnderline:
+    case MUIA_AvibeEditor_StyleUnderline:
       ti_Data = ((GetStyle(data->CPos_X, data->actualline) & UNDERLINE) ? TRUE : FALSE);
       break;
 
-    case MUIA_TextEditor_TypeAndSpell:
+    case MUIA_AvibeEditor_TypeAndSpell:
       ti_Data = data->TypeAndSpell;
       break;
 
-    case MUIA_TextEditor_WrapBorder:
+    case MUIA_AvibeEditor_WrapBorder:
       ti_Data = data->WrapBorder;
     break;
 
-    case MUIA_TextEditor_WrapMode:
+    case MUIA_AvibeEditor_WrapMode:
       ti_Data = data->WrapMode;
     break;
 
-    case MUIA_TextEditor_WrapWords:
+    case MUIA_AvibeEditor_WrapWords:
       ti_Data = data->WrapWords;
     break;
 
@@ -251,60 +251,60 @@ IPTR mGet(struct IClass *cl, Object *obj, struct opGet *msg)
       ti_Data = (IPTR)data->font;
     break;
 
-    case MUIA_TextEditor_UndoLevels:
+    case MUIA_AvibeEditor_UndoLevels:
       ti_Data = data->maxUndoSteps;
     break;
 
-    case MUIA_TextEditor_PasteStyles:
+    case MUIA_AvibeEditor_PasteStyles:
       ti_Data = isFlagSet(data->flags, FLG_PasteStyles);
     break;
 
-    case MUIA_TextEditor_PasteColors:
+    case MUIA_AvibeEditor_PasteColors:
       ti_Data = isFlagSet(data->flags, FLG_PasteColors);
     break;
 
-    case MUIA_TextEditor_ConvertTabs:
+    case MUIA_AvibeEditor_ConvertTabs:
       ti_Data = data->ConvertTabs;
     break;
 
-    case MUIA_TextEditor_TabSize:
+    case MUIA_AvibeEditor_TabSize:
       ti_Data = data->TabSize;
     break;
 
-    case MUIA_TextEditor_MatchedKeyword:
+    case MUIA_AvibeEditor_MatchedKeyword:
       // just a dummy to make notifications work
       ti_Data = (IPTR)NULL;
     break;
 
-    case MUIA_TextEditor_CursorIndex:
-      DoMethod(obj, MUIM_TextEditor_CursorXYToIndex, data->CPos_X, LineNr(data, data->actualline)-1, &ti_Data);
+    case MUIA_AvibeEditor_CursorIndex:
+      DoMethod(obj, MUIM_AvibeEditor_CursorXYToIndex, data->CPos_X, LineNr(data, data->actualline)-1, &ti_Data);
     break;
 
-    case MUIA_TextEditor_RGBMode:
+    case MUIA_AvibeEditor_RGBMode:
       ti_Data = data->rgbMode;
     break;
 
-    case MUIA_TextEditor_GlobalFlow:
+    case MUIA_AvibeEditor_GlobalFlow:
       ti_Data = isFlagSet(data->flags, FLG_GlobalFlow);
     break;
 
-    case MUIA_TextEditor_ContentsChanged:
+    case MUIA_AvibeEditor_ContentsChanged:
       ti_Data = data->ContentsChanged;
     break;
 
-    case MUIA_TextEditor_MetaDataChanged:
+    case MUIA_AvibeEditor_MetaDataChanged:
       ti_Data = data->MetaDataChanged;
     break;
 
-    case MUIA_TextEditor_InactiveContents:
+    case MUIA_AvibeEditor_InactiveContents:
       ti_Data = (IPTR)data->inactiveContents.line.Contents;
     break;
 
-    case MUIA_TextEditor_FreeHoriz:
+    case MUIA_AvibeEditor_FreeHoriz:
       ti_Data = isFlagSet(data->flags, FLG_FreeHoriz);
     break;
 
-    case MUIA_TextEditor_FreeVert:
+    case MUIA_AvibeEditor_FreeVert:
       ti_Data = isFlagSet(data->flags, FLG_FreeVert);
     break;
 
@@ -334,7 +334,7 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
 
   ENTER();
 
-  // A quite ugly workaround for an essential design flaw of TextEditor class.
+  // A quite ugly workaround for an essential design flaw of the editor class.
   // To be easily able to draw whenever it might be necessary this method is
   // put on hold to be called again inside an artificial MUIM_Draw caused by
   // the MUI_Redraw() call below. Unforturnately OM_SET is then called a second
@@ -409,11 +409,11 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
         data->ownfont = (struct TextFont *)tag->ti_Data;
 	  break;
 
-      case MUIA_TextEditor_Rows:
+      case MUIA_AvibeEditor_Rows:
         data->Rows = ti_Data;
       break;
 
-      case MUIA_TextEditor_Columns:
+      case MUIA_AvibeEditor_Columns:
         data->Columns = ti_Data;
       break;
 
@@ -474,39 +474,39 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
         }
       break;
 
-      case MUIA_TextEditor_AutoClip:
+      case MUIA_AvibeEditor_AutoClip:
         if(ti_Data)
           setFlag(data->flags, FLG_AutoClip);
         else
           clearFlag(data->flags, FLG_AutoClip);
       break;
 
-      case MUIA_TextEditor_ColorMap:
+      case MUIA_AvibeEditor_ColorMap:
         data->colormap = (ULONG *)ti_Data;
       break;
 
-      case MUIA_TextEditor_InVirtualGroup:
+      case MUIA_AvibeEditor_InVirtualGroup:
         if(ti_Data)
           setFlag(data->flags, FLG_InVGrp);
         else
           clearFlag(data->flags, FLG_InVGrp);
       break;
 
-      case MUIA_TextEditor_CursorX:
+      case MUIA_AvibeEditor_CursorX:
         if(data->NoNotify == FALSE)
           crsr_x = ti_Data;
       break;
 
-      case MUIA_TextEditor_CursorY:
+      case MUIA_AvibeEditor_CursorY:
         if(data->NoNotify == FALSE)
           crsr_y = ti_Data;
       break;
 
-      case MUIA_TextEditor_Prop_Release:
+      case MUIA_AvibeEditor_Prop_Release:
         data->smooth_wait = ti_Data;
       break;
 
-      case MUIA_TextEditor_Prop_First:
+      case MUIA_AvibeEditor_Prop_First:
       {
         if(((data->visual_y-1)*data->fontheight+(_mtop(obj) - data->ypos) != (LONG)ti_Data) && data->shown == TRUE)
         {
@@ -593,7 +593,7 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
             data->scrollaction = TRUE;
           }
         }
-        SetAttrs(obj, MUIA_TextEditor_Prop_Entries,
+        SetAttrs(obj, MUIA_AvibeEditor_Prop_Entries,
                   ((data->totallines-(data->visual_y-1) < data->maxlines) ?
                     ((data->visual_y-1)+data->maxlines) :
                     ((data->maxlines > data->totallines) ?
@@ -604,10 +604,10 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
       }
       break;
 
-      case MUIA_TextEditor_HSlider_Pos:
+      case MUIA_AvibeEditor_HSlider_Pos:
       {
         // If the gadget is NOT in NoWrapMode ignore this.
-        if(data->WrapMode != MUIV_TextEditor_WrapMode_NoWrap)
+        if(data->WrapMode != MUIV_AvibeEditor_WrapMode_NoWrap)
           tag->ti_Tag = TAG_IGNORE;
         else
         {
@@ -620,7 +620,7 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
       }
       break;
 
-      case MUIA_TextEditor_ReadOnly:
+      case MUIA_AvibeEditor_ReadOnly:
       {
         if(ti_Data)
         {
@@ -652,7 +652,7 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
       }
       break;
 
-      case MUIA_TextEditor_ActiveObjectOnClick:
+      case MUIA_AvibeEditor_ActiveObjectOnClick:
       {
         if(ti_Data)
         {
@@ -673,7 +673,7 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
       }
       break;
 
-      case MUIA_TextEditor_PopWindow_Open:
+      case MUIA_AvibeEditor_PopWindow_Open:
       {
         if(ti_Data)
           setFlag(data->flags, FLG_PopWindow);
@@ -682,7 +682,7 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
       }
       break;
 
-      case MUIA_TextEditor_Quiet:
+      case MUIA_AvibeEditor_Quiet:
       {
         if(ti_Data)
         {
@@ -692,29 +692,29 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
         {
           clearFlag(data->flags, FLG_Quiet);
           //MUI_Redraw(obj, MADF_DRAWOBJECT);
-          DoMethod(_app(obj), MUIM_Application_PushMethod, obj, 2, MUIM_TextEditor_Redraw, MADF_DRAWOBJECT);
+          DoMethod(_app(obj), MUIM_Application_PushMethod, obj, 2, MUIM_AvibeEditor_Redraw, MADF_DRAWOBJECT);
           if(data->maxlines > data->totallines)
-            set(obj, MUIA_TextEditor_Prop_Entries, data->maxlines*data->fontheight);
+            set(obj, MUIA_AvibeEditor_Prop_Entries, data->maxlines*data->fontheight);
           else
-            set(obj, MUIA_TextEditor_Prop_Entries, data->totallines*data->fontheight);
-          set(obj, MUIA_TextEditor_Prop_First, (data->visual_y-1)*data->fontheight);
+            set(obj, MUIA_AvibeEditor_Prop_Entries, data->totallines*data->fontheight);
+          set(obj, MUIA_AvibeEditor_Prop_First, (data->visual_y-1)*data->fontheight);
         }
       }
       break;
 
-      case MUIA_TextEditor_StyleBold:
+      case MUIA_AvibeEditor_StyleBold:
         AddStyle(data, &data->blockinfo, BOLD, ti_Data != 0);
       break;
 
-      case MUIA_TextEditor_StyleItalic:
+      case MUIA_AvibeEditor_StyleItalic:
         AddStyle(data, &data->blockinfo, ITALIC, ti_Data != 0);
       break;
 
-      case MUIA_TextEditor_StyleUnderline:
+      case MUIA_AvibeEditor_StyleUnderline:
         AddStyle(data, &data->blockinfo, UNDERLINE, ti_Data != 0);
       break;
 
-      case MUIA_TextEditor_Pen:
+      case MUIA_AvibeEditor_Pen:
       {
         if(data->NoNotify == FALSE)
         {
@@ -733,44 +733,44 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
       }
       break;
 
-      case MUIA_TextEditor_KeyUpFocus:
+      case MUIA_AvibeEditor_KeyUpFocus:
         data->KeyUpFocus = (Object *)ti_Data;
       break;
 
-      case MUIA_TextEditor_Slider:
+      case MUIA_AvibeEditor_Slider:
       {
         if(data->shown == FALSE)
         {
           data->slider = (void *)ti_Data;
 
-          // disable the slider right away if the texteditor
+          // disable the slider right away if the editor
           // gadget is disabled as well.
           if(isFlagSet(data->flags, FLG_Ghosted))
             set(data->slider, MUIA_Disabled, TRUE);
 
           DoMethod(data->slider, MUIM_Notify,
               MUIA_Prop_Release, MUIV_EveryTime,
-              obj, 3, MUIM_NoNotifySet, MUIA_TextEditor_Prop_Release, MUIV_TriggerValue);
+              obj, 3, MUIM_NoNotifySet, MUIA_AvibeEditor_Prop_Release, MUIV_TriggerValue);
           DoMethod(data->slider, MUIM_Notify,
               MUIA_Prop_First, MUIV_EveryTime,
-              obj, 3, MUIM_NoNotifySet, MUIA_TextEditor_Prop_First, MUIV_TriggerValue);
+              obj, 3, MUIM_NoNotifySet, MUIA_AvibeEditor_Prop_First, MUIV_TriggerValue);
           DoMethod(obj, MUIM_Notify,
-              MUIA_TextEditor_Prop_First, MUIV_EveryTime,
+              MUIA_AvibeEditor_Prop_First, MUIV_EveryTime,
               data->slider, 3, MUIM_NoNotifySet, MUIA_Prop_First, MUIV_TriggerValue);
           DoMethod(obj, MUIM_Notify,
-              MUIA_TextEditor_Prop_Entries, MUIV_EveryTime,
+              MUIA_AvibeEditor_Prop_Entries, MUIV_EveryTime,
               data->slider, 3, MUIM_NoNotifySet, MUIA_Prop_Entries, MUIV_TriggerValue);
           DoMethod(obj, MUIM_Notify,
-              MUIA_TextEditor_Prop_Visible, MUIV_EveryTime,
+              MUIA_AvibeEditor_Prop_Visible, MUIV_EveryTime,
               data->slider, 3, MUIM_NoNotifySet, MUIA_Prop_Visible, MUIV_TriggerValue);
           DoMethod(obj, MUIM_Notify,
-              MUIA_TextEditor_Prop_DeltaFactor, MUIV_EveryTime,
+              MUIA_AvibeEditor_Prop_DeltaFactor, MUIV_EveryTime,
               data->slider, 3, MUIM_NoNotifySet, MUIA_Prop_DeltaFactor, MUIV_TriggerValue);
         }
       }
       break;
 
-      case MUIA_TextEditor_HorizontalSlider:
+      case MUIA_AvibeEditor_HorizontalSlider:
       {
         if(ti_Data)
         {
@@ -778,7 +778,7 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
           {
             data->hslider = (void *)ti_Data;
 
-            // disable the hslider right away if the texteditor
+            // disable the hslider right away if the editor
             // gadget is disabled as well.
             if(isFlagSet(data->flags, FLG_Ghosted))
               set(data->hslider, MUIA_Disabled, TRUE);
@@ -788,21 +788,21 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
 
             DoMethod(data->hslider, MUIM_Notify,
                 MUIA_Prop_Release, MUIV_EveryTime,
-                obj, 3, MUIM_NoNotifySet, MUIA_TextEditor_Prop_Release, MUIV_TriggerValue);
+                obj, 3, MUIM_NoNotifySet, MUIA_AvibeEditor_Prop_Release, MUIV_TriggerValue);
             DoMethod(data->hslider, MUIM_Notify,
                 MUIA_Prop_First, MUIV_EveryTime,
-                obj, 3, MUIM_NoNotifySet, MUIA_TextEditor_HSlider_Pos, MUIV_TriggerValue);
+                obj, 3, MUIM_NoNotifySet, MUIA_AvibeEditor_HSlider_Pos, MUIV_TriggerValue);
             DoMethod(obj, MUIM_Notify,
-                MUIA_TextEditor_HSlider_Pos, MUIV_EveryTime,
+                MUIA_AvibeEditor_HSlider_Pos, MUIV_EveryTime,
                 data->hslider, 3, MUIM_NoNotifySet, MUIA_Prop_First, MUIV_TriggerValue);
             DoMethod(obj, MUIM_Notify,
-                MUIA_TextEditor_HSlider_Ent, MUIV_EveryTime,
+                MUIA_AvibeEditor_HSlider_Ent, MUIV_EveryTime,
                 data->hslider, 3, MUIM_NoNotifySet, MUIA_Prop_Entries, MUIV_TriggerValue);
             DoMethod(obj, MUIM_Notify,
-                MUIA_TextEditor_HSlider_Vis, MUIV_EveryTime,
+                MUIA_AvibeEditor_HSlider_Vis, MUIV_EveryTime,
                 data->hslider, 3, MUIM_NoNotifySet, MUIA_Prop_Visible, MUIV_TriggerValue);
             DoMethod(obj, MUIM_Notify,
-                MUIA_TextEditor_Prop_DeltaFactor, MUIV_EveryTime,
+                MUIA_AvibeEditor_Prop_DeltaFactor, MUIV_EveryTime,
                 data->hslider, 3, MUIM_NoNotifySet, MUIA_Prop_DeltaFactor, MUIV_TriggerValue);
           }
         }
@@ -816,7 +816,7 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
       }
       break;
 
-      case MUIA_TextEditor_FixedFont:
+      case MUIA_AvibeEditor_FixedFont:
       {
         if(data->shown == FALSE)
         {
@@ -839,11 +839,11 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
       }
       break;
 
-      case MUIA_TextEditor_DoubleClickHook:
+      case MUIA_AvibeEditor_DoubleClickHook:
         data->DoubleClickHook = (struct Hook *)ti_Data;
       break;
 
-      case MUIA_TextEditor_HasChanged:
+      case MUIA_AvibeEditor_HasChanged:
       {
         data->HasChanged = ti_Data;
         if(ti_Data == FALSE)
@@ -851,24 +851,24 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
       }
       break;
 
-      case MUIA_TextEditor_Contents:
+      case MUIA_AvibeEditor_Contents:
         contents = ti_Data ? (const char *)ti_Data : "";
       break;
 
-      case MUIA_TextEditor_ImportHook:
+      case MUIA_AvibeEditor_ImportHook:
       {
         switch(ti_Data)
         {
-          case MUIV_TextEditor_ImportHook_Plain:
+          case MUIV_AvibeEditor_ImportHook_Plain:
             data->ImportHook = &ImPlainHook;
             break;
-          case MUIV_TextEditor_ImportHook_EMail:
+          case MUIV_AvibeEditor_ImportHook_EMail:
             data->ImportHook = &ImEMailHook;
             break;
-          case MUIV_TextEditor_ImportHook_MIME:
+          case MUIV_AvibeEditor_ImportHook_MIME:
             data->ImportHook = &ImMIMEHook;
             break;
-          case MUIV_TextEditor_ImportHook_MIMEQuoted:
+          case MUIV_AvibeEditor_ImportHook_MIMEQuoted:
             data->ImportHook = &ImMIMEQuoteHook;
             break;
           default:
@@ -877,23 +877,23 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
       }
       break;
 
-      case MUIA_TextEditor_ImportWrap:
+      case MUIA_AvibeEditor_ImportWrap:
         data->ImportWrap = ti_Data;
       break;
 
-      case MUIA_TextEditor_ExportHook:
+      case MUIA_AvibeEditor_ExportHook:
       {
         switch(ti_Data)
         {
-          case MUIV_TextEditor_ExportHook_Plain:
+          case MUIV_AvibeEditor_ExportHook_Plain:
             data->ExportHook = &ExportHookPlain;
           break;
 
-          case MUIV_TextEditor_ExportHook_EMail:
+          case MUIV_AvibeEditor_ExportHook_EMail:
             data->ExportHook = &ExportHookEMail;
           break;
 
-          case MUIV_TextEditor_ExportHook_NoStyle:
+          case MUIV_AvibeEditor_ExportHook_NoStyle:
             data->ExportHook = &ExportHookNoStyle;
           break;
 
@@ -903,11 +903,11 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
       }
       break;
 
-      case MUIA_TextEditor_ExportWrap:
+      case MUIA_AvibeEditor_ExportWrap:
         data->ExportWrap = ti_Data;
       break;
 
-      case MUIA_TextEditor_Flow:
+      case MUIA_AvibeEditor_Flow:
       {
         if(data->NoNotify == FALSE)
         {
@@ -960,7 +960,7 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
       }
       break;
 
-      case MUIA_TextEditor_WrapBorder:
+      case MUIA_AvibeEditor_WrapBorder:
       {
         if(data->WrapBorder != (LONG)ti_Data)
         {
@@ -970,7 +970,7 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
       }
       break;
 
-      case MUIA_TextEditor_WrapMode:
+      case MUIA_AvibeEditor_WrapMode:
       {
         if(data->WrapMode != ti_Data)
         {
@@ -980,16 +980,16 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
       }
       break;
 
-      case MUIA_TextEditor_TypeAndSpell:
+      case MUIA_AvibeEditor_TypeAndSpell:
         data->TypeAndSpell = ti_Data;
       break;
 
-      case MUIA_TextEditor_UndoLevels:
+      case MUIA_AvibeEditor_UndoLevels:
         data->userUndoBufferSize = TRUE;
         ResizeUndoBuffer(data, ti_Data);
       break;
 
-      case MUIA_TextEditor_PasteStyles:
+      case MUIA_AvibeEditor_PasteStyles:
       {
         if(ti_Data)
           setFlag(data->flags, FLG_PasteStyles);
@@ -998,7 +998,7 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
       }
       break;
 
-      case MUIA_TextEditor_PasteColors:
+      case MUIA_AvibeEditor_PasteColors:
       {
         if(ti_Data)
           setFlag(data->flags, FLG_PasteColors);
@@ -1007,7 +1007,7 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
       }
       break;
 
-      case MUIA_TextEditor_ConvertTabs:
+      case MUIA_AvibeEditor_ConvertTabs:
       {
         if(data->ConvertTabs != (BOOL)ti_Data)
         {
@@ -1017,11 +1017,11 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
       }
       break;
 
-      case MUIA_TextEditor_TabSize:
+      case MUIA_AvibeEditor_TabSize:
       {
         if(data->TabSize != (LONG)ti_Data)
         {
-          if(data->TabSize == MUIV_TextEditor_TabSize_Default)
+          if(data->TabSize == MUIV_AvibeEditor_TabSize_Default)
           {
             // reset the TAB size to the configured value
             if(data->TabSize != data->GlobalTabSize)
@@ -1043,7 +1043,7 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
       }
       break;
 
-      case MUIA_TextEditor_WrapWords:
+      case MUIA_AvibeEditor_WrapWords:
       {
         if(data->WrapWords != (BOOL)ti_Data)
         {
@@ -1053,31 +1053,31 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
       }
       break;
 
-      case MUIA_TextEditor_Keywords:
+      case MUIA_AvibeEditor_Keywords:
       {
         ParseKeywords(data, (const char *)tag->ti_Data);
       }
       break;
 
-      case MUIA_TextEditor_CursorIndex:
+      case MUIA_AvibeEditor_CursorIndex:
       {
         LONG x;
         LONG y;
 
-        DoMethod(obj, MUIM_TextEditor_IndexToCursorXY, tag->ti_Data, &x, &y);
+        DoMethod(obj, MUIM_AvibeEditor_IndexToCursorXY, tag->ti_Data, &x, &y);
         // set the new cursor position
         SetAttrs(data->object,
-          MUIA_TextEditor_CursorX, x,
-          MUIA_TextEditor_CursorY, y,
+          MUIA_AvibeEditor_CursorX, x,
+          MUIA_AvibeEditor_CursorY, y,
           TAG_DONE);
       }
       break;
 
-      case MUIA_TextEditor_RGBMode:
+      case MUIA_AvibeEditor_RGBMode:
         data->rgbMode = ti_Data;
       break;
 
-      case MUIA_TextEditor_GlobalFlow:
+      case MUIA_AvibeEditor_GlobalFlow:
       {
         BOOL changed;
 
@@ -1106,19 +1106,19 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
       }
       break;
 
-      case MUIA_TextEditor_ContentsChanged:
+      case MUIA_AvibeEditor_ContentsChanged:
       {
         data->ContentsChanged = ti_Data;
       }
       break;
 
-      case MUIA_TextEditor_MetaDataChanged:
+      case MUIA_AvibeEditor_MetaDataChanged:
       {
         data->MetaDataChanged = ti_Data;
       }
       break;
 
-      case MUIA_TextEditor_InactiveContents:
+      case MUIA_AvibeEditor_InactiveContents:
       {
         LONG length;
 
@@ -1163,7 +1163,7 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
       }
       break;
 
-      case MUIA_TextEditor_FreeHoriz:
+      case MUIA_AvibeEditor_FreeHoriz:
       {
         if(tag->ti_Data)
           setFlag(data->flags, FLG_FreeHoriz);
@@ -1172,7 +1172,7 @@ IPTR mSet(struct IClass *cl, Object *obj, struct opSet *msg)
 	  }
       break;
 
-      case MUIA_TextEditor_FreeVert:
+      case MUIA_AvibeEditor_FreeVert:
       {
         if(tag->ti_Data)
           setFlag(data->flags, FLG_FreeVert);

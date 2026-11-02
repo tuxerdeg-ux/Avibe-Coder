@@ -28,7 +28,7 @@
 #include "Debug.h"
 
 /// mExportText()
-IPTR mExportText(struct IClass *cl, Object *obj, UNUSED struct MUIP_TextEditor_ExportText *msg)
+IPTR mExportText(struct IClass *cl, Object *obj, UNUSED struct MUIP_AvibeEditor_ExportText *msg)
 {
   struct InstData *data = INST_DATA(cl, obj);
   struct line_node *node;

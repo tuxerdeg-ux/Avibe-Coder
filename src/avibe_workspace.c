@@ -698,7 +698,7 @@ BOOL AvibeWorkspaceAddRecovered(struct AvibeWorkspace *ws, CONST_STRPTR path,
         return FALSE;
 
     /* Der Text weicht von der Datei ab: als geaendert kennzeichnen. */
-    set(doc->editor, MUIA_TextEditor_HasChanged, TRUE);
+    set(doc->editor, MUIA_AvibeEditor_HasChanged, TRUE);
     return TRUE;
 }
 

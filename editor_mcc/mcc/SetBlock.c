@@ -28,7 +28,7 @@
 #include "Debug.h"
 
 /// mSetBlock()
-IPTR mSetBlock(struct InstData *data, struct MUIP_TextEditor_SetBlock *msg)
+IPTR mSetBlock(struct InstData *data, struct MUIP_AvibeEditor_SetBlock *msg)
 {
   BOOL result = TRUE;
   struct marking newblock;
@@ -39,20 +39,20 @@ IPTR mSetBlock(struct InstData *data, struct MUIP_TextEditor_SetBlock *msg)
   newblock.enabled = FALSE;
 
   // now we check&set the start variables to their corresponding values
-  if(msg->starty == MUIV_TextEditor_SetBlock_Min)
+  if(msg->starty == MUIV_AvibeEditor_SetBlock_Min)
     newblock.startline = LineNode(data, 1);
-  else  if(msg->starty == MUIV_TextEditor_SetBlock_Max)
+  else  if(msg->starty == MUIV_AvibeEditor_SetBlock_Max)
     newblock.startline = LineNode(data, data->totallines+1);
   else if(msg->starty >= 0 && msg->starty <= data->totallines)
     newblock.startline = LineNode(data, msg->starty+1);
   else
     result = FALSE;
 
-  if((LONG)msg->startx == MUIV_TextEditor_SetBlock_Min)
+  if((LONG)msg->startx == MUIV_AvibeEditor_SetBlock_Min)
     newblock.startx = 0;
   else if(newblock.startline != NULL)
   {
-    if(msg->startx == MUIV_TextEditor_SetBlock_Max)
+    if(msg->startx == MUIV_AvibeEditor_SetBlock_Max)
       newblock.startx = (newblock.startline)->line.Length;
     else if(msg->startx >= 0 && msg->startx <= (newblock.startline)->line.Length)
       newblock.startx = msg->startx;
@@ -63,20 +63,20 @@ IPTR mSetBlock(struct InstData *data, struct MUIP_TextEditor_SetBlock *msg)
     result = FALSE;
 
   // now we check&set the stop variables to their corresponding values
-  if(msg->stopy == MUIV_TextEditor_SetBlock_Min)
+  if(msg->stopy == MUIV_AvibeEditor_SetBlock_Min)
     newblock.stopline = LineNode(data, 1);
-  else  if(msg->stopy == MUIV_TextEditor_SetBlock_Max)
+  else  if(msg->stopy == MUIV_AvibeEditor_SetBlock_Max)
     newblock.stopline = LineNode(data, data->totallines+1);
   else if(msg->stopy >= 0 && msg->stopy <= data->totallines)
     newblock.stopline = LineNode(data, msg->stopy+1);
   else
     result = FALSE;
 
-  if(msg->stopx == MUIV_TextEditor_SetBlock_Min)
+  if(msg->stopx == MUIV_AvibeEditor_SetBlock_Min)
     newblock.stopx = 0;
   else if(newblock.stopline != NULL)
   {
-    if(msg->stopx == MUIV_TextEditor_SetBlock_Max)
+    if(msg->stopx == MUIV_AvibeEditor_SetBlock_Max)
       newblock.stopx = (newblock.stopline)->line.Length;
     else if(msg->stopx >= 0 && msg->stopx <= (newblock.stopline)->line.Length)
       newblock.stopx = msg->stopx;
@@ -92,7 +92,7 @@ IPTR mSetBlock(struct InstData *data, struct MUIP_TextEditor_SetBlock *msg)
     // enable the block during the color/style changes
     newblock.enabled = TRUE;
 
-    if(isFlagSet(msg->operation, MUIF_TextEditor_SetBlock_Color))
+    if(isFlagSet(msg->operation, MUIF_AvibeEditor_SetBlock_Color))
     {
       struct TEColor color;
 
@@ -107,17 +107,17 @@ IPTR mSetBlock(struct InstData *data, struct MUIP_TextEditor_SetBlock *msg)
       AddColor(data, &newblock, &color);
     }
 
-    if(isFlagSet(msg->operation, MUIF_TextEditor_SetBlock_StyleBold))
+    if(isFlagSet(msg->operation, MUIF_AvibeEditor_SetBlock_StyleBold))
     {
       AddStyle(data, &newblock, BOLD, msg->value != 0);
     }
 
-    if(isFlagSet(msg->operation, MUIF_TextEditor_SetBlock_StyleItalic))
+    if(isFlagSet(msg->operation, MUIF_AvibeEditor_SetBlock_StyleItalic))
     {
       AddStyle(data, &newblock, ITALIC, msg->value != 0);
     }
 
-    if(isFlagSet(msg->operation, MUIF_TextEditor_SetBlock_StyleUnderline))
+    if(isFlagSet(msg->operation, MUIF_AvibeEditor_SetBlock_StyleUnderline))
     {
       AddStyle(data, &newblock, UNDERLINE, msg->value != 0);
     }
@@ -125,7 +125,7 @@ IPTR mSetBlock(struct InstData *data, struct MUIP_TextEditor_SetBlock *msg)
     // disable the block again
     newblock.enabled = FALSE;
 
-    if(isFlagSet(msg->operation, MUIF_TextEditor_SetBlock_Flow))
+    if(isFlagSet(msg->operation, MUIF_AvibeEditor_SetBlock_Flow))
     {
       LONG start, lines = 0;
       struct marking newblock2;

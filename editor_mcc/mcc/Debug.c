@@ -90,12 +90,12 @@ void SetupDebug(void)
   _DBPRINTF("Exec version: v%ld.%ld\n", ((struct Library *)SysBase)->lib_Version, ((struct Library *)SysBase)->lib_Revision);
   _DBPRINTF("Initializing runtime debugging:\n");
 
-  if(GetVar("texteditor.mcc.debug", var, sizeof(var), 0) > 0)
+  if(GetVar("avibeeditor.mcc.debug", var, sizeof(var), 0) > 0)
   {
     char *s = var;
 
     // static list of our debugging classes tokens.
-    // in the texteditor.mcc.debug variable these classes always start with a @
+    // in the avibeeditor.mcc.debug variable these classes always start with a @
     static const struct { const char *token; unsigned long flag; } dbclasses[] =
     {
       { "ctrace",  DBC_CTRACE   },
@@ -212,7 +212,7 @@ void SetupDebug(void)
     }
   }
 
-  _DBPRINTF("set debug classes/flags (env:texteditor.mcc.debug): %08lx/%08lx\n", debug_classes, debug_flags);
+  _DBPRINTF("set debug classes/flags (env:avibeeditor.mcc.debug): %08lx/%08lx\n", debug_classes, debug_flags);
   _DBPRINTF("** Normal processing follows ***************************************\n");
 
   SetupDbgMalloc();

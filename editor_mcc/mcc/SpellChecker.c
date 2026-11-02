@@ -82,7 +82,7 @@ HOOKPROTONH(SelectCode, void, void *lvobj, long **parms)
   if(data->SuggestWindow != NULL)
     set(data->SuggestWindow, MUIA_Window_Open, FALSE);
   DoMethod(lvobj, MUIM_List_Clear);
-  set(data->object, MUIA_TextEditor_AreaMarked, FALSE);
+  set(data->object, MUIA_AvibeEditor_AreaMarked, FALSE);
 
   LEAVE();
 }
@@ -377,7 +377,7 @@ BOOL CreateSuggestWindow(struct InstData *data)
     {
       DoMethod(lvobj, MUIM_Notify, MUIA_Listview_DoubleClick, TRUE, MUIV_Notify_Self, 3, MUIM_CallHook, &SelectHook, data);
       DoMethod(data->SuggestWindow, MUIM_Notify, MUIA_Window_CloseRequest, TRUE, MUIV_Notify_Self, 3, MUIM_Set, MUIA_Window_Open, FALSE);
-      DoMethod(data->SuggestWindow, MUIM_Notify, MUIA_Window_Open, MUIV_EveryTime, data->object, 3, MUIM_Set, MUIA_TextEditor_PopWindow_Open, MUIV_TriggerValue);
+      DoMethod(data->SuggestWindow, MUIM_Notify, MUIA_Window_Open, MUIV_EveryTime, data->object, 3, MUIM_Set, MUIA_AvibeEditor_PopWindow_Open, MUIV_TriggerValue);
 
       data->SuggestListview = lvobj;
 
@@ -741,7 +741,7 @@ void CheckSingleWordAgainstKeywords(struct InstData *data, const char *word)
         if((p = strchr(word, '.')) != NULL && stricmp(p, data->Keywords[i]) == 0)
         {
           D(DBF_SPELL, "matched keyword '%s'", data->Keywords[i]);
-          set(data->object, MUIA_TextEditor_MatchedKeyword, data->Keywords[i]);
+          set(data->object, MUIA_AvibeEditor_MatchedKeyword, data->Keywords[i]);
           break;
         }
       }
@@ -751,7 +751,7 @@ void CheckSingleWordAgainstKeywords(struct InstData *data, const char *word)
         if(stricmp(word, data->Keywords[i]) == 0)
         {
           D(DBF_SPELL, "matched keyword '%s'", data->Keywords[i]);
-          set(data->object, MUIA_TextEditor_MatchedKeyword, data->Keywords[i]);
+          set(data->object, MUIA_AvibeEditor_MatchedKeyword, data->Keywords[i]);
           break;
         }
       }

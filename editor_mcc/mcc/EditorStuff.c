@@ -276,7 +276,7 @@ BOOL PasteClip(struct InstData *data, LONG x, struct line_node *actline)
           ownclip = TRUE;
         }
 
-        if(line->line.Highlight == TRUE || line->line.Flow != MUIV_TextEditor_Flow_Left || line->line.Separator != LNSF_None)
+        if(line->line.Highlight == TRUE || line->line.Flow != MUIV_AvibeEditor_Flow_Left || line->line.Separator != LNSF_None)
         {
           // we found some of our own stuff, this mean the clip was created by ourselves
           ownclip = TRUE;
@@ -328,7 +328,7 @@ BOOL PasteClip(struct InstData *data, LONG x, struct line_node *actline)
             struct line_node *importedLine;
 
             // this is one of our own clips
-            D(DBF_CLIPBOARD, "importing TextEditor.mcc clip");
+            D(DBF_CLIPBOARD, "importing editor clip");
 
             if(contents[length-1] != '\n')
             {
@@ -447,12 +447,12 @@ BOOL PasteClip(struct InstData *data, LONG x, struct line_node *actline)
         case IFFERR_SYNTAX:
         case IFFERR_NOTIFF:
           D(DBF_CLIPBOARD, "no FTXT clip!");
-          DoMethod(data->object, MUIM_TextEditor_HandleError, Error_ClipboardIsNotFTXT);
+          DoMethod(data->object, MUIM_AvibeEditor_HandleError, Error_ClipboardIsNotFTXT);
           break;
 
         default:
           D(DBF_CLIPBOARD, "clipboard is empty!");
-          DoMethod(data->object, MUIM_TextEditor_HandleError, Error_ClipboardIsEmpty);
+          DoMethod(data->object, MUIM_AvibeEditor_HandleError, Error_ClipboardIsEmpty);
           break;
       }
     }
@@ -1043,14 +1043,14 @@ BOOL SplitLine(struct InstData *data, LONG x, struct line_node *line, BOOL move_
       line->line.Separator = LNSF_None;
       if(HasPrevLine(line) == FALSE)
       {
-        line->line.Flow = MUIV_TextEditor_Flow_Left;
+        line->line.Flow = MUIV_AvibeEditor_Flow_Left;
       }
       else
       {
         struct line_node *prev = GetPrevLine(line);
 
         if(prev->line.Flow != line->line.Flow)
-          line->line.Flow = MUIV_TextEditor_Flow_Left;
+          line->line.Flow = MUIV_AvibeEditor_Flow_Left;
       }
 
       if(line_nr != data->maxlines)

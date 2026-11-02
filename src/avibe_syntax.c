@@ -14,7 +14,7 @@
 #include <interfaces/avibe.h>
 #include <avibe_highlight.h>
 #include <avibe_symbols.h>
-#include <mui/TextEditor_mcc.h>
+#include <mui/AvibeEditor_mcc.h>
 #include "../editor_mcc/include/mui/AvibeEditor_mcc.h"
 
 #include "avibe_debounce.h"
@@ -206,7 +206,7 @@ void AvibeSyntaxPoll(struct AvibeWorkspace *ws)
         return;
 
     /*
-     * Textaenderung erkennen: MUIA_TextEditor_ContentsChanged wird bei jeder
+     * Textaenderung erkennen: MUIA_AvibeEditor_ContentsChanged wird bei jeder
      * Aenderung TRUE. Hier zuruecksetzen, damit die naechste Aenderung wieder
      * erkannt wird (ohne Benachrichtigung).
      */
@@ -218,11 +218,11 @@ void AvibeSyntaxPoll(struct AvibeWorkspace *ws)
         if (doc == NULL || doc->editor == NULL || doc->language == AVIBE_LANG_NONE)
             continue;
 
-        GetAttr(MUIA_TextEditor_ContentsChanged, doc->editor, &changed);
+        GetAttr(MUIA_AvibeEditor_ContentsChanged, doc->editor, &changed);
         if (changed)
         {
             SetAttrs(doc->editor, MUIA_NoNotify, TRUE,
-                     MUIA_TextEditor_ContentsChanged, FALSE, TAG_DONE);
+                     MUIA_AvibeEditor_ContentsChanged, FALSE, TAG_DONE);
             doc->syntaxDirty = TRUE;
             doc->textRevision = AvibeDocumentNextRevision();
             if (syn.debounceOpen)
