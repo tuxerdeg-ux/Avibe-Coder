@@ -10,6 +10,7 @@
 #include <dos/exall.h>
 #include <dos/dosextens.h>
 #include <workbench/workbench.h>
+#include <workbench/startup.h>
 #include <libraries/mui.h>
 
 #include <proto/exec.h>

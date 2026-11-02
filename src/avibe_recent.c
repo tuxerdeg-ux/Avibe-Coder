@@ -99,9 +99,9 @@ void AvibeRecentLoad(void)
         if (n < 3 || line[1] != '|')
             continue;
         if (line[0] == 'F' && nf < AVIBE_RECENT_MAX)
-            snprintf(recentFiles[nf++], AVIBE_RECENT_PATHLEN, "%s", line + 2);
+            snprintf(recentFiles[nf++], AVIBE_RECENT_PATHLEN, "%.*s", AVIBE_RECENT_PATHLEN - 1, line + 2);
         else if (line[0] == 'P' && np < AVIBE_RECENT_MAX)
-            snprintf(recentProjects[np++], AVIBE_RECENT_PATHLEN, "%s", line + 2);
+            snprintf(recentProjects[np++], AVIBE_RECENT_PATHLEN, "%.*s", AVIBE_RECENT_PATHLEN - 1, line + 2);
     }
     fclose(file);
 #endif

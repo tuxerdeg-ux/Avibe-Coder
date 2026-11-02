@@ -15,6 +15,9 @@ BOOL AvibeFileWrite(CONST_STRPTR path, CONST_STRPTR contents,
 /* TRUE, wenn beide Pfade dieselbe Datei bezeichnen. */
 BOOL AvibeFileIsSame(CONST_STRPTR first, CONST_STRPTR second);
 
+/* Lokale oder globale Variable (ENV:) lesen; FALSE, wenn sie fehlt. */
+BOOL AvibeFileGetVar(CONST_STRPTR name, STRPTR out, ULONG size);
+
 /* TRUE, wenn die Datei oder der Ordner existiert. */
 BOOL AvibeFileExists(CONST_STRPTR path);
 

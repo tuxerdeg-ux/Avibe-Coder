@@ -13,7 +13,6 @@
 #endif
 
 #include <proto/exec.h>
-#include <proto/dos.h>
 #include <proto/intuition.h>
 #include <proto/muimaster.h>
 #include "avibe_document.h"
@@ -343,7 +342,7 @@ static void AvibeStartProgram(struct AvibeBuild *build,
         char gdb[64];
         char debugCommand[AVIBE_PROJECT_PATHLEN + 160];
 
-        if (GetVar("AvibeGdb", gdb, sizeof(gdb), 0) <= 0 || gdb[0] == '\0')
+        if (!AvibeFileGetVar("AvibeGdb", gdb, sizeof(gdb)) || gdb[0] == '\0')
             snprintf(gdb, sizeof(gdb), "gdb");
         snprintf(debugCommand, sizeof(debugCommand),
                  "%s -batch -ex run -ex bt -ex \"info registers\" --args \"%s\"",

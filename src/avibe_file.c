@@ -310,6 +310,19 @@ BOOL AvibeFileIsSame(CONST_STRPTR first, CONST_STRPTR second)
     return same;
 }
 
+BOOL AvibeFileGetVar(CONST_STRPTR name, STRPTR out, ULONG size)
+{
+    struct AvibeDosContext context = { NULL, NULL };
+    BOOL ok = FALSE;
+
+    if (name != NULL && out != NULL && size > 1 && AvibeDosOpen(&context, NULL))
+    {
+        ok = context.dos->GetVar(name, out, (LONG)size, 0) > 0;
+        AvibeDosClose(&context);
+    }
+    return ok;
+}
+
 BOOL AvibeFileExists(CONST_STRPTR path)
 {
     struct AvibeDosContext context = { NULL, NULL };
