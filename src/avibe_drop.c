@@ -31,11 +31,12 @@ static ULONG queueCount = 0;
 
 static void Push(const char *path)
 {
+    char *slot;
+
     if (queueCount >= AVIBE_DROP_MAX)
         return;
-    strncpy(queue[(queueHead + queueCount) % AVIBE_DROP_MAX], path,
-            AVIBE_DROP_PATHLEN - 1);
-    queue[(queueHead + queueCount) % AVIBE_DROP_MAX][AVIBE_DROP_PATHLEN - 1] = '\0';
+    slot = queue[(queueHead + queueCount) % AVIBE_DROP_MAX];
+    snprintf(slot, AVIBE_DROP_PATHLEN, "%.*s", AVIBE_DROP_PATHLEN - 1, path);
     queueCount++;
 }
 
