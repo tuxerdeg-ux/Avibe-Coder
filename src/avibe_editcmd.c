@@ -14,6 +14,9 @@
 #include <proto/muimaster.h>
 
 #include <stdio.h>
+#ifdef AVIBE_DEV
+#include "avibe_log.h"
+#endif
 #include <stdlib.h>
 #include <string.h>
 
@@ -252,6 +255,12 @@ static BOOL EditLines(Object *editor, ULONG mode, CONST_STRPTR prefix)
     blockLen = (ULONG)((lastLine + lastLen) - first);
     lines = (ULONG)(ey - sy) + 1;
     prefixLen = prefix != NULL ? (ULONG)strlen(prefix) : 0;
+#ifdef AVIBE_DEV
+    AvibeLogEvent("EDIT: markiert", marked ? 1 : 0);
+    AvibeLogEvent("EDIT: erste Zeile", (ULONG)sy);
+    AvibeLogEvent("EDIT: letzte Zeile", (ULONG)ey);
+    AvibeLogEvent("EDIT: Cursorzeile", cy);
+#endif
 
     /* Auskommentieren oder Kommentare entfernen? Entfernen, wenn jede nichtleere Zeile
        schon mit dem Zeichen beginnt. */

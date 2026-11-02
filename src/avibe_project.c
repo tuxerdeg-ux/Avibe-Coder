@@ -240,7 +240,6 @@ static BOOL ScanFolder(struct AvibeProject *project, CONST_STRPTR folder,
     ULONG count = 0, capacity = 0, i;
     APTR prevNode = NULL;
 
-    AvibeLogEvent("PROJEKT: Ordner lesen, Tiefe", (ULONG)depth);
     context = ObtainDirContextTags(EX_StringNameInput, folder,
                                    EX_DataFields, EXF_NAME | EXF_TYPE,
                                    TAG_DONE);
@@ -297,11 +296,9 @@ static BOOL ScanFolder(struct AvibeProject *project, CONST_STRPTR folder,
         count++;
     }
     ReleaseDirContext(context);
-    AvibeLogEvent("PROJEKT: Eintraege gelesen", count);
 
     if (count > 1)
         qsort(items, count, sizeof(items[0]), CompareItems);
-    AVIBE_LOG("PROJEKT: sortiert\n");
 
     for (i = 0; i < count; i++)
     {
@@ -334,8 +331,6 @@ static BOOL ScanFolder(struct AvibeProject *project, CONST_STRPTR folder,
         project->count++;
         user = project->count;      /* Eintrag + 1 */
 
-        AvibeLogEvent("PROJEKT: Insert vor, Eintrag", i);
-        AvibeLogEvent("PROJEKT: Insert vor, ist Ordner", (ULONG)items[i].isDir);
         if (items[i].isDir)
             snprintf(shown, sizeof(shown), "%s%s", AVIBE_FOLDER_STYLE,
                      items[i].name);
@@ -344,30 +339,15 @@ static BOOL ScanFolder(struct AvibeProject *project, CONST_STRPTR folder,
         hasChildren = items[i].isDir && !FolderIsEmpty(full);
         node = InsertNode(project, shown, parent, prevNode,
                           hasChildren ? TNF_LIST : 0);
-        AvibeLogEvent("PROJEKT: Insert nach, Knoten", (ULONG)node);
         if (node == NULL)
             break;
         project->nodes[user - 1] = node;
         prevNode = node;
 
-#ifdef AVIBE_DEV
-        /* Diagnose: Elternknoten, den der Baum wirklich vergeben hat. */
-        {
-            APTR realParent = (APTR)DoMethod(project->tree,
-                MUIM_NListtree_GetEntry, node,
-                MUIV_NListtree_GetEntry_Position_Parent, 0);
-
-            AvibeLogEvent("BAUM: Eintrag", user);
-            AvibeLogEvent("BAUM: erwarteter Eltern-Knoten", (ULONG)parent);
-            AvibeLogEvent("BAUM: echter Eltern-Knoten", (ULONG)realParent);
-        }
-#endif
-
         if (hasChildren && depth < AVIBE_PROJECT_MAX_DEPTH)
             ScanFolder(project, full, node, depth + 1);
     }
 
-    AvibeLogEvent("PROJEKT: Ordner fertig, Eintraege gesamt", project->count);
     for (i = 0; i < count; i++)
         FreeVec(items[i].name);
     if (items != NULL)
@@ -405,7 +385,6 @@ static BOOL BuildTree(struct AvibeProject *project)
     char title[AVIBE_PROJECT_NAMELEN + 8];
     APTR root;
 
-    AVIBE_LOG("PROJEKT: Baum aufbauen beginnt\n");
     FreeEntries(project);
     project->paths = (char **)AllocVecTags(
         AVIBE_PROJECT_MAX_ENTRIES * sizeof(char *),
@@ -432,10 +411,8 @@ static BOOL BuildTree(struct AvibeProject *project)
     else
         AvibeProjectFolderName(title, sizeof(title), project->dir);
 
-    AVIBE_LOG("PROJEKT: Wurzel einfuegen\n");
     root = InsertNode(project, title, NULL, NULL,
                       TNF_LIST | TNF_OPEN);
-    AvibeLogEvent("PROJEKT: Wurzel eingefuegt, Knoten", (ULONG)root);
     if (root != NULL)
     {
         ScanFolder(project, project->dir, root, 1);
@@ -443,7 +420,6 @@ static BOOL BuildTree(struct AvibeProject *project)
             InsertNode(project, MSG(MSG_LIST_TRUNCATED_2), root, NULL, 0);
     }
 
-    AvibeLogEvent("PROJEKT: Baum fertig, Eintraege", project->count);
     return root != NULL;
 }
 
@@ -471,7 +447,6 @@ BOOL AvibeProjectOpen(struct AvibeProject *project, CONST_STRPTR dir)
     if (project->tree == NULL || dir == NULL)
         return FALSE;
 
-    AVIBE_LOG("PROJEKT: Oeffnen beginnt\n");
     NormalizeDir(clean, sizeof(clean), dir);
     if (clean[0] == '\0')
         return FALSE;
@@ -492,7 +467,6 @@ BOOL AvibeProjectOpen(struct AvibeProject *project, CONST_STRPTR dir)
 
     snprintf(project->dir, sizeof(project->dir), "%s", clean);
     LoadInfo(project);
-    AVIBE_LOG("PROJEKT: Projektdatei gelesen\n");
     if (!BuildTree(project))
     {
         snprintf(project->dir, sizeof(project->dir), "%s", previous);

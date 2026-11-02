@@ -615,3 +615,4 @@ folding-stufe3
 - 02.11.2026: Auskommentieren ueber das Menue tut auf dem Amiga nichts (keine Meldung). Diagnose: main.c schreibt COMMENT-Zeilen ins DEV-Log (Dokument, Sprache, Ergebnis).
 - 02.11.2026: Log zeigte: Auskommentieren aendert den Text (750 -> 752 Bytes, zweiter Aufruf zurueck auf 750), nur die Anzeige wurde nicht aufgefrischt. EditLines ruft nach Quiet FALSE jetzt MUIM_TextEditor_Redraw (MADF_DRAWOBJECT).
 - 02.11.2026: Ctrl-Leertaste (Vervollstaendigung) stuerzte ab: AvibeLookupComplete legte zwei AvibeDefIndex (je 32 KB) auf den 64-KB-Stack. Jetzt static (ebenso in AvibeLookupDefinition). Test 4 (Zuletzt geoeffnet, Drag&Drop, Projekteinstellungen) und Definition nachschlagen laufen. Auskommentieren: Log zeigt, dass der Text sich aendert (+2/-2 Bytes), auf dem Bildschirm sieht der Anwender nichts - in Klaerung.
+- 02.11.2026: DEV-Log aufgeraeumt: Ablaufzeilen "PROJEKT:" und "BAUM:" (Baumaufbau, Knoten) entfernt; Fehlermeldungen bleiben.
