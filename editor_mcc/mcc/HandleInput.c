@@ -503,6 +503,37 @@ void Key_Normal(struct InstData *data, char key)
       KeywordCheck(data);
   }
 
+  // a closing brace typed on an otherwise empty (indented) line moves one
+  // level back, so it stands below the line with the opening brace
+  if(key == '}' && data->autoIndent == TRUE && data->CPos_X > 0)
+  {
+    LONG i;
+    BOOL blank = TRUE;
+
+    for(i = 0; i < data->CPos_X && blank == TRUE; i++)
+    {
+      char c = data->actualline->line.Contents[i];
+
+      if(c != ' ' && c != '\t')
+        blank = FALSE;
+    }
+
+    if(blank == TRUE)
+    {
+      LONG n = 1;
+
+      if(data->actualline->line.Contents[data->CPos_X-1] == ' ')
+      {
+        // spaces: take back up to one tab width
+        while(n < 4 && n < data->CPos_X && data->actualline->line.Contents[data->CPos_X-1-n] == ' ')
+          n++;
+      }
+
+      while(n-- > 0)
+        Key_Backspace(data);
+    }
+  }
+
   // add the pastechar to the undobuffer and paste the current
   // key immediately.
   AddToUndoBuffer(data, ET_PASTECHAR, NULL);
