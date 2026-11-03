@@ -59,7 +59,9 @@
    Jede Datei hat einen eigenen Reiter. Der Editor kann:
 
      Syntaxfärbung für C/C++, AmigaShell, ARexx, Makefile, Assembler, Lua und
-     Python 2.5 (Ansicht > Syntax-Sprache; automatisch nach der Dateiendung)
+     Python 2.5, AmigaGuide und HTML (Ansicht > Syntax-Sprache; automatisch nach
+     der Dateiendung). In C/C++ sind AmigaOS-Typen, MUI-/Tag-Konstanten
+     (MUIA_..., WA_...) und MUI-Baumakros eigens gefärbt
      Zeilennummern, sichtbare Leerzeichen und Tabs (Menü Ansicht)
      Code-Faltung mit Klick auf das Symbol im Rand; Ansicht > Alles einklappen
      und Alles ausklappen

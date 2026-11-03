@@ -184,7 +184,11 @@
    @{b}6 Syntaxfärbung und Sprachen@{ub}
 
    Die Färbung übernimmt avibe.library. Unterstützt werden C/C++,
-   AmigaShell, ARexx, Makefile, Assembler, Lua und Python 2.5.
+   AmigaShell, ARexx, Makefile, Assembler, Lua, Python 2.5, AmigaGuide (@node,
+   @{b}, @{"..." link ...}) und HTML (Tags, Attribute, Kommentare, &Entities;).
+   In C/C++ werden zusätzlich AmigaOS-Typen (Node, Window, ...IFace), Tag- und
+   Flaggennamen wie MUIA_Window_Title oder WA_Title und die MUI-Baumakros
+   (VGroup, Child, End ...) eigens gefärbt.
 
    Die Sprache wird nach der Dateiendung gewählt. Ansicht > Syntax-Sprache
    erlaubt, sie von Hand zu setzen, auf "Automatisch nach Dateiendung"

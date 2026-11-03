@@ -433,7 +433,8 @@ CONST_STRPTR AvibeEditCommentPrefix(ULONG language)
         case AVIBE_LANG_ASM:    return ";";
         case AVIBE_LANG_LUA:    return "--";
         case AVIBE_LANG_PYTHON: return "#";
-        default:                return NULL;   /* ARexx kennt nur Blockkommentare */
+        case AVIBE_LANG_GUIDE:  return "@rem";
+        default:                return NULL;   /* ARexx und HTML kennen nur Blockkommentare */
     }
 }
 

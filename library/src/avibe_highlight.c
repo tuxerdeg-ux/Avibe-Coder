@@ -22,6 +22,7 @@
 #define ST_STRSQ       4   /* '...' ueber Zeilenende hinaus */
 #define ST_LONGSTR     5   /* Lua [[ ... ]] (arg: Ebene) */
 #define ST_CONT        6   /* Fortsetzungszeile (arg 1: Make-Rezept) */
+#define ST_TAG         7   /* HTML: innerhalb eines Tags ueber Zeilenende */
 
 #define ST_MODE(s)     ((s) & 0xFFUL)
 #define ST_ARG(s)      (((s) >> 8) & 0xFFUL)
@@ -295,10 +296,16 @@ static const char *const cKeywords[] =
 static const char *const cTypes[] =
 {
     "APTR", "BOOL", "BPTR", "BSTR", "BYTE", "CONST_APTR", "CONST_STRPTR",
-    "DOUBLE", "FILE", "FLOAT", "IPTR", "LONG", "QUAD", "STRPTR", "TEXT",
-    "UBYTE", "ULONG", "UQUAD", "UWORD", "WORD", "_Bool", "bool", "char",
-    "char16_t", "char32_t", "double", "float", "int", "int16", "int32",
-    "int64", "int8", "long", "short", "signed", "uint16", "uint32", "uint64",
+    "Catalog", "Class", "ClassLibrary", "DOUBLE", "DateStamp", "Device",
+    "ExAllData", "FILE", "FLOAT", "FileHandle", "FileInfoBlock", "Gadget",
+    "Hook", "IORequest", "IPTR", "Image", "Interface", "IntuiMessage",
+    "IntuiText", "LONG", "Library", "List", "Locale", "Menu", "MenuItem",
+    "Message", "MinList", "MinNode", "MsgPort", "Node", "Object",
+    "Process", "QUAD", "RastPort", "STRPTR", "Screen", "TEXT", "TagItem",
+    "Task", "TextAttr", "TextFont", "UBYTE", "ULONG", "UQUAD", "UWORD",
+    "ViewPort", "WORD", "Window", "_Bool", "bool", "char", "char16_t",
+    "char32_t", "double", "float", "int", "int16", "int32", "int64",
+    "int8", "long", "short", "signed", "uint16", "uint32", "uint64",
     "uint8", "unsigned", "void", "wchar_t"
 };
 
@@ -306,6 +313,44 @@ static const char *const cConstants[] =
 {
     "FALSE", "NULL", "TRUE", "false", "nullptr", "true"
 };
+
+/* MUI-Baumakros (Aufbau von Oberflaechen): wie Funktionen gefaerbt, auch ohne "(" */
+static const char *const cMuiMacros[] =
+{
+    "ApplicationObject", "BodyChunkObject", "CheckMark", "Child",
+    "ColGroup", "CycleObject", "End", "GaugeObject", "GroupObject",
+    "HCenter", "HGroup", "HSpace", "HVSpace", "ImageObject", "ListObject",
+    "ListviewObject", "MenuObject", "MenuObjectT", "MenuitemObject",
+    "MenustripObject", "PopaslObject", "PopstringObject",
+    "RectangleObject", "RegisterGroup", "ScrollgroupObject",
+    "SimpleButton", "SliderObject", "StringObject", "TextObject",
+    "VCenter", "VGroup", "VSpace", "VirtualGroup", "WindowObject"
+};
+
+/* Tag- und Flaggennamen wie MUIA_Window_Title, WA_Title, GA_ID: 2..8 Grossbuchstaben,
+   Unterstrich, dann beliebiger Name. */
+static BOOL IsAmigaTag(const UBYTE *w, ULONG n)
+{
+    ULONG i = 0;
+    BOOL lower = FALSE;
+
+    while (i < n && w[i] >= 'A' && w[i] <= 'Z')
+        i++;
+    if (i < 2 || i > 8 || i + 1 >= n || w[i] != '_')
+        return FALSE;
+    for (i++; i < n; i++)
+        if (w[i] >= 'a' && w[i] <= 'z')
+            lower = TRUE;
+
+    return lower;
+}
+
+/* Schnittstellentypen wie ExecIFace, IntuitionIFace. */
+static BOOL IsInterfaceType(const UBYTE *w, ULONG n)
+{
+    return n > 5 && w[n - 5] == 'I' && w[n - 4] == 'F' && w[n - 3] == 'a' &&
+           w[n - 2] == 'c' && w[n - 1] == 'e';
+}
 
 static const char *const cPreproc[] =
 {
@@ -479,6 +524,12 @@ static ULONG LineC(struct HL *h, ULONG state)
                      (n > 2 && s[e - 2] == '_' && s[e - 1] == 't'))
                 type = AVIBE_TOK_TYPE;
             else if (IN(cConstants, s + i, n, FALSE))
+                type = AVIBE_TOK_CONSTANT;
+            else if (IsInterfaceType(s + i, n))
+                type = AVIBE_TOK_TYPE;
+            else if (IN(cMuiMacros, s + i, n, FALSE))
+                type = AVIBE_TOK_FUNCTION;
+            else if (IsAmigaTag(s + i, n) && NextNonSpace(h, e) != '(')
                 type = AVIBE_TOK_CONSTANT;
             else if (IsAllCaps(s + i, n))
                 type = (NextNonSpace(h, e) == '(') ? AVIBE_TOK_FUNCTION
@@ -1788,6 +1839,342 @@ static ULONG LinePython(struct HL *h, ULONG state)
 /* ------------------------------------------------------------------ */
 /* Oeffentliche Funktionen                                             */
 /* ------------------------------------------------------------------ */
+/* AmigaGuide                                                          */
+/* ------------------------------------------------------------------ */
+
+/* Woerter in @{ ... }: Attribute und Verweise (klein geschrieben). */
+static const char *const agAttrs[] =
+{
+    "alink", "apen", "b", "bg", "body", "bpen", "close", "fg", "findent", "i",
+    "jcenter", "jleft", "jright", "lindent", "line", "link", "par", "pard",
+    "pari", "plain", "rx", "rxs", "system", "tab", "u", "ub", "ui", "uu"
+};
+
+/* Befehle, deren erstes Argument ein Knotenname ist. */
+static const char *const agNodeCmds[] =
+{
+    "help", "index", "next", "node", "prev", "toc"
+};
+
+static BOOL IsGuideWordChar(UBYTE c)
+{
+    return !IsSpace(c) && c != '"' && c != '}';
+}
+
+/* i steht auf "@{": faerbt bis zur schliessenden Klammer, Rueckgabe dahinter. */
+static ULONG GuideAttr(struct HL *h, ULONG i)
+{
+    const UBYTE *s = h->s;
+    ULONG len = h->len, j = i + 2;
+    BOOL target = FALSE;
+
+    Emit(h, i, j, AVIBE_TOK_KEYWORD);
+
+    while (j < len && s[j] != '}')
+    {
+        UBYTE c = s[j];
+
+        if (c == '"')
+        {
+            BOOL cont;
+            ULONG e = ScanQuoted(h, j + 1, '"', '\\', FALSE, &cont);
+
+            Emit(h, j, e, AVIBE_TOK_STRING);
+            j = e;
+        }
+        else if (IsSpace(c))
+            j++;
+        else
+        {
+            ULONG e = j;
+
+            while (e < len && IsGuideWordChar(s[e]))
+                e++;
+
+            if (target)
+            {
+                Emit(h, j, e, IsDigit(c) ? AVIBE_TOK_NUMBER : AVIBE_TOK_LABEL);
+                target = FALSE;
+            }
+            else if (IN(agAttrs, s + j, e - j, TRUE))
+            {
+                Emit(h, j, e, AVIBE_TOK_KEYWORD);
+                target = (CmpWord(s + j, e - j, "link", TRUE) == 0 ||
+                          CmpWord(s + j, e - j, "alink", TRUE) == 0 ||
+                          CmpWord(s + j, e - j, "rx", TRUE) == 0 ||
+                          CmpWord(s + j, e - j, "rxs", TRUE) == 0 ||
+                          CmpWord(s + j, e - j, "system", TRUE) == 0);
+            }
+            else if (IsDigit(c))
+                Emit(h, j, e, AVIBE_TOK_NUMBER);
+            j = e;
+        }
+    }
+
+    if (j < len)
+    {
+        Emit(h, j, j + 1, AVIBE_TOK_KEYWORD);
+        j++;
+    }
+
+    return j;
+}
+
+static ULONG LineGuide(struct HL *h)
+{
+    const UBYTE *s = h->s;
+    ULONG len = h->len, i = 0;
+    BOOL command = FALSE, firstArg = FALSE;
+
+    if (len > 1 && s[0] == '@' && (IsIdStart(s[1]) || s[1] == '$'))
+    {
+        ULONG e = 1;
+
+        if (s[1] == '$')
+        {
+            Emit(h, 0, len, AVIBE_TOK_PREPROC);     /* @$VER: ... */
+            return 0;
+        }
+
+        while (e < len && IsIdChar(s[e]))
+            e++;
+
+        if (CmpWord(s + 1, e - 1, "rem", TRUE) == 0 ||
+            CmpWord(s + 1, e - 1, "remark", TRUE) == 0)
+        {
+            Emit(h, 0, len, AVIBE_TOK_COMMENT);
+            return 0;
+        }
+
+        Emit(h, 0, e, AVIBE_TOK_PREPROC);
+        firstArg = IN(agNodeCmds, s + 1, e - 1, TRUE);
+        command = TRUE;
+        i = e;
+    }
+
+    while (i < len)
+    {
+        UBYTE c = s[i];
+
+        if (c == '\\' && i + 1 < len)
+        {
+            i += 2;
+        }
+        else if (c == '@' && i + 1 < len && s[i + 1] == '{')
+        {
+            i = GuideAttr(h, i);
+        }
+        else if (command && c == '"')
+        {
+            BOOL cont;
+            ULONG e = ScanQuoted(h, i + 1, '"', '\\', FALSE, &cont);
+
+            Emit(h, i, e, AVIBE_TOK_STRING);
+            i = e;
+            firstArg = FALSE;
+        }
+        else if (command && firstArg && !IsSpace(c))
+        {
+            ULONG e = i;
+
+            while (e < len && !IsSpace(s[e]) && s[e] != '"')
+                e++;
+            Emit(h, i, e, AVIBE_TOK_LABEL);
+            i = e;
+            firstArg = FALSE;
+        }
+        else if (command && IsDigit(c))
+        {
+            ULONG e = i;
+
+            while (e < len && IsDigit(s[e]))
+                e++;
+            Emit(h, i, e, AVIBE_TOK_NUMBER);
+            i = e;
+        }
+        else
+            i++;
+    }
+
+    return 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* HTML                                                                */
+/* ------------------------------------------------------------------ */
+
+static BOOL IsHtmlNameChar(UBYTE c)
+{
+    return IsIdChar(c) || c == '-' || c == ':' || c == '.';
+}
+
+/* Sucht "-->" ab i; Rueckgabe Index des "-" oder len (nicht gefunden). */
+static ULONG FindHtmlCommentEnd(const struct HL *h, ULONG i)
+{
+    ULONG j;
+
+    for (j = i; j + 2 < h->len; j++)
+        if (h->s[j] == '-' && h->s[j + 1] == '-' && h->s[j + 2] == '>')
+            return j;
+
+    return h->len;
+}
+
+/* Innerhalb eines Tags ab i bis zum ">"; *closed zeigt, ob es auf dieser Zeile endet. */
+static ULONG HtmlTag(struct HL *h, ULONG i, BOOL *closed)
+{
+    const UBYTE *s = h->s;
+    ULONG len = h->len;
+
+    *closed = FALSE;
+
+    while (i < len)
+    {
+        UBYTE c = s[i];
+
+        if (c == '>')
+        {
+            Emit(h, i, i + 1, AVIBE_TOK_KEYWORD);
+            *closed = TRUE;
+            return i + 1;
+        }
+        if (c == '/' && i + 1 < len && s[i + 1] == '>')
+        {
+            Emit(h, i, i + 2, AVIBE_TOK_KEYWORD);
+            *closed = TRUE;
+            return i + 2;
+        }
+        if (c == '"' || c == '\'')
+        {
+            BOOL cont;
+            ULONG e = ScanQuoted(h, i + 1, c, 0, FALSE, &cont);
+
+            Emit(h, i, e, AVIBE_TOK_STRING);
+            i = e;
+        }
+        else if (c == '=')
+        {
+            i++;
+            while (i < len && IsSpace(s[i]))
+                i++;
+            if (i < len && s[i] != '"' && s[i] != '\'' && s[i] != '>')
+            {
+                ULONG e = i;
+
+                while (e < len && !IsSpace(s[e]) && s[e] != '>')
+                    e++;
+                Emit(h, i, e, AVIBE_TOK_STRING);
+                i = e;
+            }
+        }
+        else if (IsHtmlNameChar(c))
+        {
+            ULONG e = i;
+
+            while (e < len && IsHtmlNameChar(s[e]))
+                e++;
+            Emit(h, i, e, AVIBE_TOK_VARIABLE);
+            i = e;
+        }
+        else
+            i++;
+    }
+
+    return len;
+}
+
+static ULONG LineHtml(struct HL *h, ULONG state)
+{
+    const UBYTE *s = h->s;
+    ULONG len = h->len, i = 0, mode = ST_MODE(state);
+    BOOL closed;
+
+    if (mode == ST_BLOCK)
+    {
+        ULONG e = FindHtmlCommentEnd(h, 0);
+
+        if (e >= len)
+        {
+            Emit(h, 0, len, AVIBE_TOK_COMMENT);
+            return ST_MAKE(ST_BLOCK, 0);
+        }
+        Emit(h, 0, e + 3, AVIBE_TOK_COMMENT);
+        i = e + 3;
+    }
+    else if (mode == ST_TAG)
+    {
+        i = HtmlTag(h, 0, &closed);
+        if (!closed)
+            return ST_MAKE(ST_TAG, 0);
+    }
+
+    while (i < len)
+    {
+        UBYTE c = s[i];
+
+        if (c == '<' && i + 3 < len && s[i + 1] == '!' && s[i + 2] == '-' &&
+            s[i + 3] == '-')
+        {
+            ULONG e = FindHtmlCommentEnd(h, i + 4);
+
+            if (e >= len)
+            {
+                Emit(h, i, len, AVIBE_TOK_COMMENT);
+                return ST_MAKE(ST_BLOCK, 0);
+            }
+            Emit(h, i, e + 3, AVIBE_TOK_COMMENT);
+            i = e + 3;
+        }
+        else if (c == '<' && i + 1 < len && (s[i + 1] == '!' || s[i + 1] == '?'))
+        {
+            ULONG e = i + 2;
+
+            while (e < len && s[e] != '>')
+                e++;
+            if (e < len)
+                e++;
+            Emit(h, i, e, AVIBE_TOK_PREPROC);
+            i = e;
+        }
+        else if (c == '<' && i + 1 < len &&
+                 (IsIdStart(s[i + 1]) || (s[i + 1] == '/' && i + 2 < len &&
+                                          IsIdStart(s[i + 2]))))
+        {
+            ULONG e = i + 1;
+
+            if (s[e] == '/')
+                e++;
+            while (e < len && IsHtmlNameChar(s[e]))
+                e++;
+            Emit(h, i, e, AVIBE_TOK_KEYWORD);
+            i = HtmlTag(h, e, &closed);
+            if (!closed)
+                return ST_MAKE(ST_TAG, 0);
+        }
+        else if (c == '&')
+        {
+            ULONG e = i + 1;
+
+            if (e < len && s[e] == '#')
+                e++;
+            while (e < len && IsIdChar(s[e]))
+                e++;
+            if (e < len && s[e] == ';' && e > i + 1)
+            {
+                Emit(h, i, e + 1, AVIBE_TOK_CONSTANT);
+                i = e + 1;
+            }
+            else
+                i++;
+        }
+        else
+            i++;
+    }
+
+    return 0;
+}
+
+/* ------------------------------------------------------------------ */
 
 ULONG AvibeHighlightLine(ULONG lang, CONST_STRPTR text, ULONG length,
                          ULONG state, struct AvibeToken *tokens,
@@ -1811,6 +2198,8 @@ ULONG AvibeHighlightLine(ULONG lang, CONST_STRPTR text, ULONG length,
         case AVIBE_LANG_ASM:    result = LineAsm(&h, state); break;
         case AVIBE_LANG_LUA:    result = LineLua(&h, state); break;
         case AVIBE_LANG_PYTHON: result = LinePython(&h, state); break;
+        case AVIBE_LANG_GUIDE:  result = LineGuide(&h); break;
+        case AVIBE_LANG_HTML:   result = LineHtml(&h, state); break;
         default:                result = 0; break;
     }
 
@@ -1831,6 +2220,8 @@ CONST_STRPTR AvibeHighlightLanguageName(ULONG lang)
         case AVIBE_LANG_ASM:    return "Assembler";
         case AVIBE_LANG_LUA:    return "Lua";
         case AVIBE_LANG_PYTHON: return "Python";
+        case AVIBE_LANG_GUIDE:  return "AmigaGuide";
+        case AVIBE_LANG_HTML:   return "HTML";
         default:                return "Text";
     }
 }
@@ -1865,7 +2256,10 @@ ULONG AvibeHighlightLanguageFromName(CONST_STRPTR name)
         { "s", AVIBE_LANG_ASM },     { "asm", AVIBE_LANG_ASM },
         { "i", AVIBE_LANG_ASM },
         { "lua", AVIBE_LANG_LUA },
-        { "py", AVIBE_LANG_PYTHON }, { "pyw", AVIBE_LANG_PYTHON }
+        { "py", AVIBE_LANG_PYTHON }, { "pyw", AVIBE_LANG_PYTHON },
+        { "guide", AVIBE_LANG_GUIDE }, { "amigaguide", AVIBE_LANG_GUIDE },
+        { "html", AVIBE_LANG_HTML }, { "htm", AVIBE_LANG_HTML },
+        { "xhtml", AVIBE_LANG_HTML }, { "xml", AVIBE_LANG_HTML }
     };
     static const struct { const char *name; ULONG lang; } names[] =
     {
