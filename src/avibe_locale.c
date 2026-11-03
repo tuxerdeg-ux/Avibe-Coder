@@ -97,8 +97,9 @@ BOOL AvibeLocaleInit(void)
             gCatalog = OpenCatalog(NULL, "avibe.catalog",
                                    OC_BuiltInLanguage, "english",
                                    TAG_DONE);
-        /* Zweiter Versuch mit der Sprache aus den Einstellungen ausdruecklich genannt. */
-        if (gCatalog == NULL && loc2[0] != '\0')
+        /* Zweiter Versuch mit der Sprache aus den Einstellungen ausdruecklich genannt
+           (nicht, wenn AvibeLanguage eine Sprache erzwingt, z. B. "english"). */
+        if (gCatalog == NULL && forced[0] == '\0' && loc2[0] != '\0')
             gCatalog = OpenCatalog(NULL, "avibe.catalog",
                                    OC_BuiltInLanguage, "english",
                                    OC_Language, loc2,
