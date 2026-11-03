@@ -632,3 +632,4 @@ folding-stufe3
 - 03.11.2026: Version 1.0 gesetzt: AVIBE_VERSION 1.0 (03.11.2026), avibe.library 1.0 (03.11.2026, Revision von 2 auf 0, API-Version bleibt 1.2), AvibeEditor.mcc Datum 03.11.2026, LIESMICH-Titel "Avibe Coder 1.0" (Abschnitt "Neu in" unveraendert). Kein Merge, kein Tag.
 - 03.11.2026: dist/LIESMICH.txt: Abschnitt "Neu in 1.0" geschrieben (mit Zustimmung), Hinweistext statt "fruehe Testversion", Voraussetzungen (TheBar, avibe.library 1.0) und Installation (Catalogs, Pics, Help) angepasst.
 - 03.11.2026: LIESMICH: Seite Development nicht mehr "leer", Platzhalter "Debugging Infos" aus den Grenzen entfernt, Funktionsliste um Editor-Komfort und Nachschlagen ergaenzt.
+- 03.11.2026: LIESMICH: Kontaktadresse eingetragen (Lizenz-Platzhalter bleibt offen).

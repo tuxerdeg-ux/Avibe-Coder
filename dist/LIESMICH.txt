@@ -271,7 +271,7 @@ Bitte moeglichst mit:
   Absturz und erneutem Start bitte Avibe_Coder.log.old mitschicken.
 - AmigaOS-Version, Rechner, MUI-Version.
 
-Kontakt:  <<HIER KONTAKT EINTRAGEN>>
+Kontakt:  cfoltin@t-online.de
 
 
 Rechtliches
