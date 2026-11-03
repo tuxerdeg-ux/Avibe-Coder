@@ -6,7 +6,7 @@
 #
 # Installation auf dem Amiga: avibe.library nach LIBS: kopieren, "Avail FLUSH".
 # Der Tokenizer (src/avibe_highlight.c) ist reines C und wird auf dem
-# Entwicklungsrechner mit tests/highlight_test.c getestet (siehe README).
+# Entwicklungsrechner mit tests/highlight_test.c getestet (siehe ENTWICKLUNG.md).
 
 CC      := ppc-amigaos-gcc
 # -fno-tree-loop-distribute-patterns: die Bibliothek hat kein libc; ohne diesen

@@ -65,7 +65,7 @@ Neu in 0.9
   Makefile, Vorlagen-Quelltexte) und die Eintraege der Logdatei.
 - Weitere Sprachen sind moeglich (die Uebersetzung steckt im Quellcode-
   Repository auf GitHub: catalogs/avibe.cd und catalogs/deutsch.ct; der
-  Abschnitt "Mehrsprachigkeit" in der dortigen README.md beschreibt den
+  Abschnitt "Mehrsprachigkeit" in der dortigen ENTWICKLUNG.md beschreibt den
   Ablauf).
 
 
