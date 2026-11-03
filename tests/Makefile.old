@@ -1,0 +1,76 @@
+CC := ppc-amigaos-gcc
+SDK_LIBDIR := /usr/local/amiga/ppc-amigaos/SDK/newlib/lib
+SRC := src/main.c src/avibe_menu.c src/avibe_windows.c src/avibe_editor.c \
+	src/avibe_file.c src/avibe_req.c src/avibe_setup.c src/avibe_document.c \
+	src/avibe_ui_state.c src/avibe_debounce.c \
+	src/avibe_workspace.c src/avibe_shell.c src/avibe_findall.c src/avibe_regex.c src/avibe_check.c src/avibe_prefs.c src/avibe_autosave.c \
+	src/avibe_syntax.c src/avibe_symlist.c \
+	src/avibe_project.c src/avibe_projectfile.c src/avibe_projectgen.c src/avibe_toolchain.c src/avibe_wizard.c src/avibe_buildparse.c src/avibe_runner.c src/avibe_build.c src/avibe_treeops.c src/avibe_import.c
+TARGET := Avibe_Coder
+CFLAGS := -Wall -Wextra -O2 -Iinc -Ilibrary/include
+LDFLAGS := -L$(SDK_LIBDIR) -lauto
+
+TIMESTAMP := $(shell date +%Y%m%d_%H%M%S)
+DEV_BIN := $(TARGET)_$(TIMESTAMP)
+DEV_LOG := $(DEV_BIN).log
+
+.PHONY: dev prod release clean
+
+dev:
+	@printf '%s\n' "Avibe Coder DEV Build $(TIMESTAMP)" > build.log
+	@printf '%s\n' "Programm: $(DEV_BIN)" >> build.log
+	@$(CC) $(CFLAGS) -DAVIBE_DEV \
+		-DAVIBE_LOG_PATH='"$(DEV_LOG)"' \
+		-o "$(DEV_BIN)" $(SRC) $(LDFLAGS) >> build.log 2>&1 || \
+		{ cat build.log; exit 1; }
+	@cat build.log
+	@touch "$(DEV_LOG)"
+	@printf '%s\n' "Testprogramm: $(DEV_BIN)" "Logdatei: $(DEV_LOG)"
+
+# Testversion fuer andere Anwender: DEV-Build (schreibt ein Log neben das
+# Programm) plus MCC, LIESMICH und Lizenz in einem Ordner.
+VERSION := $(shell awk '/^#define AVIBE_VERSION_MAJOR /{a=$$3} /^#define AVIBE_VERSION_MINOR /{b=$$3} END{print a"."b}' inc/avibe_version.h)
+REL_DIR := release/Avibe_Coder_$(VERSION)
+MCC_BIN := editor_mcc/mcc/bin_os4/AvibeEditor.mcc
+LIB_BIN := library/bin/avibe.library
+
+release:
+	@printf '%s\n' "Avibe Coder Release $(VERSION)" > build.log
+	@rm -rf "$(REL_DIR)"
+	@mkdir -p "$(REL_DIR)"
+	@$(CC) $(CFLAGS) -DAVIBE_DEV \
+		-DAVIBE_LOG_PATH='"PROGDIR:Avibe_Coder.log"' \
+		-o "$(REL_DIR)/$(TARGET)" $(SRC) $(LDFLAGS) >> build.log 2>&1 || \
+		{ cat build.log; exit 1; }
+	@cat build.log
+	@cp dist/LIESMICH.txt "$(REL_DIR)/LIESMICH.txt"
+	@cp editor_mcc/COPYING "$(REL_DIR)/COPYING"
+	@if [ -f "$(MCC_BIN)" ]; then cp "$(MCC_BIN)" "$(REL_DIR)/"; \
+	else echo "HINWEIS: $(MCC_BIN) fehlt: erst 'make OS=os4' in editor_mcc/mcc"; fi
+	@if [ -f "$(LIB_BIN)" ]; then cp "$(LIB_BIN)" "$(REL_DIR)/"; \
+	else echo "HINWEIS: $(LIB_BIN) fehlt: erst 'make -C library' (ohne Bibliothek keine Syntaxfaerbung)"; fi
+	@cd release && rm -f "Avibe_Coder_$(VERSION).lha" "Avibe_Coder_$(VERSION).zip"; \
+	if command -v lha >/dev/null 2>&1 && \
+	   lha -ao5 "Avibe_Coder_$(VERSION).lha" "Avibe_Coder_$(VERSION)" >/dev/null 2>&1 && \
+	   [ -f "Avibe_Coder_$(VERSION).lha" ]; then \
+		echo "Archiv: release/Avibe_Coder_$(VERSION).lha"; \
+	elif command -v zip >/dev/null 2>&1 && \
+	     zip -qr "Avibe_Coder_$(VERSION).zip" "Avibe_Coder_$(VERSION)"; then \
+		echo "Archiv: release/Avibe_Coder_$(VERSION).zip (kein lha zum Packen verfuegbar)"; \
+	else \
+		echo "HINWEIS: weder lha (zum Packen) noch zip verfuegbar: Ordner $(REL_DIR) von Hand packen"; \
+	fi
+	@printf '%s\n' "Testversion: $(REL_DIR)"
+
+prod:
+	@printf '%s\n' "Avibe Coder PROD Build" > build.log
+	@mkdir -p build
+	@printf '%s\n' "Ziel: build/$(TARGET)" >> build.log
+	@$(CC) $(CFLAGS) -o "build/$(TARGET)" \
+		$(SRC) $(LDFLAGS) >> build.log 2>&1 || \
+		{ cat build.log; exit 1; }
+	@cat build.log
+	@printf '%s\n' "Produktionsprogramm: build/$(TARGET)"
+
+clean:
+	@rm -f "$(TARGET)"_????????_?????? "$(TARGET)"_????????_??????.log

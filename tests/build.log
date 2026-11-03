@@ -1,0 +1,190 @@
+Avibe Coder 0.6 - Bauen
+Ordner: AST0:Avibe_test/Avibe_Coder
+Befehl: make
+----------------------------------------
+gcc -Wall -Wextra -O2 -Iinc -MMD -MP -ISDK:Include/include_h -Ieditor_mcc/include -Ieditor_mcc/include/clib -Ieditor_mcc/include/defines -Ieditor_mcc/include/inline -Ieditor_mcc/include/inline4 -Ieditor_mcc/include/interfaces -Ieditor_mcc/include/libraries -Ieditor_mcc/include/mui -Ieditor_mcc/include/ppcinline -Ieditor_mcc/include/pragmas -Ieditor_mcc/include/proto -Ieditor_mcc/mcc -Iinc -Iinclude/inline4 -Iinclude/interfaces -Iinclude/proto -Ilibrary/build-version-api -Ilibrary/build-version-api/include -Ilibrary/build-version-api/include/interfaces -Ilibrary/build-version-api/include/proto -Ilibrary/generated/avibe_files -Ilibrary/header-test/include/interfaces -Ilibrary/header-test/include/proto -Ilibrary/include -Ilibrary/include/interfaces -Ilibrary/include/proto -Ilibrary/src -Itests/stub/exec -c -o editor_mcc/include/mccclass_68k.o editor_mcc/include/mccclass_68k.c
+editor_mcc/include/mccclass_68k.c:34:63: warning: cast between incompatible function types from 'struct Library * (*)(ULONG *)' {aka 'struct Library * (*)(long unsigned int *)'} to 'ULONG (*)(ULONG *)' {aka 'long unsigned int (*)(long unsigned int *)'} [-Wcast-function-type]
+   34 | STATIC CONST struct EmuTrap stub_Open = { TRAPINST, TRAPTYPE, (ULONG (*)(ULONG *))stub_OpenPPC };
+      |                                                               ^
+editor_mcc/include/mccclass_68k.c:44:64: warning: cast between incompatible function types from 'void * (*)(ULONG *)' {aka 'void * (*)(long unsigned int *)'} to 'ULONG (*)(ULONG *)' {aka 'long unsigned int (*)(long unsigned int *)'} [-Wcast-function-type]
+   44 | STATIC CONST struct EmuTrap stub_Close = { TRAPINST, TRAPTYPE, (ULONG (*)(ULONG *))stub_ClosePPC };
+      |                                                                ^
+editor_mcc/include/mccclass_68k.c:50:66: warning: cast between incompatible function types from 'void * (*)(ULONG *)' {aka 'void * (*)(long unsigned int *)'} to 'ULONG (*)(ULONG *)' {aka 'long unsigned int (*)(long unsigned int *)'} [-Wcast-function-type]
+   50 | STATIC CONST struct EmuTrap stub_Expunge = { TRAPINST, TRAPTYPE, (ULONG (*)(ULONG *))stub_ExpungePPC };
+      |                                                                  ^
+gcc -Wall -Wextra -O2 -Iinc -MMD -MP -ISDK:Include/include_h -Ieditor_mcc/include -Ieditor_mcc/include/clib -Ieditor_mcc/include/defines -Ieditor_mcc/include/inline -Ieditor_mcc/include/inline4 -Ieditor_mcc/include/interfaces -Ieditor_mcc/include/libraries -Ieditor_mcc/include/mui -Ieditor_mcc/include/ppcinline -Ieditor_mcc/include/pragmas -Ieditor_mcc/include/proto -Ieditor_mcc/mcc -Iinc -Iinclude/inline4 -Iinclude/interfaces -Iinclude/proto -Ilibrary/build-version-api -Ilibrary/build-version-api/include -Ilibrary/build-version-api/include/interfaces -Ilibrary/build-version-api/include/proto -Ilibrary/generated/avibe_files -Ilibrary/header-test/include/interfaces -Ilibrary/header-test/include/proto -Ilibrary/include -Ilibrary/include/interfaces -Ilibrary/include/proto -Ilibrary/src -Itests/stub/exec -c -o editor_mcc/include/mccinit.o editor_mcc/include/mccinit.c
+editor_mcc/include/mccinit.c:250:35: error: 'CLASS' undeclared here (not in a function); did you mean 'OCLASS'?
+  250 | STATIC const char UserLibName[] = CLASS;
+      |                                   ^~~~~
+      |                                   OCLASS
+editor_mcc/include/mccinit.c:251:44: error: expected ',' or ';' before 'USERLIBID'
+  251 | STATIC const char UserLibID[]   = "$VER: " USERLIBID;
+      |                                            ^~~~~~~~~
+editor_mcc/include/mccinit.c:322:39: error: expected '=', ',', ';', 'asm' or '__attribute__' before 'LibInit'
+  322 | STATIC struct LibraryHeader * LIBFUNC LibInit    (struct LibraryHeader *base, BPTR librarySegment, struct ExecIFace *pIExec);
+      |                                       ^~~~~~~
+editor_mcc/include/mccinit.c:323:39: error: expected '=', ',', ';', 'asm' or '__attribute__' before 'LibExpunge'
+  323 | STATIC BPTR                   LIBFUNC LibExpunge (struct LibraryManagerInterface *Self);
+      |                                       ^~~~~~~~~~
+editor_mcc/include/mccinit.c:324:39: error: expected '=', ',', ';', 'asm' or '__attribute__' before 'LibOpen'
+  324 | STATIC struct LibraryHeader * LIBFUNC LibOpen    (struct LibraryManagerInterface *Self, ULONG version);
+      |                                       ^~~~~~~
+editor_mcc/include/mccinit.c:325:39: error: expected '=', ',', ';', 'asm' or '__attribute__' before 'LibClose'
+  325 | STATIC BPTR                   LIBFUNC LibClose   (struct LibraryManagerInterface *Self);
+      |                                       ^~~~~~~~
+editor_mcc/include/mccinit.c:326:39: error: expected '=', ',', ';', 'asm' or '__attribute__' before 'MCC_Query'
+  326 | STATIC IPTR                   LIBFUNC MCC_Query  (UNUSED struct Interface *self, REG(d0, LONG which));
+      |                                       ^~~~~~~~~
+editor_mcc/include/mccinit.c:424:15: error: 'LibOpen' undeclared here (not in a function)
+  424 |   (CONST_APTR)LibOpen,
+      |               ^~~~~~~
+editor_mcc/include/mccinit.c:425:15: error: 'LibClose' undeclared here (not in a function)
+  425 |   (CONST_APTR)LibClose,
+      |               ^~~~~~~~
+editor_mcc/include/mccinit.c:426:15: error: 'LibExpunge' undeclared here (not in a function)
+  426 |   (CONST_APTR)LibExpunge,
+      |               ^~~~~~~~~~
+editor_mcc/include/mccinit.c:457:15: error: 'MCC_Query' undeclared here (not in a function)
+  457 |   (CONST_APTR)MCC_Query,
+      |               ^~~~~~~~~
+editor_mcc/include/mccinit.c:486:26: error: 'LibInit' undeclared here (not in a function)
+  486 |   { CLT_InitFunc,   (Tag)LibInit },
+      |                          ^~~~~~~
+editor_mcc/include/mccinit.c:486:3: warning: missing initializer for field 'ti_Data' of 'const struct TagItem' [-Wmissing-field-initializers]
+  486 |   { CLT_InitFunc,   (Tag)LibInit },
+      |   ^
+In file included from /SDK/include/include_h/exec/libraries.h:20,
+                 from editor_mcc/include/mccinit.c:181:
+/SDK/include/include_h/utility/tagitem.h:46:12: note: 'ti_Data' declared here
+   46 |     uint32 ti_Data; /* type-specific data          */
+      |            ^~~~~~~
+editor_mcc/include/mccinit.c:542:3: error: 'VERSION' undeclared here (not in a function); did you mean 'EPSON'?
+  542 |   VERSION,
+      |   ^~~~~~~
+      |   EPSON
+editor_mcc/include/mccinit.c: In function 'mccLibInit':
+editor_mcc/include/mccinit.c:694:17: warning: implicit declaration of function 'OpenLibrary' [-Wimplicit-function-declaration]
+  694 |   if((DOSBase = OpenLibrary("dos.library", 39)) &&
+      |                 ^~~~~~~~~~~
+editor_mcc/include/mccinit.c:694:15: warning: assignment to 'struct Library *' from 'int' makes pointer from integer without a cast [-Wint-conversion]
+  694 |   if((DOSBase = OpenLibrary("dos.library", 39)) &&
+      |               ^
+editor_mcc/include/mccinit.c:291:56: warning: implicit declaration of function 'GetInterface'; did you mean 'CLT_Interfaces'? [-Wimplicit-function-declaration]
+  291 | #define GETINTERFACE(iface, type, base) (iface = (type)GetInterface((struct Library *)(base), "main", 1L, NULL))
+      |                                                        ^~~~~~~~~~~~
+editor_mcc/include/mccinit.c:695:6: note: in expansion of macro 'GETINTERFACE'
+  695 |      GETINTERFACE(IDOS, struct DOSIFace *, DOSBase))
+      |      ^~~~~~~~~~~~
+editor_mcc/include/mccinit.c:696:15: warning: assignment to 'struct Library *' from 'int' makes pointer from integer without a cast [-Wint-conversion]
+  696 |   if((GfxBase = OpenLibrary("graphics.library", 39)) &&
+      |               ^
+editor_mcc/include/mccinit.c:698:21: warning: assignment to 'struct Library *' from 'int' makes pointer from integer without a cast [-Wint-conversion]
+  698 |   if((IntuitionBase = OpenLibrary("intuition.library", 39)) &&
+      |                     ^
+editor_mcc/include/mccinit.c:700:19: warning: assignment to 'struct Library *' from 'int' makes pointer from integer without a cast [-Wint-conversion]
+  700 |   if((UtilityBase = OpenLibrary("utility.library", 39)) &&
+      |                   ^
+editor_mcc/include/mccinit.c:722:23: warning: assignment to 'struct Library *' from 'int' makes pointer from integer without a cast [-Wint-conversion]
+  722 |     if((MUIMasterBase = OpenLibrary(MUIMASTER_NAME, MASTERVERSION)) &&
+      |                       ^
+editor_mcc/include/mccinit.c:292:50: warning: implicit declaration of function 'DropInterface' [-Wimplicit-function-declaration]
+  292 | #define DROPINTERFACE(iface)                    (DropInterface((struct Interface *)iface), iface = NULL)
+      |                                                  ^~~~~~~~~~~~~
+editor_mcc/include/mccinit.c:776:7: note: in expansion of macro 'DROPINTERFACE'
+  776 |       DROPINTERFACE(IMUIMaster);
+      |       ^~~~~~~~~~~~~
+editor_mcc/include/mccinit.c:777:7: warning: implicit declaration of function 'CloseLibrary'; did you mean 'LH_Library'? [-Wimplicit-function-declaration]
+  777 |       CloseLibrary(MUIMasterBase);
+      |       ^~~~~~~~~~~~
+      |       LH_Library
+editor_mcc/include/mccinit.c:807:3: warning: implicit declaration of function 'E' [-Wimplicit-function-declaration]
+  807 |   E(DBF_STARTUP, "mccLibInit(%s) failed", CLASS);
+      |   ^
+editor_mcc/include/mccinit.c:807:5: error: 'DBF_STARTUP' undeclared (first use in this function)
+  807 |   E(DBF_STARTUP, "mccLibInit(%s) failed", CLASS);
+      |     ^~~~~~~~~~~
+editor_mcc/include/mccinit.c:807:5: note: each undeclared identifier is reported only once for each function it appears in
+editor_mcc/include/mccinit.c:689:47: warning: unused parameter 'base' [-Wunused-parameter]
+  689 | STATIC ULONG mccLibInit(struct LibraryHeader *base)
+      |                         ~~~~~~~~~~~~~~~~~~~~~~^~~~
+editor_mcc/include/mccinit.c: In function 'LibInit':
+editor_mcc/include/mccinit.c:938:18: warning: assignment to 'struct Library *' from 'int' makes pointer from integer without a cast [-Wint-conversion]
+  938 |   if((NewlibBase = OpenLibrary("newlib.library", 3)) &&
+      |                  ^
+editor_mcc/include/mccinit.c:944:5: warning: implicit declaration of function 'D' [-Wimplicit-function-declaration]
+  944 |     D(DBF_STARTUP, "LibInit(" CLASS ")");
+      |     ^
+editor_mcc/include/mccinit.c:944:7: error: 'DBF_STARTUP' undeclared (first use in this function)
+  944 |     D(DBF_STARTUP, "LibInit(" CLASS ")");
+      |       ^~~~~~~~~~~
+editor_mcc/include/mccinit.c:944:30: error: expected ')' before 'CLASS'
+  944 |     D(DBF_STARTUP, "LibInit(" CLASS ")");
+      |      ~                       ^~~~~~
+      |                              )
+editor_mcc/include/mccinit.c:955:41: error: 'REVISION' undeclared (first use in this function)
+  955 |     base->lh_Library.lib_Revision     = REVISION;
+      |                                         ^~~~~~~~
+editor_mcc/include/mccinit.c:960:5: warning: implicit declaration of function 'InitSemaphore' [-Wimplicit-function-declaration]
+  960 |     InitSemaphore(&base->lh_Semaphore);
+      |     ^~~~~~~~~~~~~
+editor_mcc/include/mccinit.c:963:5: warning: implicit declaration of function 'ObtainSemaphore' [-Wimplicit-function-declaration]
+  963 |     ObtainSemaphore(&base->lh_Semaphore);
+      |     ^~~~~~~~~~~~~~~
+editor_mcc/include/mccinit.c:971:5: warning: implicit declaration of function 'ReleaseSemaphore' [-Wimplicit-function-declaration]
+  971 |     ReleaseSemaphore(&base->lh_Semaphore);
+      |     ^~~~~~~~~~~~~~~~
+editor_mcc/include/mccinit.c: In function 'LibDelete':
+editor_mcc/include/mccinit.c:1017:3: warning: implicit declaration of function 'Remove'; did you mean 'memmove'? [-Wimplicit-function-declaration]
+ 1017 |   Remove((struct Node *)base);
+      |   ^~~~~~
+      |   memmove
+editor_mcc/include/mccinit.c:1039:3: warning: implicit declaration of function 'DeleteLibrary' [-Wimplicit-function-declaration]
+ 1039 |   DeleteLibrary(&base->lh_Library);
+      |   ^~~~~~~~~~~~~
+editor_mcc/include/mccinit.c:1012:21: warning: unused variable 'IExec' [-Wunused-variable]
+ 1012 |   struct ExecIFace *IExec = (struct ExecIFace *)(*(struct ExecBase **)4)->MainInterface;
+      |                     ^~~~~
+editor_mcc/include/mccinit.c: In function 'LibExpunge':
+editor_mcc/include/mccinit.c:1065:5: error: 'DBF_STARTUP' undeclared (first use in this function)
+ 1065 |   D(DBF_STARTUP, "LibExpunge(" CLASS "): %ld", base->lh_Library.lib_OpenCnt);
+      |     ^~~~~~~~~~~
+editor_mcc/include/mccinit.c:1065:31: error: expected ')' before 'CLASS'
+ 1065 |   D(DBF_STARTUP, "LibExpunge(" CLASS "): %ld", base->lh_Library.lib_OpenCnt);
+      |    ~                          ^~~~~~
+      |                               )
+editor_mcc/include/mccinit.c: In function 'LibOpen':
+editor_mcc/include/mccinit.c:1109:5: error: 'DBF_STARTUP' undeclared (first use in this function)
+ 1109 |   D(DBF_STARTUP, "LibOpen(" CLASS "): %ld", base->lh_Library.lib_OpenCnt);
+      |     ^~~~~~~~~~~
+editor_mcc/include/mccinit.c:1109:28: error: expected ')' before 'CLASS'
+ 1109 |   D(DBF_STARTUP, "LibOpen(" CLASS "): %ld", base->lh_Library.lib_OpenCnt);
+      |    ~                       ^~~~~~
+      |                            )
+editor_mcc/include/mccinit.c: In function 'LibClose':
+editor_mcc/include/mccinit.c:1187:5: error: 'DBF_STARTUP' undeclared (first use in this function)
+ 1187 |   D(DBF_STARTUP, "LibClose(" CLASS "): %ld", base->lh_Library.lib_OpenCnt);
+      |     ^~~~~~~~~~~
+editor_mcc/include/mccinit.c:1187:29: error: expected ')' before 'CLASS'
+ 1187 |   D(DBF_STARTUP, "LibClose(" CLASS "): %ld", base->lh_Library.lib_OpenCnt);
+      |    ~                        ^~~~~~
+      |                             )
+editor_mcc/include/mccinit.c: At top level:
+editor_mcc/include/mccinit.c:1230:21: error: expected '=', ',', ';', 'asm' or '__attribute__' before 'MCC_Query'
+ 1230 | STATIC IPTR LIBFUNC MCC_Query(UNUSED struct Interface *self, REG(d0, LONG which))
+      |                     ^~~~~~~~~
+editor_mcc/include/mccinit.c:1168:13: warning: 'LibClose' defined but not used [-Wunused-function]
+ 1168 | STATIC BPTR LibClose(struct LibraryManagerInterface *Self)
+      |             ^~~~~~~~
+editor_mcc/include/mccinit.c:1089:30: warning: 'LibOpen' defined but not used [-Wunused-function]
+ 1089 | STATIC struct LibraryHeader *LibOpen(struct LibraryManagerInterface *Self, ULONG version UNUSED)
+      |                              ^~~~~~~
+editor_mcc/include/mccinit.c:1045:13: warning: 'LibExpunge' defined but not used [-Wunused-function]
+ 1045 | STATIC BPTR LibExpunge(struct LibraryManagerInterface *Self)
+      |             ^~~~~~~~~~
+editor_mcc/include/mccinit.c:909:31: warning: 'LibInit' defined but not used [-Wunused-function]
+  909 | STATIC struct LibraryHeader * LibInit(struct LibraryHeader *base, BPTR librarySegment, struct ExecIFace *pIExec)
+      |                               ^~~~~~~
+make: *** [editor_mcc/include/mccinit.o] Error 1
+
+----------------------------------------
+Bauen: FEHLER  25 Fehler, 27 Warnungen  (184 Zeilen Ausgabe)  Doppelklick springt zur Stelle
