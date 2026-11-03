@@ -636,3 +636,4 @@ folding-stufe3
 - 03.11.2026: Lizenz: Avibe Coder selbst "Alle Rechte vorbehalten" (LIESMICH, User.guide de/en, Kopfzeilen in avibe_locale.[ch], avibe_toolbar.[ch]); AvibeEditor.mcc bleibt unter LGPL 2.1 (COPYING, Lizenzkoepfe unveraendert).
 - 03.11.2026: make prod baut jetzt eine komplette Auslieferung (libs, Programm ohne Log, LIESMICH, COPYING, Catalogs, Help, mcc, library, Archiv) nach build/Avibe_Coder_<Version>/. Pics entfaellt in prod und release (Symbole sind im Programm eingebettet); LIESMICH angepasst.
 - 03.11.2026: tools/__pycache__/*.pyc waren versehentlich eingecheckt (blockierte git checkout auf dem Amiga-Rechner): aus dem Index entfernt, __pycache__/ und *.pyc in .gitignore.
+- 03.11.2026: LIESMICH (Neu in 0.9): praezisierter Verweis auf README/GitHub aus dem alten lokalen Commit 5f68a35 uebernommen.
