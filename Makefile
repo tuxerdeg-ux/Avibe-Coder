@@ -34,6 +34,7 @@ dev:
 		{ cat build.log; exit 1; }
 	@cat build.log
 	@touch "$(DEV_LOG)"
+	@mkdir -p Help && cp -r dist/Help/. Help/
 	@printf '%s\n' "Testprogramm: $(DEV_BIN)" "Logdatei: $(DEV_LOG)"
 
 # Testversion fuer andere Anwender: DEV-Build (schreibt ein Log neben das

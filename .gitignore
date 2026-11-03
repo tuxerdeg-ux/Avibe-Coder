@@ -39,3 +39,4 @@ editor_mcc/mcc/Makefile.dep
 /library/obj/
 /library/bin/
 *.lha
+/Help/
