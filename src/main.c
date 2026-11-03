@@ -1680,8 +1680,9 @@ int main(void)
          * geoeffnet) den zweiten Auftrag verwerfen, sonst wird z.B. Auskommentieren
          * gleich wieder zurueckgenommen.
          */
-        if (running && returnID >= AVIBE_MENU_GOTO_LINE &&
-            returnID < AVIBE_MENU_RECENT_PROJECT + AVIBE_RECENT_MAX)
+        if (running && ((returnID >= AVIBE_MENU_GOTO_LINE &&
+            returnID < AVIBE_MENU_RECENT_PROJECT + AVIBE_RECENT_MAX) ||
+            returnID == AVIBE_MENU_HELP_GUIDE))
             AvibeDrainAfterDialog(app, returnID, &sigs,
                                   &pendingReturnID, &hasPendingReturnID);
 

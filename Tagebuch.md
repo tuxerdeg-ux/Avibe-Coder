@@ -627,3 +627,4 @@ folding-stufe3
 - 03.11.2026: make libs scheiterte an der alten, erzeugten editor_mcc/mcc/Makefile.dep (Verweis auf TextEditor_mcc.h). "make clean" im mcc loescht Makefile.dep jetzt mit.
 - 03.11.2026: Hilfe fand die Guides nicht: PROGDIR:Help/<sprache>/ gab es neben dem DEV-Programm nicht (liegt in dist/Help). "make dev" kopiert dist/Help jetzt nach ./Help.
 - 03.11.2026: Hilfe: Multiview wird asynchron gestartet, PROGDIR: galt dort fuer dessen eigenen Ordner => Guide nicht gefunden. AvibeHelpOpenGuide loest den Pfad jetzt per Lock/NameFromLock in einen vollstaendigen Namen auf.
+- 03.11.2026: Hilfe (AmigaGuide) wurde zweimal geoeffnet: Menue-Ausloeser kam doppelt an, AVIBE_MENU_HELP_GUIDE (18) lag ausserhalb des Verwerfens fuer IDs 60..99. Jetzt ebenfalls per AvibeDrainAfterDialog behandelt.
