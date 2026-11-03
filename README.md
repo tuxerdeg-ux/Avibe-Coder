@@ -1,5 +1,7 @@
 # Avibe Coder
 
+**Deutsch** | [English](README.en.md)
+
 Entwicklungsumgebung für **AmigaOS 4.1**: Editor, Projektverwaltung, Bauen,
 Debuggen und Nachschlagen in einem MUI-Fenster. Geschrieben in C für den Amiga,
 mit deutscher und englischer Oberfläche.

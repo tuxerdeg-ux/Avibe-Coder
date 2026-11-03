@@ -640,3 +640,4 @@ folding-stufe3
 - 03.11.2026: editor_mcc/README.md angelegt: Herkunft (TextEditor.mcc 15.56, LGPL 2.1), Tabelle und Liste der Unterschiede zu TextEditor.mcc, Bauen, Stand; AVIBE-CHANGES.md: "nicht gebaut/getestet"-Hinweise aktualisiert.
 - 03.11.2026: README.md neu als Kurzbeschreibung (Funktionen, Highlight-Sprachen, Voraussetzungen, Installation, Hilfe, Lizenz; ohne Bauanleitung). Die bisherige ausfuehrliche README steht unveraendert als ENTWICKLUNG.md; Verweise in LIESMICH und library/Makefile angepasst.
 - 03.11.2026: AvibeLanguage english blieb deutsch auf deutschem System: der zweite OpenCatalog-Versuch mit der Systemsprache lief auch bei erzwungener Sprache. Jetzt nur noch ohne AvibeLanguage.
+- 03.11.2026: README.en.md (englische Fassung der Kurz-README), beide Dateien verlinken sich am Anfang.
