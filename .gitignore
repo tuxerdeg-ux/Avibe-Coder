@@ -40,3 +40,5 @@ editor_mcc/mcc/Makefile.dep
 /library/bin/
 *.lha
 /Help/
+__pycache__/
+*.pyc
