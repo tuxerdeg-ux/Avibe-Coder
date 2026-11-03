@@ -216,6 +216,11 @@ Funktionen
   allen offenen Dokumenten oder in Dateien auf der Platte; Modi Normal,
   Regulaerer Ausdruck (mit $1..$9 im Ersetzungstext) und DOS-Muster.
   Die Treffer erscheinen im Reiter "Ausgaben"; Doppelklick springt hin.
+- Editor-Komfort: Gehe zu Zeile (Strg-G), F3 / Umschalt-F3, Ein-/Ausruecken
+  (Tab), Auskommentieren (Amiga-/), Klammerrahmen, automatisches Einruecken
+  und drei Lesezeichen (Rechte Amiga-1..3). Alle Tasten: Hilfe > Tastenkuerzel.
+- Nachschlagen (Amiga-D), AutoDoc (Amiga-H) und Vervollstaendigen
+  (Strg-Leertaste) mit Projekt und SDK-Headern.
 - Shell im Reiter "Terminal (Shell)": Befehlszeile mit Ausgabefenster,
   Verlauf mit Pfeil hoch/runter, Ctrl-C bricht ab, cd und cls eingebaut.
   Programme mit Bildschirmsteuerung oder Eingabe (more, ed, Rueckfragen)
@@ -227,7 +232,9 @@ Funktionen
   und Shell sind voneinander unabhaengig. "Anwenden" gilt sofort (das Hauptfenster
   wird dabei kurz neu aufgebaut), "Speichern" schreibt zusaetzlich nach
   ENVARC:AvibeCoder.prefs, "Zuruecksetzen" stellt die Standardwerte der
-  gerade sichtbaren Seite in der Maske ein (danach "Anwenden"). Die Seite "Development" ist noch leer.
+  gerade sichtbaren Seite in der Maske ein (danach "Anwenden"). Die Seite "Development" enthaelt Compiler-Befehl, SDK-Erkennung, Include-
+  und Zusatzpfade sowie die Vorgaben fuer neue Projekte (siehe "Neu in 0.5"
+  bis "Neu in 0.7").
   Die Seite "Allgemein":
   * Start: offene Dokumente merken und wieder oeffnen, Fensterposition und
     -groesse merken, Seite unten beim Start, Zeilennummern / sichtbare
@@ -247,7 +254,6 @@ Funktionen
 
 Bekannte Grenzen (noch nicht fertig)
 -------------------------------------
-- Ohne Funktion (Platzhalter): "Debugging Infos".
 - Build: der Befehl bekommt keine Eingabe (nur Befehle ohne Rueckfragen) und
   ein Lauf zeigt hoechstens 4000 Zeilen.
 - Projektbaum: zeigt bis zu 4000 Eintraege, hoechstens 8 Ordnerebenen tief;
