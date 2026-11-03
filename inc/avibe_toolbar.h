@@ -5,7 +5,7 @@
  * (MUIM_Application_ReturnID mit AVIBE_MENU_...), die Hauptschleife in main.c
  * behandelt sie also gleich.
  *
- * Avibe Coder - GNU LGPL
+ * Avibe Coder - Copyright (C) 2026 Christian Foltin, alle Rechte vorbehalten
  */
 #ifndef AVIBE_TOOLBAR_H
 #define AVIBE_TOOLBAR_H

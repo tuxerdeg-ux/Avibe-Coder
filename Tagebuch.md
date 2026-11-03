@@ -633,3 +633,4 @@ folding-stufe3
 - 03.11.2026: dist/LIESMICH.txt: Abschnitt "Neu in 1.0" geschrieben (mit Zustimmung), Hinweistext statt "fruehe Testversion", Voraussetzungen (TheBar, avibe.library 1.0) und Installation (Catalogs, Pics, Help) angepasst.
 - 03.11.2026: LIESMICH: Seite Development nicht mehr "leer", Platzhalter "Debugging Infos" aus den Grenzen entfernt, Funktionsliste um Editor-Komfort und Nachschlagen ergaenzt.
 - 03.11.2026: LIESMICH: Kontaktadresse eingetragen (Lizenz-Platzhalter bleibt offen).
+- 03.11.2026: Lizenz: Avibe Coder selbst "Alle Rechte vorbehalten" (LIESMICH, User.guide de/en, Kopfzeilen in avibe_locale.[ch], avibe_toolbar.[ch]); AvibeEditor.mcc bleibt unter LGPL 2.1 (COPYING, Lizenzkoepfe unveraendert).

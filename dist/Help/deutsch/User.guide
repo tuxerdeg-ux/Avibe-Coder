@@ -515,10 +515,11 @@
 
    @{b}17 Lizenz und Dank@{ub}
 
-   Avibe Coder steht unter der GNU LGPL. Die Datei COPYING im Programmordner
-   enthält den Lizenztext. Der Editor AvibeEditor.mcc ist eine abgeleitete
-   Fassung einer unter LGPL 2.1 stehenden MUI-Editorklasse; deren Lizenzhinweise
-   bleiben unverändert erhalten.
+   Avibe Coder ist Copyright (C) 2026 Christian Foltin, alle Rechte vorbehalten.
+   Die Editorklasse AvibeEditor.mcc ist eine abgeleitete Fassung einer unter der
+   GNU LGPL 2.1 stehenden MUI-Editorklasse; sie bleibt unter dieser Lizenz (siehe
+   Datei COPYING im Programmordner), ihre Lizenzhinweise bleiben unverändert
+   erhalten.
 
    Dank an die Autoren von MUI, NList, TheBar, Multiview und der AmigaOS-4-
    Entwicklungswerkzeuge.

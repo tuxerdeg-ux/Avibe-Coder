@@ -1,7 +1,7 @@
 /*
  * avibe_locale.c - Kataloge laden und Texte liefern
  *
- * Avibe Coder - GNU LGPL
+ * Avibe Coder - Copyright (C) 2026 Christian Foltin, alle Rechte vorbehalten
  */
 #define __USE_INLINE__
 

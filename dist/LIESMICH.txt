@@ -276,8 +276,7 @@ Kontakt:  cfoltin@t-online.de
 
 Rechtliches
 -----------
-Avibe Coder (c) 2026 Christian Foltin. Testversion, alle Rechte vorbehalten.
-<<LIZENZ VOR DER VERTEILUNG PRUEFEN>>
+Avibe Coder (c) 2026 Christian Foltin. Alle Rechte vorbehalten.
 
 AvibeEditor.mcc ist eine abgeleitete Fassung von TextEditor.mcc
 (c) 2005-2021 TextEditor.mcc Open Source Team, veroeffentlicht unter der

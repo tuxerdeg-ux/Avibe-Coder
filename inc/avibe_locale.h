@@ -6,7 +6,7 @@
  * (PROGDIR:Catalogs/<Sprache>/avibe.catalog oder
  * LOCALE:Catalogs/<Sprache>/avibe.catalog), wird er benutzt.
  *
- * Avibe Coder - GNU LGPL
+ * Avibe Coder - Copyright (C) 2026 Christian Foltin, alle Rechte vorbehalten
  */
 #ifndef AVIBE_LOCALE_H
 #define AVIBE_LOCALE_H
