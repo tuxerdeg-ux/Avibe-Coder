@@ -624,3 +624,4 @@ folding-stufe3
 - 03.11.2026: make dev fand mui/AvibeEditor_mcc.h nicht (frueher kam TextEditor_mcc.h aus dem installierten SDK): Makefile-CFLAGS um -Ieditor_mcc/include ergaenzt.
 - 03.11.2026: editor_mcc/include enthaelt eigene Kopien von libraries/mui.h u. a., die die SDK-Header ueberdeckten (MUIA_Scrollgroup_AutoBars fehlte): Makefile nimmt den Ordner jetzt mit -idirafter (SDK zuerst), nur AvibeEditor_mcc.h kommt von dort.
 - 03.11.2026: make dev baut AvibeEditor.mcc und avibe.library nicht mit; neue Ziele "make libs" (beide bauen) und "make all-dev" (libs + dev). Titelzeile von editor_mcc/mcc/Makefile auf AvibeEditor.mcc.
+- 03.11.2026: make libs scheiterte an der alten, erzeugten editor_mcc/mcc/Makefile.dep (Verweis auf TextEditor_mcc.h). "make clean" im mcc loescht Makefile.dep jetzt mit.
