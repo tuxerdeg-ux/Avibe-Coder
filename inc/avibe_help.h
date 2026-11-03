@@ -8,10 +8,15 @@
 
 #include "avibe_lookup.h"
 
-#define AVIBE_HELP_GUIDE "PROGDIR:Avibe.guide"
+/* Hilfedateien liegen in PROGDIR:Help/deutsch/ und PROGDIR:Help/english/. */
+#define AVIBE_HELP_DIR "PROGDIR:Help"
+#define AVIBE_HELP_GUIDE_NAME "Avibe.guide"
 
 /* Uebersicht im Textfenster des Nachschlagens zeigen. */
 void AvibeHelpShowShortcuts(struct AvibeLookup *lk);
+
+/* Pfad der Hilfedatei <name> in der Sprache der Oberflaeche (sonst englisch). */
+BOOL AvibeHelpGuidePath(const char *name, char *path, ULONG size);
 
 /* AmigaGuide-Hilfe mit Multiview oeffnen (laeuft unabhaengig weiter). */
 void AvibeHelpOpenGuide(Object *app, Object *window);

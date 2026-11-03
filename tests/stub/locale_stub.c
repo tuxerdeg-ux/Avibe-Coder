@@ -11,3 +11,8 @@ CONST_STRPTR AvibeMsg(ULONG id)
             return AvibeMsgTable[i].text;
     return "";
 }
+
+BOOL AvibeLocaleIsGerman(void)
+{
+    return FALSE;
+}

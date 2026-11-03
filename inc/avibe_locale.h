@@ -24,6 +24,9 @@ extern const struct AvibeMsgEntry AvibeMsgTable[];
 BOOL AvibeLocaleInit(void);
 void AvibeLocaleFree(void);
 
+/* TRUE, wenn die Oberflaeche deutsch ist (Einstellungen oder AvibeLanguage). */
+BOOL AvibeLocaleIsGerman(void);
+
 /* Liefert den Text zur ID (Katalog, sonst eingebautes Englisch, nie NULL). */
 CONST_STRPTR AvibeMsg(ULONG id);
 

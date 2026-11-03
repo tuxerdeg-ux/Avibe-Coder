@@ -1,0 +1,289 @@
+@database "Avibe.guide"
+@$VER: Avibe.guide 1.0 (03.11.2026)
+@author "Christian Foltin"
+@(c) "Avibe Coder"
+@wordwrap
+@index kuerzel
+@node main "Avibe Coder - Quick Help"
+@toc main
+
+   @{b}Avibe Coder@{ub} - development environment for AmigaOS 4.1
+
+   This is the quick help. The full manual is the user guide:
+   @{"User guide (User.guide)" link "User.guide/main"}
+
+   @{"Getting started" link start}
+   @{"The editor" link editor}
+   @{"Searching and navigating" link suchen}
+   @{"Projects" link projekte}
+   @{"Build, run, debug" link bauen}
+   @{"Developing on AmigaOS (look-up)" link nachschlagen}
+   @{"Toolbar" link toolbar}
+   @{"Preferences" link einstellungen}
+   @{"All keyboard shortcuts" link kuerzel}
+   @{"Troubleshooting" link fehler}
+
+@endnode
+
+@node start "Getting started"
+@toc main
+@next editor
+
+   @{b}Getting started@{ub}
+
+   Avibe Coder is a development environment for AmigaOS 4.1 with editor, project
+   tree, build output, terminal and syntax highlighting.
+
+   Requirements: MUI 5, the classes NList, NListview, NListtree, TheBar and
+   TheBarVirt (OS4Depot.net), AvibeEditor.mcc and avibe.library in the program
+   drawer or in Libs:/Classes.
+
+   On first start the program creates its preferences in ENVARC:AvibeCoder.prefs.
+   The main window fills the whole screen; the dividers between project tree,
+   editor, information area and output can be moved with the mouse.
+
+   Open files: File > Open, drag them from Workbench onto the window (drag & drop)
+   or File > Recent Files. A folder dropped onto the window is opened as a project.
+
+@endnode
+
+@node editor "The editor"
+@toc main
+@next suchen
+@prev start
+
+   @{b}The editor@{ub}
+
+   Every file has its own tab. The editor offers:
+
+     Syntax highlighting for C/C++, AmigaShell, ARexx, Makefile, assembler, Lua
+     and Python 2.5 (View > Syntax Language; automatic by file extension)
+     Line numbers, visible spaces and tabs (View menu)
+     Code folding by clicking the symbol in the margin; View > Collapse All and
+     Expand All
+     Auto indent: Return keeps the indentation of the previous line, one level
+     more after an opening brace {; a } alone on its line moves to the level
+     of the opening brace
+     Bracket pairs: the bracket under the cursor and its partner are framed;
+     Amiga-K jumps to the matching bracket
+     Indent/unindent selection: Tab and Shift-Tab with selected lines
+     Comment/uncomment: Amiga-/ (characters depend on the language); the whole
+     operation is undone in one Undo step
+     Bookmarks: Right Amiga-Shift-1..3 sets, Right Amiga-1..3 jumps
+
+   Auto save and recovery after a crash are set in Settings > General.
+
+@endnode
+
+@node suchen "Searching and navigating"
+@toc main
+@next projekte
+@prev editor
+
+   @{b}Searching and navigating@{ub}
+
+   Go to line: Ctrl-G or Amiga-G.
+   Find and replace in the document and in files: Amiga-F; "Search in Project" in
+   the Edit menu. Double-click a hit to jump to it. In the search fields Return
+   starts the search.
+   Find next: F3 forwards, Shift-F3 backwards, without the search window. The
+   search wraps at the end of the file. The search text is the last one used,
+   otherwise the one from the search window, otherwise the word at the cursor.
+   Find the word at the cursor: Amiga-E.
+
+   The lists Fct, Str and Sym in the information area show the functions, strings
+   and symbols of the current file; double-click jumps there.
+
+@endnode
+
+@node projekte "Projects"
+@toc main
+@next bauen
+@prev suchen
+
+   @{b}Projects@{ub}
+
+   A project is a folder. Project > Open Project shows it in the tree on the left.
+   Project > New Project makes the wizard create source, Makefile and
+   Avibe.project; Project > Import Folder takes over an existing project.
+
+   Project settings: Project > Project Settings opens a window for name, target
+   name, make command, compiler, default, compiler and linker options. OK writes
+   Avibe.project. Empty fields use the global settings (Settings > Development).
+
+   File > Recent Projects remembers the last ten project folders. In the tree the
+   context menu (right mouse button) offers New File, New Folder, Rename, Delete.
+
+@endnode
+
+@node bauen "Build, run, debug"
+@toc main
+@next nachschlagen
+@prev projekte
+
+   @{b}Build, run, debug@{ub}
+
+   Project > Build (Amiga-B) saves all files and calls make. The output is in the
+   Build tab; errors and warnings also appear in the Debugging Infos list. Double-
+   click a message to jump to the line.
+   Project > Run (Amiga-R) starts the built program; its output is in the Build
+   tab. Project > Cancel Build/Program sends Ctrl-C.
+
+   Debug with gdb: Project > Debug with gdb runs the program under gdb in batch
+   mode (gdb -batch -ex run -ex bt -ex "info registers" --args program). After a
+   crash the backtrace and registers appear; lines with "file.c:line" can be
+   double-clicked. To use another debugger set ENV:AvibeGdb to its name.
+
+   Load crash/Enforcer log: Project > Load Crash/Enforcer Log brings a log file
+   into the Build tab; every line with "file.c:line" is clickable. Addresses
+   without a source line have to be resolved with addr2line or in gdb.
+
+@endnode
+
+@node nachschlagen "Developing on AmigaOS"
+@toc main
+@next toolbar
+@prev bauen
+
+   @{b}Developing on AmigaOS@{ub}
+
+   Look up definition (Amiga-D): put the cursor on a name; the definition is
+   searched in the project and the SDK headers (#define, struct/union/enum,
+   typedef, functions, prototypes, interface methods) and the file is opened at
+   that place. With several hits every further call jumps to the next one.
+
+   Show AutoDoc (Amiga-H): shows the AutoDoc entry of the name in a text window.
+   Searched in SDK:Documentation/AutoDocs (or the folder in ENV:AvibeAutodocDir).
+
+   Complete word (Ctrl-Space): completes the word before the cursor from the words
+   of the open documents, the project and the SDK headers. With only one
+   candidate it is inserted; otherwise the common beginning is inserted and a
+   list opens (double-click inserts).
+
+   The SDK is read on first use (a few seconds). Include folders: Settings >
+   Development plus SDK:Include/include_h, SDK:local/newlib/include and
+   SDK:include.
+
+@endnode
+
+@node toolbar "Toolbar"
+@toc main
+@next einstellungen
+@prev nachschlagen
+
+   @{b}Toolbar@{ub}
+
+   The bar below the menu has New, Open, Save, Save All, Undo, Redo, Cut, Copy,
+   Paste, Find, Search in Project, Build, Run, Clean and Cancel. Icons that do
+   nothing at the moment are ghosted (for example Undo without a change, or Build
+   without a project). Tooltips appear when Bubble Help is enabled in the MUI
+   preferences. If TheBar.mcc and TheBarVirt.mcc are missing, the program says so
+   at start.
+
+@endnode
+
+@node einstellungen "Preferences"
+@toc main
+@next kuerzel
+@prev toolbar
+
+   @{b}Preferences@{ub}
+
+   Settings menu: pages for General, Editor (font, colours, tab), Syntax colours,
+   Shell and Development (compiler, SDK detection, paths, project).
+   Language: automatic from the system preferences, German or English
+   (ENV:AvibeLanguage overrides). Catalog: Catalogs/german/avibe.catalog;
+   the help files live in Help/deutsch and Help/english.
+
+@endnode
+
+@node kuerzel "All keyboard shortcuts"
+@toc main
+@next fehler
+@prev einstellungen
+
+   @{b}All keyboard shortcuts@{ub}
+
+   "Amiga" is the left Amiga key, "Right Amiga" the right one.
+   Help > Keyboard Shortcuts in the program shows the same overview.
+
+   @{b}File@{ub}
+     Amiga-N            New
+     Amiga-O            Open
+     Amiga-S            Save
+     Amiga-A            Save As
+     Amiga-W            Close document (tab)
+     Amiga-Q            Quit
+
+   @{b}Edit@{ub}
+     Amiga-Z            Undo
+     Amiga-Y            Redo
+     Amiga-X / C / V    Cut / Copy / Paste
+     Amiga-M            Select all
+     Amiga-F            Find and Replace
+     F3 / Shift-F3      Find next / Find previous
+     Amiga-E            Find word at cursor
+     Amiga-G or Ctrl-G  Go to line
+     Amiga-K            Go to matching bracket
+     Amiga-] / Amiga-[  Indent / unindent selection
+     Tab / Shift-Tab with selected lines: indent / unindent
+     Amiga-/            Comment / uncomment
+     Amiga-D            Look up definition (again: next hit)
+     Amiga-H            Show AutoDoc
+     Ctrl-Space         Complete word
+     Right Amiga-1..3          Go to bookmark 1..3
+     Right Amiga-Shift-1..3    Set bookmark 1..3
+
+   @{b}View@{ub}
+     Amiga-.            Next document
+     Amiga-,            Previous document
+
+   @{b}Project@{ub}
+     Amiga-B            Build
+     Amiga-R            Run
+
+   @{b}Cursor and deleting in the editor@{ub}
+     Cursor keys                  Character / line
+     Alt-Left / Alt-Right         Previous / next word
+     Ctrl-Left / Ctrl-Right       Start / end of line
+     Ctrl-Up / Ctrl-Down          Start / end of text
+     Alt-Up / Alt-Down            Page up / down
+     Page Up / Page Down          Page up / down
+     Home / End                   Start / end of text
+     Backspace, Del               Delete character before / after
+     Ctrl-Backspace               Delete to start of line
+     Ctrl-Del                     Delete to end of line
+     Alt-Backspace / Alt-Del      Delete word before / after
+     Ctrl-X                       Delete line
+     Return                       New line with indentation
+     Right Amiga-X / C / V        Cut / Copy / Paste
+     Right Amiga-Z                Undo (with Shift: Redo)
+     Right Amiga-A                Select all (with Shift: select none)
+
+   @{b}Shell and dialogs@{ub}
+     Up / Down         Command history in the shell
+     Ctrl-C            Abort the running command
+     Return            Starts the search in the search fields
+
+@endnode
+
+@node fehler "Troubleshooting"
+@toc main
+@prev kuerzel
+
+   @{b}Troubleshooting@{ub}
+
+   The program does not start: the notice window names missing MUI classes;
+   install them (OS4Depot: MCC_NList, MCC_TheBar).
+   No syntax highlighting: avibe.library is missing or too old.
+   Bracket frame, auto indent, F3, Ctrl-G: AvibeEditor.mcc is old; install the
+   new version.
+   No German: Catalogs/german/avibe.catalog is not in the program drawer or in
+   LOCALE:Catalogs/german.
+   Help does not open: the folder Help/deutsch or Help/english next to the
+   program is missing, or Multiview is not installed.
+   The DEV log (Avibe_Coder.log next to the program) helps with bug reports.
+
+   More in the @{"user guide" link "User.guide/fehler"}.
+
+@endnode

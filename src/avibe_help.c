@@ -27,20 +27,35 @@ void AvibeHelpShowShortcuts(struct AvibeLookup *lk)
     AvibeLookupShowText(lk, MSG(MSG_SHORTCUTS_TITLE), MSG(MSG_SHORTCUTS_TEXT));
 }
 
+BOOL AvibeHelpGuidePath(const char *name, char *path, ULONG size)
+{
+    snprintf(path, size, "%s/%s/%s", AVIBE_HELP_DIR,
+             AvibeLocaleIsGerman() ? "deutsch" : "english", name);
+    if (AvibeFileExists(path))
+        return TRUE;
+
+    /* Rueckfall: die jeweils andere Sprache. */
+    snprintf(path, size, "%s/%s/%s", AVIBE_HELP_DIR,
+             AvibeLocaleIsGerman() ? "english" : "deutsch", name);
+    return AvibeFileExists(path);
+}
+
 void AvibeHelpOpenGuide(Object *app, Object *window)
 {
-    char command[160];
-    char message[200];
+    char guide[160];
+    char command[200];
+    char message[260];
     BPTR in, out;
 
-    if (!AvibeFileExists(AVIBE_HELP_GUIDE))
+    if (!AvibeHelpGuidePath(AVIBE_HELP_GUIDE_NAME, guide, sizeof(guide)))
     {
-        snprintf(message, sizeof(message), MSG(MSG_HELP_NOT_FOUND), AVIBE_HELP_GUIDE);
+        snprintf(message, sizeof(message), MSG(MSG_HELP_NOT_FOUND),
+                 AVIBE_HELP_DIR "/" AVIBE_HELP_GUIDE_NAME);
         AvibeUiShowMessage(app, window, MSG(MSG_HELP_TITLE), message);
         return;
     }
 
-    snprintf(command, sizeof(command), "Multiview \"%s\"", AVIBE_HELP_GUIDE);
+    snprintf(command, sizeof(command), "Multiview \"%s\"", guide);
     in = Open("NIL:", MODE_OLDFILE);
     out = Open("NIL:", MODE_NEWFILE);
     if (SystemTags(command, SYS_Input, in, SYS_Output, out, SYS_Asynch, TRUE,

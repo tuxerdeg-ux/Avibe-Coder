@@ -53,7 +53,7 @@ release:
 	@cp editor_mcc/COPYING "$(REL_DIR)/COPYING"
 	@cp -r dist/Catalogs "$(REL_DIR)/Catalogs"
 	@cp -r dist/Pics "$(REL_DIR)/Pics"
-	@cp dist/Avibe.guide "$(REL_DIR)/Avibe.guide"
+	@cp -r dist/Help "$(REL_DIR)/Help"
 	@if [ -f "$(MCC_BIN)" ]; then cp "$(MCC_BIN)" "$(REL_DIR)/"; \
 	else echo "HINWEIS: $(MCC_BIN) fehlt: erst 'make OS=os4' in editor_mcc/mcc"; fi
 	@if [ -f "$(LIB_BIN)" ]; then cp "$(LIB_BIN)" "$(REL_DIR)/"; \

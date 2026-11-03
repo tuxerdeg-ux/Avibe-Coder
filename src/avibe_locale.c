@@ -6,6 +6,7 @@
 #define __USE_INLINE__
 
 #include <string.h>
+#include <strings.h>
 #include <exec/types.h>
 #include <libraries/locale.h>
 #include <proto/exec.h>
@@ -23,6 +24,7 @@ struct Library *LocaleBase = NULL;
 struct LocaleIFace *ILocale = NULL;
 
 static struct Catalog *gCatalog = NULL;
+static BOOL gGerman = FALSE;
 
 BOOL AvibeLocaleInit(void)
 {
@@ -66,6 +68,14 @@ BOOL AvibeLocaleInit(void)
         if (GetVar("AvibeLanguage", forced, sizeof(forced), GVF_GLOBAL_ONLY) <= 0)
             forced[0] = '\0';
 
+        /* Sprache fuer die Hilfedateien: erzwungene, sonst die der Einstellungen. */
+        {
+            const char *lang = forced[0] != '\0' ? forced : loc2;
+
+            gGerman = (strncasecmp(lang, "deu", 3) == 0 ||
+                       strncasecmp(lang, "ger", 3) == 0);
+        }
+
         AVIBE_LOG("Locale: Sprache laut Einstellungen:\n");
         if (loc != NULL)
         {
@@ -99,6 +109,11 @@ BOOL AvibeLocaleInit(void)
             AVIBE_LOG("Locale: kein Katalog gefunden (englisch eingebaut)\n");
     }
     return TRUE;
+}
+
+BOOL AvibeLocaleIsGerman(void)
+{
+    return gGerman;
 }
 
 void AvibeLocaleFree(void)
