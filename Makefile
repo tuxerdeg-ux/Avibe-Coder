@@ -7,7 +7,7 @@ SRC := src/main.c src/avibe_menu.c src/avibe_windows.c src/avibe_editor.c src/av
 	src/avibe_syntax.c src/avibe_symlist.c \
 	src/avibe_project.c src/avibe_projectfile.c src/avibe_projectgen.c src/avibe_toolchain.c src/avibe_wizard.c src/avibe_buildparse.c src/avibe_runner.c src/avibe_build.c src/avibe_treeops.c src/avibe_import.c src/avibe_locale.c src/avibe_msg.c src/avibe_toolbar.c src/avibe_toolbar_png.c
 TARGET := Avibe_Coder
-CFLAGS := -Wall -Wextra -O2 -Iinc -Ilibrary/include
+CFLAGS := -Wall -Wextra -O2 -Iinc -Ilibrary/include -Ieditor_mcc/include
 LDFLAGS := -L$(SDK_LIBDIR) -lauto
 
 TIMESTAMP := $(shell date +%Y%m%d_%H%M%S)
