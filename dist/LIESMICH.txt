@@ -6,9 +6,49 @@ mit Zeilennummern, Code-Folding, mehreren Dokumenten, Suchen/Ersetzen und
 einer Shell). Diese Testversion schreibt beim Start eine Logdatei, damit
 Fehler nachvollzogen werden koennen.
 
-ACHTUNG: Das ist eine fruehe Testversion. Sichert wichtige Dateien, bevor ihr
-sie mit Avibe Coder bearbeitet oder per "Alle ersetzen" auf der Platte aendert
-(dabei kann auf Wunsch eine .bak-Kopie angelegt werden).
+Hinweis: Sichert wichtige Dateien, bevor ihr sie mit Avibe Coder bearbeitet oder
+per "Alle ersetzen" auf der Platte aendert (dabei kann auf Wunsch eine
+.bak-Kopie angelegt werden). Die Logdatei Avibe_Coder.log bleibt auch in
+dieser Version erhalten.
+
+
+Neu in 1.0
+----------
+- Hilfe: Menue Hilfe > "Hilfe (AmigaGuide)..." oeffnet die Kurzhilfe, darin
+  verweist ein Link auf das vollstaendige Benutzerhandbuch (User.guide). Beide
+  gibt es auf Deutsch und Englisch (Ordner Help/deutsch und Help/english, die
+  Sprache folgt der Oberflaeche; benoetigt Multiview). Hilfe > "Tastenkuerzel..."
+  zeigt alle Kuerzel in einem Fenster, auch die Editor-, Shell- und Dialogtasten.
+- Oberflaeche: Das Hauptfenster fuellt den ganzen Bildschirm. Neue Werkzeugleiste
+  (TheBar.mcc und TheBarVirt.mcc, OS4Depot MCC_TheBar) mit Tooltips; Symbole,
+  die gerade nichts bewirken, sind ausgegraut.
+- Zuletzt geoeffnet: Datei > "Zuletzt geoeffnete Dateien" und "... Projekte"
+  (je zehn). Dateien und Ordner lassen sich aus der Workbench auf das Fenster
+  ziehen (Drag & Drop); ein Ordner wird als Projekt geoeffnet.
+- Editor: Gehe zu Zeile (Strg-G oder Amiga-G), Weitersuchen mit F3 und
+  Umschalt-F3, Wort unter dem Cursor suchen (Amiga-E), Tab und Umschalt-Tab
+  ruecken markierte Zeilen ein und aus, Auskommentieren und Einkommentieren
+  (Amiga-/, mit einem einzigen Rueckgaengig-Schritt), Klammerpaare werden
+  eingerahmt (Amiga-K springt zur passenden Klammer), automatisches Einruecken
+  (nach { eine Stufe mehr, ein einzelnes } rueckt zurueck) und drei Lesezeichen
+  (Rechte Amiga-1..3, mit Umschalt setzen).
+- Highlighting: neu Python 2.5, AmigaGuide und HTML/XML. In C/C++ werden
+  AmigaOS-Typen (Node, Window, ...IFace), Tag-Namen wie MUIA_Window_Title oder
+  WA_Title und die MUI-Baumakros (VGroup, Child, End ...) eigens gefaerbt.
+- Projekte: Projekt > "Projekteinstellungen..." (Name, Ziel, Make, Compiler und
+  Optionen, steht in Avibe.project).
+- Entwickeln: Amiga-D schlaegt die Definition eines Namens im Projekt und in den
+  SDK-Headern nach, Amiga-H zeigt den AutoDoc-Eintrag, Strg-Leertaste
+  vervollstaendigt das Wort (aus offenen Dokumenten, Projekt und SDK).
+- Debuggen: Projekt > "Mit gdb debuggen" zeigt Rueckverfolgung und Register
+  eines Absturzes an; Projekt > "Absturz-/Enforcer-Log laden..." macht Zeilen
+  mit datei.c:zeile per Doppelklick anspringbar.
+- Der Editor heisst jetzt AvibeEditor.mcc (eine geaenderte Kopie von
+  TextEditor.mcc unter der LGPL 2.1). Er ersetzt TextEditor.mcc nicht; beide
+  koennen nebeneinander installiert sein. Bitte die neuen Dateien AvibeEditor.mcc
+  und avibe.library installieren (danach "Avail FLUSH").
+- Behoben: Abstuerze beim Start und beim Vervollstaendigen (zu grosse Daten auf
+  dem Stack) und doppelt ausgeloeste Menuepunkte.
 
 
 Neu in 0.9
@@ -131,10 +171,10 @@ Neu in 0.3
 Voraussetzungen
 ---------------
 - AmigaOS 4.1 mit MUI 5
-- MUI-Klassen: NList.mcc, NListview.mcc, NListtree.mcc
-  (OS4Depot: MCC_NList, MCC_NListtree)
+- MUI-Klassen: NList.mcc, NListview.mcc, NListtree.mcc, TheBar.mcc,
+  TheBarVirt.mcc (OS4Depot: MCC_NList, MCC_NListtree, MCC_TheBar)
 - AvibeEditor.mcc (liegt diesem Archiv bei)
-- avibe.library 1.2 (liegt bei; optional: ohne sie funktioniert alles, nur der
+- avibe.library 1.0 (liegt bei; optional: ohne sie funktioniert alles, nur der
   Text wird nicht farbig hervorgehoben und die Listen Fkt/Str/Sym bleiben leer)
 - Optional: Aboutbox.mcc (nur fuer den Menuepunkt "Ueber Avibe Coder")
 - Fuer die Shell: PIPE: muss gemountet sein (Standard bei OS4.1)
@@ -149,7 +189,9 @@ Installation
    (Wurde eine aeltere Version geladen: in einer Shell "Avail FLUSH".)
 2. avibe.library nach LIBS: kopieren (ebenfalls "Avail FLUSH", wenn eine
    aeltere Version geladen war).
-3. Avibe_Coder an einen beliebigen Ort kopieren und starten.
+3. Avibe_Coder an einen beliebigen Ort kopieren und starten. Die Ordner
+   Catalogs (deutsche Texte), Pics (Symbole) und Help (Hilfe) muessen neben
+   dem Programm liegen.
    Die Logdatei Avibe_Coder.log entsteht im selben Ordner wie das Programm
    und wird bei jedem Start neu geschrieben; das Log des vorigen Starts
    bleibt als Avibe_Coder.log.old erhalten. Der Ordner muss beschreibbar
@@ -163,7 +205,7 @@ Funktionen
 - Zeilennummern, Leerzeichen/Tabs sichtbar machen (Menue Ansicht),
   Code-Folding (Klick am linken Rand, Alles ein-/ausklappen im Menue Ansicht).
 - Syntax-Hervorhebung nach der Dateiendung (C/C++, AmigaShell-Skripte,
-  ARexx, Makefile, Assembler, Lua, Python); die Farben sind nur eine Anzeige, der
+  ARexx, Makefile, Assembler, Lua, Python, AmigaGuide, HTML); die Farben sind nur eine Anzeige, der
   Text wird unveraendert gespeichert. Im Menue Ansicht -> "Syntax-Sprache"
   laesst sich die Sprache je Dokument von Hand waehlen (die Wahl gilt, bis
   das Dokument geschlossen wird); die Statuszeile zeigt die wirksame Sprache. Die Seite "Syntax" in den
