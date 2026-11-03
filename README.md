@@ -555,6 +555,8 @@ Das Hauptfenster oeffnet auf der ganzen Flaeche des Workbench-Bildschirms (unter
 
 ## Version 1.0
 
+**Auslieferung bauen:** `make prod` baut zuerst `AvibeEditor.mcc` und `avibe.library` (`make libs`), dann das Programm ohne Logdatei und legt alles in `build/Avibe_Coder_<Version>/` ab (Programm, `AvibeEditor.mcc`, `avibe.library`, `LIESMICH.txt`, `COPYING`, `Catalogs`, `Help`) plus `.lha` oder `.zip`. Der Ordner `Pics` entfaellt: die Toolbar-Symbole stecken im Programm (`dist/Pics/avibe.png` bleibt als Quelle und optionaler Ersatz). `make release` macht dasselbe mit Logdatei (Testversion, `release/`). Nicht auf dem Amiga getestet.
+
 Aktuelle Programmversion 1.0 (`AVIBE_VERSION_MAJOR/MINOR` in `inc/avibe_version.h`, Datum 03.11.2026). `avibe.library` meldet ebenfalls 1.0 (03.11.2026; `library/src/avibe.library_rev.h`, `avibe_version.c`; die API-Version in `avibe_lib_version.h` ist davon unabhaengig und bleibt 1.2), `AvibeEditor.mcc` 1.0 (`editor_mcc/mcc/version.h`, Datum 03.11.2026). `make release` erzeugt `release/Avibe_Coder_1.0`. Vor dem Veroeffentlichen noch offen: Merge nach main und Tag.
 
 ## Version 0.9

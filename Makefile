@@ -62,7 +62,6 @@ release:
 	@cp dist/LIESMICH.txt "$(REL_DIR)/LIESMICH.txt"
 	@cp editor_mcc/COPYING "$(REL_DIR)/COPYING"
 	@cp -r dist/Catalogs "$(REL_DIR)/Catalogs"
-	@cp -r dist/Pics "$(REL_DIR)/Pics"
 	@cp -r dist/Help "$(REL_DIR)/Help"
 	@if [ -f "$(MCC_BIN)" ]; then cp "$(MCC_BIN)" "$(REL_DIR)/"; \
 	else echo "HINWEIS: $(MCC_BIN) fehlt: erst 'make OS=os4' in editor_mcc/mcc"; fi
@@ -81,15 +80,39 @@ release:
 	fi
 	@printf '%s\n' "Testversion: $(REL_DIR)"
 
-prod:
-	@printf '%s\n' "Avibe Coder PROD Build" > build.log
-	@mkdir -p build
-	@printf '%s\n' "Ziel: build/$(TARGET)" >> build.log
-	@$(CC) $(CFLAGS) -o "build/$(TARGET)" \
+# Fertige Auslieferung ohne Logdatei, ohne Handarbeit: baut zuerst AvibeEditor.mcc
+# und avibe.library (make libs), dann das Programm und legt alles zusammen mit
+# LIESMICH, COPYING, Catalogs und Help in build/Avibe_Coder_<Version>/ ab
+# (plus .lha oder .zip). Die Toolbar-Symbole stecken im Programm (kein Pics noetig).
+PROD_DIR := build/Avibe_Coder_$(VERSION)
+
+prod: libs
+	@printf '%s\n' "Avibe Coder PROD Build $(VERSION)" > build.log
+	@rm -rf "$(PROD_DIR)"
+	@mkdir -p "$(PROD_DIR)"
+	@printf '%s\n' "Ziel: $(PROD_DIR)/$(TARGET)" >> build.log
+	@$(CC) $(CFLAGS) -o "$(PROD_DIR)/$(TARGET)" \
 		$(SRC) $(LDFLAGS) >> build.log 2>&1 || \
 		{ cat build.log; exit 1; }
 	@cat build.log
-	@printf '%s\n' "Produktionsprogramm: build/$(TARGET)"
+	@cp dist/LIESMICH.txt "$(PROD_DIR)/LIESMICH.txt"
+	@cp editor_mcc/COPYING "$(PROD_DIR)/COPYING"
+	@cp -r dist/Catalogs "$(PROD_DIR)/Catalogs"
+	@cp -r dist/Help "$(PROD_DIR)/Help"
+	@cp "$(MCC_BIN)" "$(PROD_DIR)/"
+	@cp "$(LIB_BIN)" "$(PROD_DIR)/"
+	@cd build && rm -f "Avibe_Coder_$(VERSION).lha" "Avibe_Coder_$(VERSION).zip"; \
+	if command -v lha >/dev/null 2>&1 && \
+	   lha -ao5 "Avibe_Coder_$(VERSION).lha" "Avibe_Coder_$(VERSION)" >/dev/null 2>&1 && \
+	   [ -f "Avibe_Coder_$(VERSION).lha" ]; then \
+		echo "Archiv: build/Avibe_Coder_$(VERSION).lha"; \
+	elif command -v zip >/dev/null 2>&1 && \
+	     zip -qr "Avibe_Coder_$(VERSION).zip" "Avibe_Coder_$(VERSION)"; then \
+		echo "Archiv: build/Avibe_Coder_$(VERSION).zip (kein lha zum Packen verfuegbar)"; \
+	else \
+		echo "HINWEIS: weder lha (zum Packen) noch zip verfuegbar: Ordner $(PROD_DIR) von Hand packen"; \
+	fi
+	@printf '%s\n' "Produktionsversion: $(PROD_DIR)"
 
 clean:
 	@rm -f "$(TARGET)"_????????_?????? "$(TARGET)"_????????_??????.log

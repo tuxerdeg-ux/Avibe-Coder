@@ -634,3 +634,4 @@ folding-stufe3
 - 03.11.2026: LIESMICH: Seite Development nicht mehr "leer", Platzhalter "Debugging Infos" aus den Grenzen entfernt, Funktionsliste um Editor-Komfort und Nachschlagen ergaenzt.
 - 03.11.2026: LIESMICH: Kontaktadresse eingetragen (Lizenz-Platzhalter bleibt offen).
 - 03.11.2026: Lizenz: Avibe Coder selbst "Alle Rechte vorbehalten" (LIESMICH, User.guide de/en, Kopfzeilen in avibe_locale.[ch], avibe_toolbar.[ch]); AvibeEditor.mcc bleibt unter LGPL 2.1 (COPYING, Lizenzkoepfe unveraendert).
+- 03.11.2026: make prod baut jetzt eine komplette Auslieferung (libs, Programm ohne Log, LIESMICH, COPYING, Catalogs, Help, mcc, library, Archiv) nach build/Avibe_Coder_<Version>/. Pics entfaellt in prod und release (Symbole sind im Programm eingebettet); LIESMICH angepasst.

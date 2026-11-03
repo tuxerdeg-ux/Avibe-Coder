@@ -190,8 +190,9 @@ Installation
 2. avibe.library nach LIBS: kopieren (ebenfalls "Avail FLUSH", wenn eine
    aeltere Version geladen war).
 3. Avibe_Coder an einen beliebigen Ort kopieren und starten. Die Ordner
-   Catalogs (deutsche Texte), Pics (Symbole) und Help (Hilfe) muessen neben
-   dem Programm liegen.
+   Catalogs (deutsche Texte) und Help (Hilfe) muessen neben dem Programm liegen.
+   (Die Symbole der Werkzeugleiste stecken im Programm; ein Ordner Pics mit
+   avibe.png daneben wuerde sie ersetzen, ist aber nicht noetig.)
    Die Logdatei Avibe_Coder.log entsteht im selben Ordner wie das Programm
    und wird bei jedem Start neu geschrieben; das Log des vorigen Starts
    bleibt als Avibe_Coder.log.old erhalten. Der Ordner muss beschreibbar

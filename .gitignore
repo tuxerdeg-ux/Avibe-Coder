@@ -1,42 +1,35 @@
-# Kompilierte Testprogramme im Projektstamm
-/Avibe_Coder_[0-9]*
-/build.log
-
-# Build-Ausgaben
-/build/
-/library/build-test/
-/library/build-test-newlib/
-/library/build-version-api/
-/library/header-test-version/
-/version-api-test/avibe.library
-/version-api-test/version_api_test
-
-# Objekt- und sonstige Build-Dateien
-*.o
-*.a
-*.so
-
-# Lokale Sicherungskopien
-/backup/
-
-# Grosse Testdatei
-/testdatei_6MB.txt
-
-# Editor- und Betriebssystemreste
-*~
-*.swp
-.DS_Store
 
 # Build output of the AvibeEditor.mcc fork
-editor_mcc/mcc/.obj_*/
-editor_mcc/mcc/bin_*/
-editor_mcc/mcc/Makefile.dep
-
+# Build-Ausgaben
+# Editor- und Betriebssystemreste
+# Grosse Testdatei
+# Kompilierte Testprogramme im Projektstamm
+# Lokale Sicherungskopien
+# Objekt- und sonstige Build-Dateien
 # Testversion (make release)
-/release/
-
 # avibe.library (make -C library)
-/library/obj/
-/library/bin/
+*.a
 *.lha
+*.o
+*.so
+*.swp
+*~
+.DS_Store
+/Avibe_Coder_[0-9]*
 /Help/
+/backup/
+/build.log
+/build/
+/library/bin/
+/library/build-test-newlib/
+/library/build-test/
+/library/build-version-api/
+/library/header-test-version/
+/library/obj/
+/release/
+/testdatei_6MB.txt
+/version-api-test/avibe.library
+/version-api-test/version_api_test
+editor_mcc/mcc/.obj_*/
+editor_mcc/mcc/Makefile.dep
+editor_mcc/mcc/bin_*/
