@@ -1,6 +1,6 @@
 #/***************************************************************************
 #
-# TextEditor.mcc - Textediting MUI Custom Class
+# AvibeEditor.mcc - Textediting MUI Custom Class
 # Copyright (C) 1997-2000 Allan Odgaard
 # Copyright (C) 2005-2021 TextEditor.mcc Open Source Team
 #

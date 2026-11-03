@@ -14,7 +14,16 @@ TIMESTAMP := $(shell date +%Y%m%d_%H%M%S)
 DEV_BIN := $(TARGET)_$(TIMESTAMP)
 DEV_LOG := $(DEV_BIN).log
 
-.PHONY: dev prod release clean catalogs
+.PHONY: dev prod release clean catalogs libs all-dev
+
+# AvibeEditor.mcc und avibe.library neu bauen (bauen 'dev' nicht mit):
+#   make libs      -> editor_mcc/mcc/bin_os4/AvibeEditor.mcc, library/bin/avibe.library
+#   make all-dev   -> libs und danach dev
+libs:
+	$(MAKE) -C editor_mcc/mcc OS=os4
+	$(MAKE) -C library
+
+all-dev: libs dev
 
 dev:
 	@printf '%s\n' "Avibe Coder DEV Build $(TIMESTAMP)" > build.log
