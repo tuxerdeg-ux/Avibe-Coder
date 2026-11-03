@@ -30,7 +30,7 @@
 // for setting all necessary version information
 #define LIB_VERSION    1
 #define LIB_REVISION   0
-#define LIB_DATE       "15.10.2026"
+#define LIB_DATE       "03.11.2026"
 #define LIB_COPYRIGHT  "Copyright (C) 2005-2021 TextEditor.mcc Open Source Team, modified 2026 Christian Foltin"
 
 // set the LIB_REV_STRING

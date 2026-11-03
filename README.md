@@ -553,6 +553,10 @@ Ueber dem Editor liegt eine Werkzeugleiste mit `TheBar.mcc` und `TheBarVirt.mcc`
 
 Das Hauptfenster oeffnet auf der ganzen Flaeche des Workbench-Bildschirms (unter der Titelleiste), `AvibeFitWindowToScreen`. Eine gemerkte Groesse (Einstellungen > Allgemein) bleibt gueltig und wird nur zurechtgerueckt, wenn sie nicht mehr auf den Bildschirm passt. Zwischen Projektbaum, Editor, Informationen und zwischen Editor und Ausgabe sitzen verschiebbare Teiler (`BalanceObject`). Die Rahmentitel der vier Bereiche entfallen.
 
+## Version 1.0
+
+Aktuelle Programmversion 1.0 (`AVIBE_VERSION_MAJOR/MINOR` in `inc/avibe_version.h`, Datum 03.11.2026). `avibe.library` meldet ebenfalls 1.0 (03.11.2026; `library/src/avibe.library_rev.h`, `avibe_version.c`; die API-Version in `avibe_lib_version.h` ist davon unabhaengig und bleibt 1.2), `AvibeEditor.mcc` 1.0 (`editor_mcc/mcc/version.h`, Datum 03.11.2026). `make release` erzeugt `release/Avibe_Coder_1.0`. Vor dem Veroeffentlichen noch offen: Merge nach main und Tag.
+
 ## Version 0.9
 
 Aktuelle Programmversion 0.9 (`AVIBE_VERSION_MAJOR/MINOR` in `inc/avibe_version.h`, Datum 31.10.2026): Mehrsprachigkeit ueber AmigaOS-Kataloge (siehe Abschnitt "Mehrsprachigkeit"). Englisch ist eingebaut, Deutsch liegt als Katalog bei (`Catalogs/german/avibe.catalog`, auch unter `deutsch/`). `make release` erzeugt `release/Avibe_Coder_0.9` mit `Catalogs/`.

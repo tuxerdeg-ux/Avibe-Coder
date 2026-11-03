@@ -1,5 +1,5 @@
-Avibe Coder 0.9 (Testversion)
-=============================
+Avibe Coder 1.0
+===============
 
 Avibe Coder ist eine Entwicklungsumgebung fuer AmigaOS 4.1 (MUI, Texteditor
 mit Zeilennummern, Code-Folding, mehreren Dokumenten, Suchen/Ersetzen und
