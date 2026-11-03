@@ -69,8 +69,8 @@ von `TextEditor.mcp` mehr (siehe Aenderung 8).
    (Standardwerte bleiben, wenn ein Wert nicht gesetzt ist). Sie gelten beim
    naechsten `MUIM_Setup`, also nach dem erneuten Oeffnen des Fensters.
 
-Der Code ist **noch nicht gebaut oder getestet**; die Aenderungen wurden ohne
-AmigaOS-Toolchain geschrieben.
+Der Code ist in Avibe Coder 1.0 auf einem Pegasos 2 (AmigaOS 4.1) gebaut und getestet.
+Uebersicht und Vergleich mit dem Original: `README.md` in diesem Ordner.
 
 ## Bauen (AmigaOS 4)
 
@@ -86,7 +86,7 @@ Der erste `make`-Lauf erzeugt `Makefile.dep`.
 
 ## 10. Syntax-Faerbung (`MUIA_AvibeEditor_SyntaxHook`, `MUIM_AvibeEditor_Colorize`)
 
-Neue Datei `mcc/Syntax.c`. Die Anwendung setzt einen Hook (`MUIA_AvibeEditor_SyntaxHook`), der eine Zeile in gefaerbte Bereiche zerlegt (`struct AvibeSyntaxMsg`), und eine Farbtabelle (`MUIA_AvibeEditor_SyntaxColors`, 16 Eintraege nach Tokenart, `AVIBE_SYN_RGB(0xRRGGBB)` oder 0). `MUIM_AvibeEditor_Colorize` laeuft ueber alle Zeilen, ruft den Hook mit dem Zustand der Vorzeile auf und ersetzt `line->line.Colors` (die vorhandene Farbliste des Editors, 1-basierte Spalten) direkt. Es entsteht kein Undo-Eintrag, `HasChanged` bleibt unberuehrt, und die Export-Hooks lesen die Farben nicht; gespeichert wird also reiner Text. Aenderungen werden erkannt (Vergleich alt/neu), die sichtbaren Zeilen einmal neu gezeichnet. Ohne Hook entfernt der Aufruf alle Farben; ab 8 MB Text werden die restlichen Zeilen nicht mehr gefaerbt. Nicht gebaut/getestet.
+Neue Datei `mcc/Syntax.c`. Die Anwendung setzt einen Hook (`MUIA_AvibeEditor_SyntaxHook`), der eine Zeile in gefaerbte Bereiche zerlegt (`struct AvibeSyntaxMsg`), und eine Farbtabelle (`MUIA_AvibeEditor_SyntaxColors`, 16 Eintraege nach Tokenart, `AVIBE_SYN_RGB(0xRRGGBB)` oder 0). `MUIM_AvibeEditor_Colorize` laeuft ueber alle Zeilen, ruft den Hook mit dem Zustand der Vorzeile auf und ersetzt `line->line.Colors` (die vorhandene Farbliste des Editors, 1-basierte Spalten) direkt. Es entsteht kein Undo-Eintrag, `HasChanged` bleibt unberuehrt, und die Export-Hooks lesen die Farben nicht; gespeichert wird also reiner Text. Aenderungen werden erkannt (Vergleich alt/neu), die sichtbaren Zeilen einmal neu gezeichnet. Ohne Hook entfernt der Aufruf alle Farben; ab 8 MB Text werden die restlichen Zeilen nicht mehr gefaerbt.
 
 ## Editor-Komfort (Version 1.0, Entwurf)
 
