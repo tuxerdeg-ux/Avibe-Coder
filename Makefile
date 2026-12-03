@@ -1,6 +1,6 @@
 CC := ppc-amigaos-gcc
 SDK_LIBDIR := /usr/local/amiga/ppc-amigaos/SDK/newlib/lib
-SRC := src/main.c src/avibe_menu.c src/avibe_windows.c src/avibe_editor.c src/avibe_editcmd.c src/avibe_gotowin.c src/avibe_recent.c src/avibe_projset.c src/avibe_drop.c src/avibe_lookup.c src/avibe_help.c src/avibe_defindex.c \
+SRC := src/main.c src/avibe_menu.c src/avibe_windows.c src/avibe_editor.c src/avibe_editcmd.c src/avibe_gotowin.c src/avibe_recent.c src/avibe_projset.c src/avibe_drop.c src/avibe_lookup.c src/avibe_nav.c src/avibe_navhist.c src/avibe_help.c src/avibe_defindex.c \
 	src/avibe_file.c src/avibe_req.c src/avibe_setup.c src/avibe_document.c \
 	src/avibe_ui_state.c src/avibe_debounce.c \
 	src/avibe_workspace.c src/avibe_shell.c src/avibe_findall.c src/avibe_regex.c src/avibe_check.c src/avibe_prefs.c src/avibe_autosave.c \

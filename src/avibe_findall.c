@@ -28,6 +28,7 @@
 #include "avibe_findall.h"
 #include "avibe_regex.h"
 #include "avibe_ui_state.h"
+#include "avibe_nav.h"
 #include "avibe_workspace.h"
 #include "avibe_locale.h"
 #include "avibe_msg.h"
@@ -1179,6 +1180,7 @@ static void AvibeFindAllJump(struct AvibeFindAll *fa, struct AvibeWorkspace *ws)
     if ((LONG)active < 0 || active >= fa->hitCount)
         return;
     hit = &fa->hits[active];
+    AvibeNavRemember(ws);           /* Stelle vor dem Sprung fuer "Zurueck" merken */
 
     if (hit->slot >= 0)
     {

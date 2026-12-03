@@ -28,6 +28,7 @@
 #include "avibe_version.h"
 #include "avibe_runner.h"
 #include "avibe_ui_state.h"
+#include "avibe_nav.h"
 #include "avibe_workspace.h"
 #include "avibe_locale.h"
 #include "avibe_msg.h"
@@ -671,6 +672,7 @@ static void JumpTo(struct AvibeBuild *build, struct AvibeWorkspace *ws,
         return;
     if (!AvibeBuildResolvePath(path, sizeof(path), build->dir, loc->file))
         return;
+    AvibeNavRemember(ws);           /* Stelle vor dem Sprung fuer "Zurueck" merken */
     if (!AvibeWorkspaceOpenPath(ws, path, FALSE))
     {
         AvibeUiShowMessage(build->app, NULL, MSG(MSG_BUILD_2),

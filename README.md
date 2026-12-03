@@ -17,6 +17,7 @@ mit deutscher und englischer Oberfläche.
 - Auskommentieren und Einkommentieren (Amiga-/), mit einem einzigen Rückgängig-Schritt
 - Klammerpaare werden eingerahmt, Sprung zur passenden Klammer
 - Drei Lesezeichen, Gehe zu Zeile, mehrstufiges Rückgängig und Wiederholen
+- Verlauf der Sprungstellen: Amiga-U zurück, Amiga-I vorwärts (nach Nachschlagen, Gehe zu Zeile, Fundstellen, Fehlermeldungen)
 - Automatisches Sichern mit Wiederherstellung nach einem Absturz, `.bak`-Kopien
 
 **Suchen**

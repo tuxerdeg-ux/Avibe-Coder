@@ -38,6 +38,7 @@
 #include "avibe_syntax.h"
 #include "avibe_log.h"
 #include "avibe_menu.h"
+#include "avibe_nav.h"
 #include "avibe_shell.h"
 #include "avibe_ui_state.h"
 #include "avibe_setup.h"
@@ -538,6 +539,7 @@ int main(void)
     AvibeGotoWinInit(&gotoWin);
     AvibeProjSetInit(&projSet);
     AvibeLookupInit(&lookup);
+    AvibeNavReset();
     AvibeRecentLoad();
 
     /* avibe.library fuer die Syntaxfaerbung; ohne sie bleibt der Text ungefaerbt. */
@@ -1249,6 +1251,7 @@ int main(void)
             case AVIBE_MENU_BOOKMARK_GOTO:
             case AVIBE_MENU_BOOKMARK_GOTO + 1:
             case AVIBE_MENU_BOOKMARK_GOTO + 2:
+                AvibeNavRemember(&workspace);
                 AvibeEditGotoBookmark(editor, (ULONG)(returnID - AVIBE_MENU_BOOKMARK_GOTO + 1));
                 break;
 
@@ -1270,6 +1273,14 @@ int main(void)
 
             case AVIBE_MENU_LOOKUP_DOC:
                 AvibeLookupAutodoc(&lookup, &workspace);
+                break;
+
+            case AVIBE_MENU_NAV_BACK:
+                (void)AvibeNavBack(&workspace);
+                break;
+
+            case AVIBE_MENU_NAV_FORWARD:
+                (void)AvibeNavForward(&workspace);
                 break;
 
             case AVIBE_MENU_COMPLETE:
@@ -1682,7 +1693,8 @@ int main(void)
          */
         if (running && ((returnID >= AVIBE_MENU_GOTO_LINE &&
             returnID < AVIBE_MENU_RECENT_PROJECT + AVIBE_RECENT_MAX) ||
-            returnID == AVIBE_MENU_HELP_GUIDE))
+            returnID == AVIBE_MENU_HELP_GUIDE ||
+            returnID == AVIBE_MENU_NAV_BACK || returnID == AVIBE_MENU_NAV_FORWARD))
             AvibeDrainAfterDialog(app, returnID, &sigs,
                                   &pendingReturnID, &hasPendingReturnID);
 

@@ -58,6 +58,8 @@
 #define AVIBE_MENU_COMPLETE        77
 #define AVIBE_MENU_DEBUG_GDB       78
 #define AVIBE_MENU_LOAD_CRASHLOG   79
+#define AVIBE_MENU_NAV_BACK        110  /* Zurueck zur vorigen Stelle (Amiga-U) */
+#define AVIBE_MENU_NAV_FORWARD     111  /* Vorwaerts (Amiga-I) */
 /* 80..99: Zuletzt geoeffnet, siehe avibe_recent.h */
 
 /* Menue Projekt */

@@ -26,6 +26,7 @@
 #include "avibe_editor.h"
 #include "avibe_file.h"
 #include "avibe_lookup.h"
+#include "avibe_nav.h"
 #include "avibe_locale.h"
 #include "avibe_log.h"
 #include "avibe_msg.h"
@@ -386,6 +387,7 @@ void AvibeLookupDefinition(struct AvibeLookup *lk, struct AvibeWorkspace *ws,
 
         snprintf(copy, sizeof(copy), "%s", path);
         AvibeDefIndexFree(&local);          /* path zeigt in local: vorher kopiert */
+        AvibeNavRemember(ws);               /* Stelle merken, damit Zurueck sie findet */
         if (AvibeWorkspaceOpenPath(ws, copy, TRUE))
         {
             Object *target = AvibeWorkspaceActiveEditor(ws);

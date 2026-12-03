@@ -25,6 +25,7 @@
 #include "avibe_log.h"
 #include "avibe_symlist.h"
 #include "avibe_syntax.h"
+#include "avibe_nav.h"
 #include "avibe_workspace.h"
 #include "avibe_locale.h"
 #include "avibe_msg.h"
@@ -300,6 +301,7 @@ BOOL AvibeSymListHandle(struct AvibeSymList *sl, struct AvibeWorkspace *ws,
     if (folded > 0)
         DoMethod(doc->editor, MUIM_AvibeEditor_UnfoldAll);
 
+    AvibeNavRemember(ws);           /* Stelle vor dem Sprung fuer "Zurueck" merken */
     set(doc->editor, MUIA_AvibeEditor_CursorY, sl->syms[entry].line - 1);
     set(doc->editor, MUIA_AvibeEditor_CursorX, sl->syms[entry].column);
 

@@ -17,6 +17,7 @@ German and English user interface.
 - Comment and uncomment (Amiga-/), undone with a single Undo step
 - Bracket pairs are framed, jump to the matching bracket
 - Three bookmarks, Go to Line, multi-step Undo and Redo
+- Jump history: Amiga-U back, Amiga-I forward (after look-up, Go to Line, search hits, build messages)
 - Auto save with recovery after a crash, `.bak` copies
 
 **Search**

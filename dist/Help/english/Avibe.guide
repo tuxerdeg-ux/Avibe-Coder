@@ -153,6 +153,9 @@
    searched in the project and the SDK headers (#define, struct/union/enum,
    typedef, functions, prototypes, interface methods) and the file is opened at
    that place. With several hits every further call jumps to the next one.
+   Amiga-U returns to the place before the jump and Amiga-I goes forward again
+   (also after Go to Line, search hits, build messages and the Fct/Str/Sym
+   lists).
 
    Show AutoDoc (Amiga-H): shows the AutoDoc entry of the name in a text window.
    Searched in SDK:Documentation/AutoDocs (or the folder in ENV:AvibeAutodocDir).
@@ -231,6 +234,7 @@
      Tab / Shift-Tab with selected lines: indent / unindent
      Amiga-/            Comment / uncomment
      Amiga-D            Look up definition (again: next hit)
+     Amiga-U / Amiga-I  Back / Forward to the previous / next place
      Amiga-H            Show AutoDoc
      Ctrl-Space         Complete word
      Right Amiga-1..3          Go to bookmark 1..3

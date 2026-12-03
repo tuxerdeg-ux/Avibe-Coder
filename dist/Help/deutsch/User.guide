@@ -327,6 +327,13 @@
    Prototypen, Interface-Methoden) und öffnet die Datei an der Stelle. Bei
    mehreren Treffern springt jeder weitere Aufruf zum nächsten.
 
+   @{b}Zurück und Vorwärts@{ub} (Amiga-U und Amiga-I)
+   Vor jedem Sprung (Nachschlagen, Gehe zu Zeile, Fundstelle, Fehlermeldung,
+   Lesezeichen, Listen Fkt/Str/Sym) merkt sich das Programm die Stelle. Amiga-U
+   kehrt zur vorigen Stelle zurück, auch in einer anderen Datei, Amiga-I geht
+   wieder vorwärts. Gemerkt werden bis zu 50 Stellen; ein neuer Sprung leert den
+   Vorwärts-Verlauf. Unbenannte Dokumente werden nicht gemerkt.
+
    @{b}AutoDoc anzeigen@{ub} (Amiga-H)
    Zeigt den AutoDoc-Eintrag des Namens in einem Textfenster. Gesucht wird in
    SDK:Documentation/AutoDocs oder im Ordner, den ENV:AvibeAutodocDir nennt.
@@ -410,6 +417,7 @@
      Tab / Umschalt-Tab        Markierte Zeilen ein- / ausrücken
      Amiga-/                   Auskommentieren / Einkommentieren
      Amiga-D                   Definition nachschlagen
+     Amiga-U / Amiga-I         Zurück / Vorwärts zur vorigen / nächsten Stelle
      Amiga-H                   AutoDoc anzeigen
      Strg-Leertaste            Wort vervollständigen
      Rechte Amiga-1..3         Lesezeichen 1..3 anspringen

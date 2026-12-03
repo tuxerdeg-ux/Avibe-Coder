@@ -18,6 +18,7 @@
 #include <string.h>
 
 #include "avibe_editcmd.h"
+#include "avibe_nav.h"
 #include "avibe_gotowin.h"
 #include "avibe_locale.h"
 #include "avibe_msg.h"
@@ -121,7 +122,10 @@ BOOL AvibeGotoWinHandle(struct AvibeGotoWin *g, struct AvibeWorkspace *ws,
 
         get(g->lineString, MUIA_String_Contents, &contents);
         if (editor != NULL && contents != NULL && contents[0] != '\0')
+        {
+            AvibeNavRemember(ws);
             AvibeEditGotoLine(editor, (ULONG)strtoul(contents, NULL, 10));
+        }
         set(g->window, MUIA_Window_Open, FALSE);
         if (editor != NULL && ws->window != NULL)
             set(ws->window, MUIA_Window_ActiveObject, editor);

@@ -160,7 +160,9 @@
    Definition im Projekt und in den SDK-Headern gesucht (#define, struct/union/enum,
    typedef, Funktionen, Prototypen, Interface-Methoden) und die Datei an dieser
    Stelle geöffnet. Gibt es mehrere Treffer, springt jeder weitere Aufruf zum
-   nächsten.
+   nächsten. Mit Amiga-U kehrt man zur Stelle vor dem Sprung zurück, mit
+   Amiga-I geht es wieder vorwärts (auch nach Gehe zu Zeile, Fundstellen,
+   Fehlermeldungen und den Listen Fkt/Str/Sym).
 
    AutoDoc anzeigen (Amiga-H): zeigt den AutoDoc-Eintrag des Namens in einem
    Textfenster. Gesucht wird in SDK:Documentation/AutoDocs (oder dem Ordner in
@@ -242,6 +244,7 @@
      Tab / Umschalt-Tab bei markierten Zeilen: einrücken / ausrücken
      Amiga-/            Auskommentieren / Einkommentieren
      Amiga-D            Definition nachschlagen (nochmal: nächster Treffer)
+     Amiga-U / Amiga-I  Zurück / Vorwärts zur vorigen / nächsten Stelle
      Amiga-H            AutoDoc anzeigen
      Strg-Leertaste     Wort vervollständigen
      Rechte Amiga-1..3          Zu Lesezeichen 1..3

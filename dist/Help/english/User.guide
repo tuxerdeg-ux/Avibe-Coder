@@ -319,6 +319,13 @@
    prototypes, interface methods) and opens the file at that place. With several
    hits every further call jumps to the next one.
 
+   @{b}Back and Forward@{ub} (Amiga-U and Amiga-I)
+   Before every jump (look-up, Go to Line, search hit, build message, bookmark,
+   lists Fct/Str/Sym) the program remembers the place. Amiga-U returns to the
+   previous place, also in another file, Amiga-I goes forward again. Up to 50
+   places are kept; a new jump clears the forward history. Unnamed documents are
+   not remembered.
+
    @{b}Show AutoDoc@{ub} (Amiga-H)
    Shows the AutoDoc entry of the name in a text window. Searched in
    SDK:Documentation/AutoDocs or the folder named by ENV:AvibeAutodocDir.
@@ -399,6 +406,7 @@
      Tab / Shift-Tab           Indent / unindent selected lines
      Amiga-/                   Comment / Uncomment
      Amiga-D                   Look up definition
+     Amiga-U / Amiga-I         Back / Forward to the previous / next place
      Amiga-H                   Show AutoDoc
      Ctrl-Space                Complete word
      Right Amiga-1..3          Go to bookmark 1..3
