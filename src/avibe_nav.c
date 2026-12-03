@@ -1,7 +1,12 @@
 /*
  * Avibe Coder - Zurueck / Vorwaerts zwischen besuchten Stellen (siehe avibe_nav.h)
  */
+
+#define __USE_INLINE__
+
 #include <exec/types.h>
+#include <exec/exec.h>
+#include <intuition/intuition.h>
 #include <libraries/mui.h>
 
 #include <proto/exec.h>
