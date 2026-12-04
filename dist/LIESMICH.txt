@@ -32,7 +32,7 @@ Neu in 1.0
   eingerahmt (Amiga-K springt zur passenden Klammer), automatisches Einruecken
   (nach { eine Stufe mehr, ein einzelnes } rueckt zurueck) und drei Lesezeichen
   (Rechte Amiga-1..3, mit Umschalt setzen).
-- Highlighting: neu Python 2.5, AmigaGuide und HTML/XML. In C/C++ werden
+- Highlighting: neu Python 2.5, AmigaGuide, HTML/XML und Hollywood (.hws). In C/C++ werden
   AmigaOS-Typen (Node, Window, ...IFace), Tag-Namen wie MUIA_Window_Title oder
   WA_Title und die MUI-Baumakros (VGroup, Child, End ...) eigens gefaerbt.
 - Projekte: Projekt > "Projekteinstellungen..." (Name, Ziel, Make, Compiler und
@@ -208,7 +208,7 @@ Funktionen
 - Zeilennummern, Leerzeichen/Tabs sichtbar machen (Menue Ansicht),
   Code-Folding (Klick am linken Rand, Alles ein-/ausklappen im Menue Ansicht).
 - Syntax-Hervorhebung nach der Dateiendung (C/C++, AmigaShell-Skripte,
-  ARexx, Makefile, Assembler, Lua, Python, AmigaGuide, HTML); die Farben sind nur eine Anzeige, der
+  ARexx, Makefile, Assembler, Lua, Python, AmigaGuide, HTML, Hollywood); die Farben sind nur eine Anzeige, der
   Text wird unveraendert gespeichert. Im Menue Ansicht -> "Syntax-Sprache"
   laesst sich die Sprache je Dokument von Hand waehlen (die Wahl gilt, bis
   das Dokument geschlossen wird); die Statuszeile zeigt die wirksame Sprache. Die Seite "Syntax" in den

@@ -1614,6 +1614,468 @@ static ULONG LineLua(struct HL *h, ULONG state)
 }
 
 /* ------------------------------------------------------------------ */
+/* Hollywood (Skriptsprache von Airsoft Softwair, Handbuch 11.0)       */
+/* ------------------------------------------------------------------ */
+
+/* Hollywood unterscheidet nicht zwischen Gross- und Kleinschreibung:
+   die Listen sind kleingeschrieben. */
+static const char *const hwKeywords[] =
+{
+    "and", "block", "break", "case", "const", "continue", "default", "dim",
+    "dimstr", "do", "else", "elseif", "endblock", "endfunction", "endif",
+    "endswitch", "fallthrough", "for", "forever", "function", "global",
+    "gosub", "goto", "if", "in", "label", "local", "next", "not", "or",
+    "repeat", "return", "step", "switch", "then", "to", "until", "wend",
+    "while", "xor"
+};
+
+static const char *const hwConstants[] =
+{
+    "false", "nil", "true"
+};
+
+/* Befehle aus den Bibliothekskapiteln des Handbuchs (Print, LoadBrush, ...). */
+static const char *const hwFunctions[] =
+{
+    "abs", "acos", "activatedisplay", "add", "addarctopath", "addboxtopath",
+    "addcircletopath", "addellipsetopath", "addfontpath", "addiconimage",
+    "addmove", "addstr", "addtab", "addtexttopath", "allocconsolecolor",
+    "allocmem", "allocmemfrompointer", "allocmemfromvirtualfile",
+    "allowbackslash", "appendpath", "arc", "arcdistortbrush", "argb",
+    "arraytostr", "asc", "asin", "assert", "asyncdrawframe", "atan",
+    "atan2", "barreldistortbrush", "base64str", "beep", "beepconsole",
+    "beginanimstream", "begindoublebuffer", "beginmusicstream",
+    "beginrefresh", "bgpictobrush", "binstr", "bitclear", "bitcomplement",
+    "bitset", "bittest", "bitxor", "blue", "blurbrush", "box",
+    "breakeventhandler", "breakwhilemouseon", "brushtobgpic", "brushtogray",
+    "brushtomonochrome", "brushtopenarray", "brushtorgbarray", "byteasc",
+    "bytechr", "bytelen", "byteoffset", "bytestrstr", "byteval",
+    "calljavamethod", "cancelasyncdraw", "cancelasyncoperation",
+    "canonizepath", "cast", "ceil", "changeapplicationicon",
+    "changebrushtransparency", "changedirectory", "changedisplaymode",
+    "changedisplaysize", "changeinterval", "charcoalbrush", "charoffset",
+    "charwidth", "checkevent", "checkevents", "chr", "circle",
+    "clearclipboard", "clearconsole", "clearconsolestyle", "clearevents",
+    "clearinterval", "clearmove", "clearobjectdata", "clearpath",
+    "clearscreen", "clearserialqueue", "cleartimeout", "closeamigaguide",
+    "closeanim", "closeaudio", "closecatalog", "closeconnection",
+    "closeconsole", "closedirectory", "closedisplay", "closefile",
+    "closefont", "closemusic", "closepath", "closeregistrykey",
+    "closeresourcemonitor", "closeserialport", "closeserver",
+    "closeudpobject", "closevideo", "cls", "collectgarbage", "collision",
+    "colorrequest", "comparedates", "comparestr", "compressfile", "concat",
+    "configurejoystick", "consoleprint", "consoleprintnr", "consoleprompt",
+    "continueasyncoperation", "contrastbrush", "contrastpalette",
+    "convertstr", "converttobrush", "copyanim", "copybgpic", "copybrush",
+    "copyconsolewindow", "copyfile", "copylayer", "copymem",
+    "copyobjectdata", "copypalette", "copypath", "copypens", "copysample",
+    "copysprite", "copytable", "copytextobject", "cos",
+    "countdirectoryentries", "countjoysticks", "countstr", "crc32",
+    "crc32str", "createanim", "createbgpic", "createborderbrush",
+    "createbrush", "createbutton", "createclipregion",
+    "createconsolewindow", "createdirectory", "createdisplay", "createfile",
+    "createfont", "creategradientbgpic", "creategradientbrush",
+    "createicon", "createkeydown", "createlayer", "createlist",
+    "createmenu", "createmusic", "createpalette", "createpointer",
+    "createport", "createregistrykey", "createrexxport", "createsample",
+    "createserver", "createshadowbrush", "createshortcut", "createsprite",
+    "createtextobject", "createtexturedbgpic", "createtexturedbrush",
+    "createudpobject", "cropbrush", "ctrlcquit", "curveto", "cyclepalette",
+    "datetotimestamp", "datetoutc", "debugoutput", "debugprint",
+    "debugprintnr", "debugprompt", "decomposeconsolechr", "decompressfile",
+    "decreasepointer", "definevirtualfile", "definevirtualfilefromstring",
+    "deg", "deletealphachannel", "deletebutton", "deleteconsolechr",
+    "deleteconsoleline", "deletefile", "deletemask", "deleteprefs",
+    "deselectmenuitem", "deserializetable", "directoryitems",
+    "disableadvancedconsole", "disablebutton", "disableevent",
+    "disableeventhandler", "disablelayers", "disablelinehook",
+    "disablemenuitem", "disableplugin", "disableprecalculation",
+    "disablevwait", "displayanimframe", "displaybgpic", "displaybgpicpart",
+    "displaybgpicpartfx", "displaybrush", "displaybrushfx",
+    "displaybrushpart", "displaysprite", "displaytextobject",
+    "displaytextobjectfx", "displaytransitionfx", "displayvideoframe",
+    "div", "domove", "downloadfile", "drawconsoleborder", "drawconsolebox",
+    "drawconsolehline", "drawconsolevline", "drawpath", "dumplayers",
+    "dumpmem", "edgebrush", "ellipse", "embossbrush", "emptystr",
+    "enableadvancedconsole", "enablebutton", "enableevent",
+    "enableeventhandler", "enablelayers", "enablelinehook",
+    "enablemenuitem", "enableplugin", "enableprecalculation", "enablevwait",
+    "end", "enddoublebuffer", "endianswap", "endrefresh", "endselect",
+    "endswith", "eof", "eraseconsole", "error", "escapequit", "eval",
+    "execute", "exists", "exitonerror", "exp", "extendbrush",
+    "extractpalette", "fehlercodes", "fileattributes", "filelength",
+    "filelines", "filepart", "filepos", "filerequest", "filesize",
+    "filetostring", "fillmem", "fillmusicbuffer", "findstr",
+    "finishanimstream", "finishasyncdraw", "finishmusicstream",
+    "flashconsole", "flip", "flipbrush", "flipsprite", "floodfill", "floor",
+    "flushfile", "flushmusicbuffer", "flushserialport", "fontrequest",
+    "forcepathuse", "forcesound", "forcevideodriver", "foreach", "foreachi",
+    "formatconsoleline", "formatdate", "formatnumber", "formatstr", "frac",
+    "freeanim", "freebgpic", "freebrush", "freeclipregion",
+    "freeconsolecolor", "freeconsolewindow", "freedisplay",
+    "freeeventcache", "freeglyphcache", "freeicon", "freelayers", "freemem",
+    "freemenu", "freemodule", "freepalette", "freepath", "freepointer",
+    "freesample", "freesprite", "freetextobject", "frexp", "fullpath",
+    "gammabrush", "gammapalette", "gcinfo", "getallocconsolecolor",
+    "getanimframe", "getapplicationinfo", "getapplicationlist", "getasset",
+    "getassignpaths", "getattribute", "getavailablefonts", "getbaudrate",
+    "getbestpen", "getbrushlink", "getbrushpen", "getbulletcolor",
+    "getcatalogstring", "getchannels", "getcharmaps", "getclipboard",
+    "getcommandline", "getconnectionip", "getconnectionport",
+    "getconnectionprotocol", "getconsolebackground", "getconsolechr",
+    "getconsolecolor", "getconsolecontrolchr", "getconsolecursor",
+    "getconsoleorigin", "getconsolesize", "getconsolestr",
+    "getconsolestyle", "getconsolewindow", "getconstant", "getcountryinfo",
+    "getcurrentdirectory", "getcurrentpoint", "getdash", "getdatabits",
+    "getdate", "getdatenum", "getdefaultadapter", "getdefaultencoding",
+    "getdefaultloader", "getdirectoryentry", "getdisplaymodes", "getdtr",
+    "getenv", "geterrorname", "geteventcode", "getfileargument",
+    "getfileattributes", "getfillrule", "getfillstyle", "getflowcontrol",
+    "getfontcolor", "getfontstyle", "getformstyle", "getfpslimit",
+    "getfreepen", "getfrontscreen", "gethostname", "geticonproperties",
+    "getitem", "getkerningpair", "getkey", "getlanguageinfo",
+    "getlasterror", "getlayeratpos", "getlayergroupmembers",
+    "getlayergroups", "getlayerpen", "getlayerstyle", "getlinecap",
+    "getlinejoin", "getlinewidth", "getlocaleinfo", "getlocalinterfaces",
+    "getlocalip", "getlocalport", "getlocalprotocol", "getmacaddress",
+    "getmemoryinfo", "getmempointer", "getmemstring", "getmetatable",
+    "getmiterlimit", "getmonitors", "getmusicsample", "getobjectdata",
+    "getobjects", "getobjecttype", "getpalettepen", "getparity",
+    "getpathextents", "getpatternposition", "getpen", "getplugins",
+    "getprogramdirectory", "getprograminfo", "getpubscreens",
+    "getrandomcolor", "getrandomfx", "getrawarguments", "getrealcolor",
+    "getrts", "getsampledata", "getserializemode", "getshortcutpath",
+    "getsongposition", "getstartdirectory", "getstopbits",
+    "getsystemcountry", "getsysteminfo", "getsystemlanguage",
+    "gettempfilename", "gettime", "gettimer", "gettimestamp", "gettimezone",
+    "gettype", "getversion", "getvideoframe", "getvolumeinfo",
+    "getvolumename", "getweekday", "grabdesktop", "green", "grouplayer",
+    "hasitem", "haveconsole", "havefreechannel", "haveitem", "haveobject",
+    "haveobjectdata", "haveplugin", "haverexxport", "havevolume", "hexstr",
+    "hideconsolecursor", "hidedisplay", "hidekeyboard", "hidelayer",
+    "hidelayerfx", "hidepointer", "hidescreen", "hypot", "ignorecase",
+    "iif", "imagerequest", "increasepointer", "initconsolecolor",
+    "inkeystr", "insertconsolechr", "insertconsoleline", "insertconsolestr",
+    "insertitem", "insertlayer", "insertsample", "insertstr",
+    "installeventhandler", "int", "intersection", "invertalphachannel",
+    "invertbrush", "invertmask", "invertpalette", "ipairs",
+    "isabsolutepath", "isalnum", "isalpha", "isanim", "isanimplaying",
+    "isbrushempty", "ischannelplaying", "iscntrl", "isdigit", "isdirectory",
+    "isfinite", "isgraph", "isinf", "iskeydown", "isleftmouse", "islower",
+    "ismenuitemdisabled", "ismenuitemselected", "ismidmouse", "ismodule",
+    "ismusic", "ismusicplaying", "isnan", "isnil", "isonline",
+    "ispathempty", "ispicture", "isprint", "ispunct", "isrightmouse",
+    "issample", "issampleplaying", "issound", "isspace", "istableempty",
+    "isunicode", "isupper", "isvideo", "isvideoplaying", "isxdigit",
+    "joyaxisx", "joyaxisy", "joyaxisz", "joybutton", "joydir", "joyhat",
+    "layerexists", "layergroupexists", "layertoback", "layertofront", "ld",
+    "ldexp", "leftmousequit", "leftstr", "legacycontrol", "limit", "line",
+    "lineto", "listitems", "listrequest", "ln", "loadanim", "loadanimframe",
+    "loadbgpic", "loadbrush", "loadicon", "loadmodule", "loadpalette",
+    "loadplugin", "loadprefs", "loadsample", "loadsprite", "locate", "log",
+    "lowerstr", "makebutton", "makeconsolechr", "makedate", "makedirectory",
+    "makehostpath", "matchpattern", "matrix2d", "max", "md5", "md5str",
+    "memtotable", "mergelayers", "midstr", "min", "mixbrush", "mixrgb",
+    "mixsample", "mod", "modifyanimframes", "modifybutton", "modifykeydown",
+    "modifylayerframes", "modulatebrush", "modulatepalette",
+    "monitordirectory", "mousex", "mousey", "moveanim", "movebrush",
+    "moveconsolewindow", "movedisplay", "movefile", "movelayer",
+    "movepointer", "movesprite", "movetextobject", "moveto", "mul",
+    "nearlyequal", "nextdirectoryentry", "nextframe", "nextitem",
+    "nextregistrykeyentry", "normalizepath", "nprint", "oilpaintbrush",
+    "openamigaguide", "openanim", "openaudio", "opencatalog",
+    "openconnection", "openconsole", "opendirectory", "opendisplay",
+    "openfile", "openfont", "openmusic", "openregistrykey",
+    "openresourcemonitor", "openserialport", "openurl", "openvideo", "pack",
+    "padnum", "pairs", "palettetogray", "parsedate", "pathitems",
+    "pathpart", "pathrequest", "pathtobrush", "patternfindstr",
+    "patternfindstrdirect", "patternfindstrshort", "patternreplacestr",
+    "pauselayer", "pausemodule", "pausemusic", "pausetimer", "pausevideo",
+    "peek", "peekclipboard", "penarraytobrush", "performselector",
+    "permissionrequest", "perspectivedistortbrush", "pi", "pixelatebrush",
+    "playanim", "playanimdisk", "playlayer", "playmodule", "playmusic",
+    "playsample", "playsubsong", "playvideo", "plot", "poke",
+    "polardistortbrush", "pollserialqueue", "polygon", "popupmenu", "pow",
+    "print", "quantizebrush", "rad", "raiseonerror", "rasterizebrush",
+    "rawdiv", "rawequal", "rawget", "rawset", "readbrushpixel", "readbyte",
+    "readbytes", "readchr", "readconsolekey", "readconsolestr",
+    "readdirectory", "readfloat", "readfunction", "readint", "readline",
+    "readmem", "readpen", "readpixel", "readregistrykey", "readserialdata",
+    "readshort", "readstring", "readtable", "receivedata", "receiveudpdata",
+    "recordaudio", "red", "reducealphachannel", "refreshconsole",
+    "refreshdisplay", "refreshlayer", "relcurveto", "rellineto",
+    "relmoveto", "remapbrush", "removebrushpalette", "removebutton",
+    "removeiconimage", "removeitem", "removekeydown", "removelayer",
+    "removelayerfx", "removelayers", "removesprite", "removesprites",
+    "rename", "renderlayer", "repeatstr", "replacecolors", "replacestr",
+    "resetkeystates", "resettabs", "resettimer", "resolvehostname",
+    "resumelayer", "resumemodule", "resumemusic", "resumetimer",
+    "resumevideo", "reversefindstr", "reversestr", "rewinddirectory", "rgb",
+    "rgbarraytobrush", "richtungskonstanten", "rightstr", "rnd", "rndf",
+    "rndseed", "rndstrong", "rol", "ror", "rotatebrush", "rotatelayer",
+    "rotatetextobject", "round", "rt", "run", "runcallback",
+    "runrexxscript", "sar", "saveanim", "savebrush", "saveicon",
+    "savemusic", "savepalette", "saveprefs", "savesample", "savesnapshot",
+    "scaleanim", "scalebgpic", "scalebrush", "scalelayer", "scalesprite",
+    "scaletextobject", "schriftdeklaration", "scrollconsole", "seek",
+    "seeklayer", "seekmusic", "seekvideo", "selectalphachannel",
+    "selectanim", "selectbgpic", "selectbrush", "selectconsolewindow",
+    "selectdisplay", "selectlayer", "selectmask", "selectmenuitem",
+    "selectpalette", "sendapplicationmessage", "senddata", "sendmessage",
+    "sendrexxcommand", "sendudpdata", "sepiatonebrush", "serializetable",
+    "setallocconsolecolor", "setalphaintensity", "setanimframedelay",
+    "setbaudrate", "setborderpen", "setbrushdepth", "setbrushpalette",
+    "setbrushpen", "setbrushtransparency", "setbrushtransparentpen",
+    "setbulletcolor", "setbulletpen", "setchannelvolume", "setclipboard",
+    "setclipregion", "setconsolebackground", "setconsolecolor",
+    "setconsolecursor", "setconsoleoptions", "setconsolestyle",
+    "setconsoletitle", "setcxkey", "setcycletable", "setdash",
+    "setdatabits", "setdefaultadapter", "setdefaultencoding",
+    "setdefaultloader", "setdepth", "setdisplayattributes", "setdithermode",
+    "setdrawpen", "setdrawtagsdefault", "setdtr", "setenv",
+    "seteventtimeout", "setfileattributes", "setfileencoding",
+    "setfillrule", "setfillstyle", "setflowcontrol", "setfont",
+    "setfontcolor", "setfontstyle", "setformstyle", "setfpslimit",
+    "setgradientpalette", "seticonproperties", "setinterval", "setiomode",
+    "setlayeranchor", "setlayerborder", "setlayerdepth", "setlayerfilter",
+    "setlayername", "setlayerpalette", "setlayerpen", "setlayershadow",
+    "setlayerstyle", "setlayertint", "setlayertransparency",
+    "setlayertransparentpen", "setlayervolume", "setlayerzpos",
+    "setlinecap", "setlinejoin", "setlinewidth", "setlistitems",
+    "setmargins", "setmaskmode", "setmastervolume", "setmetatable",
+    "setmiterlimit", "setmusicvolume", "setnetworkprotocol",
+    "setnetworktimeout", "setobjectdata", "setpalette", "setpalettedepth",
+    "setpalettemode", "setpalettepen", "setpalettetransparentpen",
+    "setpanning", "setparity", "setpen", "setpitch", "setpointer", "setrts",
+    "setscreentitle", "setserializemode", "setserializeoptions",
+    "setshadowpen", "setspritezpos", "setstandardiconimage",
+    "setstandardpalette", "setstopbits", "setsubtitle", "settimeout",
+    "settimerelapse", "settitle", "settransparentpen",
+    "settransparentthreshold", "settrayicon", "settraymenu", "setvartype",
+    "setvectorengine", "setvideoposition", "setvideosize", "setvideovolume",
+    "setvolume", "setwbicon", "sgn", "sha1", "sha1str", "sharpenbrush",
+    "shl", "showconsolecursor", "showdirectory", "showdisplay",
+    "showkeyboard", "showlayer", "showlayerfx", "shownotification",
+    "showpointer", "showringhiomessage", "showscreen", "showtoast", "shr",
+    "sin", "skalierungssysteme", "sleep", "solarizebrush",
+    "solarizepalette", "sort", "splitstr", "sqrt", "startconsolecolormode",
+    "startpath", "startsubpath", "startswith", "starttimer", "stopanim",
+    "stopchannel", "stoplayer", "stopmodule", "stopmusic", "stopsample",
+    "stoptimer", "stopvideo", "stringrequest", "stringtofile", "stripstr",
+    "strlen", "strstr", "strtoarray", "sub", "swaplayers", "swirlbrush",
+    "systemrequest", "tableitems", "tabletomem", "tan", "textextent",
+    "textformatierungen", "textheight", "textout", "textwidth",
+    "timerelapsed", "timestamptodate", "tintbrush", "tintpalette",
+    "tohostname", "toip", "tonumber", "tostring", "touchconsolewindow",
+    "touserdata", "transformbox", "transformbrush", "transformlayer",
+    "transformpoint", "transformtextobject", "translatelayer",
+    "translatepath", "trimbrush", "trimstr", "undefinevirtualstringfile",
+    "undo", "undofx", "ungrouplayer", "unleftstr", "unmidstr", "unpack",
+    "unrightstr", "unsetenv", "uploadfile", "upperstr", "usecarriagereturn",
+    "usefont", "useformattags", "utctodate", "val", "validatedate",
+    "validatestr", "vektoranimationen", "vektorgrafikplugin",
+    "vektorpinsel", "vibrate", "vwait", "wait", "waitanimend", "waitevent",
+    "waitkey", "waitkeydown", "waitleftmouse", "waitmidmouse",
+    "waitmusicend", "waitpatternposition", "waitrightmouse",
+    "waitsampleend", "waitsongposition", "waittimer", "waterripplebrush",
+    "whilekeydown", "whilemousedown", "whilemouseon", "whilerightmousedown",
+    "wrap", "writeanimframe", "writebrushpixel", "writebyte", "writebytes",
+    "writechr", "writefloat", "writefunction", "writeint", "writeline",
+    "writemem", "writemusicstream", "writepen", "writeregistrykey",
+    "writeserialdata", "writeshort", "writestring", "writetable"
+};
+
+static BOOL IsHwHex(UBYTE c)
+{
+    return IsHex(c);
+}
+
+/*
+ * Kommentare: ";" bis Zeilenende und Blockkommentar mit Sternchen-Schraegstrich
+ * (auch mitten in der Zeile, ueber mehrere Zeilen). Zeichenketten: "..."
+ * mit Backslash-Escapes (Backslash am Zeilenende setzt die Zeichenkette fort)
+ * und doppelte eckige Klammern (mehrzeilig, ohne Escapes). Zahlen: Dezimal,
+ * $FF, 0xFF, 2.5e5. Praeprozessor: @NAME. Konstanten: #NAME.
+ */
+static ULONG LineHollywood(struct HL *h, ULONG state)
+{
+    const UBYTE *s = h->s;
+    ULONG len = h->len, i = 0, mode = ST_MODE(state);
+    BOOL afterFunc = FALSE;
+
+    if (mode == ST_BLOCK)
+    {
+        ULONG e = FindStarSlash(h, 0);
+
+        if (e > len)
+        {
+            Emit(h, 0, len, AVIBE_TOK_COMMENT);
+            return state;
+        }
+        Emit(h, 0, e, AVIBE_TOK_COMMENT);
+        i = e;
+    }
+    else if (mode == ST_LONGSTR)
+    {
+        ULONG e = 0;
+
+        while (e + 1 < len && !(s[e] == ']' && s[e + 1] == ']'))
+            e++;
+        if (e + 1 >= len)
+        {
+            Emit(h, 0, len, AVIBE_TOK_STRING);
+            return state;
+        }
+        Emit(h, 0, e + 2, AVIBE_TOK_STRING);
+        i = e + 2;
+    }
+    else if (mode == ST_STRDQ)
+    {
+        BOOL cont;
+
+        i = ScanQuoted(h, 0, '"', '\\', FALSE, &cont);
+        Emit(h, 0, i, AVIBE_TOK_STRING);
+        if (cont)
+            return ST_MAKE(ST_STRDQ, 0);
+    }
+
+    while (i < len)
+    {
+        UBYTE c = s[i];
+
+        if (IsSpace(c))
+        {
+            i++;
+            continue;
+        }
+
+        if (c == ';')
+        {
+            Emit(h, i, len, AVIBE_TOK_COMMENT);
+            return 0;
+        }
+
+        if (c == '/' && i + 1 < len && s[i + 1] == '*')
+        {
+            ULONG e = FindStarSlash(h, i + 2);
+
+            if (e > len)
+            {
+                Emit(h, i, len, AVIBE_TOK_COMMENT);
+                return ST_MAKE(ST_BLOCK, 0);
+            }
+            Emit(h, i, e, AVIBE_TOK_COMMENT);
+            i = e;
+            continue;
+        }
+
+        if (c == '[' && i + 1 < len && s[i + 1] == '[')
+        {
+            ULONG e = i + 2;
+
+            while (e + 1 < len && !(s[e] == ']' && s[e + 1] == ']'))
+                e++;
+            if (e + 1 >= len)
+            {
+                Emit(h, i, len, AVIBE_TOK_STRING);
+                return ST_MAKE(ST_LONGSTR, 0);
+            }
+            Emit(h, i, e + 2, AVIBE_TOK_STRING);
+            i = e + 2;
+            continue;
+        }
+
+        if (c == '"')
+        {
+            BOOL cont;
+            ULONG e = ScanQuoted(h, i + 1, '"', '\\', FALSE, &cont);
+
+            Emit(h, i, e, AVIBE_TOK_STRING);
+            i = e;
+            if (cont)
+                return ST_MAKE(ST_STRDQ, 0);
+            continue;
+        }
+
+        if (c == '@' && i + 1 < len && IsIdStart(s[i + 1]))
+        {
+            ULONG e = i + 1;
+
+            while (e < len && IsIdChar(s[e]))
+                e++;
+            Emit(h, i, e, AVIBE_TOK_PREPROC);
+            i = e;
+            afterFunc = FALSE;
+            continue;
+        }
+
+        if (c == '#' && i + 1 < len && IsIdStart(s[i + 1]))
+        {
+            ULONG e = i + 1;
+
+            while (e < len && IsIdChar(s[e]))
+                e++;
+            Emit(h, i, e, AVIBE_TOK_CONSTANT);
+            i = e;
+            continue;
+        }
+
+        if (c == '$' && i + 1 < len && IsHwHex(s[i + 1]))
+        {
+            ULONG e = i + 1;
+
+            while (e < len && IsHwHex(s[e]))
+                e++;
+            Emit(h, i, e, AVIBE_TOK_NUMBER);
+            i = e;
+            continue;
+        }
+
+        if (IsDigit(c) || (c == '.' && i + 1 < len && IsDigit(s[i + 1])))
+        {
+            ULONG e = ScanNumber(h, i, FALSE);
+
+            Emit(h, i, e, AVIBE_TOK_NUMBER);
+            i = e;
+            continue;
+        }
+
+        if (IsIdStart(c))
+        {
+            ULONG e = i + 1, n;
+            ULONG type = AVIBE_TOK_NORMAL;
+            BOOL wasFunc = afterFunc;
+
+            while (e < len && IsIdChar(s[e]))
+                e++;
+            n = e - i;
+            afterFunc = FALSE;
+
+            if (wasFunc)
+                type = AVIBE_TOK_FUNCTION;
+            else if (IN(hwKeywords, s + i, n, TRUE))
+            {
+                type = AVIBE_TOK_KEYWORD;
+                if (n == 8)
+                    afterFunc = (CmpWord(s + i, 8, "function", TRUE) == 0);
+            }
+            else if (IN(hwConstants, s + i, n, TRUE))
+                type = AVIBE_TOK_CONSTANT;
+            else if (IN(hwFunctions, s + i, n, TRUE) || NextNonSpace(h, e) == '(')
+                type = AVIBE_TOK_FUNCTION;
+
+            Emit(h, i, e, type);
+            i = e;
+            continue;
+        }
+
+        i++;
+    }
+
+    return 0;
+}
+
+/* ------------------------------------------------------------------ */
 /* Python (2.5)                                                        */
 /* ------------------------------------------------------------------ */
 
@@ -2200,6 +2662,7 @@ ULONG AvibeHighlightLine(ULONG lang, CONST_STRPTR text, ULONG length,
         case AVIBE_LANG_PYTHON: result = LinePython(&h, state); break;
         case AVIBE_LANG_GUIDE:  result = LineGuide(&h); break;
         case AVIBE_LANG_HTML:   result = LineHtml(&h, state); break;
+        case AVIBE_LANG_HOLLYWOOD: result = LineHollywood(&h, state); break;
         default:                result = 0; break;
     }
 
@@ -2222,6 +2685,7 @@ CONST_STRPTR AvibeHighlightLanguageName(ULONG lang)
         case AVIBE_LANG_PYTHON: return "Python";
         case AVIBE_LANG_GUIDE:  return "AmigaGuide";
         case AVIBE_LANG_HTML:   return "HTML";
+        case AVIBE_LANG_HOLLYWOOD: return "Hollywood";
         default:                return "Text";
     }
 }
@@ -2259,7 +2723,8 @@ ULONG AvibeHighlightLanguageFromName(CONST_STRPTR name)
         { "py", AVIBE_LANG_PYTHON }, { "pyw", AVIBE_LANG_PYTHON },
         { "guide", AVIBE_LANG_GUIDE }, { "amigaguide", AVIBE_LANG_GUIDE },
         { "html", AVIBE_LANG_HTML }, { "htm", AVIBE_LANG_HTML },
-        { "xhtml", AVIBE_LANG_HTML }, { "xml", AVIBE_LANG_HTML }
+        { "xhtml", AVIBE_LANG_HTML }, { "xml", AVIBE_LANG_HTML },
+        { "hws", AVIBE_LANG_HOLLYWOOD }
     };
     static const struct { const char *name; ULONG lang; } names[] =
     {

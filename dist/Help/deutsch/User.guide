@@ -185,7 +185,10 @@
 
    Die Färbung übernimmt avibe.library. Unterstützt werden C/C++,
    AmigaShell, ARexx, Makefile, Assembler, Lua, Python 2.5, AmigaGuide (@node,
-   @{b}, @{"..." link ...}) und HTML (Tags, Attribute, Kommentare, &Entities;).
+   @{b}, @{"..." link ...}),
+   HTML (Tags, Attribute, Kommentare, &Entities;) und Hollywood (.hws:
+   Schlüsselwörter, Befehle, @-Anweisungen, #Konstanten, Kommentare mit ;
+   und /* */).
    In C/C++ werden zusätzlich AmigaOS-Typen (Node, Window, ...IFace), Tag- und
    Flaggennamen wie MUIA_Window_Title oder WA_Title und die MUI-Baumakros
    (VGroup, Child, End ...) eigens gefärbt.

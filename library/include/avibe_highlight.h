@@ -31,7 +31,8 @@
 #define AVIBE_LANG_PYTHON   7   /* Python 2.5 */
 #define AVIBE_LANG_GUIDE    8   /* AmigaGuide */
 #define AVIBE_LANG_HTML     9   /* HTML (auch XML) */
-#define AVIBE_LANG_COUNT    10
+#define AVIBE_LANG_HOLLYWOOD 10 /* Hollywood (.hws) */
+#define AVIBE_LANG_COUNT    11
 
 /* Tokenarten */
 #define AVIBE_TOK_NORMAL    0   /* wird nie geliefert */

@@ -69,6 +69,7 @@ German and English user interface.
 | Python 2.5 | `.py` `.pyw` |
 | AmigaGuide | `.guide` `.amigaguide` |
 | HTML / XML | `.html` `.htm` `.xhtml` `.xml` |
+| Hollywood | `.hws` |
 
 The language is chosen by file extension and can be changed by hand in
 View > Syntax Language. In C/C++, AmigaOS types (`Node`, `Window`, `…IFace`), tag

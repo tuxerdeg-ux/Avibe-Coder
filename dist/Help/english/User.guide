@@ -180,7 +180,7 @@
 
    avibe.library does the highlighting. Supported are C/C++, AmigaShell, ARexx,
    Makefile, assembler, Lua, Python 2.5, AmigaGuide (@node, @{b}, @{"..." link ...})
-   and HTML (tags, attributes, comments, &entities;). In C/C++ AmigaOS types
+   HTML (tags, attributes, comments, &entities;) and Hollywood (.hws: keywords, commands, @ directives, #constants, comments with ; and /* */). In C/C++ AmigaOS types
    (Node, Window, ...IFace), tag and flag names such as MUIA_Window_Title or
    WA_Title and the MUI builder macros (VGroup, Child, End ...) get their own
    colours.

@@ -57,7 +57,7 @@
    Every file has its own tab. The editor offers:
 
      Syntax highlighting for C/C++, AmigaShell, ARexx, Makefile, assembler, Lua
-     Python 2.5, AmigaGuide and HTML (View > Syntax Language; automatic by file
+     Python 2.5, AmigaGuide, HTML and Hollywood (View > Syntax Language; automatic by file
      extension). In C/C++ AmigaOS types, MUI/tag constants (MUIA_..., WA_...)
      and MUI builder macros have their own colours
      Line numbers, visible spaces and tabs (View menu)

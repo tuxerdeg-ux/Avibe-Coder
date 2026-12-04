@@ -32,14 +32,14 @@
 #define AVIBE_MENU_PREFS 37
 
 /*
- * Syntax-Sprache des aktiven Dokuments (Menue Ansicht): elf Eintraege mit
- * den IDs AVIBE_MENU_LANG_FIRST .. +10. Der Index im Menue ist die "Wahl" des
+ * Syntax-Sprache des aktiven Dokuments (Menue Ansicht): zwoelf Eintraege mit
+ * den IDs AVIBE_MENU_LANG_FIRST .. +11. Der Index im Menue ist die "Wahl" des
  * Dokuments: 0 = automatisch nach Dateiendung, sonst Sprache + 1
  * (1 = Text ohne Faerbung, 2 = C/C++, 3 = AmigaShell, 4 = ARexx, 5 = Makefile,
- * 6 = Assembler, 7 = Lua, 8 = Python, 9 = AmigaGuide, 10 = HTML).
+ * 6 = Assembler, 7 = Lua, 8 = Python, 9 = AmigaGuide, 10 = HTML, 11 = Hollywood).
  */
 #define AVIBE_MENU_LANG_FIRST 400
-#define AVIBE_MENU_LANG_COUNT 11
+#define AVIBE_MENU_LANG_COUNT 12
 
 /* Editor-Komfort (Menue Bearbeiten) */
 #define AVIBE_MENU_GOTO_LINE       60

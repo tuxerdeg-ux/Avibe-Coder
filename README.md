@@ -69,6 +69,7 @@ mit deutscher und englischer Oberfläche.
 | Python 2.5 | `.py` `.pyw` |
 | AmigaGuide | `.guide` `.amigaguide` |
 | HTML / XML | `.html` `.htm` `.xhtml` `.xml` |
+| Hollywood | `.hws` |
 
 Die Sprache wird nach der Dateiendung gewählt und lässt sich im Menü
 Ansicht > Syntax-Sprache von Hand ändern. In C/C++ sind zusätzlich AmigaOS-Typen
